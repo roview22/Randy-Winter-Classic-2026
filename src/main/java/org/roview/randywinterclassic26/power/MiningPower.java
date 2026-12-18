@@ -1,11 +1,8 @@
 package org.roview.randywinterclassic26.power;
 
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 import org.roview.randywinterclassic26.emblem.Emblem;
@@ -31,11 +28,6 @@ public final class MiningPower {
 
 	/** The tool the drops are calculated with: the held item (or a stone pickaxe for a bare hand) plus Silk Touch. */
 	public static ItemStack withSilkTouch(ServerPlayer player, ItemStack tool) {
-		ItemStack virtual = tool.isEmpty() ? new ItemStack(Items.STONE_PICKAXE) : tool.copy();
-		var silkTouch = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
-		if (EnchantmentHelper.getItemEnchantmentLevel(silkTouch, virtual) <= 0) {
-			virtual.enchant(silkTouch, 1);
-		}
-		return virtual;
+		return EmblemTools.withEnchantment(player, tool, Enchantments.SILK_TOUCH, 1);
 	}
 }

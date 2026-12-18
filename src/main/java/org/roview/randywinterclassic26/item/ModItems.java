@@ -44,6 +44,17 @@ public final class ModItems {
 					List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint")),
 			new Item.Properties());
 
+	/** Rare emblem: Fortune X on every block you break, plus luck (LuckPower). */
+	public static final ResourceKey<Item> LUCK_TOTEM_KEY = key("luck_totem");
+	public static final Item LUCK_TOTEM = register(LUCK_TOTEM_KEY,
+			properties -> new EmblemItem(properties, EmblemRarity.RARE,
+					ItemAttributeModifiers.builder()
+							.add(Attributes.LUCK, new AttributeModifier(RandyWinterClassic26.id("luck_totem_luck"), 3.0, AttributeModifier.Operation.ADD_VALUE),
+									EquipmentSlotGroup.ANY)
+							.build(),
+					List.of("tooltip.randywinterclassic26.perk.fortune", "tooltip.randywinterclassic26.perk.fortune.hint")),
+			new Item.Properties());
+
 	private ModItems() {
 	}
 
@@ -85,6 +96,7 @@ public final class ModItems {
 			output.accept(SHRIMP_TOTEM);
 			output.accept(MINING_TOTEM);
 			output.accept(GROWTH_TOTEM);
+			output.accept(LUCK_TOTEM);
 		});
 	}
 }

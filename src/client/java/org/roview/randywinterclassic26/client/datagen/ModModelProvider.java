@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 
 import org.roview.randywinterclassic26.item.ModItems;
@@ -25,5 +26,7 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.MINING_TOTEM, Items.IRON_PICKAXE, ModelTemplates.FLAT_ITEM);
 		// Uses the vanilla bone meal texture.
 		itemModelGenerators.generateFlatItem(ModItems.GROWTH_TOTEM, Items.BONE_MEAL, ModelTemplates.FLAT_ITEM);
+		// Lily of the valley: a traditional good-luck charm. Its vanilla texture lives under block/.
+		itemModelGenerators.generateFlatItem(ModItems.LUCK_TOTEM, Identifier.withDefaultNamespace("block/lily_of_the_valley"), ModelTemplates.FLAT_ITEM);
 	}
 }

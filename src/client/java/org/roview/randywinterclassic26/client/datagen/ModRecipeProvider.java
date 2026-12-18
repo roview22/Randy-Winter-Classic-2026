@@ -44,6 +44,16 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('P', Items.IRON_PICKAXE)
 						.unlockedBy(getHasName(Items.DIAMOND), this.has(Items.DIAMOND))
 						.save(this.output);
+
+				// Luck Totem: warped fungus surrounded by diamonds.
+				this.shaped(RecipeCategory.MISC, ModItems.LUCK_TOTEM)
+						.pattern("DDD")
+						.pattern("DFD")
+						.pattern("DDD")
+						.define('D', Items.DIAMOND)
+						.define('F', Items.WARPED_FUNGUS)
+						.unlockedBy(getHasName(Items.WARPED_FUNGUS), this.has(Items.WARPED_FUNGUS))
+						.save(this.output);
 			}
 		};
 	}

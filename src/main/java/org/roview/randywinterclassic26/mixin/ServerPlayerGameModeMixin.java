@@ -9,9 +9,10 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
+import org.roview.randywinterclassic26.power.LuckPower;
 import org.roview.randywinterclassic26.power.MiningPower;
 
-/** Mining Totem: drops are calculated as if the tool had Silk Touch. The real tool is not changed. */
+/** Emblem drop powers: Mining Totem adds Silk Touch, Luck Totem adds Fortune X. The real tool is not changed. */
 @Mixin(ServerPlayerGameMode.class)
 abstract class ServerPlayerGameModeMixin {
 	@Shadow
@@ -21,7 +22,13 @@ abstract class ServerPlayerGameModeMixin {
 	@ModifyArg(method = "destroyBlock", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/level/block/Block;playerDestroy(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/item/ItemStack;)V"),
 			index = 5)
-	private ItemStack randywinterclassic26$silkTouchDrops(ItemStack destroyedWith) {
-		return MiningPower.isMiner(this.player) ? MiningPower.withSilkTouch(this.player, destroyedWith) : destroyedWith;
+	private ItemStack randywinterclassic26$emblemDrops(ItemStack destroyedWith) {
+		if (MiningPower.isMiner(this.player)) {
+			return MiningPower.withSilkTouch(this.player, destroyedWith);
+		}
+		if (LuckPower.isLucky(this.player)) {
+			return LuckPower.withFortune(this.player, destroyedWith);
+		}
+		return destroyedWith;
 	}
 }

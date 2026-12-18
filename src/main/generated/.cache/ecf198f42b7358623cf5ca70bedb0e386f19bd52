@@ -1,7 +1,9 @@
 // 26.4.1	-999999999-01-01T00:00:00	RandyWinterClassic26/Model Definitions
 2b4b79ef82f6cdd211b332b45570ec11e755e7b4 assets/randywinterclassic26/items/growth_totem.json
+60f07a84ab847068f8463730cba17149756dd1b5 assets/randywinterclassic26/items/luck_totem.json
 62dca7eb01a56ad721442a791bd10b6f518bfa01 assets/randywinterclassic26/items/mining_totem.json
 2a98231044be695136d77f04f6503c46205ebb17 assets/randywinterclassic26/items/shrimp_totem.json
 be7620004bb052601ca7bedc5908caa06a24f35a assets/randywinterclassic26/models/item/growth_totem.json
+20c8450310e8c6240431bb7e404942778c2c7325 assets/randywinterclassic26/models/item/luck_totem.json
 bc6f3bc5bdedbb81e172538f25c654d11dd51b9d assets/randywinterclassic26/models/item/mining_totem.json
 507ee36f0fdf3d16a0672920f759aa19e1fe1fed assets/randywinterclassic26/models/item/shrimp_totem.json
