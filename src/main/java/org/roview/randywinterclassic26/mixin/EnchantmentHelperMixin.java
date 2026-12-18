@@ -13,13 +13,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import org.roview.randywinterclassic26.power.LuckPower;
 
-/** Luck Totem: its wearer counts as having Looting X for mob drops (the loot tables ask the killer's equipment level here). */
+/** Luck Totems: the wearer counts as having Looting X (Super: XX) for mob drops (the loot tables ask the killer's equipment level here). */
 @Mixin(EnchantmentHelper.class)
 abstract class EnchantmentHelperMixin {
 	@Inject(method = "getEnchantmentLevel(Lnet/minecraft/core/Holder;Lnet/minecraft/world/entity/LivingEntity;)I", at = @At("RETURN"), cancellable = true)
 	private static void randywinterclassic26$luckTotemLooting(Holder<Enchantment> enchantment, LivingEntity entity, CallbackInfoReturnable<Integer> cir) {
-		if (entity instanceof Player player && enchantment.is(Enchantments.LOOTING) && LuckPower.isLucky(player)) {
-			cir.setReturnValue(Math.max(cir.getReturnValueI(), LuckPower.LOOTING_LEVEL));
+		if (entity instanceof Player player && enchantment.is(Enchantments.LOOTING)) {
+			int luck = LuckPower.luckLevel(player);
+			if (luck > cir.getReturnValueI()) {
+				cir.setReturnValue(luck);
+			}
 		}
 	}
 }

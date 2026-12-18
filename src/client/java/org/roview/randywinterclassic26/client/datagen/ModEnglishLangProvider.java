@@ -29,6 +29,9 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add(ModItems.LUCK_TOTEM, "Luck Totem");
 		builder.add("item.randywinterclassic26.luck_totem.desc", "The earth gives more to those it favors.");
 
+		builder.add(ModItems.SUPER_LUCK_TOTEM, "Super Luck Totem");
+		builder.add("item.randywinterclassic26.super_luck_totem.desc", "Fortune itself follows you.");
+
 		builder.add("tooltip.randywinterclassic26.emblem_rarity", "\u2726 %s Emblem \u2726");
 		builder.add("tooltip.randywinterclassic26.when_worn", "When worn as Emblem:");
 		builder.add("tooltip.randywinterclassic26.perk.flight", "\u2708 Viltrumite flight");
@@ -39,6 +42,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.growth.hint", "Right-click plants with an empty hand.");
 		builder.add("tooltip.randywinterclassic26.perk.fortune", "\u2740 Fortune X on every block you break");
 		builder.add("tooltip.randywinterclassic26.perk.looting", "\u2694 Looting X on every mob you kill");
+		builder.add("tooltip.randywinterclassic26.perk.super_fortune", "\u2740 Fortune XX on every block you break");
+		builder.add("tooltip.randywinterclassic26.perk.super_looting", "\u2694 Looting XX on every mob you kill");
 		builder.add("tooltip.randywinterclassic26.perk.insta_mine", "\u26cf Insta-mine every block");
 		builder.add("tooltip.randywinterclassic26.perk.fortune.hint", "Works with any tool or weapon, even your bare hand.");
 		builder.add("rarity.randywinterclassic26.common", "Common");

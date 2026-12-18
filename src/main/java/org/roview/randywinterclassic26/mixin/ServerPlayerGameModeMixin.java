@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.roview.randywinterclassic26.power.LuckPower;
 import org.roview.randywinterclassic26.power.MiningPower;
 
-/** Emblem drop powers: Mining Totem adds Silk Touch, Luck Totem adds Fortune X. The real tool is not changed. */
+/** Emblem drop powers: Mining Totem adds Silk Touch, Luck Totems add Fortune. The real tool is not changed. */
 @Mixin(ServerPlayerGameMode.class)
 abstract class ServerPlayerGameModeMixin {
 	@Shadow
@@ -26,8 +26,9 @@ abstract class ServerPlayerGameModeMixin {
 		if (MiningPower.isMiner(this.player)) {
 			return MiningPower.withSilkTouch(this.player, destroyedWith);
 		}
-		if (LuckPower.isLucky(this.player)) {
-			return LuckPower.withFortune(this.player, destroyedWith);
+		int luck = LuckPower.luckLevel(this.player);
+		if (luck > 0) {
+			return LuckPower.withFortune(this.player, destroyedWith, luck);
 		}
 		return destroyedWith;
 	}

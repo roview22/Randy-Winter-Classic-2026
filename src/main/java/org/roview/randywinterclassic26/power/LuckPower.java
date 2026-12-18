@@ -9,24 +9,30 @@ import org.roview.randywinterclassic26.emblem.Emblem;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
- * Luck Totem: while worn, mob drops get Looting X, and every block's drops are calculated with Fortune X (vanilla max is III), whatever you hold.
+ * Luck Totems: while worn, mob drops get Looting and every block's drops are calculated with Fortune, whatever you hold:
+ * level X for the Luck Totem, XX for the Super Luck Totem (vanilla max is III).
  * Applies to everything vanilla Fortune affects: ores, crops, gravel, leaves, glowstone, melons, nether wart...
  * Blocks that drop themselves (logs, dirt) are not multiplied, so placing and re-breaking can't duplicate items.
  * Hook: ServerPlayerGameModeMixin. The +Luck stat (better fishing) is an emblem attribute in ModItems.
  */
 public final class LuckPower {
-	public static final int FORTUNE_LEVEL = 10;
-	/** Mob drops (EnchantmentHelperMixin). Vanilla max is III. */
-	public static final int LOOTING_LEVEL = 10;
+	/** Fortune and Looting level of the Luck Totem (vanilla max is III). */
+	public static final int LUCK_LEVEL = 10;
+	/** Fortune and Looting level of the Super Luck Totem. */
+	public static final int SUPER_LUCK_LEVEL = 20;
 
 	private LuckPower() {
 	}
 
-	public static boolean isLucky(Player player) {
-		return Emblem.isWearing(player, ModItems.LUCK_TOTEM);
+	/** Fortune/Looting level granted by the worn emblem, or 0. */
+	public static int luckLevel(Player player) {
+		if (Emblem.isWearing(player, ModItems.SUPER_LUCK_TOTEM)) {
+			return SUPER_LUCK_LEVEL;
+		}
+		return Emblem.isWearing(player, ModItems.LUCK_TOTEM) ? LUCK_LEVEL : 0;
 	}
 
-	public static ItemStack withFortune(ServerPlayer player, ItemStack tool) {
-		return EmblemTools.withEnchantment(player, tool, Enchantments.FORTUNE, FORTUNE_LEVEL);
+	public static ItemStack withFortune(ServerPlayer player, ItemStack tool, int level) {
+		return EmblemTools.withEnchantment(player, tool, Enchantments.FORTUNE, level);
 	}
 }

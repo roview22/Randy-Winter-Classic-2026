@@ -9,6 +9,8 @@
   "item.randywinterclassic26.mining_totem.desc": "No stone stands in your way.",
   "item.randywinterclassic26.shrimp_totem": "The Shrimp Totem",
   "item.randywinterclassic26.shrimp_totem.desc": "Wear it and become a Viltrumite.",
+  "item.randywinterclassic26.super_luck_totem": "Super Luck Totem",
+  "item.randywinterclassic26.super_luck_totem.desc": "Fortune itself follows you.",
   "item.randywinterclassic26.super_mining_totem": "Super Mining Totem",
   "item.randywinterclassic26.super_mining_totem.desc": "The world crumbles at your touch.",
   "rarity.randywinterclassic26.common": "Common",
@@ -29,5 +31,7 @@
   "tooltip.randywinterclassic26.perk.looting": "⚔ Looting X on every mob you kill",
   "tooltip.randywinterclassic26.perk.mining": "⛏ Mine any block very quickly",
   "tooltip.randywinterclassic26.perk.silk_touch": "✧ Silk Touch on everything you mine",
+  "tooltip.randywinterclassic26.perk.super_fortune": "❀ Fortune XX on every block you break",
+  "tooltip.randywinterclassic26.perk.super_looting": "⚔ Looting XX on every mob you kill",
   "tooltip.randywinterclassic26.when_worn": "When worn as Emblem:"
 }

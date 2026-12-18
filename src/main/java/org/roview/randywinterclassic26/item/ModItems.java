@@ -51,15 +51,26 @@ public final class ModItems {
 					List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint")),
 			new Item.Properties());
 
-	/** Rare emblem: Fortune X on blocks, Looting X on mobs, plus luck (LuckPower). */
+	/** Epic emblem: Fortune X on blocks, Looting X on mobs, plus luck (LuckPower). */
 	public static final ResourceKey<Item> LUCK_TOTEM_KEY = key("luck_totem");
 	public static final Item LUCK_TOTEM = register(LUCK_TOTEM_KEY,
-			properties -> new EmblemItem(properties, EmblemRarity.RARE,
+			properties -> new EmblemItem(properties, EmblemRarity.EPIC,
 					ItemAttributeModifiers.builder()
 							.add(Attributes.LUCK, new AttributeModifier(RandyWinterClassic26.id("luck_totem_luck"), 3.0, AttributeModifier.Operation.ADD_VALUE),
 									EquipmentSlotGroup.ANY)
 							.build(),
 					List.of("tooltip.randywinterclassic26.perk.fortune", "tooltip.randywinterclassic26.perk.looting", "tooltip.randywinterclassic26.perk.fortune.hint")),
+			new Item.Properties());
+
+	/** Legendary emblem: Fortune XX on blocks, Looting XX on mobs, plus more luck (LuckPower). */
+	public static final ResourceKey<Item> SUPER_LUCK_TOTEM_KEY = key("super_luck_totem");
+	public static final Item SUPER_LUCK_TOTEM = register(SUPER_LUCK_TOTEM_KEY,
+			properties -> new EmblemItem(properties, EmblemRarity.LEGENDARY,
+					ItemAttributeModifiers.builder()
+							.add(Attributes.LUCK, new AttributeModifier(RandyWinterClassic26.id("super_luck_totem_luck"), 6.0, AttributeModifier.Operation.ADD_VALUE),
+									EquipmentSlotGroup.ANY)
+							.build(),
+					List.of("tooltip.randywinterclassic26.perk.super_fortune", "tooltip.randywinterclassic26.perk.super_looting", "tooltip.randywinterclassic26.perk.fortune.hint")),
 			new Item.Properties());
 
 	private ModItems() {
@@ -105,6 +116,7 @@ public final class ModItems {
 			output.accept(SUPER_MINING_TOTEM);
 			output.accept(GROWTH_TOTEM);
 			output.accept(LUCK_TOTEM);
+			output.accept(SUPER_LUCK_TOTEM);
 		});
 	}
 }

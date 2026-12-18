@@ -64,6 +64,16 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('F', Items.WARPED_FUNGUS)
 						.unlockedBy(getHasName(Items.WARPED_FUNGUS), this.has(Items.WARPED_FUNGUS))
 						.save(this.output);
+
+				// Super Luck Totem: a Luck Totem surrounded by blaze powder (same pattern as the Super Mining Totem).
+				this.shaped(RecipeCategory.MISC, ModItems.SUPER_LUCK_TOTEM)
+						.pattern("BBB")
+						.pattern("BLB")
+						.pattern("BBB")
+						.define('B', Items.BLAZE_POWDER)
+						.define('L', ModItems.LUCK_TOTEM)
+						.unlockedBy(getHasName(ModItems.LUCK_TOTEM), this.has(ModItems.LUCK_TOTEM))
+						.save(this.output);
 			}
 		};
 	}
