@@ -28,7 +28,8 @@ public final class ModItems {
 	 * Passive stats come from the attribute modifiers below (HAND slot group = main or off hand);
 	 * flight is handled by {@link org.roview.randywinterclassic26.power.ViltrumitePower}.
 	 */
-	public static final Item PINK_SHRIMP = register("pink_shrimp", Item::new, new Item.Properties()
+	public static final ResourceKey<Item> PINK_SHRIMP_KEY = key("pink_shrimp");
+	public static final Item PINK_SHRIMP = register(PINK_SHRIMP_KEY, Item::new, new Item.Properties()
 			.stacksTo(1)
 			.rarity(Rarity.EPIC)
 			.fireResistant()
@@ -65,8 +66,11 @@ public final class ModItems {
 		return new AttributeModifier(RandyWinterClassic26.id("pink_shrimp_" + name), amount, operation);
 	}
 
-	private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
-		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, RandyWinterClassic26.id(name));
+	private static ResourceKey<Item> key(String name) {
+		return ResourceKey.create(Registries.ITEM, RandyWinterClassic26.id(name));
+	}
+
+	private static Item register(ResourceKey<Item> key, Function<Item.Properties, Item> factory, Item.Properties properties) {
 		return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
 	}
 

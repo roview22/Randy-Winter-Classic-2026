@@ -4,5 +4,6 @@
   "item.randywinterclassic26.pink_shrimp": "Pink Shrimp",
   "item.randywinterclassic26.pink_shrimp.lore": "Hold it and become a Viltrumite.",
   "item.randywinterclassic26.pink_shrimp.lore_controls": "Double-jump to fly. Sprint for afterburner, back to brake.",
-  "item.randywinterclassic26.pink_shrimp.lore_flight": "Grants flight while held"
+  "item.randywinterclassic26.pink_shrimp.lore_flight": "Grants flight while held or worn as an emblem",
+  "slot.randywinterclassic26.emblem": "Emblem"
 }

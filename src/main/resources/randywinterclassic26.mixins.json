@@ -3,7 +3,9 @@
 	"package": "org.roview.randywinterclassic26.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"ExampleMixin"
+		"InventoryMenuMixin",
+		"PlayerDropEquipmentMixin",
+		"ServerGamePacketListenerImplMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

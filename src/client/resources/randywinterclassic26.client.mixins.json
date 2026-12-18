@@ -5,6 +5,9 @@
 	"client": [
 		"AbstractClientPlayerMixin",
 		"AvatarRendererMixin",
+		"CreativeModeInventoryScreenMixin",
+		"InventoryScreenMixin",
+		"LivingEntityRendererAccessor",
 		"PlayerTravelMixin"
 	],
 	"injectors": {

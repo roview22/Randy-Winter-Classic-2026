@@ -5,6 +5,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
+import org.roview.randywinterclassic26.emblem.Emblem;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
@@ -51,7 +52,7 @@ public final class ViltrumiteFlight {
 	}
 
 	public static boolean isViltrumite(Player player) {
-		return player.isHolding(ModItems.PINK_SHRIMP);
+		return player.isHolding(ModItems.PINK_SHRIMP) || Emblem.isWearing(player, ModItems.PINK_SHRIMP);
 	}
 
 	/** Holding the shrimp and in (creative-style) flight mode, toggled with double-jump. */
