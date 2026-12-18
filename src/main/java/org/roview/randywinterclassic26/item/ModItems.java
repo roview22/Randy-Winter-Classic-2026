@@ -4,66 +4,58 @@ import java.util.List;
 import java.util.function.Function;
 
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.component.ItemLore;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
+import org.roview.randywinterclassic26.emblem.EmblemItem;
+import org.roview.randywinterclassic26.emblem.EmblemRarity;
 
 public final class ModItems {
 	/**
-	 * Holding this in either hand turns the player into a Viltrumite.
-	 * Passive stats come from the attribute modifiers below (HAND slot group = main or off hand);
-	 * flight is handled by {@link org.roview.randywinterclassic26.power.ViltrumitePower}.
+	 * Mythic emblem. Worn in the emblem slot, it turns the player into a Viltrumite: the stats below,
+	 * plus flight (ViltrumitePower / ViltrumiteFlight).
 	 */
-	public static final ResourceKey<Item> PINK_SHRIMP_KEY = key("pink_shrimp");
-	public static final Item PINK_SHRIMP = register(PINK_SHRIMP_KEY, Item::new, new Item.Properties()
-			.stacksTo(1)
-			.rarity(Rarity.EPIC)
-			.fireResistant()
-			.attributes(viltrumiteAttributes())
-			.component(DataComponents.LORE, new ItemLore(List.of(
-					Component.translatable("item.randywinterclassic26.pink_shrimp.lore").withStyle(ChatFormatting.GRAY),
-					Component.translatable("item.randywinterclassic26.pink_shrimp.lore_flight").withStyle(ChatFormatting.LIGHT_PURPLE),
-					Component.translatable("item.randywinterclassic26.pink_shrimp.lore_controls").withStyle(ChatFormatting.DARK_GRAY)))));
+	public static final ResourceKey<Item> SHRIMP_TOTEM_KEY = key("shrimp_totem");
+	public static final Item SHRIMP_TOTEM = register(SHRIMP_TOTEM_KEY,
+			properties -> new EmblemItem(properties, EmblemRarity.MYTHIC, viltrumiteAttributes(),
+					List.of("tooltip.randywinterclassic26.perk.flight", "tooltip.randywinterclassic26.perk.flight.hint")),
+			new Item.Properties());
 
 	private ModItems() {
 	}
 
 	private static ItemAttributeModifiers viltrumiteAttributes() {
-		EquipmentSlotGroup hand = EquipmentSlotGroup.HAND;
+		// The slot group is ignored: emblem bonuses only apply while worn in the emblem slot.
+		EquipmentSlotGroup slot = EquipmentSlotGroup.ANY;
 		return ItemAttributeModifiers.builder()
 				// Super strength
-				.add(Attributes.ATTACK_DAMAGE, modifier("strength", 8.0, AttributeModifier.Operation.ADD_VALUE), hand)
-				.add(Attributes.ATTACK_KNOCKBACK, modifier("knockback", 2.0, AttributeModifier.Operation.ADD_VALUE), hand)
-				.add(Attributes.BLOCK_BREAK_SPEED, modifier("mining", 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), hand)
+				.add(Attributes.ATTACK_DAMAGE, modifier("strength", 8.0, AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.ATTACK_KNOCKBACK, modifier("knockback", 2.0, AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.BLOCK_BREAK_SPEED, modifier("mining", 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), slot)
 				// Near-invulnerable body
-				.add(Attributes.MAX_HEALTH, modifier("health", 20.0, AttributeModifier.Operation.ADD_VALUE), hand)
-				.add(Attributes.ARMOR, modifier("armor", 10.0, AttributeModifier.Operation.ADD_VALUE), hand)
-				.add(Attributes.ARMOR_TOUGHNESS, modifier("toughness", 6.0, AttributeModifier.Operation.ADD_VALUE), hand)
-				.add(Attributes.KNOCKBACK_RESISTANCE, modifier("knockback_resistance", 0.8, AttributeModifier.Operation.ADD_VALUE), hand)
-				.add(Attributes.FALL_DAMAGE_MULTIPLIER, modifier("no_fall_damage", -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), hand)
+				.add(Attributes.MAX_HEALTH, modifier("health", 20.0, AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.ARMOR, modifier("armor", 10.0, AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.ARMOR_TOUGHNESS, modifier("toughness", 6.0, AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.KNOCKBACK_RESISTANCE, modifier("knockback_resistance", 0.8, AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.FALL_DAMAGE_MULTIPLIER, modifier("no_fall_damage", -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), slot)
 				// Super speed
-				.add(Attributes.MOVEMENT_SPEED, modifier("speed", 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), hand)
-				.add(Attributes.STEP_HEIGHT, modifier("step", 0.5, AttributeModifier.Operation.ADD_VALUE), hand)
-				.add(Attributes.OXYGEN_BONUS, modifier("lungs", 3.0, AttributeModifier.Operation.ADD_VALUE), hand)
+				.add(Attributes.MOVEMENT_SPEED, modifier("speed", 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), slot)
+				.add(Attributes.STEP_HEIGHT, modifier("step", 0.5, AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.OXYGEN_BONUS, modifier("lungs", 3.0, AttributeModifier.Operation.ADD_VALUE), slot)
 				.build();
 	}
 
 	private static AttributeModifier modifier(String name, double amount, AttributeModifier.Operation operation) {
-		return new AttributeModifier(RandyWinterClassic26.id("pink_shrimp_" + name), amount, operation);
+		return new AttributeModifier(RandyWinterClassic26.id("shrimp_totem_" + name), amount, operation);
 	}
 
 	private static ResourceKey<Item> key(String name) {
@@ -75,6 +67,6 @@ public final class ModItems {
 	}
 
 	public static void init() {
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(PINK_SHRIMP));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(SHRIMP_TOTEM));
 	}
 }

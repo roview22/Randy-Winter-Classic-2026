@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "randywinterclassic26:item/pink_shrimp"
+    "layer0": "randywinterclassic26:item/shrimp_totem"
   }
 }

@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.LightCoordsUtil;
 
 /** Draws the worn emblem flat on the front of the chest, just outside a chestplate. */
 public class EmblemLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
@@ -50,7 +51,8 @@ public class EmblemLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		// Model space is Y-down and faces -Z; turn the upright item to face outwards the right way up.
 		poseStack.rotateDegrees(Axis.ZP, 180.0F);
 		poseStack.scale(SCALE, SCALE, SCALE);
-		emblem.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+		// Emblems glow: always drawn at full brightness.
+		emblem.submit(poseStack, submitNodeCollector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		poseStack.popPose();
 	}
 }

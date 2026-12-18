@@ -22,7 +22,7 @@ public class EmblemSlot extends Slot {
 
 	@Override
 	public boolean mayPlace(ItemStack itemStack) {
-		return itemStack.is(Emblem.EMBLEMS);
+		return Emblem.isEmblem(itemStack);
 	}
 
 	@Override

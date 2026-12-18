@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 
 import org.roview.randywinterclassic26.client.datagen.ModEnglishLangProvider;
-import org.roview.randywinterclassic26.client.datagen.ModItemTagProvider;
 import org.roview.randywinterclassic26.client.datagen.ModModelProvider;
 
 public class RandyWinterClassic26DataGenerator implements DataGeneratorEntrypoint {
@@ -13,6 +12,5 @@ public class RandyWinterClassic26DataGenerator implements DataGeneratorEntrypoin
 		FabricDataGenerator.Pack pack = fabricDataGenerator.createPack();
 		pack.addProvider(ModModelProvider::new);
 		pack.addProvider(ModEnglishLangProvider::new);
-		pack.addProvider(ModItemTagProvider::new);
 	}
 }

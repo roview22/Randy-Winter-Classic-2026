@@ -52,10 +52,10 @@ public final class ViltrumiteFlight {
 	}
 
 	public static boolean isViltrumite(Player player) {
-		return player.isHolding(ModItems.PINK_SHRIMP) || Emblem.isWearing(player, ModItems.PINK_SHRIMP);
+		return Emblem.isWearing(player, ModItems.SHRIMP_TOTEM);
 	}
 
-	/** Holding the shrimp and in (creative-style) flight mode, toggled with double-jump. */
+	/** Wearing the Shrimp Totem and in (creative-style) flight mode, toggled with double-jump. */
 	public static boolean isFlying(Player player) {
 		return player.getAbilities().flying && !player.isSpectator() && !player.isPassenger() && isViltrumite(player);
 	}

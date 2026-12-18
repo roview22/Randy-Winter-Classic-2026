@@ -19,6 +19,6 @@ public class ModModelProvider extends FabricModelProvider {
 
 	@Override
 	public void generateItemModels(ItemModelGenerators itemModelGenerators) {
-		itemModelGenerators.generateFlatItem(ModItems.PINK_SHRIMP, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_TOTEM, ModelTemplates.FLAT_ITEM);
 	}
 }

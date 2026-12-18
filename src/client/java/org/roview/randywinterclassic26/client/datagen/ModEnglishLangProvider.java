@@ -15,10 +15,19 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 
 	@Override
 	public void generateTranslations(HolderLookup.Provider registryLookup, TranslationBuilder builder) {
-		builder.add(ModItems.PINK_SHRIMP, "Pink Shrimp");
-		builder.add("item.randywinterclassic26.pink_shrimp.lore", "Hold it and become a Viltrumite.");
-		builder.add("item.randywinterclassic26.pink_shrimp.lore_flight", "Grants flight while held or worn as an emblem");
-		builder.add("item.randywinterclassic26.pink_shrimp.lore_controls", "Double-jump to fly. Sprint for afterburner, back to brake.");
+		builder.add(ModItems.SHRIMP_TOTEM, "The Shrimp Totem");
+		builder.add("item.randywinterclassic26.shrimp_totem.desc", "Wear it and become a Viltrumite.");
+
+		builder.add("tooltip.randywinterclassic26.emblem_rarity", "\u2726 %s Emblem \u2726");
+		builder.add("tooltip.randywinterclassic26.when_worn", "When worn as Emblem:");
+		builder.add("tooltip.randywinterclassic26.perk.flight", "\u2708 Viltrumite flight");
+		builder.add("tooltip.randywinterclassic26.perk.flight.hint", "Double-jump to fly. Sprint for afterburner, back to brake.");
+		builder.add("rarity.randywinterclassic26.common", "Common");
+		builder.add("rarity.randywinterclassic26.uncommon", "Uncommon");
+		builder.add("rarity.randywinterclassic26.rare", "Rare");
+		builder.add("rarity.randywinterclassic26.epic", "Epic");
+		builder.add("rarity.randywinterclassic26.legendary", "Legendary");
+		builder.add("rarity.randywinterclassic26.mythic", "Mythic");
 		builder.add("slot.randywinterclassic26.emblem", "Emblem");
 		builder.add("gamerule.randywinterclassic26.viltrumite_griefing", "Viltrumite terrain damage");
 		builder.add("gamerule.randywinterclassic26.viltrumite_griefing.description", "Whether flying Viltrumites smash through blocks and leave craters on impact");
