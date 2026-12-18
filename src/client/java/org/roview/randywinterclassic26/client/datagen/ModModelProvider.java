@@ -21,8 +21,8 @@ public class ModModelProvider extends FabricModelProvider {
 	@Override
 	public void generateItemModels(ItemModelGenerators itemModelGenerators) {
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_TOTEM, ModelTemplates.FLAT_ITEM);
-		// Uses the vanilla stone pickaxe texture.
-		itemModelGenerators.generateFlatItem(ModItems.MINING_TOTEM, Items.STONE_PICKAXE, ModelTemplates.FLAT_ITEM);
+		// Uses the vanilla iron pickaxe texture.
+		itemModelGenerators.generateFlatItem(ModItems.MINING_TOTEM, Items.IRON_PICKAXE, ModelTemplates.FLAT_ITEM);
 		// Uses the vanilla bone meal texture.
 		itemModelGenerators.generateFlatItem(ModItems.GROWTH_TOTEM, Items.BONE_MEAL, ModelTemplates.FLAT_ITEM);
 	}

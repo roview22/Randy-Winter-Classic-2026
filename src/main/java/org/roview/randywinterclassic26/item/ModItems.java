@@ -30,10 +30,10 @@ public final class ModItems {
 					List.of("tooltip.randywinterclassic26.perk.flight", "tooltip.randywinterclassic26.perk.flight.hint")),
 			new Item.Properties());
 
-	/** Rare emblem: fast mining of any block, with Silk Touch (MiningPower). */
+	/** Epic emblem: fast mining of any block, with Silk Touch (MiningPower). */
 	public static final ResourceKey<Item> MINING_TOTEM_KEY = key("mining_totem");
 	public static final Item MINING_TOTEM = register(MINING_TOTEM_KEY,
-			properties -> new EmblemItem(properties, EmblemRarity.RARE, ItemAttributeModifiers.EMPTY,
+			properties -> new EmblemItem(properties, EmblemRarity.EPIC, ItemAttributeModifiers.EMPTY,
 					List.of("tooltip.randywinterclassic26.perk.mining", "tooltip.randywinterclassic26.perk.silk_touch")),
 			new Item.Properties());
 

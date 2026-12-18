@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/stone_pickaxe"
+    "layer0": "minecraft:item/iron_pickaxe"
   }
 }
