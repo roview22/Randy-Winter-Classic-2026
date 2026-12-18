@@ -21,6 +21,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add(ModItems.MINING_TOTEM, "Mining Totem");
 		builder.add("item.randywinterclassic26.mining_totem.desc", "No stone stands in your way.");
 
+		builder.add(ModItems.SUPER_MINING_TOTEM, "Super Mining Totem");
+		builder.add("item.randywinterclassic26.super_mining_totem.desc", "The world crumbles at your touch.");
 		builder.add(ModItems.GROWTH_TOTEM, "Growth Totem");
 		builder.add("item.randywinterclassic26.growth_totem.desc", "Nature answers your touch.");
 
@@ -36,7 +38,9 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.growth", "\u2618 Infinite bone meal");
 		builder.add("tooltip.randywinterclassic26.perk.growth.hint", "Right-click plants with an empty hand.");
 		builder.add("tooltip.randywinterclassic26.perk.fortune", "\u2740 Fortune X on every block you break");
-		builder.add("tooltip.randywinterclassic26.perk.fortune.hint", "Works with any tool, even your bare hand.");
+		builder.add("tooltip.randywinterclassic26.perk.looting", "\u2694 Looting X on every mob you kill");
+		builder.add("tooltip.randywinterclassic26.perk.insta_mine", "\u26cf Insta-mine every block");
+		builder.add("tooltip.randywinterclassic26.perk.fortune.hint", "Works with any tool or weapon, even your bare hand.");
 		builder.add("rarity.randywinterclassic26.common", "Common");
 		builder.add("rarity.randywinterclassic26.uncommon", "Uncommon");
 		builder.add("rarity.randywinterclassic26.rare", "Rare");

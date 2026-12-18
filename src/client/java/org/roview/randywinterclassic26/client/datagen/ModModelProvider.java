@@ -24,6 +24,8 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_TOTEM, ModelTemplates.FLAT_ITEM);
 		// Uses the vanilla iron pickaxe texture.
 		itemModelGenerators.generateFlatItem(ModItems.MINING_TOTEM, Items.IRON_PICKAXE, ModelTemplates.FLAT_ITEM);
+		// Uses the vanilla netherite pickaxe texture.
+		itemModelGenerators.generateFlatItem(ModItems.SUPER_MINING_TOTEM, Items.NETHERITE_PICKAXE, ModelTemplates.FLAT_ITEM);
 		// Uses the vanilla bone meal texture.
 		itemModelGenerators.generateFlatItem(ModItems.GROWTH_TOTEM, Items.BONE_MEAL, ModelTemplates.FLAT_ITEM);
 		// Lily of the valley: a traditional good-luck charm. Its vanilla texture lives under block/.

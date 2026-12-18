@@ -37,6 +37,13 @@ public final class ModItems {
 					List.of("tooltip.randywinterclassic26.perk.mining", "tooltip.randywinterclassic26.perk.silk_touch")),
 			new Item.Properties());
 
+	/** Legendary emblem: insta-mines every block, with Silk Touch (MiningPower). */
+	public static final ResourceKey<Item> SUPER_MINING_TOTEM_KEY = key("super_mining_totem");
+	public static final Item SUPER_MINING_TOTEM = register(SUPER_MINING_TOTEM_KEY,
+			properties -> new EmblemItem(properties, EmblemRarity.LEGENDARY, ItemAttributeModifiers.EMPTY,
+					List.of("tooltip.randywinterclassic26.perk.insta_mine", "tooltip.randywinterclassic26.perk.silk_touch")),
+			new Item.Properties());
+
 	/** Uncommon emblem: right-click with an empty hand for infinite bone meal (GrowthPower). */
 	public static final ResourceKey<Item> GROWTH_TOTEM_KEY = key("growth_totem");
 	public static final Item GROWTH_TOTEM = register(GROWTH_TOTEM_KEY,
@@ -44,7 +51,7 @@ public final class ModItems {
 					List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint")),
 			new Item.Properties());
 
-	/** Rare emblem: Fortune X on every block you break, plus luck (LuckPower). */
+	/** Rare emblem: Fortune X on blocks, Looting X on mobs, plus luck (LuckPower). */
 	public static final ResourceKey<Item> LUCK_TOTEM_KEY = key("luck_totem");
 	public static final Item LUCK_TOTEM = register(LUCK_TOTEM_KEY,
 			properties -> new EmblemItem(properties, EmblemRarity.RARE,
@@ -52,7 +59,7 @@ public final class ModItems {
 							.add(Attributes.LUCK, new AttributeModifier(RandyWinterClassic26.id("luck_totem_luck"), 3.0, AttributeModifier.Operation.ADD_VALUE),
 									EquipmentSlotGroup.ANY)
 							.build(),
-					List.of("tooltip.randywinterclassic26.perk.fortune", "tooltip.randywinterclassic26.perk.fortune.hint")),
+					List.of("tooltip.randywinterclassic26.perk.fortune", "tooltip.randywinterclassic26.perk.looting", "tooltip.randywinterclassic26.perk.fortune.hint")),
 			new Item.Properties());
 
 	private ModItems() {
@@ -95,6 +102,7 @@ public final class ModItems {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
 			output.accept(SHRIMP_TOTEM);
 			output.accept(MINING_TOTEM);
+			output.accept(SUPER_MINING_TOTEM);
 			output.accept(GROWTH_TOTEM);
 			output.accept(LUCK_TOTEM);
 		});

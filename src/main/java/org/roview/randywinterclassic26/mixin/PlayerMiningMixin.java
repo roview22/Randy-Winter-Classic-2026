@@ -19,6 +19,14 @@ abstract class PlayerMiningMixin {
 		return MiningPower.isMiner((Player) (Object) this) ? Math.max(speed, MiningPower.MINING_SPEED) : speed;
 	}
 
+	/** Super Mining Totem: override the final speed, ignoring every penalty. */
+	@Inject(method = "getDestroySpeed", at = @At("RETURN"), cancellable = true)
+	private void randywinterclassic26$superTotemInstaMine(BlockState state, CallbackInfoReturnable<Float> cir) {
+		if (MiningPower.isInstaMiner((Player) (Object) this)) {
+			cir.setReturnValue(MiningPower.INSTANT_SPEED);
+		}
+	}
+
 	@Inject(method = "hasCorrectToolForDrops", at = @At("HEAD"), cancellable = true)
 	private void randywinterclassic26$totemHarvestsAnything(BlockState state, CallbackInfoReturnable<Boolean> cir) {
 		if (MiningPower.isMiner((Player) (Object) this)) {

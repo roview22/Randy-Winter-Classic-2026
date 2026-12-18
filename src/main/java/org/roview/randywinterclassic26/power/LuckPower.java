@@ -9,13 +9,15 @@ import org.roview.randywinterclassic26.emblem.Emblem;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
- * Luck Totem: while worn, every block's drops are calculated with Fortune X (vanilla max is III), whatever you hold.
+ * Luck Totem: while worn, mob drops get Looting X, and every block's drops are calculated with Fortune X (vanilla max is III), whatever you hold.
  * Applies to everything vanilla Fortune affects: ores, crops, gravel, leaves, glowstone, melons, nether wart...
  * Blocks that drop themselves (logs, dirt) are not multiplied, so placing and re-breaking can't duplicate items.
  * Hook: ServerPlayerGameModeMixin. The +Luck stat (better fishing) is an emblem attribute in ModItems.
  */
 public final class LuckPower {
 	public static final int FORTUNE_LEVEL = 10;
+	/** Mob drops (EnchantmentHelperMixin). Vanilla max is III. */
+	public static final int LOOTING_LEVEL = 10;
 
 	private LuckPower() {
 	}

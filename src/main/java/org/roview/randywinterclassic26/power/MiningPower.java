@@ -22,8 +22,17 @@ public final class MiningPower {
 	private MiningPower() {
 	}
 
+	/** Speed that breaks every breakable block in one tick, even mid-air or underwater (obsidian needs 1500). */
+	public static final float INSTANT_SPEED = 1.0E7F;
+
+	/** Mining Totem or Super Mining Totem: harvest anything, Silk Touch. */
 	public static boolean isMiner(Player player) {
-		return Emblem.isWearing(player, ModItems.MINING_TOTEM);
+		return Emblem.isWearing(player, ModItems.MINING_TOTEM) || isInstaMiner(player);
+	}
+
+	/** Super Mining Totem: everything breaks instantly. */
+	public static boolean isInstaMiner(Player player) {
+		return Emblem.isWearing(player, ModItems.SUPER_MINING_TOTEM);
 	}
 
 	/** The tool the drops are calculated with: the held item (or a stone pickaxe for a bare hand) plus Silk Touch. */

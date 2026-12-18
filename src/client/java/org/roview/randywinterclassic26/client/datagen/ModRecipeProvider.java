@@ -45,6 +45,16 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.DIAMOND), this.has(Items.DIAMOND))
 						.save(this.output);
 
+				// Super Mining Totem: netherite pickaxe surrounded by blaze powder.
+				this.shaped(RecipeCategory.MISC, ModItems.SUPER_MINING_TOTEM)
+						.pattern("BBB")
+						.pattern("BPB")
+						.pattern("BBB")
+						.define('B', Items.BLAZE_POWDER)
+						.define('P', Items.NETHERITE_PICKAXE)
+						.unlockedBy(getHasName(Items.NETHERITE_PICKAXE), this.has(Items.NETHERITE_PICKAXE))
+						.save(this.output);
+
 				// Luck Totem: warped fungus surrounded by diamonds.
 				this.shaped(RecipeCategory.MISC, ModItems.LUCK_TOTEM)
 						.pattern("DDD")
