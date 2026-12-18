@@ -1,13 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "D": "minecraft:diamond",
-    "P": "minecraft:iron_pickaxe"
+    "G": "minecraft:gold_block",
+    "P": "minecraft:diamond_pickaxe",
+    "T": "minecraft:totem_of_undying"
   },
   "pattern": [
-    "DDD",
-    "DPD",
-    "DDD"
+    "GPG",
+    "GTG",
+    "GGG"
   ],
   "result": {
     "id": "randywinterclassic26:mining_totem"

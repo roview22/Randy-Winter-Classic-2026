@@ -1,13 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "B": "minecraft:blaze_powder",
-    "P": "minecraft:netherite_pickaxe"
+    "M": "randywinterclassic26:mining_totem",
+    "N": "minecraft:netherite_ingot",
+    "S": "minecraft:nether_star"
   },
   "pattern": [
-    "BBB",
-    "BPB",
-    "BBB"
+    "NSN",
+    "NMN"
   ],
   "result": {
     "id": "randywinterclassic26:super_mining_totem"

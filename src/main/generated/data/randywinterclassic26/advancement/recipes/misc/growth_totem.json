@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_iron_hoe": {
+    "has_bone_block": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:iron_hoe"
+            "items": "minecraft:bone_block"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_iron_hoe"
+      "has_bone_block"
     ]
   ],
   "rewards": {

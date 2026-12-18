@@ -1,13 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "B": "minecraft:bone_meal",
-    "H": "minecraft:iron_hoe"
+    "B": "minecraft:bone_block",
+    "M": "minecraft:moss_block",
+    "S": "#minecraft:saplings"
   },
   "pattern": [
-    "HHH",
-    "HBH",
-    "HHH"
+    "MSM",
+    "SBS",
+    "MSM"
   ],
   "result": {
     "id": "randywinterclassic26:growth_totem"

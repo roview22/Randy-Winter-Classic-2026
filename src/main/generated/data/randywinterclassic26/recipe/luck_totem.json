@@ -1,13 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "D": "minecraft:diamond",
-    "F": "minecraft:warped_fungus"
+    "E": "minecraft:emerald",
+    "R": "minecraft:rabbit_foot",
+    "T": "minecraft:totem_of_undying"
   },
   "pattern": [
-    "DDD",
-    "DFD",
-    "DDD"
+    "ERE",
+    "RTR",
+    "ERE"
   ],
   "result": {
     "id": "randywinterclassic26:luck_totem"

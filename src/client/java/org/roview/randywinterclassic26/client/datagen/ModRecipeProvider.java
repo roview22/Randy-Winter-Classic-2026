@@ -9,6 +9,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 
@@ -25,52 +26,58 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 		return new RecipeProvider(recipes, advancements) {
 			@Override
 			public void buildRecipes() {
-				// Growth Totem: bone meal surrounded by iron hoes.
+				// Cost follows rarity: Uncommon = early game, Epic = a Totem of Undying,
+				// Legendary = the Epic totem plus boss/treasure loot. The Shrimp Totem (Mythic) has no recipe yet.
+
+				// Growth Totem (Uncommon): bone block, saplings (any kind), moss.
 				this.shaped(RecipeCategory.MISC, ModItems.GROWTH_TOTEM)
-						.pattern("HHH")
-						.pattern("HBH")
-						.pattern("HHH")
-						.define('H', Items.IRON_HOE)
-						.define('B', Items.BONE_MEAL)
-						.unlockedBy(getHasName(Items.IRON_HOE), this.has(Items.IRON_HOE))
+						.pattern("MSM")
+						.pattern("SBS")
+						.pattern("MSM")
+						.define('M', Items.MOSS_BLOCK)
+						.define('S', ItemTags.SAPLINGS)
+						.define('B', Items.BONE_BLOCK)
+						.unlockedBy(getHasName(Items.BONE_BLOCK), this.has(Items.BONE_BLOCK))
 						.save(this.output);
 
-				// Mining Totem: iron pickaxe surrounded by diamonds.
+				// Mining Totem (Epic): Totem of Undying, diamond pickaxe, gold blocks.
 				this.shaped(RecipeCategory.MISC, ModItems.MINING_TOTEM)
-						.pattern("DDD")
-						.pattern("DPD")
-						.pattern("DDD")
-						.define('D', Items.DIAMOND)
-						.define('P', Items.IRON_PICKAXE)
-						.unlockedBy(getHasName(Items.DIAMOND), this.has(Items.DIAMOND))
+						.pattern("GPG")
+						.pattern("GTG")
+						.pattern("GGG")
+						.define('G', Items.GOLD_BLOCK)
+						.define('P', Items.DIAMOND_PICKAXE)
+						.define('T', Items.TOTEM_OF_UNDYING)
+						.unlockedBy(getHasName(Items.TOTEM_OF_UNDYING), this.has(Items.TOTEM_OF_UNDYING))
 						.save(this.output);
 
-				// Super Mining Totem: netherite pickaxe surrounded by blaze powder.
-				this.shaped(RecipeCategory.MISC, ModItems.SUPER_MINING_TOTEM)
-						.pattern("BBB")
-						.pattern("BPB")
-						.pattern("BBB")
-						.define('B', Items.BLAZE_POWDER)
-						.define('P', Items.NETHERITE_PICKAXE)
-						.unlockedBy(getHasName(Items.NETHERITE_PICKAXE), this.has(Items.NETHERITE_PICKAXE))
-						.save(this.output);
-
-				// Luck Totem: warped fungus surrounded by diamonds.
+				// Luck Totem (Epic): Totem of Undying, rabbit's feet, emeralds. No diamonds, so it can't feed its own Fortune loop.
 				this.shaped(RecipeCategory.MISC, ModItems.LUCK_TOTEM)
-						.pattern("DDD")
-						.pattern("DFD")
-						.pattern("DDD")
-						.define('D', Items.DIAMOND)
-						.define('F', Items.WARPED_FUNGUS)
-						.unlockedBy(getHasName(Items.WARPED_FUNGUS), this.has(Items.WARPED_FUNGUS))
+						.pattern("ERE")
+						.pattern("RTR")
+						.pattern("ERE")
+						.define('E', Items.EMERALD)
+						.define('R', Items.RABBIT_FOOT)
+						.define('T', Items.TOTEM_OF_UNDYING)
+						.unlockedBy(getHasName(Items.TOTEM_OF_UNDYING), this.has(Items.TOTEM_OF_UNDYING))
 						.save(this.output);
 
-				// Super Luck Totem: a Luck Totem surrounded by blaze powder (same pattern as the Super Mining Totem).
+				// Super Mining Totem (Legendary): Mining Totem, Nether Star, netherite ingots.
+				this.shaped(RecipeCategory.MISC, ModItems.SUPER_MINING_TOTEM)
+						.pattern("NSN")
+						.pattern("NMN")
+						.define('N', Items.NETHERITE_INGOT)
+						.define('S', Items.NETHER_STAR)
+						.define('M', ModItems.MINING_TOTEM)
+						.unlockedBy(getHasName(ModItems.MINING_TOTEM), this.has(ModItems.MINING_TOTEM))
+						.save(this.output);
+
+				// Super Luck Totem (Legendary): Luck Totem, Heart of the Sea, gold blocks.
 				this.shaped(RecipeCategory.MISC, ModItems.SUPER_LUCK_TOTEM)
-						.pattern("BBB")
-						.pattern("BLB")
-						.pattern("BBB")
-						.define('B', Items.BLAZE_POWDER)
+						.pattern("GHG")
+						.pattern("GLG")
+						.define('G', Items.GOLD_BLOCK)
+						.define('H', Items.HEART_OF_THE_SEA)
 						.define('L', ModItems.LUCK_TOTEM)
 						.unlockedBy(getHasName(ModItems.LUCK_TOTEM), this.has(ModItems.LUCK_TOTEM))
 						.save(this.output);

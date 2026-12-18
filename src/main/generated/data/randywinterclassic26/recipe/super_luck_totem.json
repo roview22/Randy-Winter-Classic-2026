@@ -1,13 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "B": "minecraft:blaze_powder",
+    "G": "minecraft:gold_block",
+    "H": "minecraft:heart_of_the_sea",
     "L": "randywinterclassic26:luck_totem"
   },
   "pattern": [
-    "BBB",
-    "BLB",
-    "BBB"
+    "GHG",
+    "GLG"
   ],
   "result": {
     "id": "randywinterclassic26:super_luck_totem"

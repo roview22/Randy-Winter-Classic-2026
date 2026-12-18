@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_netherite_pickaxe": {
+    "has_mining_totem": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:netherite_pickaxe"
+            "items": "randywinterclassic26:mining_totem"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_netherite_pickaxe"
+      "has_mining_totem"
     ]
   ],
   "rewards": {
