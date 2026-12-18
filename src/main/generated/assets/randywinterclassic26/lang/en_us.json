@@ -1,6 +1,8 @@
 {
   "gamerule.randywinterclassic26.viltrumite_griefing": "Viltrumite terrain damage",
   "gamerule.randywinterclassic26.viltrumite_griefing.description": "Whether flying Viltrumites smash through blocks and leave craters on impact",
+  "item.randywinterclassic26.growth_totem": "Growth Totem",
+  "item.randywinterclassic26.growth_totem.desc": "Nature answers your touch.",
   "item.randywinterclassic26.mining_totem": "Mining Totem",
   "item.randywinterclassic26.mining_totem.desc": "No stone stands in your way.",
   "item.randywinterclassic26.shrimp_totem": "The Shrimp Totem",
@@ -15,6 +17,8 @@
   "tooltip.randywinterclassic26.emblem_rarity": "✦ %s Emblem ✦",
   "tooltip.randywinterclassic26.perk.flight": "✈ Viltrumite flight",
   "tooltip.randywinterclassic26.perk.flight.hint": "Double-jump to fly. Sprint for afterburner, back to brake.",
+  "tooltip.randywinterclassic26.perk.growth": "☘ Infinite bone meal",
+  "tooltip.randywinterclassic26.perk.growth.hint": "Right-click plants with an empty hand.",
   "tooltip.randywinterclassic26.perk.mining": "⛏ Mine any block very quickly",
   "tooltip.randywinterclassic26.perk.silk_touch": "✧ Silk Touch on everything you mine",
   "tooltip.randywinterclassic26.when_worn": "When worn as Emblem:"

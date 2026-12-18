@@ -21,12 +21,17 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add(ModItems.MINING_TOTEM, "Mining Totem");
 		builder.add("item.randywinterclassic26.mining_totem.desc", "No stone stands in your way.");
 
+		builder.add(ModItems.GROWTH_TOTEM, "Growth Totem");
+		builder.add("item.randywinterclassic26.growth_totem.desc", "Nature answers your touch.");
+
 		builder.add("tooltip.randywinterclassic26.emblem_rarity", "\u2726 %s Emblem \u2726");
 		builder.add("tooltip.randywinterclassic26.when_worn", "When worn as Emblem:");
 		builder.add("tooltip.randywinterclassic26.perk.flight", "\u2708 Viltrumite flight");
 		builder.add("tooltip.randywinterclassic26.perk.flight.hint", "Double-jump to fly. Sprint for afterburner, back to brake.");
 		builder.add("tooltip.randywinterclassic26.perk.mining", "\u26cf Mine any block very quickly");
 		builder.add("tooltip.randywinterclassic26.perk.silk_touch", "\u2727 Silk Touch on everything you mine");
+		builder.add("tooltip.randywinterclassic26.perk.growth", "\u2618 Infinite bone meal");
+		builder.add("tooltip.randywinterclassic26.perk.growth.hint", "Right-click plants with an empty hand.");
 		builder.add("rarity.randywinterclassic26.common", "Common");
 		builder.add("rarity.randywinterclassic26.uncommon", "Uncommon");
 		builder.add("rarity.randywinterclassic26.rare", "Rare");

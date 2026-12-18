@@ -37,6 +37,13 @@ public final class ModItems {
 					List.of("tooltip.randywinterclassic26.perk.mining", "tooltip.randywinterclassic26.perk.silk_touch")),
 			new Item.Properties());
 
+	/** Uncommon emblem: right-click with an empty hand for infinite bone meal (GrowthPower). */
+	public static final ResourceKey<Item> GROWTH_TOTEM_KEY = key("growth_totem");
+	public static final Item GROWTH_TOTEM = register(GROWTH_TOTEM_KEY,
+			properties -> new EmblemItem(properties, EmblemRarity.UNCOMMON, ItemAttributeModifiers.EMPTY,
+					List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint")),
+			new Item.Properties());
+
 	private ModItems() {
 	}
 
@@ -77,6 +84,7 @@ public final class ModItems {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
 			output.accept(SHRIMP_TOTEM);
 			output.accept(MINING_TOTEM);
+			output.accept(GROWTH_TOTEM);
 		});
 	}
 }
