@@ -5,6 +5,7 @@ import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 
 import org.roview.randywinterclassic26.item.ModItems;
+import org.roview.randywinterclassic26.power.ViltrumiteCombat;
 import org.roview.randywinterclassic26.power.ViltrumitePower;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +22,7 @@ public class RandyWinterClassic26 implements ModInitializer {
 	public void onInitialize() {
 		ModItems.init();
 		ViltrumitePower.init();
+		ViltrumiteCombat.init();
 	}
 
 	public static Identifier id(String path) {

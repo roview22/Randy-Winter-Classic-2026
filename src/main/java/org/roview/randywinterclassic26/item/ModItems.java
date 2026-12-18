@@ -35,7 +35,8 @@ public final class ModItems {
 			.attributes(viltrumiteAttributes())
 			.component(DataComponents.LORE, new ItemLore(List.of(
 					Component.translatable("item.randywinterclassic26.pink_shrimp.lore").withStyle(ChatFormatting.GRAY),
-					Component.translatable("item.randywinterclassic26.pink_shrimp.lore_flight").withStyle(ChatFormatting.LIGHT_PURPLE)))));
+					Component.translatable("item.randywinterclassic26.pink_shrimp.lore_flight").withStyle(ChatFormatting.LIGHT_PURPLE),
+					Component.translatable("item.randywinterclassic26.pink_shrimp.lore_controls").withStyle(ChatFormatting.DARK_GRAY)))));
 
 	private ModItems() {
 	}

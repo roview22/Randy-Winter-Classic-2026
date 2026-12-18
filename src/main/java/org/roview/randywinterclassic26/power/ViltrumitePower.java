@@ -5,14 +5,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Abilities;
 
-import org.roview.randywinterclassic26.item.ModItems;
-
 /**
- * Grants survival flight to whoever holds the Pink Shrimp, and takes it away when they stop.
+ * Grants flight to whoever holds the Pink Shrimp, and takes it away when they stop.
+ * The flight itself (jet physics) is simulated client-side; see ViltrumiteFlight / ViltrumiteCombat.
  */
 public final class ViltrumitePower {
-	/** Vanilla creative flying speed is 0.05. */
-	private static final float VILTRUMITE_FLYING_SPEED = 0.1F;
+	/** Vanilla default. Viltrumite flight uses its own physics (client-side), not this value. */
 	private static final float DEFAULT_FLYING_SPEED = 0.05F;
 
 	private ViltrumitePower() {
@@ -20,10 +18,6 @@ public final class ViltrumitePower {
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(ViltrumitePower::tick);
-	}
-
-	public static boolean isViltrumite(ServerPlayer player) {
-		return player.isHolding(ModItems.PINK_SHRIMP);
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -34,10 +28,10 @@ public final class ViltrumitePower {
 			}
 
 			Abilities abilities = player.getAbilities();
-			if (isViltrumite(player)) {
-				if (!abilities.mayfly || abilities.getFlyingSpeed() != VILTRUMITE_FLYING_SPEED) {
+			if (ViltrumiteFlight.isViltrumite(player)) {
+				if (!abilities.mayfly || abilities.getFlyingSpeed() != DEFAULT_FLYING_SPEED) {
 					abilities.mayfly = true;
-					abilities.setFlyingSpeed(VILTRUMITE_FLYING_SPEED);
+					abilities.setFlyingSpeed(DEFAULT_FLYING_SPEED);
 					player.onUpdateAbilities();
 				}
 			} else if (abilities.mayfly || abilities.getFlyingSpeed() != DEFAULT_FLYING_SPEED) {

@@ -1,5 +1,8 @@
 {
+  "gamerule.randywinterclassic26.viltrumite_griefing": "Viltrumite terrain damage",
+  "gamerule.randywinterclassic26.viltrumite_griefing.description": "Whether flying Viltrumites smash through blocks and leave craters on impact",
   "item.randywinterclassic26.pink_shrimp": "Pink Shrimp",
   "item.randywinterclassic26.pink_shrimp.lore": "Hold it and become a Viltrumite.",
+  "item.randywinterclassic26.pink_shrimp.lore_controls": "Double-jump to fly. Sprint for afterburner, back to brake.",
   "item.randywinterclassic26.pink_shrimp.lore_flight": "Grants flight while held"
 }

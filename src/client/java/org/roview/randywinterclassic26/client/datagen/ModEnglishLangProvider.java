@@ -18,5 +18,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add(ModItems.PINK_SHRIMP, "Pink Shrimp");
 		builder.add("item.randywinterclassic26.pink_shrimp.lore", "Hold it and become a Viltrumite.");
 		builder.add("item.randywinterclassic26.pink_shrimp.lore_flight", "Grants flight while held");
+		builder.add("item.randywinterclassic26.pink_shrimp.lore_controls", "Double-jump to fly. Sprint for afterburner, back to brake.");
+		builder.add("gamerule.randywinterclassic26.viltrumite_griefing", "Viltrumite terrain damage");
+		builder.add("gamerule.randywinterclassic26.viltrumite_griefing.description", "Whether flying Viltrumites smash through blocks and leave craters on impact");
 	}
 }
