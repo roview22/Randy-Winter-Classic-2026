@@ -11,6 +11,8 @@ import org.roview.randywinterclassic26.power.SatchelPower;
 public final class SatchelPanel {
 	private static final int INVENTORY_WIDTH = 176;
 	private static final int BORDER = 7;
+	/** How far the recipe book's tabs stick out left of it. */
+	private static final int TAB_WIDTH = 30;
 
 	private SatchelPanel() {
 	}
@@ -18,6 +20,19 @@ public final class SatchelPanel {
 	/** How much room the panel takes to the right of the inventory; 0 without a satchel. */
 	public static int width() {
 		return rows() == 0 ? 0 : SatchelPower.SLOT_X - INVENTORY_WIDTH + SatchelPower.COLUMNS * 18 + BORDER;
+	}
+
+	/**
+	 * How far the inventory and recipe book move left so the panel stays on screen, without pushing the book's tabs
+	 * off the other side. Zero without a satchel. Narrow windows (under 448 GUI pixels) still clip a little.
+	 */
+	public static int shift(int screenWidth) {
+		if (rows() == 0) {
+			return 0;
+		}
+		int overflow = 177 + (screenWidth - INVENTORY_WIDTH - 200) / 2 + INVENTORY_WIDTH + width() - screenWidth;
+		int spare = (screenWidth - 147) / 2 - 86 - TAB_WIDTH;
+		return Math.clamp(overflow, 0, Math.max(spare, 0));
 	}
 
 	private static int rows() {

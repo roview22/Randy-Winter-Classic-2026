@@ -256,14 +256,16 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
   new classes there).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 115 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot, Boss, Keepsake, UtilityCharm, Size, EndermanAndGuide
-    and Treasure classes.
+  - There are 132 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot, Boss, Keepsake, UtilityCharm, Size, EndermanAndGuide,
+    Treasure, Audit (edge cases: relog, respawn, adventure, teams, logging out mid-power) and Sweep (every charm
+    through relog/respawn/removal; random-click duplication checks) classes.
   - Look for "All N required tests passed" or "failed at" in the output.
 - **`TestSupport`** helpers:
   - `survivalPlayer(helper)` and `player(helper, mode, pos)`: real fake players joined through `placeNewPlayer`
     with an EmbeddedChannel. They must get `ServerboundPlayerLoadedPacket`, or they're invulnerable.
   - `face(player, yaw)`: sets the head rotation too; aiming uses the head.
   - `equip(player, charms...)`: unlocks all notches, learns and equips each charm, and throws if one won't fit.
+  - `rejoin(helper, player)`: a relog (leave, save, load into a new player object).
   - Also `unequipAll`, `remove(player)` (always call it at the end), `floor`, and `abs`.
 - **Test environments** (`src/gametest/resources/data/randywinterclassic26-test/test_environment/`):
   `isolated` (for tests whose projectiles could hit a neighbouring test), `keep_inventory`, `arrow_griefing`,
@@ -285,6 +287,13 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
 - LivingEntity i-frames use `damageCooldownTime` (not `invulnerableTime`). Wait ~25 ticks between hits in tests.
 - Food exhaustion carries over between measurements; use a fresh player per measurement.
 - `PlayerList.respawn(ServerPlayer, boolean keepAllPlayerData, Entity.RemovalReason)` returns the *new* player.
+
+- A respawned `ServerPlayer` takes the old entity id, and `Entity.equals` compares ids: a map keyed by the
+  player silently treats the new one as the old.
+- Fabric copies attachments to a respawned player in `ServerPlayerEvents.AFTER_RESPAWN` (default phase). A
+  listener that reads them there must register in a later phase, or it works only when mod load order happens to.
+- Survival players are grounded on login (`flying` cleared); see `ViltrumitePower.FLYING`.
+- Charm attribute modifiers are **permanent** (saved), so max health is back before health loads on relog.
 
 **Items and blocks**
 - `Items.LIGHTNING_ROD` (and other copper items) is a `WeatheringCopperCollection<Item>`: use

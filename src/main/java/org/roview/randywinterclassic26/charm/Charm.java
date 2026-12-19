@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -100,7 +101,11 @@ public final class Charm {
 		ServerPlayNetworking.registerGlobalReceiver(OpenCharmsPayload.TYPE, (payload, context) -> openMenu(context.player()));
 		ServerTickEvents.END_SERVER_TICK.register(Charm::tick);
 		// A player who died comes back without the bonuses: put them on at once, so they respawn at full health.
-		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+		// In a later phase: Fabric copies the charm data to the new player in the default one, and whether that runs
+		// before or after a default listener of ours depends on the order mods happen to load in.
+		Identifier afterDataCopy = RandyWinterClassic26.id("after_data_copy");
+		ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(Event.DEFAULT_PHASE, afterDataCopy);
+		ServerPlayerEvents.AFTER_RESPAWN.register(afterDataCopy, (oldPlayer, newPlayer, alive) -> {
 			syncModifiers(newPlayer);
 			if (!alive) {
 				newPlayer.setHealth(newPlayer.getMaxHealth());

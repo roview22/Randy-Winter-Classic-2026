@@ -38,6 +38,11 @@ import org.roview.randywinterclassic26.item.ModItems;
 public class CharmsClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		// A window that's hidden can be held to about a frame a second by vsync, and the run takes all day.
+		context.runOnClient(client -> {
+			client.options.enableVsync().set(false);
+			client.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+		});
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			world.getServer().runCommand("time set noon");
@@ -382,6 +387,33 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.takeScreenshot("19b_mountain");
 			check(through > 446, "stopped inside the mountain at z=" + through);
 
+			// With griefing off the same flight stops at a wall: the client mustn't clear it and get pulled back.
+			world.getServer().runCommand("gamerule randywinterclassic26:viltrumite_griefing false");
+			onServer(world, player -> {
+				player.teleportTo(350.5, -52, 403.5);
+				player.getAbilities().flying = true;
+				player.onUpdateAbilities();
+				wall(player, 12);
+			});
+			context.getInput().lookAt(0.0F, 0.0F);
+			context.waitTicks(30);
+			context.getInput().holdKey(options -> options.keySprint);
+			context.waitTicks(60);
+			context.getInput().releaseKey(options -> options.keySprint);
+			double stopped = context.computeOnClient(client -> client.player.getZ());
+			check(stopped > 410 && stopped < 415.5, "didn't stop at the wall with griefing off: z=" + stopped);
+			check(context.computeOnClient(client -> !client.level.getBlockState(new BlockPos(350, -52, 415)).isAir()), "the client cleared the wall");
+			world.getServer().runCommand("gamerule randywinterclassic26:viltrumite_griefing true");
+
+			// Dying and respawning keeps the hundred hearts, and the client is told.
+			world.getServer().runCommand("kill @a");
+			context.waitTicks(30);
+			context.runOnClient(client -> client.player.respawn());
+			context.waitTicks(20);
+			context.setScreen(() -> null);
+			check(context.computeOnClient(client -> client.player.getMaxHealth() == 200.0F && client.player.getHealth() == 200.0F),
+					"health after respawn: " + context.computeOnClient(client -> client.player.getHealth() + "/" + client.player.getMaxHealth()));
+
 			// The Rival runs from a bank straight out over a lake.
 			onServer(world, player -> {
 				player.getAbilities().flying = false;
@@ -429,6 +461,46 @@ public class CharmsClientTest implements FabricClientGameTest {
 			check(context.computeOnClient(client -> client.player.inventoryMenu.getSlot(46).getItem().getCount()) == 5, "satchel not synced");
 			context.takeScreenshot("23_satchel_filled");
 			context.setScreen(() -> null);
+			// The recipe book shifts the inventory, and the panel with it.
+			context.runOnClient(client -> client.player.getRecipeBook().setOpen(net.minecraft.world.inventory.RecipeBookType.CRAFTING, true));
+			context.getInput().pressKey(options -> options.keyInventory);
+			context.waitTicks(10);
+			context.takeScreenshot("23b_satchel_recipe_book");
+			context.setScreen(() -> null);
+			// At 1080p (480 GUI pixels) the book, inventory and panel all fit.
+			context.getInput().resizeWindow(1920, 1080);
+			context.waitTicks(10);
+			context.getInput().pressKey(options -> options.keyInventory);
+			context.waitTicks(10);
+			context.takeScreenshot("23b2_satchel_recipe_book_1080p");
+			int[] edge = context.computeOnClient(client -> new int[] {((AbstractContainerScreenAccessor) client.gui.screen())
+					.randywinterclassic26$getLeftPos() + 176 + org.roview.randywinterclassic26.client.SatchelPanel.width(), client.gui.screen().width});
+			check(edge[0] <= edge[1], "the satchel panel is off screen: " + edge[0] + " > " + edge[1]);
+			context.setScreen(() -> null);
+			context.getInput().resizeWindow(854, 480);
+			context.waitTicks(10);
+			context.runOnClient(client -> client.player.getRecipeBook().setOpen(net.minecraft.world.inventory.RecipeBookType.CRAFTING, false));
+			// The creative inventory has no satchel: its slots mustn't show up over the hotbar.
+			world.getServer().runCommand("gamemode creative @a");
+			context.waitTicks(5);
+			context.getInput().pressKey(options -> options.keyInventory);
+			context.waitTicks(5);
+			context.runOnClient(client -> {
+				try {
+					var select = net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class
+							.getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class);
+					select.setAccessible(true);
+					select.invoke(client.gui.screen(), net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB
+							.getValueOrThrow(net.minecraft.world.item.CreativeModeTabs.INVENTORY));
+				} catch (ReflectiveOperationException e) {
+					throw new AssertionError(e);
+				}
+			});
+			context.waitTicks(5);
+			context.takeScreenshot("23c_creative_inventory");
+			context.setScreen(() -> null);
+			world.getServer().runCommand("gamemode survival @a");
+			context.waitTicks(5);
 			onServer(world, player -> equip(player, ModItems.INFINITY_CHARM));
 			context.waitTicks(120);
 			check(context.computeOnClient(client -> client.player.experienceLevel) > 9000, "no endless experience");

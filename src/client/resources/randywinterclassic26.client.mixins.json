@@ -17,7 +17,9 @@
 		"PlayerTravelMixin",
 		"XaeroRadarMixin",
 		"SatchelPanelMixin",
-		"SatchelClickMixin"
+		"SatchelClickMixin",
+		"SatchelRecipeBookMixin",
+		"SatchelRecipeBookScreenMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
