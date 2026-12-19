@@ -27,6 +27,10 @@ public class ModModelProvider extends FabricModelProvider {
 		// Heartbeam Charm: a glowing red core (textures/item/heartbeam_charm.png).
 		itemModelGenerators.generateFlatItem(ModItems.HEARTBEAM_CHARM, ModelTemplates.FLAT_ITEM);
 		// Projectile charms: snowball, spectral arrow, firework rocket.
+		itemModelGenerators.generateFlatItem(ModItems.BASIC_MAP_CHARM, Items.MAP, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.MAP_CHARM, Items.FILLED_MAP, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.SUPER_MAP_CHARM, Items.SPYGLASS, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.SHROUD_CHARM, Items.INK_SAC, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.WINGS_CHARM, Items.PHANTOM_MEMBRANE, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SNOWSTORM_CHARM, Items.SNOWBALL, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.HOMING_CHARM, Items.SPECTRAL_ARROW, ModelTemplates.FLAT_ITEM);

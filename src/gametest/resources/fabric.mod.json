@@ -5,6 +5,9 @@
 	"name": "RandyWinterClassic26 Tests",
 	"environment": "*",
 	"entrypoints": {
+		"main": [
+			"org.roview.randywinterclassic26.test.XaeroTestSetup"
+		],
 		"fabric-gametest": [
 			"org.roview.randywinterclassic26.test.NotchTests",
 			"org.roview.randywinterclassic26.test.CombatTests",
@@ -15,7 +18,8 @@
 			"org.roview.randywinterclassic26.test.TreasureTests",
 			"org.roview.randywinterclassic26.test.EdgeCaseTests",
 			"org.roview.randywinterclassic26.test.CraftingTests",
-			"org.roview.randywinterclassic26.test.DoubleJumpTests"
+			"org.roview.randywinterclassic26.test.DoubleJumpTests",
+			"org.roview.randywinterclassic26.test.MapTests"
 		],
 		"fabric-client-gametest": [
 			"org.roview.randywinterclassic26.test.client.CharmsClientTest"

@@ -5,9 +5,15 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import java.util.List;
+import java.util.UUID;
+
+import com.mojang.authlib.GameProfile;
 
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -186,6 +192,27 @@ public class CharmsClientTest implements FabricClientGameTest {
 			onServer(world, player -> player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY));
 			context.waitTicks(5);
 
+			// 6c. Map charms: nothing without one, the minimap with Basic, the world map from Map up.
+			context.getInput().lookAt(0.0F, 20.0F);
+			onServer(world, player -> equip(player));
+			context.waitTicks(20);
+			context.takeScreenshot("10_no_map_charm");
+			context.getInput().pressKey(InputConstants.KEY_M);
+			context.waitTicks(10);
+			context.takeScreenshot("11_world_map_locked");
+			context.setScreen(() -> null);
+			onServer(world, player -> equip(player, ModItems.BASIC_MAP_CHARM));
+			context.waitTicks(40);
+			context.takeScreenshot("12_basic_minimap");
+			onServer(world, player -> equip(player, ModItems.SUPER_MAP_CHARM));
+			context.waitTicks(20);
+			context.getInput().pressKey(InputConstants.KEY_M);
+			context.waitTicks(30);
+			context.takeScreenshot("13_super_world_map");
+			context.setScreen(() -> null);
+			check(context.computeOnClient(client -> radarHides(client, List.of())) == false, "radar shows a player without Shroud");
+			check(context.computeOnClient(client -> radarHides(client, List.of(ModItems.SHROUD_CHARM))), "radar skips a Shroud wearer");
+
 			// 7. A dropped charm: glow and particles on the ground.
 			onServer(world, player -> {
 				ItemEntity drop = new ItemEntity(player.level(), player.getX() + 2.5, player.getY() + 0.5, player.getZ(),
@@ -212,6 +239,21 @@ public class CharmsClientTest implements FabricClientGameTest {
 			highest = Math.max(highest, context.computeOnClient(client -> client.player.getY()));
 		}
 		return highest - start;
+	}
+
+	/** Ask Xaero's radar whether it leaves out another player wearing {@code charms} (XaeroRadarMixin). */
+	private static boolean radarHides(net.minecraft.client.Minecraft client, List<Item> charms) {
+		RemotePlayer other = new RemotePlayer(client.level, new GameProfile(UUID.randomUUID(), "other"));
+		other.setAttached(Charm.EQUIPPED, charms);
+		try {
+			Class<?> radar = Class.forName("xaero.hud.minimap.radar.state.RadarStateUpdater");
+			var constructor = radar.getConstructors()[0];
+			var method = radar.getDeclaredMethod("isInvisibleTo", Entity.class, Player.class);
+			method.setAccessible(true);
+			return (boolean) method.invoke(constructor.newInstance(null, null), other, client.player);
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError("Xaero's radar changed", e);
+		}
 	}
 
 	private static void tapJump(ClientGameTestContext context) {

@@ -164,6 +164,19 @@ public final class ModItems {
 	public static final Item WINGS_CHARM = charm("wings_charm", CharmRarity.UNCOMMON, new Stats("wings_charm"),
 			List.of("tooltip.randywinterclassic26.perk.double_jump", "tooltip.randywinterclassic26.perk.double_jump.hint"));
 
+	// Maps (MapPower): Xaero's minimap, then its world map, then waypoints, radar and cave maps
+	public static final Item BASIC_MAP_CHARM = charm("basic_map_charm", CharmRarity.UNCOMMON, new Stats("basic_map_charm"),
+			List.of("tooltip.randywinterclassic26.perk.minimap"));
+	public static final Item MAP_CHARM = charm("map_charm", CharmRarity.RARE, new Stats("map_charm"),
+			List.of("tooltip.randywinterclassic26.perk.minimap", "tooltip.randywinterclassic26.perk.world_map"));
+	public static final Item SUPER_MAP_CHARM = charm("super_map_charm", CharmRarity.EPIC, new Stats("super_map_charm"),
+			List.of("tooltip.randywinterclassic26.perk.minimap", "tooltip.randywinterclassic26.perk.world_map",
+					"tooltip.randywinterclassic26.perk.waypoints", "tooltip.randywinterclassic26.perk.radar"));
+	/** Rare: other players can't see you on their map radar or locator bar. */
+	public static final Item SHROUD_CHARM = charm("shroud_charm", CharmRarity.RARE,
+			new Stats("shroud_charm").add(Attributes.WAYPOINT_TRANSMIT_RANGE, "hidden", -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+			List.of("tooltip.randywinterclassic26.perk.shroud"));
+
 	// Projectile charms (ProjectilePowers)
 	public static final Item SNOWSTORM_CHARM = charm("snowstorm_charm", CharmRarity.UNCOMMON, new Stats("snowstorm_charm"),
 			List.of("tooltip.randywinterclassic26.perk.snowstorm"));
@@ -193,7 +206,8 @@ public final class ModItems {
 			BASIC_MINING_CHARM, MINING_CHARM, SUPER_MINING_CHARM, BASIC_LUCK_CHARM, LUCK_CHARM, SUPER_LUCK_CHARM,
 			BASIC_SPEED_CHARM, SPEED_CHARM, SUPER_SPEED_CHARM, BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
 			BASIC_RESISTANCE_CHARM, RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, HEALTH_CHARM, SUPER_HEALTH_CHARM,
-			WINGS_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, SHRIMP_CHARM)
+			BASIC_MAP_CHARM, MAP_CHARM, SUPER_MAP_CHARM,
+			SHROUD_CHARM, WINGS_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, SHRIMP_CHARM)
 			.stream().map(CharmItem.class::cast).toList();
 
 	private ModItems() {

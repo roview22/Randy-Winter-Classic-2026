@@ -242,6 +242,49 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('B', Items.BEACON)
 						.save(this.output);
 
+				// Basic Map Charm: empty map, compass, paper, copper.
+				this.charm(ModItems.BASIC_MAP_CHARM)
+						.pattern("PCP")
+						.pattern("CXC")
+						.pattern("PMP")
+						.define('P', Items.PAPER)
+						.define('C', Items.COPPER_INGOT)
+						.define('X', Items.COMPASS)
+						.define('M', Items.MAP)
+						.save(this.output);
+
+				// Map Charm: ender pearls, gold blocks, maps.
+				this.charm(ModItems.MAP_CHARM)
+						.pattern("GEG")
+						.pattern("MEM")
+						.pattern("GEG")
+						.define('G', Items.GOLD_BLOCK)
+						.define('E', Items.ENDER_PEARL)
+						.define('M', Items.MAP)
+						.requires(ModItems.BASIC_MAP_CHARM)
+						.save(this.output);
+
+				// Super Map Charm: recovery compass, echo shards, gold blocks.
+				this.charm(ModItems.SUPER_MAP_CHARM)
+						.pattern("GEG")
+						.pattern("ERE")
+						.pattern("GEG")
+						.define('G', Items.GOLD_BLOCK)
+						.define('E', Items.ECHO_SHARD)
+						.define('R', Items.RECOVERY_COMPASS)
+						.requires(ModItems.MAP_CHARM)
+						.save(this.output);
+
+				// Shroud Charm (Rare): glow ink, phantom membranes, black wool.
+				this.charm(ModItems.SHROUD_CHARM)
+						.pattern("WPW")
+						.pattern("IWI")
+						.pattern("WPW")
+						.define('W', Items.WOOL.black())
+						.define('P', Items.PHANTOM_MEMBRANE)
+						.define('I', Items.GLOW_INK_SAC)
+						.save(this.output);
+
 				// Wings Charm (Uncommon): feathers, slime balls, an iron ingot.
 				this.charm(ModItems.WINGS_CHARM)
 						.pattern("FSF")

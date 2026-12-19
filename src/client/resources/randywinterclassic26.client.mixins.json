@@ -7,10 +7,12 @@
 		"AbstractContainerScreenAccessor",
 		"AvatarRendererMixin",
 		"ClientPacketListenerMixin",
+		"EffectsInInventoryMixin",
 		"ItemEntityRendererMixin",
 		"LivingEntityRendererAccessor",
 		"LocalPlayerMixin",
-		"PlayerTravelMixin"
+		"PlayerTravelMixin",
+		"XaeroRadarMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

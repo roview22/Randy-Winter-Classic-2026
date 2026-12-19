@@ -9,6 +9,12 @@ repositories {
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
 	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
 	// for more information about repositories.
+
+	// Modrinth, for the map mods the Map Charms switch on and off.
+	exclusiveContent {
+		forRepository { maven { url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
 }
 
 loom {
@@ -46,6 +52,11 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Xaero's maps (All Rights Reserved: players download them themselves, we never bundle them). Nothing here
+	// compiles against them; they're on the runtime classpath so dev and the tests run with the real mods.
+	runtimeOnly "maven.modrinth:xaeros-minimap:${project.xaero_minimap_version}"
+	runtimeOnly "maven.modrinth:xaeros-world-map:${project.xaero_world_map_version}"
 }
 
 processResources {

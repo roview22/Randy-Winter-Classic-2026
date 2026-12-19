@@ -53,6 +53,17 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
   `~/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/<module>/...`. Unzip one and use
   `javap -p -cp <dir> <class>` to read signatures.
 
+## Map mods (Xaero's)
+- **Xaero's Minimap and World Map are required** (versions in gradle.properties), on the server and every client.
+  All Rights Reserved: link to the official downloads, never bundle or repackage them.
+- The Map Charms work by giving Xaero's own "No Minimap / World Map / Radar / Waypoints / Cave Maps" effects to
+  survival players who haven't unlocked that feature. Nothing compiles against Xaero.
+- **Keep Xaero's "everyone tracks everyone" off** (its default) and add no party mods: shared positions bypass the
+  radar lock and the Shroud Charm.
+- Xaero's library only finishes loading on a dedicated server or client, so the test mod does it for the headless
+  test server (`XaeroTestSetup`).
+- After updating Xaero, run the client gametest and look at screenshots 10 to 13.
+
 ## Terminology
 - They are **Charms**. Never say "Totem" or "Emblem" for mod items (old names).
   Vanilla's **Totem of Undying** keeps its name, and so do vanilla method names like
@@ -92,7 +103,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 - **Flight:** survival flight is **revoked** each tick for any survival player who isn't wearing the Shrimp Charm
   (`ViltrumitePower`). Any future flight power must be added to that check, or it will be cancelled.
 
-## The charms (38, in menu order: `ModItems.CHARMS`)
+## The charms (42, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal | GrowthPower |
@@ -114,6 +125,8 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Basic / – / Super Strength | Unc / Rare / Epic | Damage, knockback, sweeping (attributes) | ModItems |
 | Basic / – / Super Resistance | Unc / Rare / Epic | −15/25/40% damage after armor; Super is fireproof | ResistancePower, LivingEntityMixin, EntityMixin |
 | Basic / – / Super Health | Unc / Rare / Epic | +4/8/12 hearts; Rare/Epic regenerate | HealthPower |
+| Basic / – / Super Map | Unc / Rare / Epic | Xaero's minimap; Rare adds the world map; Epic adds waypoints, cave maps and radar (mobs and players) | MapPower, EffectsInInventoryMixin (client) |
+| Shroud | Rare | Hidden from other players' radar and locator bar | ModItems (attribute), XaeroRadarMixin (client) |
 | Wings | Uncommon | Double jump: one extra jump in mid-air that restarts the fall; the next press opens an elytra | DoubleJumpPower, LocalPlayerMixin (client) |
 | Snowstorm | Uncommon | Snowballs damage, slow, freeze | ProjectilePowers, SnowballMixin, ThrowableBallProjectileMixin |
 | Homing | Epic | Arrows/tridents curve to targets | ProjectilePowers, AbstractArrowMixin |
@@ -183,7 +196,7 @@ entrypoint, in src/client).
   `CharmRecipesPayload`).
 
 **src/client**
-- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/38"
+- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/42"
   label y=53, collection grid y=64 with 9 columns):
   - Unowned charms are greyed out, equipped ones get a gold frame, and hovered charms get a white highlight.
   - The tooltip ends with an action line: click to craft, missing ingredients, needs X, click to equip, click to
@@ -223,7 +236,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
   new classes there).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 61 tests, in Notch, Crafting, DoubleJump, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Projectile
+  - There are 64 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Projectile
     and Treasure classes.
   - Look for "All N required tests passed" or "failed at" in the output.
 - **`TestSupport`** helpers:
@@ -240,7 +253,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   - inventory button; K opens the menu; unlock a notch by clicking its pip; click to equip; craft Basic Speed by
     clicking it with ingredients;
   - hover for the recipe preview; full loadout; Homeward HUD; third-person chest render; Heartbeam (charging, first
-    person, third person); Wings double jump; dropped-charm effects.
+    person, third person); Wings double jump; map charms (locked, minimap, world map) and the radar Shroud check; dropped-charm effects.
   - Screenshots go to `build/run/clientGameTest/screenshots/`. **A later `runGameTest` or `build` wipes them**, so
     copy them out first. Look at them: they've caught real bugs. Zoom in with ImageMagick (`magick`) when
     details are small.
