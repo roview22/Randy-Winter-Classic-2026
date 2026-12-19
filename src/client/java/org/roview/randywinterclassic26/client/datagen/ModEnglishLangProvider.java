@@ -88,6 +88,10 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("item.randywinterclassic26.magnet_charm.desc", "What's yours comes to you.");
 		builder.add(ModItems.NIGHT_EYE_CHARM, "Night Eye Charm");
 		builder.add("item.randywinterclassic26.night_eye_charm.desc", "The dark hides nothing.");
+		builder.add(ModItems.ZOOM_CHARM, "Zoom Charm");
+		builder.add("item.randywinterclassic26.zoom_charm.desc", "A closer look, hands free.");
+		builder.add("tooltip.randywinterclassic26.perk.zoom", "\u2295 Hold C to zoom; scroll to adjust");
+		builder.add("key.randywinterclassic26.zoom", "Zoom (Zoom Charm)");
 		builder.add(ModItems.FEATHER_CHARM, "Feather Charm");
 		builder.add("item.randywinterclassic26.feather_charm.desc", "Land like a leaf.");
 		builder.add(ModItems.GILL_CHARM, "Gill Charm");

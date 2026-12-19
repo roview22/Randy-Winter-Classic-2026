@@ -285,6 +285,15 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('I', Items.GLOW_INK_SAC)
 						.save(this.output);
 
+				// Zoom Charm (Common): glass, iron.
+				this.charm(ModItems.ZOOM_CHARM)
+						.pattern("GIG")
+						.pattern("IGI")
+						.pattern("GIG")
+						.define('G', Items.GLASS)
+						.define('I', Items.IRON_INGOT)
+						.save(this.output);
+
 				// Wings Charm (Uncommon): feathers, slime balls, an iron ingot.
 				this.charm(ModItems.WINGS_CHARM)
 						.pattern("FSF")

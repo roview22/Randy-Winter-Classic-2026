@@ -117,8 +117,11 @@
   "item.randywinterclassic26.wings_charm.desc": "The air holds you, just once.",
   "item.randywinterclassic26.wisdom_charm": "Wisdom Charm",
   "item.randywinterclassic26.wisdom_charm.desc": "Every lesson counts double. Almost.",
+  "item.randywinterclassic26.zoom_charm": "Zoom Charm",
+  "item.randywinterclassic26.zoom_charm.desc": "A closer look, hands free.",
   "key.randywinterclassic26.charms": "Open Charms",
   "key.randywinterclassic26.heartbeam": "Fire Heartbeam",
+  "key.randywinterclassic26.zoom": "Zoom (Zoom Charm)",
   "rarity.randywinterclassic26.common": "Common",
   "rarity.randywinterclassic26.epic": "Epic",
   "rarity.randywinterclassic26.legendary": "Legendary",
@@ -183,5 +186,6 @@
   "tooltip.randywinterclassic26.perk.waypoints": "⚑ Waypoints and cave maps",
   "tooltip.randywinterclassic26.perk.wisdom": "✦ +25% experience",
   "tooltip.randywinterclassic26.perk.world_map": "▦ World map",
+  "tooltip.randywinterclassic26.perk.zoom": "⊕ Hold C to zoom; scroll to adjust",
   "tooltip.randywinterclassic26.when_worn": "When equipped:"
 }

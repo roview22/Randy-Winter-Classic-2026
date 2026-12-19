@@ -213,6 +213,33 @@ public class CharmsClientTest implements FabricClientGameTest {
 			check(context.computeOnClient(client -> radarHides(client, List.of())) == false, "radar shows a player without Shroud");
 			check(context.computeOnClient(client -> radarHides(client, List.of(ModItems.SHROUD_CHARM))), "radar skips a Shroud wearer");
 
+			// 6d. Zoom: nothing without the charm; with it, holding C narrows the view and scrolling adjusts it.
+			onServer(world, player -> equip(player));
+			context.waitTicks(10);
+			float normal = fov(context);
+			context.getInput().holdKey(InputConstants.KEY_C);
+			context.waitTicks(10);
+			check(Math.abs(fov(context) - normal) < 0.5F, "C zoomed without the Zoom Charm");
+			context.getInput().releaseKey(InputConstants.KEY_C);
+			onServer(world, player -> equip(player, ModItems.ZOOM_CHARM));
+			context.waitTicks(10);
+			int slot = context.computeOnClient(client -> client.player.getInventory().getSelectedSlot());
+			context.getInput().holdKey(InputConstants.KEY_C);
+			context.waitTicks(10);
+			check(Math.abs(fov(context) - normal / 4) < 0.5F, "C zooms 4x (fov " + fov(context) + " from " + normal + ")");
+			context.takeScreenshot("14_zoomed");
+			for (int i = 0; i < 4; i++) {
+				context.getInput().scroll(1.0);
+				context.waitTick();
+			}
+			context.waitTicks(10);
+			check(Math.abs(fov(context) - normal / 6) < 0.5F, "scrolling up stops at 6x (fov " + fov(context) + ")");
+			check(context.computeOnClient(client -> client.player.getInventory().getSelectedSlot()) == slot,
+					"scrolling while zoomed left the hotbar alone");
+			context.getInput().releaseKey(InputConstants.KEY_C);
+			context.waitTicks(10);
+			check(Math.abs(fov(context) - normal) < 0.5F, "the view went back after letting go");
+
 			// 7. A dropped charm: glow and particles on the ground.
 			onServer(world, player -> {
 				ItemEntity drop = new ItemEntity(player.level(), player.getX() + 2.5, player.getY() + 0.5, player.getZ(),
@@ -254,6 +281,10 @@ public class CharmsClientTest implements FabricClientGameTest {
 		} catch (ReflectiveOperationException e) {
 			throw new AssertionError("Xaero's radar changed", e);
 		}
+	}
+
+	private static float fov(ClientGameTestContext context) {
+		return context.computeOnClient(client -> client.gameRenderer.mainCamera().getFov());
 	}
 
 	private static void tapJump(ClientGameTestContext context) {

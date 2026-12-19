@@ -1,0 +1,13 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "G": "minecraft:glass",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "GIG",
+    "IGI",
+    "GIG"
+  ],
+  "result": "randywinterclassic26:zoom_charm"
+}

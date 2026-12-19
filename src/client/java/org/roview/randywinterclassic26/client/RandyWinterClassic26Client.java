@@ -8,6 +8,7 @@ import org.roview.randywinterclassic26.client.hud.HomewardHud;
 import org.roview.randywinterclassic26.client.render.DroppedCharmEffects;
 import org.roview.randywinterclassic26.client.render.CharmLayer;
 import org.roview.randywinterclassic26.client.charms.CharmsClient;
+import org.roview.randywinterclassic26.client.zoom.ZoomClient;
 
 public class RandyWinterClassic26Client implements ClientModInitializer {
 	@Override
@@ -18,5 +19,6 @@ public class RandyWinterClassic26Client implements ClientModInitializer {
 		CharmsClient.init();
 		HeartbeamClient.init();
 		HomewardHud.init();
+		ZoomClient.init();
 	}
 }

@@ -103,7 +103,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 - **Flight:** survival flight is **revoked** each tick for any survival player who isn't wearing the Shrimp Charm
   (`ViltrumitePower`). Any future flight power must be added to that check, or it will be cancelled.
 
-## The charms (42, in menu order: `ModItems.CHARMS`)
+## The charms (43, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal | GrowthPower |
@@ -119,6 +119,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Homeward | Common | HUD pointer to your respawn point | CommonPowers, HomewardHud, HomePayload |
 | Trader | Common | Extra 10% villager discount | VillagerMixin |
 | Sprinter | Common | Sprinting costs less hunger | PlayerCommonCharmsMixin |
+| Zoom | Common | Hold **C** to zoom 4x, scroll for 2x–6x | ZoomClient, CameraMixin, MouseHandlerMixin (client) |
 | Basic / – / Super Mining | Unc / Rare / Epic | Faster mining; Rare: any block fast + Silk Touch; Epic: insta-mine + Silk Touch | MiningPower, PlayerMiningMixin, ServerPlayerGameModeMixin |
 | Basic / – / Super Luck | Unc / Rare / Epic | Fortune & Looting V / X / XX + Luck stat; self-dropping blocks not multiplied | LuckPower, ServerPlayerGameModeMixin, EnchantmentHelperMixin |
 | Basic / – / Super Speed | Unc / Rare / Epic | Speed stats; Rare runs on water, Epic also lava; lightning trail | SpeedsterPower, LivingEntityMixin, AbstractClientPlayerMixin (FOV cap) |
@@ -196,7 +197,7 @@ entrypoint, in src/client).
   `CharmRecipesPayload`).
 
 **src/client**
-- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/42"
+- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/43"
   label y=53, collection grid y=64 with 9 columns):
   - Unowned charms are greyed out, equipped ones get a gold frame, and hovered charms get a white highlight.
   - The tooltip ends with an action line: click to craft, missing ingredients, needs X, click to equip, click to
@@ -253,7 +254,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   - inventory button; K opens the menu; unlock a notch by clicking its pip; click to equip; craft Basic Speed by
     clicking it with ingredients;
   - hover for the recipe preview; full loadout; Homeward HUD; third-person chest render; Heartbeam (charging, first
-    person, third person); Wings double jump; map charms (locked, minimap, world map) and the radar Shroud check; dropped-charm effects.
+    person, third person); Wings double jump; map charms (locked, minimap, world map) and the radar Shroud check; zoom and scroll; dropped-charm effects.
   - Screenshots go to `build/run/clientGameTest/screenshots/`. **A later `runGameTest` or `build` wipes them**, so
     copy them out first. Look at them: they've caught real bugs. Zoom in with ImageMagick (`magick`) when
     details are small.

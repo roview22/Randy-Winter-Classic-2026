@@ -6,11 +6,13 @@
 		"AbstractClientPlayerMixin",
 		"AbstractContainerScreenAccessor",
 		"AvatarRendererMixin",
+		"CameraMixin",
 		"ClientPacketListenerMixin",
 		"EffectsInInventoryMixin",
 		"ItemEntityRendererMixin",
 		"LivingEntityRendererAccessor",
 		"LocalPlayerMixin",
+		"MouseHandlerMixin",
 		"PlayerTravelMixin",
 		"XaeroRadarMixin"
 	],
