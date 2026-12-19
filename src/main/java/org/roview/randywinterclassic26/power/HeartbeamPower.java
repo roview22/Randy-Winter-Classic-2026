@@ -17,10 +17,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.charm.Charm;
@@ -30,18 +32,22 @@ import org.roview.randywinterclassic26.network.FireBeamPayload;
 
 /**
  * Heartbeam Charm: press the beam key to charge, then fire a red beam from the chest along your view. Everything
- * in its path (up to the first solid block) takes damage and is pushed away. The wearer is slowed while it runs.
+ * in its path (through a thin wall) takes damage and is pushed away. The wearer is slowed while it runs.
  * Clients draw the beam themselves from a BeamPayload (HeartbeamClient), so no per-tick particle packets.
  */
 public final class HeartbeamPower {
 	public static final int CHARGE_TICKS = 10;
 	public static final int FIRE_TICKS = 40;
-	public static final double RANGE = 32.0;
+	public static final double RANGE = 64.0;
 	/** Beam thickness used for hitting entities. */
 	public static final double RADIUS = 0.45;
 	private static final int PULSE_INTERVAL = 5;
-	private static final float PULSE_DAMAGE = 5.0F;
-	private static final int COOLDOWN_TICKS = 30 * 20;
+	/** The beam passes through this many solid blocks (a thin wall) and stops at the next. */
+	public static final int PIERCED_BLOCKS = 2;
+	/** Each of the 8 pulses: normal damage, plus some that ignores armor. 56 (28 hearts) in all. */
+	public static final float PULSE_DAMAGE = 5.0F;
+	public static final float PULSE_PIERCING_DAMAGE = 2.0F;
+	public static final int COOLDOWN_TICKS = 15 * 20;
 	private static final AttributeModifier SLOW = new AttributeModifier(RandyWinterClassic26.id("heartbeam_slow"), -0.6,
 			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
@@ -71,21 +77,25 @@ public final class HeartbeamPower {
 		return player.getPosition(partialTicks).add(0, player.getBbHeight() * 0.62, 0).add(look.scale(0.45));
 	}
 
-	/** Beam end: RANGE blocks along the view, or the first solid block. */
+	/** Beam end: RANGE blocks along the view, or the first solid block past the {@link #PIERCED_BLOCKS} it goes through. */
 	public static Vec3 end(Player player, Vec3 origin, float partialTicks) {
 		Vec3 target = origin.add(player.getViewVector(partialTicks).scale(RANGE));
-		return player.level().clip(new ClipContext(origin, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
+		int[] passed = {0};
+		return BlockGetter.traverseBlocks(origin, target, player, (context, pos) -> {
+			VoxelShape shape = context.level().getBlockState(pos).getCollisionShape(context.level(), pos, CollisionContext.of(context));
+			BlockHitResult hit = shape.clip(origin, target, pos);
+			return hit != null && ++passed[0] > PIERCED_BLOCKS ? hit.getLocation() : null;
+		}, context -> target);
 	}
 
 	/** Start the beam if the player can fire it now. Returns whether it started. */
 	public static boolean fire(ServerPlayer player) {
-		ItemStack icon = new ItemStack(ModItems.HEARTBEAM_CHARM);
 		if (!Charm.isWearing(player, ModItems.HEARTBEAM_CHARM) || ACTIVE.containsKey(player) || player.isSpectator()
-				|| player.getCooldowns().isOnCooldown(icon)) {
+				|| Cooldowns.remainingTicks(player, Cooldowns.HEARTBEAM) > 0) {
 			return false;
 		}
 		ACTIVE.put(player, 0);
-		player.getCooldowns().addCooldown(icon, COOLDOWN_TICKS);
+		Cooldowns.start(player, ModItems.HEARTBEAM_CHARM, Cooldowns.HEARTBEAM, COOLDOWN_TICKS);
 		AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null) {
 			speed.addOrUpdateTransientModifier(SLOW);
@@ -124,7 +134,13 @@ public final class HeartbeamPower {
 			if (entity.getBoundingBox().inflate(RADIUS).clip(from, to).isEmpty()) {
 				continue;
 			}
-			if (entity.hurtServer(level, player.damageSources().playerAttack(player), PULSE_DAMAGE)) {
+			LivingEntity living = (LivingEntity) entity;
+			// Every pulse lands: without this, vanilla's damage cooldown swallows every other one.
+			living.damageCooldownTime = 0;
+			boolean hit = living.hurtServer(level, player.damageSources().playerAttack(player), PULSE_DAMAGE);
+			living.damageCooldownTime = 0;
+			hit |= living.hurtServer(level, player.damageSources().indirectMagic(player, player), PULSE_PIERCING_DAMAGE);
+			if (hit) {
 				entity.push(direction.x * 0.6, 0.1 + direction.y * 0.3, direction.z * 0.6);
 				// Players move client-side; make sure the push reaches them.
 				entity.syncVelocity = true;

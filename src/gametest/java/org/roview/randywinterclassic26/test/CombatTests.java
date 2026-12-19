@@ -53,7 +53,7 @@ public class CombatTests {
 		});
 	}
 
-	@GameTest(maxTicks = 60)
+	@GameTest(environment = "randywinterclassic26-test:alone_phoenix_saves_once_then_recharges", maxTicks = 60)
 	public void phoenixSavesOnceThenRecharges(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		TestSupport.equip(player, ModItems.PHOENIX_CHARM);
@@ -71,7 +71,7 @@ public class CombatTests {
 		});
 	}
 
-	@GameTest(maxTicks = 40)
+	@GameTest(environment = "randywinterclassic26-test:isolated", maxTicks = 40)
 	public void phoenixDoesNotBlockKill(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		TestSupport.equip(player, ModItems.PHOENIX_CHARM);
@@ -114,6 +114,27 @@ public class CombatTests {
 			helper.assertTrue(Charm.owns(respawned, ModItems.GILL_CHARM), "the collection survives respawning");
 			helper.assertValueEqual(Charm.capacity(respawned), Charm.NOTCHES, "unlocked notches survive respawning");
 			TestSupport.remove(respawned);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(environment = "randywinterclassic26-test:alone_phoenix_rises_at_full_strength_and_burns", maxTicks = 40)
+	public void phoenixRisesAtFullStrengthAndBurns(GameTestHelper helper) {
+		TestSupport.floor(helper);
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		TestSupport.equip(player, ModItems.PHOENIX_CHARM);
+		var husk = helper.spawn(net.minecraft.world.entity.EntityTypes.HUSK, new net.minecraft.world.phys.Vec3(5.5, 1, 1.5));
+		husk.setNoAi(true);
+		husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(0.0);
+		helper.runAfterDelay(2, () -> {
+			helper.assertValueEqual(husk.getHealth(), husk.getMaxHealth(), "husk health before the rebirth (control)");
+			player.hurtServer(helper.getLevel(), player.damageSources().generic(), 1000.0F);
+			helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health after rebirth");
+			helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.STRENGTH)
+					&& player.hasEffect(net.minecraft.world.effect.MobEffects.SPEED), "Strength and Speed after rebirth");
+			helper.assertValueEqual(husk.getMaxHealth() - husk.getHealth(), 12.0F, "burst damage");
+			helper.assertValueEqual(org.roview.randywinterclassic26.power.PhoenixPower.remainingTicks(player), 20 * 60 * 5, "recharge");
+			TestSupport.remove(player);
 			helper.succeed();
 		});
 	}

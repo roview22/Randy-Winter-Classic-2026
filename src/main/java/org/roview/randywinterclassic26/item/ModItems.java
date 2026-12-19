@@ -149,10 +149,6 @@ public final class ModItems {
 	public static final Item ANGLER_CHARM = charm("angler_charm", CharmRarity.COMMON,
 			new Stats("angler_charm").add(Attributes.LUCK, "luck", 1.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.angler"));
-	public static final Item HOMEWARD_CHARM = charm("homeward_charm", CharmRarity.COMMON, new Stats("homeward_charm"),
-			List.of("tooltip.randywinterclassic26.perk.homeward"));
-	public static final Item TRADER_CHARM = charm("trader_charm", CharmRarity.COMMON, new Stats("trader_charm"),
-			List.of("tooltip.randywinterclassic26.perk.trader"));
 	public static final Item SPRINTER_CHARM = charm("sprinter_charm", CharmRarity.COMMON, new Stats("sprinter_charm"),
 			List.of("tooltip.randywinterclassic26.perk.sprinter"));
 
@@ -206,7 +202,7 @@ public final class ModItems {
 
 	/** Every charm, in the order the Charms menu lists them: Common first, the families, then the rarest. */
 	public static final List<CharmItem> CHARMS = List.of(GROWTH_CHARM, QUIVER_CHARM, MAGNET_CHARM, NIGHT_EYE_CHARM, FEATHER_CHARM,
-			GILL_CHARM, HEARTH_CHARM, LANTERN_CHARM, WISDOM_CHARM, ANGLER_CHARM, HOMEWARD_CHARM, TRADER_CHARM, SPRINTER_CHARM, ZOOM_CHARM,
+			GILL_CHARM, HEARTH_CHARM, LANTERN_CHARM, WISDOM_CHARM, ANGLER_CHARM, SPRINTER_CHARM, ZOOM_CHARM,
 			BASIC_MINING_CHARM, MINING_CHARM, SUPER_MINING_CHARM, BASIC_LUCK_CHARM, LUCK_CHARM, SUPER_LUCK_CHARM,
 			BASIC_SPEED_CHARM, SPEED_CHARM, SUPER_SPEED_CHARM, BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
 			BASIC_RESISTANCE_CHARM, RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, HEALTH_CHARM, SUPER_HEALTH_CHARM,

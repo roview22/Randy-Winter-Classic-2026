@@ -6,9 +6,7 @@ import java.util.Map;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
@@ -28,20 +26,17 @@ import net.minecraft.world.phys.Vec3;
 
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
-import org.roview.randywinterclassic26.network.HomePayload;
 
 /**
  * Common (1-notch) charms with behaviour beyond plain stats. Feather and Gill are pure attributes (ModItems).
- * Hooks: ProjectileWeaponItemMixin (Quiver), FishingRodItemMixin (Angler), VillagerMixin (Trader),
- * PlayerCommonCharmsMixin (Hearth, Sprinter, Wisdom). Homeward's on-screen pointer is HomewardHud (client).
+ * Hooks: ProjectileWeaponItemMixin (Quiver), FishingRodItemMixin (Angler), 
+ * PlayerCommonCharmsMixin (Hearth, Sprinter, Wisdom).
  */
 public final class CommonPowers {
 	/** Quiver Charm: chance a shot doesn't use up an arrow. */
 	public static final float QUIVER_SAVE_CHANCE = 0.25F;
 	/** Angler Charm: Lure II, in hook wait-time ticks (Lure removes 5 seconds per level). */
 	public static final int ANGLER_LURE_TICKS = 2 * 5 * 20;
-	/** Trader Charm: villager price cut. */
-	public static final double TRADER_DISCOUNT = 0.10;
 	/** Hearth Charm: hunger drain multiplier. */
 	public static final float HEARTH_EXHAUSTION = 0.7F;
 	/** Sprinter Charm: hunger drain multiplier while sprinting. */
@@ -61,7 +56,6 @@ public final class CommonPowers {
 	}
 
 	public static void init() {
-		PayloadTypeRegistry.clientboundPlay().register(HomePayload.TYPE, HomePayload.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(CommonPowers::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> removeLight(server, handler.player));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -94,9 +88,6 @@ public final class CommonPowers {
 			}
 			nightVision(player);
 			lantern(server, player);
-			if (player.tickCount % 20 == 0 && wears(player, ModItems.HOMEWARD_CHARM)) {
-				ServerPlayNetworking.send(player, new HomePayload(home(server, player)));
-			}
 		}
 	}
 
@@ -182,12 +173,5 @@ public final class CommonPowers {
 		if (state.is(Blocks.LIGHT)) {
 			level.setBlock(light.pos(), state.getValue(LightBlock.WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
 		}
-	}
-
-	// ---- Homeward
-
-	private static GlobalPos home(MinecraftServer server, ServerPlayer player) {
-		ServerPlayer.RespawnConfig respawn = player.getRespawnConfig();
-		return respawn != null ? respawn.respawnData().globalPos() : server.overworld().getRespawnData().globalPos();
 	}
 }

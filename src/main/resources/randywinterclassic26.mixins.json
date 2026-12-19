@@ -14,8 +14,7 @@
 		"ProjectileWeaponItemMixin",
 		"ServerPlayerGameModeMixin",
 		"SnowballMixin",
-		"ThrowableBallProjectileMixin",
-		"VillagerMixin"
+		"ThrowableBallProjectileMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -50,7 +50,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 			// 2. K opens the Charms menu. One notch to start; one Common charm equipped.
 			onServer(world, player -> {
 				for (Item charm : List.of(ModItems.MAGNET_CHARM, ModItems.STRENGTH_CHARM, ModItems.HEARTBEAM_CHARM, ModItems.SPEED_CHARM,
-						ModItems.HOMEWARD_CHARM, ModItems.LANTERN_CHARM, ModItems.GROWTH_CHARM)) {
+						ModItems.LANTERN_CHARM, ModItems.GROWTH_CHARM)) {
 					Charm.learn(player, charm);
 				}
 				Charm.equip(player, ModItems.MAGNET_CHARM);
@@ -138,18 +138,24 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.takeScreenshot("05_charms_menu_full");
 			context.setScreen(() -> null);
 
-			// 5. Homeward HUD pointer, and third person to see the charm worn on the player.
-			onServer(world, player -> equip(player, ModItems.HOMEWARD_CHARM, ModItems.LANTERN_CHARM));
+			// 5. Third person to see the charm worn on the player.
+			onServer(world, player -> equip(player, ModItems.LANTERN_CHARM));
 			world.getServer().runCommand("tp @a ~10 ~ ~10");
 			context.waitTicks(30);
-			context.takeScreenshot("06_homeward_hud");
+			context.takeScreenshot("06_after_teleport");
 			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 			context.waitTicks(5);
 			context.takeScreenshot("07_third_person_worn_charm");
 			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
 
 			// 6. Heartbeam: R fires it.
+			// Cooldown display: Phoenix first, then Heartbeam (two Legendaries don't fit together).
+			onServer(world, player -> equip(player, ModItems.PHOENIX_CHARM));
+			context.waitTicks(5);
+			context.takeScreenshot("07b_phoenix_ready");
 			onServer(world, player -> equip(player, ModItems.HEARTBEAM_CHARM));
+			context.waitTicks(5);
+			context.takeScreenshot("07c_heartbeam_ready");
 			context.waitTicks(5);
 			context.getInput().lookAt(0.0F, -8.0F);
 			context.getInput().pressKey(InputConstants.KEY_R);

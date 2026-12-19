@@ -56,7 +56,10 @@ public final class Charm {
 	public static final List<Item> UNLOCK_COSTS = List.of(Items.DIAMOND, Items.NAUTILUS_SHELL, Items.SNIFFER_EGG, Items.BREEZE_ROD,
 			Items.TOTEM_OF_UNDYING, Items.GOAT_HORN, Items.ECHO_SHARD, Items.ENCHANTED_GOLDEN_APPLE);
 
-	private static final Codec<List<Item>> ITEM_LIST_CODEC = BuiltInRegistries.ITEM.byNameCodec().listOf();
+	/** Skips ids that no longer exist, so removing a charm from the mod doesn't wipe saved collections. */
+	private static final Codec<List<Item>> ITEM_LIST_CODEC = Identifier.CODEC.listOf().xmap(
+			ids -> ids.stream().flatMap(id -> BuiltInRegistries.ITEM.getOptional(id).stream()).toList(),
+			items -> items.stream().map(BuiltInRegistries.ITEM::getKey).toList());
 	private static final StreamCodec<RegistryFriendlyByteBuf, List<Item>> ITEM_LIST_STREAM_CODEC =
 			ByteBufCodecs.registry(Registries.ITEM).apply(ByteBufCodecs.list());
 

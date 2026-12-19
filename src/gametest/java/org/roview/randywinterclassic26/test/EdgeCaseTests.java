@@ -7,14 +7,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.trading.ItemCost;
-import net.minecraft.world.item.trading.MerchantOffer;
-import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.material.Fluids;
@@ -43,7 +39,7 @@ public class EdgeCaseTests {
 		});
 	}
 
-	@GameTest(maxTicks = 60)
+	@GameTest(environment = "randywinterclassic26-test:alone_phoenix_goes_before_a_held_totem_of_undying", maxTicks = 60)
 	public void phoenixGoesBeforeAHeldTotemOfUndying(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		TestSupport.equip(player, ModItems.PHOENIX_CHARM);
@@ -115,32 +111,15 @@ public class EdgeCaseTests {
 		helper.succeed();
 	}
 
-	// ---- Trader
+	// ---- Saved collections
 
 	@GameTest(maxTicks = 20)
-	public void traderCutsVillagerPrices(GameTestHelper helper) {
-		TestSupport.floor(helper);
-		Villager villager = helper.spawn(EntityTypes.VILLAGER, new Vec3(4.5, 1, 4.5));
-		villager.setNoAi(true);
-		MerchantOffers offers = new MerchantOffers();
-		offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 20), new ItemStack(Items.DIAMOND), 12, 1, 0.05F));
-		offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 1), new ItemStack(Items.BREAD), 12, 1, 0.05F));
-		villager.setOffers(offers);
-
-		ServerPlayer plain = TestSupport.survivalPlayer(helper);
-		villager.mobInteract(plain, InteractionHand.MAIN_HAND);
-		int plainPrice = villager.getOffers().get(0).getCostA().getCount();
-		villager.setTradingPlayer(null);
-		villager.getOffers().forEach(MerchantOffer::resetSpecialPriceDiff);
-		TestSupport.remove(plain);
-
-		ServerPlayer trader = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(trader, ModItems.TRADER_CHARM);
-		villager.mobInteract(trader, InteractionHand.MAIN_HAND);
-		helper.assertValueEqual(plainPrice, 20, "diamond price without the charm");
-		helper.assertValueEqual(villager.getOffers().get(0).getCostA().getCount(), 18, "diamond price with the Trader Charm");
-		helper.assertValueEqual(villager.getOffers().get(1).getCostA().getCount(), 1, "1-emerald trades can't go below 1");
-		TestSupport.remove(trader);
+	public void removedCharmsDontWipeSavedCollections(GameTestHelper helper) {
+		var saved = new net.minecraft.nbt.ListTag();
+		saved.add(net.minecraft.nbt.StringTag.valueOf("randywinterclassic26:homeward_charm"));
+		saved.add(net.minecraft.nbt.StringTag.valueOf("randywinterclassic26:growth_charm"));
+		var loaded = Charm.COLLECTION.persistenceCodec().parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow();
+		helper.assertValueEqual(loaded, java.util.List.of(ModItems.GROWTH_CHARM), "collection after removing a charm");
 		helper.succeed();
 	}
 

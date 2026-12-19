@@ -95,14 +95,14 @@ public final class HeartbeamClient {
 				if (d < start) {
 					continue;
 				}
-				level.addParticle(CORE, point.x, point.y, point.z, 0, 0, 0);
+				level.addParticle(CORE, true, false, point.x, point.y, point.z, 0, 0, 0);
 				if (random.nextInt(3) == 0) {
-					level.addParticle(GLOW, point.x + random.nextGaussian() * 0.15, point.y + random.nextGaussian() * 0.15,
+					level.addParticle(GLOW, true, false, point.x + random.nextGaussian() * 0.15, point.y + random.nextGaussian() * 0.15,
 							point.z + random.nextGaussian() * 0.15, 0, 0, 0);
 				}
 			}
 			// Impact flare.
-			level.addParticle(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFF3030), to.x, to.y, to.z, 0, 0, 0);
+			level.addParticle(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFF3030), true, false, to.x, to.y, to.z, 0, 0, 0);
 			for (int i = 0; i < 3; i++) {
 				level.addParticle(ParticleTypes.SMOKE, to.x, to.y, to.z, random.nextGaussian() * 0.05, 0.05, random.nextGaussian() * 0.05);
 			}

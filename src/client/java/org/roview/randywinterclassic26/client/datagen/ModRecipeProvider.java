@@ -423,23 +423,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('R', Items.FISHING_ROD)
 						.save(this.output);
 
-				// Homeward Charm (Common): a bed (any colour) over a compass.
-				this.charm(ModItems.HOMEWARD_CHARM)
-						.pattern("B")
-						.pattern("C")
-						.define('B', ItemTags.BEDS)
-						.define('C', Items.COMPASS)
-						.save(this.output);
-
-				// Trader Charm (Common): bell, emeralds, gold ingots.
-				this.charm(ModItems.TRADER_CHARM)
-						.pattern("EGE")
-						.pattern("GBG")
-						.pattern("EGE")
-						.define('E', Items.EMERALD)
-						.define('G', Items.GOLD_INGOT)
-						.define('B', Items.BELL)
-						.save(this.output);
 
 				// Sprinter Charm (Common): leather boots, sugar.
 				this.charm(ModItems.SPRINTER_CHARM)

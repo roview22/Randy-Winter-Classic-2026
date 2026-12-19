@@ -103,7 +103,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 - **Flight:** survival flight is **revoked** each tick for any survival player who isn't wearing the Shrimp Charm
   (`ViltrumitePower`). Any future flight power must be added to that check, or it will be cancelled.
 
-## The charms (43, in menu order: `ModItems.CHARMS`)
+## The charms (41, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal | GrowthPower |
@@ -116,8 +116,6 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Lantern | Common | Moving light block around you (never replaces blocks; cleans up) | CommonPowers |
 | Wisdom | Common | +25% XP | PlayerCommonCharmsMixin |
 | Angler | Common | +2 Lure, +1 Luck | FishingRodItemMixin |
-| Homeward | Common | HUD pointer to your respawn point | CommonPowers, HomewardHud, HomePayload |
-| Trader | Common | Extra 10% villager discount | VillagerMixin |
 | Sprinter | Common | Sprinting costs less hunger | PlayerCommonCharmsMixin |
 | Zoom | Common | Hold **C** to zoom 4x, scroll for 2x–6x | ZoomClient, CameraMixin, MouseHandlerMixin (client) |
 | Basic / – / Super Mining | Unc / Rare / Epic | Faster mining; Rare: any block fast + Silk Touch; Epic: insta-mine + Silk Touch | MiningPower, PlayerMiningMixin, ServerPlayerGameModeMixin |
@@ -132,8 +130,8 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Snowstorm | Uncommon | Snowballs damage, slow, freeze | ProjectilePowers, SnowballMixin, ThrowableBallProjectileMixin |
 | Homing | Epic | Arrows/tridents curve to targets | ProjectilePowers, AbstractArrowMixin |
 | Explosive Arrow | Epic | Full-draw bow / crossbow shots explode (no block damage by default) | ProjectilePowers, AbstractArrowMixin |
-| Phoenix | Legendary | Cheats death (before a held Totem of Undying), recharges in 10 min, fire burst | PhoenixPower, LivingEntityMixin, ClientPacketListenerMixin |
-| Heartbeam | Legendary | Key **R**: charge, then a red chest beam; 30 s cooldown | HeartbeamPower, HeartbeamClient, BeamPayload, FireBeamPayload |
+| Phoenix | Legendary | Cheats death (before a held Totem of Undying): full health, 8 s Strength and Speed, 8-block burst (6 hearts, fire, knockback); 5 min recharge | PhoenixPower, Cooldowns, LivingEntityMixin, ClientPacketListenerMixin |
+| Heartbeam | Legendary | Key **R**: charge, then a 64-block chest beam; 28 hearts before armor (some ignores it), through up to 2 blocks; 15 s cooldown | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
 | Shrimp | Mythic | Viltrumite: big stats + jet flight, smashing, ramming, impacts | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ClientViltrumiteFlight, SupermanPose |
 
 Tuning numbers are `public static final` constants at the top of each power class. Keep them easy to find and change.
@@ -193,11 +191,11 @@ entrypoint, in src/client).
 - `power/*`: one class per power (see the table). `CharmTools` builds the "virtual tool" that block drops are
   computed with, so charms add Silk Touch or Fortune without touching the real tool.
 - `mixin/*` (registered in `randywinterclassic26.mixins.json`) and `network/*` payloads (`BeamPayload`,
-  `FireBeamPayload`, `DoubleJumpPayload`, `HomePayload`, `ImpactPayload`, `SmashBlocksPayload`, `OpenCharmsPayload`,
+  `FireBeamPayload`, `DoubleJumpPayload`, `ImpactPayload`, `SmashBlocksPayload`, `OpenCharmsPayload`,
   `CharmRecipesPayload`).
 
 **src/client**
-- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/43"
+- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/41"
   label y=53, collection grid y=64 with 9 columns):
   - Unowned charms are greyed out, equipped ones get a gold frame, and hovered charms get a white highlight.
   - The tooltip ends with an action line: click to craft, missing ingredients, needs X, click to equip, click to
@@ -208,7 +206,7 @@ entrypoint, in src/client).
 - `charms/CharmsClient` registers the screen, the **K** keybind, and the Charms button on the survival
   inventory (moves with the recipe book). `charms/CharmRecipesClient` holds the synced recipes.
 - `render/CharmLayer` (chest render), `render/DroppedCharmEffects`, `beam/HeartbeamClient` (key **R**,
-  particles drawn locally, `FIRST_PERSON_GAP` keeps them out of your own face), `hud/HomewardHud`,
+  particles drawn locally, `FIRST_PERSON_GAP` keeps them out of your own face), `hud/CooldownHud` (bottom-right timers for worn Phoenix and Heartbeam),
   `flight/*`, and `mixin/*` (`randywinterclassic26.client.mixins.json`; `AbstractContainerScreenAccessor`
   exposes leftPos/topPos).
 - `datagen/`: `ModRecipeProvider` (charm recipes via `this.charm(item)` → `CharmRecipeBuilder`, with
@@ -237,7 +235,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
   new classes there).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 64 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Projectile
+  - There are 69 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Projectile
     and Treasure classes.
   - Look for "All N required tests passed" or "failed at" in the output.
 - **`TestSupport`** helpers:
@@ -247,13 +245,14 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   - `equip(player, charms...)`: unlocks all notches, learns and equips each charm, and throws if one won't fit.
   - Also `unequipAll`, `remove(player)` (always call it at the end), `floor`, and `abs`.
 - **Test environments** (`src/gametest/resources/data/randywinterclassic26-test/test_environment/`):
-  `isolated` (for tests whose projectiles could hit a neighbouring test), `keep_inventory`, `arrow_griefing`.
+  `isolated` (for tests whose projectiles could hit a neighbouring test), `keep_inventory`, `arrow_griefing`,
+  and `alone_<test name>` (a batch of one, for Heartbeam and Phoenix tests: their range reaches neighbouring tests).
   Structure `long_range` (9×6×24 stone floor) for homing tests.
 - **Client gametest** `test/client/CharmsClientTest`, run with `./gradlew runClientGameTest`. It is not part of
   build. It opens a window and runs a session:
   - inventory button; K opens the menu; unlock a notch by clicking its pip; click to equip; craft Basic Speed by
     clicking it with ingredients;
-  - hover for the recipe preview; full loadout; Homeward HUD; third-person chest render; Heartbeam (charging, first
+  - hover for the recipe preview; full loadout; cooldown HUD; third-person chest render; Heartbeam (charging, first
     person, third person); Wings double jump; map charms (locked, minimap, world map) and the radar Shroud check; zoom and scroll; dropped-charm effects.
   - Screenshots go to `build/run/clientGameTest/screenshots/`. **A later `runGameTest` or `build` wipes them**, so
     copy them out first. Look at them: they've caught real bugs. Zoom in with ImageMagick (`magick`) when

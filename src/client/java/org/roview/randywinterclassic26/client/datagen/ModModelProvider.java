@@ -46,8 +46,6 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.LANTERN_CHARM, Items.LANTERN, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.WISDOM_CHARM, Items.EXPERIENCE_BOTTLE, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.ANGLER_CHARM, Items.FISHING_ROD, ModelTemplates.FLAT_ITEM);
-		itemModelGenerators.generateFlatItem(ModItems.HOMEWARD_CHARM, Identifier.withDefaultNamespace("item/compass_16"), ModelTemplates.FLAT_ITEM);
-		itemModelGenerators.generateFlatItem(ModItems.TRADER_CHARM, Items.EMERALD, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SPRINTER_CHARM, Items.SUGAR, ModelTemplates.FLAT_ITEM);
 		// Fragments: the Shrimp Charm art cut into four pieces (textures/item/shrimp_fragment_*.png).
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_HEAD, ModelTemplates.FLAT_ITEM);

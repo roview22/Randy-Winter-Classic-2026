@@ -121,7 +121,7 @@ public class ProjectileTests {
 		});
 	}
 
-	@GameTest(maxTicks = 80)
+	@GameTest(environment = "randywinterclassic26-test:alone_heartbeam_hits_and_has_cooldown", maxTicks = 80)
 	public void heartbeamHitsAndHasCooldown(GameTestHelper helper) {
 		TestSupport.floor(helper);
 		// Facing +X (yaw -90).
@@ -137,18 +137,14 @@ public class ProjectileTests {
 		});
 	}
 
-	@GameTest(maxTicks = 80)
+	@GameTest(environment = "randywinterclassic26-test:alone_heartbeam_stops_at_walls", maxTicks = 80)
 	public void heartbeamStopsAtWalls(GameTestHelper helper) {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(1.5, 1, 3.5));
 		TestSupport.face(player, -90.0F);
 		TestSupport.equip(player, ModItems.HEARTBEAM_CHARM);
-		for (int y = 1; y < 4; y++) {
-			for (int z = 2; z < 6; z++) {
-				helper.setBlock(3, y, z, Blocks.STONE);
-			}
-		}
-		Husk husk = target(helper, 6.0, 3.5);
+		wall(helper, 3, 3); // three blocks thick: one more than the beam gets through
+		Husk husk = target(helper, 7.0, 3.5);
 		helper.assertTrue(HeartbeamPower.fire(player), "beam didn't start");
 		helper.runAfterDelay(HeartbeamPower.CHARGE_TICKS + HeartbeamPower.FIRE_TICKS + 2, () -> {
 			helper.assertFalse(hurt(husk), "beam went through a wall");
@@ -158,5 +154,62 @@ public class ProjectileTests {
 			TestSupport.remove(player);
 			helper.succeed();
 		});
+	}
+
+	/** A stone wall across the lane, {@code thickness} blocks deep from x = {@code from}. */
+	private static void wall(GameTestHelper helper, int from, int thickness) {
+		for (int x = from; x < from + thickness; x++) {
+			for (int y = 1; y < 4; y++) {
+				for (int z = 2; z < 6; z++) {
+					helper.setBlock(x, y, z, Blocks.STONE);
+				}
+			}
+		}
+	}
+
+	/** Fire at a tough, motionless husk behind {@code wallThickness} of stone; {@code check} gets the health it lost. */
+	private static void beamAtHusk(GameTestHelper helper, int wallThickness, double armor, java.util.function.Consumer<Float> check) {
+		TestSupport.floor(helper);
+		ServerPlayer player = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(1.5, 1, 3.5));
+		TestSupport.face(player, -90.0F);
+		TestSupport.equip(player, ModItems.HEARTBEAM_CHARM);
+		wall(helper, 3, wallThickness);
+		Husk husk = target(helper, 6.5, 3.5);
+		husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200.0);
+		husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(armor);
+		husk.setHealth(200.0F);
+		helper.assertTrue(HeartbeamPower.fire(player), "beam didn't start");
+		helper.runAfterDelay(HeartbeamPower.CHARGE_TICKS + HeartbeamPower.FIRE_TICKS + 2, () -> {
+			check.accept(200.0F - husk.getHealth());
+			TestSupport.remove(player);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(environment = "randywinterclassic26-test:alone_heartbeam_lands_every_pulse", maxTicks = 80)
+	public void heartbeamLandsEveryPulse(GameTestHelper helper) {
+		beamAtHusk(helper, 0, 0.0, lost -> helper.assertValueEqual(lost, 56.0F, "damage to an unarmored target (8 pulses of 7)"));
+	}
+
+	@GameTest(environment = "randywinterclassic26-test:alone_heartbeam_partly_ignores_armor", maxTicks = 80)
+	public void heartbeamPartlyIgnoresArmor(GameTestHelper helper) {
+		beamAtHusk(helper, 0, 30.0, lost -> helper.assertTrue(lost > 16.0F && lost < 56.0F, "damage through heavy armor: " + lost));
+	}
+
+	@GameTest(environment = "randywinterclassic26-test:alone_heartbeam_pierces_thin_walls", maxTicks = 80)
+	public void heartbeamPiercesThinWalls(GameTestHelper helper) {
+		beamAtHusk(helper, 1, 0.0, lost -> helper.assertValueEqual(lost, 56.0F, "damage through a one block wall"));
+	}
+
+	@GameTest(environment = "randywinterclassic26-test:alone_heartbeam_cooldown_survives_death", maxTicks = 40)
+	public void heartbeamCooldownSurvivesDeath(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		TestSupport.equip(player, ModItems.HEARTBEAM_CHARM);
+		helper.assertTrue(HeartbeamPower.fire(player), "beam didn't start");
+		player.kill(helper.getLevel());
+		ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+		helper.assertFalse(HeartbeamPower.fire(again), "dying reset the cooldown");
+		TestSupport.remove(again);
+		helper.succeed();
 	}
 }
