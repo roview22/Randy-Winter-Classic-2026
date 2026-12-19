@@ -191,6 +191,37 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(ModItems.RESISTANCE_TOTEM), this.has(ModItems.RESISTANCE_TOTEM))
 						.save(this.output);
 
+				// Basic Health Totem: golden apple, gold ingots, glistering melon slices.
+				this.shaped(RecipeCategory.MISC, ModItems.BASIC_HEALTH_TOTEM)
+						.pattern("MGM")
+						.pattern("GAG")
+						.pattern("MGM")
+						.define('M', Items.GLISTERING_MELON_SLICE)
+						.define('G', Items.GOLD_INGOT)
+						.define('A', Items.GOLDEN_APPLE)
+						.unlockedBy(getHasName(Items.GOLDEN_APPLE), this.has(Items.GOLDEN_APPLE))
+						.save(this.output);
+
+				// Health Totem: Basic Health Totem, golden apple, ghast tears.
+				this.shaped(RecipeCategory.MISC, ModItems.HEALTH_TOTEM)
+						.pattern("TAT")
+						.pattern("THT")
+						.define('T', Items.GHAST_TEAR)
+						.define('A', Items.GOLDEN_APPLE)
+						.define('H', ModItems.BASIC_HEALTH_TOTEM)
+						.unlockedBy(getHasName(ModItems.BASIC_HEALTH_TOTEM), this.has(ModItems.BASIC_HEALTH_TOTEM))
+						.save(this.output);
+
+				// Super Health Totem: Health Totem, Enchanted Golden Apple (treasure loot), gold blocks.
+				this.shaped(RecipeCategory.MISC, ModItems.SUPER_HEALTH_TOTEM)
+						.pattern("GEG")
+						.pattern("GHG")
+						.define('G', Items.GOLD_BLOCK)
+						.define('E', Items.ENCHANTED_GOLDEN_APPLE)
+						.define('H', ModItems.HEALTH_TOTEM)
+						.unlockedBy(getHasName(ModItems.HEALTH_TOTEM), this.has(ModItems.HEALTH_TOTEM))
+						.save(this.output);
+
 				// Super Strength Totem: Strength Totem, Heavy Core, netherite ingots.
 				this.shaped(RecipeCategory.MISC, ModItems.SUPER_STRENGTH_TOTEM)
 						.pattern("NHN")

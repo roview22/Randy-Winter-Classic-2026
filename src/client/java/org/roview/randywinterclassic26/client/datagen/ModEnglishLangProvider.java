@@ -48,6 +48,12 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("item.randywinterclassic26.resistance_totem.desc", "Built to last.");
 		builder.add(ModItems.SUPER_RESISTANCE_TOTEM, "Super Resistance Totem");
 		builder.add("item.randywinterclassic26.super_resistance_totem.desc", "Fire, steel and stone, all the same to you.");
+		builder.add(ModItems.BASIC_HEALTH_TOTEM, "Basic Health Totem");
+		builder.add("item.randywinterclassic26.basic_health_totem.desc", "A little more to lose.");
+		builder.add(ModItems.HEALTH_TOTEM, "Health Totem");
+		builder.add("item.randywinterclassic26.health_totem.desc", "Your heart beats stronger.");
+		builder.add(ModItems.SUPER_HEALTH_TOTEM, "Super Health Totem");
+		builder.add("item.randywinterclassic26.super_health_totem.desc", "Wounds close as fast as they open.");
 		builder.add(ModItems.GROWTH_TOTEM, "Growth Totem");
 		builder.add("item.randywinterclassic26.growth_totem.desc", "Nature answers your touch.");
 
@@ -73,6 +79,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.resistance", "\u26e8 Take 25% less damage");
 		builder.add("tooltip.randywinterclassic26.perk.super_resistance", "\u26e8 Take 40% less damage");
 		builder.add("tooltip.randywinterclassic26.perk.fireproof", "\u2668 Immune to fire and lava");
+		builder.add("tooltip.randywinterclassic26.perk.regen", "\u2764 Regenerate half a heart every 4 seconds");
+		builder.add("tooltip.randywinterclassic26.perk.super_regen", "\u2764 Regenerate half a heart every 1.5 seconds");
 		builder.add("tooltip.randywinterclassic26.perk.insta_mine", "\u26cf Insta-mine every block");
 		builder.add("tooltip.randywinterclassic26.perk.fortune.hint", "Works with any tool or weapon, even your bare hand.");
 		builder.add("rarity.randywinterclassic26.common", "Common");

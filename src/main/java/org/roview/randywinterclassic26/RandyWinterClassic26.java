@@ -7,6 +7,7 @@ import net.minecraft.resources.Identifier;
 import org.roview.randywinterclassic26.emblem.Emblem;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.GrowthPower;
+import org.roview.randywinterclassic26.power.HealthPower;
 import org.roview.randywinterclassic26.power.SpeedsterPower;
 import org.roview.randywinterclassic26.power.ViltrumiteCombat;
 import org.roview.randywinterclassic26.power.ViltrumitePower;
@@ -29,6 +30,7 @@ public class RandyWinterClassic26 implements ModInitializer {
 		GrowthPower.init();
 		ViltrumiteCombat.init();
 		SpeedsterPower.init();
+		HealthPower.init();
 	}
 
 	public static Identifier id(String path) {

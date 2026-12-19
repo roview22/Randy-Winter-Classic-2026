@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "minecraft:golden_apple",
+    "H": "randywinterclassic26:basic_health_totem",
+    "T": "minecraft:ghast_tear"
+  },
+  "pattern": [
+    "TAT",
+    "THT"
+  ],
+  "result": {
+    "id": "randywinterclassic26:health_totem"
+  }
+}

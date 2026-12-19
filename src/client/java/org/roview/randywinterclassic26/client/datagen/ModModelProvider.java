@@ -42,6 +42,10 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_RESISTANCE_TOTEM, Items.IRON_CHESTPLATE, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.RESISTANCE_TOTEM, Items.DIAMOND_CHESTPLATE, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SUPER_RESISTANCE_TOTEM, Items.NETHERITE_CHESTPLATE, ModelTemplates.FLAT_ITEM);
+		// Health: hearts (textures/item/*_health_totem.png).
+		itemModelGenerators.generateFlatItem(ModItems.BASIC_HEALTH_TOTEM, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.HEALTH_TOTEM, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.SUPER_HEALTH_TOTEM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.GROWTH_TOTEM, Items.BONE_MEAL, ModelTemplates.FLAT_ITEM);
 	}
 }
