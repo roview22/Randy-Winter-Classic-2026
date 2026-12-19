@@ -98,10 +98,11 @@ public class EdgeCaseTests {
 			item.releaseUsing(bow, helper.getLevel(), player, item.getUseDuration(bow, player) - 20);
 		}
 		int used = before - player.getInventory().countItem(Items.ARROW);
-		TestSupport.remove(player);
-		for (Arrow arrow : helper.getLevel().getEntitiesOfClass(Arrow.class, helper.getBounds().inflate(64))) {
+		// Only this player's arrows: other tests nearby have arrows of their own in flight.
+		for (Arrow arrow : helper.getLevel().getEntitiesOfClass(Arrow.class, helper.getBounds().inflate(64), a -> a.getOwner() == player)) {
 			arrow.discard();
 		}
+		TestSupport.remove(player);
 		return used;
 	}
 

@@ -14,6 +14,9 @@
 			"org.roview.randywinterclassic26.test.CommonTotemTests",
 			"org.roview.randywinterclassic26.test.TreasureTests",
 			"org.roview.randywinterclassic26.test.EdgeCaseTests"
+		],
+		"fabric-client-gametest": [
+			"org.roview.randywinterclassic26.test.client.TotemsClientTest"
 		]
 	},
 	"depends": {

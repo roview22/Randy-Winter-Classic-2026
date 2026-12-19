@@ -30,6 +30,11 @@ public final class HeartbeamClient {
 	private static final DustParticleOptions CORE = new DustParticleOptions(0xFF1A1A, 2.0F);
 	private static final DustParticleOptions GLOW = new DustParticleOptions(0xFF7070, 1.0F);
 	private static final double STEP = 0.35;
+	/**
+	 * Seen from your own eyes the chest is right under the camera: particles there fill the screen.
+	 * In first person, your own beam starts this far out and the charge gathers this far ahead.
+	 */
+	private static final double FIRST_PERSON_GAP = 1.5;
 
 	/** Ticks since each beaming entity started. */
 	private static final Map<Integer, Integer> BEAMS = new HashMap<>();
@@ -70,11 +75,13 @@ public final class HeartbeamClient {
 			}
 			beam.setValue(ticks + 1);
 			Vec3 from = HeartbeamPower.origin(player, 1.0F);
+			boolean ownView = player == client.getCameraEntity() && client.options.getCameraType().isFirstPerson();
 			if (ticks < HeartbeamPower.CHARGE_TICKS) {
-				// Charging: red sparks pulled into the chest.
+				// Charging: red sparks pulled into the chest (in your own first-person view, into a point ahead of you).
+				Vec3 centre = ownView ? from.add(player.getViewVector(1.0F).scale(FIRST_PERSON_GAP)) : from;
 				for (int i = 0; i < 6; i++) {
 					Vec3 offset = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize().scale(0.8);
-					level.addParticle(GLOW, from.x + offset.x, from.y + offset.y, from.z + offset.z, -offset.x * 0.15, -offset.y * 0.15, -offset.z * 0.15);
+					level.addParticle(GLOW, centre.x + offset.x, centre.y + offset.y, centre.z + offset.z, -offset.x * 0.15, -offset.y * 0.15, -offset.z * 0.15);
 				}
 				continue;
 			}
@@ -82,14 +89,17 @@ public final class HeartbeamClient {
 			Vec3 delta = to.subtract(from);
 			double length = delta.length();
 			Vec3 step = delta.normalize().scale(STEP);
+			double start = ownView ? FIRST_PERSON_GAP : 0.0;
 			Vec3 point = from;
-			for (double d = 0; d < length; d += STEP) {
+			for (double d = 0; d < length; d += STEP, point = point.add(step)) {
+				if (d < start) {
+					continue;
+				}
 				level.addParticle(CORE, point.x, point.y, point.z, 0, 0, 0);
 				if (random.nextInt(3) == 0) {
 					level.addParticle(GLOW, point.x + random.nextGaussian() * 0.15, point.y + random.nextGaussian() * 0.15,
 							point.z + random.nextGaussian() * 0.15, 0, 0, 0);
 				}
-				point = point.add(step);
 			}
 			// Impact flare.
 			level.addParticle(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFF3030), to.x, to.y, to.z, 0, 0, 0);
