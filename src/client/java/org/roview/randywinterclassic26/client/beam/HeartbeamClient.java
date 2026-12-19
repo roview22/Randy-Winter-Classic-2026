@@ -1,0 +1,101 @@
+package org.roview.randywinterclassic26.client.beam;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.item.ModItems;
+import org.roview.randywinterclassic26.network.BeamPayload;
+import org.roview.randywinterclassic26.network.FireBeamPayload;
+import org.roview.randywinterclassic26.power.HeartbeamPower;
+
+/** Heartbeam key (R) and the beam visuals: red particles drawn locally from each beaming player's chest. */
+public final class HeartbeamClient {
+	private static final DustParticleOptions CORE = new DustParticleOptions(0xFF1A1A, 2.0F);
+	private static final DustParticleOptions GLOW = new DustParticleOptions(0xFF7070, 1.0F);
+	private static final double STEP = 0.35;
+
+	/** Ticks since each beaming entity started. */
+	private static final Map<Integer, Integer> BEAMS = new HashMap<>();
+	private static KeyMapping fireKey;
+
+	private HeartbeamClient() {
+	}
+
+	public static void init() {
+		fireKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.heartbeam",
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_R, KeyMapping.Category.GAMEPLAY));
+		ClientPlayNetworking.registerGlobalReceiver(BeamPayload.TYPE, (payload, context) -> BEAMS.put(payload.entityId(), 0));
+		ClientTickEvents.END_CLIENT_TICK.register(HeartbeamClient::tick);
+	}
+
+	private static void tick(Minecraft client) {
+		while (fireKey.consumeClick()) {
+			if (client.player != null && client.gui.screen() == null && Emblem.isWearing(client.player, ModItems.HEARTBEAM_TOTEM)) {
+				ClientPlayNetworking.send(FireBeamPayload.INSTANCE);
+			}
+		}
+		ClientLevel level = client.level;
+		if (level == null || client.isPaused()) {
+			if (level == null) {
+				BEAMS.clear();
+			}
+			return;
+		}
+		RandomSource random = level.getRandom();
+		Iterator<Map.Entry<Integer, Integer>> it = BEAMS.entrySet().iterator();
+		while (it.hasNext()) {
+			Map.Entry<Integer, Integer> beam = it.next();
+			int ticks = beam.getValue();
+			Entity entity = level.getEntity(beam.getKey());
+			if (!(entity instanceof Player player) || ticks >= HeartbeamPower.CHARGE_TICKS + HeartbeamPower.FIRE_TICKS) {
+				it.remove();
+				continue;
+			}
+			beam.setValue(ticks + 1);
+			Vec3 from = HeartbeamPower.origin(player, 1.0F);
+			if (ticks < HeartbeamPower.CHARGE_TICKS) {
+				// Charging: red sparks pulled into the chest.
+				for (int i = 0; i < 6; i++) {
+					Vec3 offset = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize().scale(0.8);
+					level.addParticle(GLOW, from.x + offset.x, from.y + offset.y, from.z + offset.z, -offset.x * 0.15, -offset.y * 0.15, -offset.z * 0.15);
+				}
+				continue;
+			}
+			Vec3 to = HeartbeamPower.end(player, from, 1.0F);
+			Vec3 delta = to.subtract(from);
+			double length = delta.length();
+			Vec3 step = delta.normalize().scale(STEP);
+			Vec3 point = from;
+			for (double d = 0; d < length; d += STEP) {
+				level.addParticle(CORE, point.x, point.y, point.z, 0, 0, 0);
+				if (random.nextInt(3) == 0) {
+					level.addParticle(GLOW, point.x + random.nextGaussian() * 0.15, point.y + random.nextGaussian() * 0.15,
+							point.z + random.nextGaussian() * 0.15, 0, 0, 0);
+				}
+				point = point.add(step);
+			}
+			// Impact flare.
+			level.addParticle(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFF3030), to.x, to.y, to.z, 0, 0, 0);
+			for (int i = 0; i < 3; i++) {
+				level.addParticle(ParticleTypes.SMOKE, to.x, to.y, to.z, random.nextGaussian() * 0.05, 0.05, random.nextGaussian() * 0.05);
+			}
+		}
+	}
+}

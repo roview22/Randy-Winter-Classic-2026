@@ -24,6 +24,8 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_TOTEM, ModelTemplates.FLAT_ITEM);
 		// Phoenix Totem: the vanilla fire charge texture.
 		itemModelGenerators.generateFlatItem(ModItems.PHOENIX_TOTEM, Items.FIRE_CHARGE, ModelTemplates.FLAT_ITEM);
+		// Heartbeam Totem: a glowing red core (textures/item/heartbeam_totem.png).
+		itemModelGenerators.generateFlatItem(ModItems.HEARTBEAM_TOTEM, ModelTemplates.FLAT_ITEM);
 		// Fragments: the Shrimp Totem art cut into four pieces (textures/item/shrimp_fragment_*.png).
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_HEAD, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_SHELL, ModelTemplates.FLAT_ITEM);

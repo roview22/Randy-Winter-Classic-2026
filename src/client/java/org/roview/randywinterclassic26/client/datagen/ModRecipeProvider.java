@@ -233,6 +233,17 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.TOTEM_OF_UNDYING), this.has(Items.TOTEM_OF_UNDYING))
 						.save(this.output);
 
+				// Heartbeam Totem (Legendary): beacon, End Crystals, redstone blocks.
+				this.shaped(RecipeCategory.MISC, ModItems.HEARTBEAM_TOTEM)
+						.pattern("RCR")
+						.pattern("CBC")
+						.pattern("RCR")
+						.define('R', Items.REDSTONE_BLOCK)
+						.define('C', Items.END_CRYSTAL)
+						.define('B', Items.BEACON)
+						.unlockedBy(getHasName(Items.BEACON), this.has(Items.BEACON))
+						.save(this.output);
+
 				// Super Strength Totem: Strength Totem, Heavy Core, netherite ingots.
 				this.shaped(RecipeCategory.MISC, ModItems.SUPER_STRENGTH_TOTEM)
 						.pattern("NHN")

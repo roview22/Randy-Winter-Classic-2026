@@ -59,6 +59,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 
 		builder.add(ModItems.PHOENIX_TOTEM, "Phoenix Totem");
 		builder.add("item.randywinterclassic26.phoenix_totem.desc", "From the ashes, again and again.");
+		builder.add(ModItems.HEARTBEAM_TOTEM, "Heartbeam Totem");
+		builder.add("item.randywinterclassic26.heartbeam_totem.desc", "A furnace in your chest, aimed outward.");
 		builder.add(ModItems.SHRIMP_FRAGMENT_HEAD, "Shrimp Fragment: Head");
 		builder.add(ModItems.SHRIMP_FRAGMENT_SHELL, "Shrimp Fragment: Shell");
 		builder.add(ModItems.SHRIMP_FRAGMENT_LEGS, "Shrimp Fragment: Legs");
@@ -94,6 +96,9 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.rebirth", "\u2668 Cheat death, like a Totem of Undying that isn't used up");
 		builder.add("tooltip.randywinterclassic26.perk.rebirth_burst", "\u2604 Rebirth sets nearby enemies ablaze and throws them back");
 		builder.add("tooltip.randywinterclassic26.perk.rebirth.hint", "Recharges 10 minutes after each rebirth.");
+		builder.add("tooltip.randywinterclassic26.perk.heartbeam", "\u2600 Fire a searing red beam from your chest");
+		builder.add("tooltip.randywinterclassic26.perk.heartbeam.hint", "Press R (rebindable). 2 seconds of fire, 30 second cooldown; you're slowed while it fires.");
+		builder.add("key.randywinterclassic26.heartbeam", "Fire Heartbeam");
 		builder.add("tooltip.randywinterclassic26.perk.insta_mine", "\u26cf Insta-mine every block");
 		builder.add("tooltip.randywinterclassic26.perk.fortune.hint", "Works with any tool or weapon, even your bare hand.");
 		builder.add("rarity.randywinterclassic26.common", "Common");

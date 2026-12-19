@@ -134,6 +134,10 @@ public final class ModItems {
 	public static final Item PHOENIX_TOTEM = emblem("phoenix_totem", EmblemRarity.LEGENDARY, new Stats("phoenix_totem"),
 			List.of("tooltip.randywinterclassic26.perk.rebirth", "tooltip.randywinterclassic26.perk.rebirth_burst", "tooltip.randywinterclassic26.perk.rebirth.hint"));
 
+	/** Fire a red beam from your chest (HeartbeamPower). */
+	public static final Item HEARTBEAM_TOTEM = emblem("heartbeam_totem", EmblemRarity.LEGENDARY, new Stats("heartbeam_totem"),
+			List.of("tooltip.randywinterclassic26.perk.heartbeam", "tooltip.randywinterclassic26.perk.heartbeam.hint"));
+
 	// The Shrimp Totem's four pieces (crafting ingredients).
 	public static final Item SHRIMP_FRAGMENT_HEAD = fragment("shrimp_fragment_head", 1);
 	public static final Item SHRIMP_FRAGMENT_SHELL = fragment("shrimp_fragment_shell", 2);
@@ -209,6 +213,7 @@ public final class ModItems {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
 			output.accept(SHRIMP_TOTEM);
 			output.accept(PHOENIX_TOTEM);
+			output.accept(HEARTBEAM_TOTEM);
 			output.accept(SHRIMP_FRAGMENT_HEAD);
 			output.accept(SHRIMP_FRAGMENT_SHELL);
 			output.accept(SHRIMP_FRAGMENT_LEGS);
