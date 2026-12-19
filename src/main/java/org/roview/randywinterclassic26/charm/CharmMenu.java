@@ -28,8 +28,21 @@ public class CharmMenu extends AbstractContainerMenu {
 	/** Button TOGGLE_BUTTON + i: craft, equip or take off ModItems.CHARMS.get(i). */
 	public static final int TOGGLE_BUTTON = 100;
 
+	private final Player player;
+
 	public CharmMenu(int containerId, Inventory inventory) {
 		super(TYPE, containerId);
+		this.player = inventory.player;
+	}
+
+	/**
+	 * The server only syncs the open menu's slots, and this menu has none. Sync the player's inventory too, so the
+	 * screen's "can craft" checks see items picked up or used by a craft while it's open.
+	 */
+	@Override
+	public void broadcastChanges() {
+		super.broadcastChanges();
+		this.player.inventoryMenu.broadcastChanges();
 	}
 
 	static void init() {
@@ -54,7 +67,9 @@ public class CharmMenu extends AbstractContainerMenu {
 		}
 		Item charm = ModItems.CHARMS.get(index);
 		if (!Charm.owns(serverPlayer, charm)) {
-			return CharmRecipe.forCharm(serverPlayer.level().getServer(), charm).map(recipe -> recipe.craft(serverPlayer)).orElse(false);
+			boolean crafted = CharmRecipe.forCharm(serverPlayer.level().getServer(), charm).map(recipe -> recipe.craft(serverPlayer)).orElse(false);
+			this.broadcastChanges();
+			return crafted;
 		}
 		return Charm.toggle(serverPlayer, charm);
 	}

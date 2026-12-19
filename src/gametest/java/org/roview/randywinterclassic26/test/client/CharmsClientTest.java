@@ -97,6 +97,9 @@ public class CharmsClientTest implements FabricClientGameTest {
 			double[] basicSpeed = collectionSlot(context, ModItems.BASIC_SPEED_CHARM);
 			context.getInput().setCursorPos(basicSpeed[0], basicSpeed[1]);
 			context.waitTicks(2);
+			boolean clientSeesCraftable = context.computeOnClient(client -> org.roview.randywinterclassic26.client.charms.CharmRecipesClient
+					.recipeFor(ModItems.BASIC_SPEED_CHARM).canCraft(client.player));
+			check(clientSeesCraftable, "the open Charms screen sees ingredients added to the inventory");
 			context.takeScreenshot("04b2_craftable_charm");
 			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			world.getConnection().waitForServerboundPackets();
@@ -105,6 +108,8 @@ public class CharmsClientTest implements FabricClientGameTest {
 			check(crafted, "clicking an uncrafted charm with its ingredients crafted it");
 			world.getConnection().waitForClientboundPackets();
 			context.waitTicks(2);
+			int clientSugar = context.computeOnClient(client -> client.player.getInventory().countItem(Items.SUGAR));
+			check(clientSugar == 0, "the open Charms screen sees the ingredients a craft used (client sugar " + clientSugar + ")");
 			context.takeScreenshot("04b3_after_craft");
 
 			// 3c. Hover a charm not crafted yet: its recipe shows beside the window.
