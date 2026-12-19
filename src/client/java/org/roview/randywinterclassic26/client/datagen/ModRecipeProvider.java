@@ -244,6 +244,39 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.BEACON), this.has(Items.BEACON))
 						.save(this.output);
 
+				// Snowstorm Totem (Uncommon): powder snow bucket, snow blocks, packed ice.
+				this.shaped(RecipeCategory.MISC, ModItems.SNOWSTORM_TOTEM)
+						.pattern("ISI")
+						.pattern("SPS")
+						.pattern("ISI")
+						.define('I', Items.PACKED_ICE)
+						.define('S', Items.SNOW_BLOCK)
+						.define('P', Items.POWDER_SNOW_BUCKET)
+						.unlockedBy(getHasName(Items.POWDER_SNOW_BUCKET), this.has(Items.POWDER_SNOW_BUCKET))
+						.save(this.output);
+
+				// Homing Totem (Epic): lodestone, spectral arrows, eyes of ender.
+				this.shaped(RecipeCategory.MISC, ModItems.HOMING_TOTEM)
+						.pattern("EAE")
+						.pattern("ALA")
+						.pattern("EAE")
+						.define('E', Items.ENDER_EYE)
+						.define('A', Items.SPECTRAL_ARROW)
+						.define('L', Items.LODESTONE)
+						.unlockedBy(getHasName(Items.LODESTONE), this.has(Items.LODESTONE))
+						.save(this.output);
+
+				// Explosive Arrow Totem (Epic): End Crystal, TNT, fire charges.
+				this.shaped(RecipeCategory.MISC, ModItems.EXPLOSIVE_ARROW_TOTEM)
+						.pattern("FTF")
+						.pattern("TCT")
+						.pattern("FTF")
+						.define('F', Items.FIRE_CHARGE)
+						.define('T', Items.TNT)
+						.define('C', Items.END_CRYSTAL)
+						.unlockedBy(getHasName(Items.TNT), this.has(Items.TNT))
+						.save(this.output);
+
 				// Super Strength Totem: Strength Totem, Heavy Core, netherite ingots.
 				this.shaped(RecipeCategory.MISC, ModItems.SUPER_STRENGTH_TOTEM)
 						.pattern("NHN")

@@ -10,6 +10,7 @@ import org.roview.randywinterclassic26.power.GrowthPower;
 import org.roview.randywinterclassic26.power.HealthPower;
 import org.roview.randywinterclassic26.power.HeartbeamPower;
 import org.roview.randywinterclassic26.power.PhoenixPower;
+import org.roview.randywinterclassic26.power.ProjectilePowers;
 import org.roview.randywinterclassic26.power.SpeedsterPower;
 import org.roview.randywinterclassic26.power.ViltrumiteCombat;
 import org.roview.randywinterclassic26.power.ViltrumitePower;
@@ -35,6 +36,7 @@ public class RandyWinterClassic26 implements ModInitializer {
 		HealthPower.init();
 		PhoenixPower.init();
 		HeartbeamPower.init();
+		ProjectilePowers.init();
 	}
 
 	public static Identifier id(String path) {

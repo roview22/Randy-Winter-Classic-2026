@@ -61,6 +61,12 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("item.randywinterclassic26.phoenix_totem.desc", "From the ashes, again and again.");
 		builder.add(ModItems.HEARTBEAM_TOTEM, "Heartbeam Totem");
 		builder.add("item.randywinterclassic26.heartbeam_totem.desc", "A furnace in your chest, aimed outward.");
+		builder.add(ModItems.SNOWSTORM_TOTEM, "Snowstorm Totem");
+		builder.add("item.randywinterclassic26.snowstorm_totem.desc", "Winter, by the handful.");
+		builder.add(ModItems.HOMING_TOTEM, "Homing Totem");
+		builder.add("item.randywinterclassic26.homing_totem.desc", "Your arrows know where to go.");
+		builder.add(ModItems.EXPLOSIVE_ARROW_TOTEM, "Explosive Arrow Totem");
+		builder.add("item.randywinterclassic26.explosive_arrow_totem.desc", "Every shot lands with a bang.");
 		builder.add(ModItems.SHRIMP_FRAGMENT_HEAD, "Shrimp Fragment: Head");
 		builder.add(ModItems.SHRIMP_FRAGMENT_SHELL, "Shrimp Fragment: Shell");
 		builder.add(ModItems.SHRIMP_FRAGMENT_LEGS, "Shrimp Fragment: Legs");
@@ -99,6 +105,13 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.heartbeam", "\u2600 Fire a searing red beam from your chest");
 		builder.add("tooltip.randywinterclassic26.perk.heartbeam.hint", "Press R (rebindable). 2 seconds of fire, 30 second cooldown; you're slowed while it fires.");
 		builder.add("key.randywinterclassic26.heartbeam", "Fire Heartbeam");
+		builder.add("tooltip.randywinterclassic26.perk.snowstorm", "\u2744 Snowballs deal damage, slow and freeze");
+		builder.add("tooltip.randywinterclassic26.perk.homing", "\u27b6 Arrows and tridents curve toward targets");
+		builder.add("tooltip.randywinterclassic26.perk.homing.hint", "Locks onto players and hostile mobs ahead of the shot.");
+		builder.add("tooltip.randywinterclassic26.perk.explosive_arrows", "\u2739 Fully drawn arrows explode on impact");
+		builder.add("tooltip.randywinterclassic26.perk.explosive_arrows.hint", "Crossbow bolts always explode. The blast never hurts you.");
+		builder.add("gamerule.randywinterclassic26.explosive_arrow_griefing", "Explosive arrow terrain damage");
+		builder.add("gamerule.randywinterclassic26.explosive_arrow_griefing.description", "Whether Explosive Arrow Totem blasts break blocks");
 		builder.add("tooltip.randywinterclassic26.perk.insta_mine", "\u26cf Insta-mine every block");
 		builder.add("tooltip.randywinterclassic26.perk.fortune.hint", "Works with any tool or weapon, even your bare hand.");
 		builder.add("rarity.randywinterclassic26.common", "Common");

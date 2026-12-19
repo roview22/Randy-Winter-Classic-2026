@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "minecraft:spectral_arrow",
+    "E": "minecraft:ender_eye",
+    "L": "minecraft:lodestone"
+  },
+  "pattern": [
+    "EAE",
+    "ALA",
+    "EAE"
+  ],
+  "result": {
+    "id": "randywinterclassic26:homing_totem"
+  }
+}

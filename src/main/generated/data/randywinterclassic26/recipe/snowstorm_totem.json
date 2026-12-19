@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "I": "minecraft:packed_ice",
+    "P": "minecraft:powder_snow_bucket",
+    "S": "minecraft:snow_block"
+  },
+  "pattern": [
+    "ISI",
+    "SPS",
+    "ISI"
+  ],
+  "result": {
+    "id": "randywinterclassic26:snowstorm_totem"
+  }
+}

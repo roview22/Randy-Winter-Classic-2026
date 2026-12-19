@@ -129,6 +129,14 @@ public final class ModItems {
 	public static final Item GROWTH_TOTEM = emblem("growth_totem", EmblemRarity.COMMON, new Stats("growth_totem"),
 			List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint"));
 
+	// Projectile totems (ProjectilePowers)
+	public static final Item SNOWSTORM_TOTEM = emblem("snowstorm_totem", EmblemRarity.UNCOMMON, new Stats("snowstorm_totem"),
+			List.of("tooltip.randywinterclassic26.perk.snowstorm"));
+	public static final Item HOMING_TOTEM = emblem("homing_totem", EmblemRarity.EPIC, new Stats("homing_totem"),
+			List.of("tooltip.randywinterclassic26.perk.homing", "tooltip.randywinterclassic26.perk.homing.hint"));
+	public static final Item EXPLOSIVE_ARROW_TOTEM = emblem("explosive_arrow_totem", EmblemRarity.EPIC, new Stats("explosive_arrow_totem"),
+			List.of("tooltip.randywinterclassic26.perk.explosive_arrows", "tooltip.randywinterclassic26.perk.explosive_arrows.hint"));
+
 	// Legendary totems (standalone, one of a kind; all five are needed for The Shrimp Totem)
 	/** Cheat death, recharging every 10 minutes (PhoenixPower). */
 	public static final Item PHOENIX_TOTEM = emblem("phoenix_totem", EmblemRarity.LEGENDARY, new Stats("phoenix_totem"),
@@ -214,6 +222,9 @@ public final class ModItems {
 			output.accept(SHRIMP_TOTEM);
 			output.accept(PHOENIX_TOTEM);
 			output.accept(HEARTBEAM_TOTEM);
+			output.accept(SNOWSTORM_TOTEM);
+			output.accept(HOMING_TOTEM);
+			output.accept(EXPLOSIVE_ARROW_TOTEM);
 			output.accept(SHRIMP_FRAGMENT_HEAD);
 			output.accept(SHRIMP_FRAGMENT_SHELL);
 			output.accept(SHRIMP_FRAGMENT_LEGS);

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:end_crystal",
+    "F": "minecraft:fire_charge",
+    "T": "minecraft:tnt"
+  },
+  "pattern": [
+    "FTF",
+    "TCT",
+    "FTF"
+  ],
+  "result": {
+    "id": "randywinterclassic26:explosive_arrow_totem"
+  }
+}

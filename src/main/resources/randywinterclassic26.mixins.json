@@ -3,13 +3,16 @@
 	"package": "org.roview.randywinterclassic26.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"AbstractArrowMixin",
 		"EnchantmentHelperMixin",
 		"EntityMixin",
 		"ItemEntityMixin",
 		"LivingEntityMixin",
 		"PlayerDropEquipmentMixin",
 		"PlayerMiningMixin",
-		"ServerPlayerGameModeMixin"
+		"ServerPlayerGameModeMixin",
+		"SnowballMixin",
+		"ThrowableBallProjectileMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
