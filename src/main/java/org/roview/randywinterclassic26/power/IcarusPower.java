@@ -20,28 +20,26 @@ import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
- * Icarus' Charm: creative-style flight for survival players. The wings fail after {@link #FLIGHT_TICKS} in the air
- * or above the build limit, and the wearer falls. ViltrumitePower takes flight away from anyone not allowed it,
+ * Icarus' Charm: creative-style flight for survival players, for as long as they like. Above {@link #CEILING}, just
+ * over the clouds, the wings fail and the wearer falls. ViltrumitePower takes flight away from anyone not allowed it,
  * so it asks {@link #canFly}. Hooks: PlayerFallMixin (falls still hurt), DoubleJumpPower (no saving jump).
  */
 public final class IcarusPower {
-	/** Two minutes of flight on full wings. */
-	public static final int FLIGHT_TICKS = 20 * 60 * 2;
-	/** On the ground, one tick of flight comes back every this many ticks: four minutes from empty. */
-	public static final int REFILL_INTERVAL = 2;
-	/** Time left at which the wearer is warned. */
-	private static final int LOW_TICKS = 20 * 20;
-	/** How far below the build limit the height warning starts. */
-	private static final int HEIGHT_WARNING = 24;
+	/** The highest the wings can go. Overworld clouds start at 192.33 and are 4 blocks thick. */
+	public static final int CEILING = 200;
+	/** How long failed wings need on the ground before they fly again. */
+	public static final int MEND_TICKS = 20 * 30;
+	/** How far below {@link #CEILING} the height warning starts. */
+	private static final int HEIGHT_WARNING = 16;
 
 	public static final int WHOLE = 0;
 	/** Failed, and the wearer hasn't landed yet. */
 	public static final int FALLING = 1;
-	/** Landed; no flight until the wings are completely refilled. */
+	/** Landed; no flight until the wings have mended. */
 	public static final int MENDING = 2;
 
-	/** Flight used up, in ticks (0 is full). Saved, so relogging doesn't refill it. */
-	public static final AttachmentType<Integer> USED = AttachmentRegistry.create(RandyWinterClassic26.id("icarus_used"), builder -> builder
+	/** Ticks of mending left. Saved, so relogging or dying doesn't skip it. */
+	public static final AttachmentType<Integer> MEND = AttachmentRegistry.create(RandyWinterClassic26.id("icarus_mend"), builder -> builder
 			.persistent(Codec.INT)
 			.copyOnDeath()
 			.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
@@ -58,8 +56,8 @@ public final class IcarusPower {
 		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(IcarusPower::tick));
 	}
 
-	public static int used(Player player) {
-		return player.getAttachedOrElse(USED, 0);
+	public static int mendTicks(Player player) {
+		return player.getAttachedOrElse(MEND, 0);
 	}
 
 	public static int state(Player player) {
@@ -67,7 +65,7 @@ public final class IcarusPower {
 	}
 
 	public static boolean canFly(Player player) {
-		return Charm.isWearing(player, ModItems.ICARUS_CHARM) && state(player) == WHOLE && used(player) < FLIGHT_TICKS;
+		return Charm.isWearing(player, ModItems.ICARUS_CHARM) && state(player) == WHOLE;
 	}
 
 	/** Creative flight ignores falls; these wings only do while actually flying. */
@@ -84,28 +82,23 @@ public final class IcarusPower {
 		int state = state(player);
 		if (state == FALLING && (grounded || !player.isAlive())) {
 			player.setAttached(STATE, MENDING);
-			state = MENDING;
-		}
-		int used = used(player);
-		if (player.getAbilities().flying && canFly(player)) {
-			fly(player, used + 1);
-		} else if (grounded && !player.getAbilities().flying && used > 0 && player.tickCount % REFILL_INTERVAL == 0) {
-			player.setAttached(USED, used - 1);
-			if (used == 1 && state == MENDING) {
+			player.setAttached(MEND, MEND_TICKS);
+		} else if (state == MENDING && grounded && !player.getAbilities().flying) {
+			int left = mendTicks(player) - 1;
+			player.setAttached(MEND, Math.max(left, 0));
+			if (left <= 0) {
 				player.setAttached(STATE, WHOLE);
 			}
+		} else if (player.getAbilities().flying && canFly(player)) {
+			fly(player);
 		}
 	}
 
-	private static void fly(ServerPlayer player, int used) {
-		player.setAttached(USED, used);
-		int ceiling = player.level().getMaxY() + 1;
-		if (used >= FLIGHT_TICKS || player.getY() > ceiling) {
+	private static void fly(ServerPlayer player) {
+		if (player.getY() > CEILING) {
 			fail(player);
-		} else if (player.getY() > ceiling - HEIGHT_WARNING && player.tickCount % 10 == 0) {
+		} else if (player.getY() > CEILING - HEIGHT_WARNING && player.tickCount % 10 == 0) {
 			player.sendOverlayMessage(Component.translatable("gui.randywinterclassic26.icarus_high"));
-		} else if (used == FLIGHT_TICKS - LOW_TICKS) {
-			player.sendOverlayMessage(Component.translatable("gui.randywinterclassic26.icarus_low"));
 		}
 	}
 

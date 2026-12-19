@@ -246,7 +246,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			check(Math.abs(fov(context) - normal) < 0.5F, "the view went back after letting go");
 
-			// 6e. Icarus: double-tap jump takes off, the server counts the time, and the wings show.
+			// 6e. Icarus: double-tap jump takes off, the wings show, and they fail above the clouds.
 			onServer(world, player -> equip(player, ModItems.ICARUS_CHARM));
 			context.waitTicks(10);
 			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
@@ -258,13 +258,21 @@ public class CharmsClientTest implements FabricClientGameTest {
 			check(context.computeOnClient(client -> client.player.getAbilities().flying), "double-tapping jump didn't take off");
 			context.waitTicks(20);
 			context.takeScreenshot("16_wings_flying");
-			check(context.computeOnClient(client -> org.roview.randywinterclassic26.power.IcarusPower.used(client.player)) > 20,
-					"flight time wasn't counted");
-			onServer(world, player -> player.setAttached(org.roview.randywinterclassic26.power.IcarusPower.USED,
-					org.roview.randywinterclassic26.power.IcarusPower.FLIGHT_TICKS - 5));
-			context.waitTicks(15);
+			double[] perch = new double[3];
+			onServer(world, player -> {
+				perch[0] = player.getX();
+				perch[1] = player.getY();
+				perch[2] = player.getZ();
+				player.teleportTo(player.getX(), org.roview.randywinterclassic26.power.IcarusPower.CEILING + 5, player.getZ());
+			});
+			context.waitTicks(10);
 			check(context.computeOnClient(client -> !client.player.getAbilities().flying), "the wings didn't fail on the client");
 			context.takeScreenshot("17_wings_failed");
+			// Put them back down before the fall kills them.
+			onServer(world, player -> {
+				player.teleportTo(perch[0], perch[1], perch[2]);
+				player.resetFallDistance();
+			});
 			context.waitTicks(40);
 			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 

@@ -66,19 +66,16 @@ public final class CooldownHud {
 		return y - 18;
 	}
 
-	/** Icarus' Charm: flight time left, or how far the broken wings have mended. */
+	/** Icarus' Charm: ready, broken, or how long the wings still need to mend. */
 	private static void flight(GuiGraphicsExtractor graphics, LocalPlayer player, int y) {
 		if (!Charm.isWearing(player, ModItems.ICARUS_CHARM)) {
 			return;
 		}
-		int used = IcarusPower.used(player);
-		int left = IcarusPower.FLIGHT_TICKS - used;
-		if (IcarusPower.state(player) != IcarusPower.WHOLE) {
-			draw(graphics, ModItems.ICARUS_CHARM, I18n.get("hud.randywinterclassic26.mending", left * 100 / IcarusPower.FLIGHT_TICKS), LOW, y);
-		} else if (used == 0) {
-			draw(graphics, ModItems.ICARUS_CHARM, I18n.get("hud.randywinterclassic26.ready"), READY, y);
-		} else {
-			draw(graphics, ModItems.ICARUS_CHARM, time(left), left <= 20 * 20 ? LOW : RECHARGING, y);
+		switch (IcarusPower.state(player)) {
+			case IcarusPower.FALLING -> draw(graphics, ModItems.ICARUS_CHARM, I18n.get("hud.randywinterclassic26.broken"), LOW, y);
+			case IcarusPower.MENDING -> draw(graphics, ModItems.ICARUS_CHARM,
+					I18n.get("hud.randywinterclassic26.mending", time(IcarusPower.mendTicks(player))), LOW, y);
+			default -> draw(graphics, ModItems.ICARUS_CHARM, I18n.get("hud.randywinterclassic26.ready"), READY, y);
 		}
 	}
 

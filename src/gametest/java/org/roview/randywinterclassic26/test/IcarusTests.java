@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.dimension.DimensionDefaults;
 
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.DoubleJumpPower;
@@ -39,38 +40,34 @@ public class IcarusTests {
 		});
 	}
 
-	@GameTest(maxTicks = 60)
-	public void wingsFailWhenTimeRunsOut(GameTestHelper helper) {
+	@GameTest(maxTicks = 260)
+	public void flightHasNoTimeLimit(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		TestSupport.equip(player, ModItems.ICARUS_CHARM);
-		player.setAttached(IcarusPower.USED, IcarusPower.FLIGHT_TICKS - 10);
 		helper.runAfterDelay(3, () -> {
 			takeOff(player);
-			helper.runAfterDelay(4, () -> {
-				helper.assertTrue(player.getAbilities().flying, "failed before the time was up");
-				helper.assertTrue(IcarusPower.used(player) > IcarusPower.FLIGHT_TICKS - 10, "flying didn't use up time");
-				helper.runAfterDelay(12, () -> {
-					helper.assertFalse(player.getAbilities().flying || player.getAbilities().mayfly, "still flying past two minutes");
-					helper.assertValueEqual(IcarusPower.state(player), IcarusPower.FALLING, "state");
-					done(helper, player);
-				});
+			helper.runAfterDelay(200, () -> {
+				helper.assertTrue(player.getAbilities().flying && player.getAbilities().mayfly, "flight ran out");
+				helper.assertValueEqual(IcarusPower.state(player), IcarusPower.WHOLE, "state");
+				done(helper, player);
 			});
 		});
 	}
 
 	@GameTest(maxTicks = 60)
-	public void wingsFailAboveTheBuildLimit(GameTestHelper helper) {
+	public void wingsFailJustAboveTheClouds(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		TestSupport.equip(player, ModItems.ICARUS_CHARM);
-		int ceiling = helper.getLevel().getMaxY() + 1;
+		helper.assertTrue(IcarusPower.CEILING > DimensionDefaults.OVERWORLD_CLOUD_HEIGHT + 4, "ceiling isn't above the clouds");
 		helper.runAfterDelay(3, () -> {
 			takeOff(player);
-			player.setPos(player.getX(), ceiling - 2, player.getZ());
+			player.setPos(player.getX(), IcarusPower.CEILING - 1, player.getZ());
 			helper.runAfterDelay(3, () -> {
-				helper.assertTrue(player.getAbilities().flying, "failed below the build limit (control)");
-				player.setPos(player.getX(), ceiling + 2, player.getZ());
+				helper.assertTrue(player.getAbilities().flying, "failed below the ceiling (control)");
+				player.setPos(player.getX(), IcarusPower.CEILING + 1, player.getZ());
 				helper.runAfterDelay(3, () -> {
-					helper.assertFalse(player.getAbilities().flying || player.getAbilities().mayfly, "flying above the build limit");
+					helper.assertFalse(player.getAbilities().flying || player.getAbilities().mayfly, "flying above the ceiling");
+					helper.assertValueEqual(IcarusPower.state(player), IcarusPower.FALLING, "state");
 					done(helper, player);
 				});
 			});
@@ -92,24 +89,33 @@ public class IcarusTests {
 		});
 	}
 
-	@GameTest(maxTicks = 60)
+	@GameTest(maxTicks = 80)
 	public void brokenWingsMendOnlyOnTheGround(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		TestSupport.equip(player, ModItems.ICARUS_CHARM);
 		player.setOnGround(false);
-		player.setAttached(IcarusPower.USED, 6);
 		player.setAttached(IcarusPower.STATE, IcarusPower.FALLING);
 		helper.runAfterDelay(8, () -> {
-			helper.assertValueEqual(IcarusPower.used(player), 6, "refill in mid-air");
+			helper.assertValueEqual(IcarusPower.state(player), IcarusPower.FALLING, "state in mid-air");
 			helper.assertFalse(player.getAbilities().mayfly, "flight with broken wings");
 			player.setOnGround(true);
 			helper.runAfterDelay(4, () -> {
 				helper.assertValueEqual(IcarusPower.state(player), IcarusPower.MENDING, "state after landing");
-				helper.assertFalse(player.getAbilities().mayfly, "flight before fully mended");
+				int left = IcarusPower.mendTicks(player);
+				helper.assertTrue(left < IcarusPower.MEND_TICKS && left > IcarusPower.MEND_TICKS - 10, "mending time: " + left);
+				player.setOnGround(false);
+				player.setAttached(IcarusPower.MEND, 10);
 				helper.runAfterDelay(16, () -> {
-					helper.assertValueEqual(IcarusPower.used(player), 0, "used after mending");
-					helper.assertTrue(player.getAbilities().mayfly, "no flight once mended");
-					done(helper, player);
+					helper.assertValueEqual(IcarusPower.mendTicks(player), 10, "mending in mid-air");
+					player.setOnGround(true);
+					helper.runAfterDelay(6, () -> {
+						helper.assertFalse(player.getAbilities().mayfly, "flight before fully mended");
+						helper.runAfterDelay(10, () -> {
+							helper.assertValueEqual(IcarusPower.state(player), IcarusPower.WHOLE, "state once mended");
+							helper.assertTrue(player.getAbilities().mayfly, "no flight once mended");
+							done(helper, player);
+						});
+					});
 				});
 			});
 		});
@@ -132,14 +138,16 @@ public class IcarusTests {
 	}
 
 	@GameTest(maxTicks = 40)
-	public void dyingDoesNotRefillTheWings(GameTestHelper helper) {
+	public void dyingDoesNotMendTheWings(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		TestSupport.equip(player, ModItems.ICARUS_CHARM);
 		player.setOnGround(false);
-		player.setAttached(IcarusPower.USED, 1000);
+		player.setAttached(IcarusPower.STATE, IcarusPower.MENDING);
+		player.setAttached(IcarusPower.MEND, 400);
 		player.kill(helper.getLevel());
 		ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
-		helper.assertValueEqual(IcarusPower.used(again), 1000, "flight used after respawn");
+		helper.assertValueEqual(IcarusPower.state(again), IcarusPower.MENDING, "state after respawn");
+		helper.assertValueEqual(IcarusPower.mendTicks(again), 400, "mending time after respawn");
 		done(helper, again);
 	}
 }
