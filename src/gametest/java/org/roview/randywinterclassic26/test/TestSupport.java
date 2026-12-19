@@ -1,0 +1,91 @@
+package org.roview.randywinterclassic26.test;
+
+import java.util.UUID;
+
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+import org.roview.randywinterclassic26.emblem.Emblem;
+
+/** Shared setup: a stone floor and fake players that are really in the world (so server-tick powers see them). */
+final class TestSupport {
+	private TestSupport() {
+	}
+
+	/** Stone floor across the 8x8 test area at relative y = 0. */
+	static void floor(GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(x, 0, z, Blocks.STONE);
+			}
+		}
+	}
+
+	static ServerPlayer survivalPlayer(GameTestHelper helper) {
+		return player(helper, GameType.SURVIVAL, new Vec3(1.5, 1, 1.5));
+	}
+
+	/** A player joined to the server (in the player list) standing at {@code relative}, ready to take damage. */
+	static ServerPlayer player(GameTestHelper helper, GameType mode, Vec3 relative) {
+		var server = helper.getLevel().getServer();
+		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-player"), false);
+		ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
+			@Override
+			public GameType gameMode() {
+				return mode;
+			}
+		};
+		Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		new EmbeddedChannel(connection);
+		server.getPlayerList().placeNewPlayer(connection, player, cookie);
+		mode.updatePlayerAbilities(player.getAbilities());
+		// Fake clients never send "loaded"; without it the player is invulnerable.
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		Vec3 pos = helper.absoluteVec(relative);
+		player.snapTo(pos.x, pos.y, pos.z, 0.0F, 0.0F);
+		player.setInvulnerableTime(0);
+		return player;
+	}
+
+	/** Turn body and head to {@code yaw} (aiming uses the head; real clients keep the two in step). */
+	static void face(ServerPlayer player, float yaw) {
+		player.snapTo(player.getX(), player.getY(), player.getZ(), yaw, 0.0F);
+		player.setYHeadRot(yaw);
+		player.yHeadRotO = yaw;
+	}
+
+	/** Remove a test player from the server. Call before succeeding. */
+	static void remove(ServerPlayer player) {
+		player.level().getServer().getPlayerList().remove(player);
+	}
+
+	/** Unlock every notch and equip {@code totems} in slots 0, 1, ... */
+	static void equip(ServerPlayer player, Item... totems) {
+		player.setAttached(Emblem.UNLOCKED_NOTCHES, Emblem.NOTCHES);
+		for (int i = 0; i < totems.length; i++) {
+			Emblem.set(player, i, new ItemStack(totems[i]));
+		}
+	}
+
+	static void unequipAll(ServerPlayer player) {
+		for (int i = 0; i < Emblem.SLOTS; i++) {
+			Emblem.set(player, i, ItemStack.EMPTY);
+		}
+	}
+
+	static BlockPos abs(GameTestHelper helper, int x, int y, int z) {
+		return helper.absolutePos(new BlockPos(x, y, z));
+	}
+}

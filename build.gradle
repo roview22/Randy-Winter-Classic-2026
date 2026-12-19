@@ -27,6 +27,15 @@ fabricApi {
 		client = true
 		modId = "randywinterclassic26"
 	}
+	// Automated in-game tests (src/gametest): ./gradlew runGameTest boots a headless server and runs them.
+	// Loom also makes `check` (and therefore `build`) run them.
+	configureTests {
+		createSourceSet = true
+		modId = "randywinterclassic26-test"
+		enableGameTests = true
+		enableClientGameTests = false
+		eula = true
+	}
 }
 
 dependencies {

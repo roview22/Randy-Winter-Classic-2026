@@ -1,0 +1,6 @@
+{
+	"type": "minecraft:game_rules",
+	"rules": {
+		"randywinterclassic26:explosive_arrow_griefing": true
+	}
+}

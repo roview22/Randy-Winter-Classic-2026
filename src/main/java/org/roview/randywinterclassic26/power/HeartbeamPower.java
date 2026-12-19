@@ -54,7 +54,7 @@ public final class HeartbeamPower {
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(FireBeamPayload.TYPE, FireBeamPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(BeamPayload.TYPE, BeamPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(FireBeamPayload.TYPE, (payload, context) -> start(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(FireBeamPayload.TYPE, (payload, context) -> fire(context.player()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				Integer ticks = ACTIVE.get(player);
@@ -77,11 +77,12 @@ public final class HeartbeamPower {
 		return player.level().clip(new ClipContext(origin, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
 	}
 
-	private static void start(ServerPlayer player) {
+	/** Start the beam if the player can fire it now. Returns whether it started. */
+	public static boolean fire(ServerPlayer player) {
 		ItemStack icon = new ItemStack(ModItems.HEARTBEAM_TOTEM);
 		if (!Emblem.isWearing(player, ModItems.HEARTBEAM_TOTEM) || ACTIVE.containsKey(player) || player.isSpectator()
 				|| player.getCooldowns().isOnCooldown(icon)) {
-			return;
+			return false;
 		}
 		ACTIVE.put(player, 0);
 		player.getCooldowns().addCooldown(icon, COOLDOWN_TICKS);
@@ -97,6 +98,7 @@ public final class HeartbeamPower {
 			}
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5F, 1.6F);
+		return true;
 	}
 
 	private static void tick(ServerPlayer player, int ticks) {
