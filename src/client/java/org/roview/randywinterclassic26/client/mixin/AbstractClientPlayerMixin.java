@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.roview.randywinterclassic26.power.SpeedsterPower;
 import org.roview.randywinterclassic26.power.ViltrumiteFlight;
 
-/** Field of view stretches with flight speed; speedster charms cap vanilla's speed FOV. */
+/** Field of view stretches with flight speed; speed totems cap vanilla's speed FOV. */
 @Mixin(AbstractClientPlayer.class)
 abstract class AbstractClientPlayerMixin {
 	@Inject(method = "getFieldOfViewModifier", at = @At("RETURN"), cancellable = true)

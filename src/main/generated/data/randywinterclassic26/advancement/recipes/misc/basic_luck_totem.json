@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_fleetfoot_charm": {
+    "has_rabbit_foot": {
       "conditions": {
         "items": [
           {
-            "items": "randywinterclassic26:fleetfoot_charm"
+            "items": "minecraft:rabbit_foot"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "randywinterclassic26:tempest_charm"
+        "recipes": "randywinterclassic26:basic_luck_totem"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_fleetfoot_charm"
+      "has_rabbit_foot"
     ]
   ],
   "rewards": {
     "recipes": [
-      "randywinterclassic26:tempest_charm"
+      "randywinterclassic26:basic_luck_totem"
     ]
   }
 }

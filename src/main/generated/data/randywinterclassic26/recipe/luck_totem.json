@@ -1,14 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "E": "minecraft:emerald",
-    "R": "minecraft:rabbit_foot",
-    "T": "minecraft:totem_of_undying"
+    "E": "minecraft:emerald_block",
+    "L": "minecraft:lapis_block",
+    "T": "randywinterclassic26:basic_luck_totem"
   },
   "pattern": [
-    "ERE",
-    "RTR",
-    "ERE"
+    "ELE",
+    "LTL",
+    "ELE"
   ],
   "result": {
     "id": "randywinterclassic26:luck_totem"

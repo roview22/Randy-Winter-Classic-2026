@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "D": "minecraft:diamond_sword",
+    "R": "minecraft:blaze_rod",
+    "T": "randywinterclassic26:basic_strength_totem"
+  },
+  "pattern": [
+    "RDR",
+    "RTR"
+  ],
+  "result": {
+    "id": "randywinterclassic26:strength_totem"
+  }
+}

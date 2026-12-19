@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_swift_charm": {
+    "has_iron_pickaxe": {
       "conditions": {
         "items": [
           {
-            "items": "randywinterclassic26:swift_charm"
+            "items": "minecraft:iron_pickaxe"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "randywinterclassic26:fleetfoot_charm"
+        "recipes": "randywinterclassic26:basic_mining_totem"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_swift_charm"
+      "has_iron_pickaxe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "randywinterclassic26:fleetfoot_charm"
+      "randywinterclassic26:basic_mining_totem"
     ]
   }
 }

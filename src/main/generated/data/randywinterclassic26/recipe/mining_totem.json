@@ -3,7 +3,7 @@
   "key": {
     "G": "minecraft:gold_block",
     "P": "minecraft:diamond_pickaxe",
-    "T": "minecraft:totem_of_undying"
+    "T": "randywinterclassic26:basic_mining_totem"
   },
   "pattern": [
     "GPG",

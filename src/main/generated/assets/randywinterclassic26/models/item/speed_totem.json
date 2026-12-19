@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "randywinterclassic26:item/thunderstride_charm"
+    "layer0": "randywinterclassic26:item/speed_totem"
   }
 }

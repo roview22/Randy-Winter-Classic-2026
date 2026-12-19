@@ -18,30 +18,32 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add(ModItems.SHRIMP_TOTEM, "The Shrimp Totem");
 		builder.add("item.randywinterclassic26.shrimp_totem.desc", "Wear it and become a Viltrumite.");
 
+		builder.add(ModItems.BASIC_MINING_TOTEM, "Basic Mining Totem");
+		builder.add("item.randywinterclassic26.basic_mining_totem.desc", "A stronger swing, a faster dig.");
 		builder.add(ModItems.MINING_TOTEM, "Mining Totem");
 		builder.add("item.randywinterclassic26.mining_totem.desc", "No stone stands in your way.");
-
 		builder.add(ModItems.SUPER_MINING_TOTEM, "Super Mining Totem");
 		builder.add("item.randywinterclassic26.super_mining_totem.desc", "The world crumbles at your touch.");
-		builder.add(ModItems.GROWTH_TOTEM, "Growth Totem");
-		builder.add("item.randywinterclassic26.growth_totem.desc", "Nature answers your touch.");
-
+		builder.add(ModItems.BASIC_LUCK_TOTEM, "Basic Luck Totem");
+		builder.add("item.randywinterclassic26.basic_luck_totem.desc", "A little luck goes a long way.");
 		builder.add(ModItems.LUCK_TOTEM, "Luck Totem");
 		builder.add("item.randywinterclassic26.luck_totem.desc", "The earth gives more to those it favors.");
-
 		builder.add(ModItems.SUPER_LUCK_TOTEM, "Super Luck Totem");
 		builder.add("item.randywinterclassic26.super_luck_totem.desc", "Fortune itself follows you.");
-
-		builder.add(ModItems.SWIFT_CHARM, "Swift Charm");
-		builder.add("item.randywinterclassic26.swift_charm.desc", "A little faster than everyone else.");
-		builder.add(ModItems.FLEETFOOT_CHARM, "Fleetfoot Charm");
-		builder.add("item.randywinterclassic26.fleetfoot_charm.desc", "Your feet barely touch the ground.");
-		builder.add(ModItems.TEMPEST_CHARM, "Tempest Charm");
-		builder.add("item.randywinterclassic26.tempest_charm.desc", "Outrun the storm.");
-		builder.add(ModItems.THUNDERSTRIDE_CHARM, "Thunderstride Charm");
-		builder.add("item.randywinterclassic26.thunderstride_charm.desc", "Every step, a thunderclap.");
-		builder.add(ModItems.LIGHTSPEED_CHARM, "Lightspeed Charm");
-		builder.add("item.randywinterclassic26.lightspeed_charm.desc", "The world stands still around you.");
+		builder.add(ModItems.BASIC_SPEED_TOTEM, "Basic Speed Totem");
+		builder.add("item.randywinterclassic26.basic_speed_totem.desc", "A little faster than everyone else.");
+		builder.add(ModItems.SPEED_TOTEM, "Speed Totem");
+		builder.add("item.randywinterclassic26.speed_totem.desc", "Outrun the storm.");
+		builder.add(ModItems.SUPER_SPEED_TOTEM, "Super Speed Totem");
+		builder.add("item.randywinterclassic26.super_speed_totem.desc", "The world stands still around you.");
+		builder.add(ModItems.BASIC_STRENGTH_TOTEM, "Basic Strength Totem");
+		builder.add("item.randywinterclassic26.basic_strength_totem.desc", "Hit a little harder.");
+		builder.add(ModItems.STRENGTH_TOTEM, "Strength Totem");
+		builder.add("item.randywinterclassic26.strength_totem.desc", "Every blow lands heavy.");
+		builder.add(ModItems.SUPER_STRENGTH_TOTEM, "Super Strength Totem");
+		builder.add("item.randywinterclassic26.super_strength_totem.desc", "Send them flying.");
+		builder.add(ModItems.GROWTH_TOTEM, "Growth Totem");
+		builder.add("item.randywinterclassic26.growth_totem.desc", "Nature answers your touch.");
 
 		builder.add("tooltip.randywinterclassic26.emblem_rarity", "\u2726 %s Emblem \u2726");
 		builder.add("tooltip.randywinterclassic26.when_worn", "When worn as Emblem:");
@@ -51,6 +53,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.silk_touch", "\u2727 Silk Touch on everything you mine");
 		builder.add("tooltip.randywinterclassic26.perk.growth", "\u2618 Infinite bone meal");
 		builder.add("tooltip.randywinterclassic26.perk.growth.hint", "Right-click plants with an empty hand.");
+		builder.add("tooltip.randywinterclassic26.perk.basic_fortune", "\u2740 Fortune V on every block you break");
+		builder.add("tooltip.randywinterclassic26.perk.basic_looting", "\u2694 Looting V on every mob you kill");
 		builder.add("tooltip.randywinterclassic26.perk.fortune", "\u2740 Fortune X on every block you break");
 		builder.add("tooltip.randywinterclassic26.perk.looting", "\u2694 Looting X on every mob you kill");
 		builder.add("tooltip.randywinterclassic26.perk.super_fortune", "\u2740 Fortune XX on every block you break");

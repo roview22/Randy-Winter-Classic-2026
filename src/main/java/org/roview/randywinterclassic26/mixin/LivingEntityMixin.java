@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import org.roview.randywinterclassic26.power.SpeedsterPower;
 
-/** Speedster charms: sprint across water (and lava, with the Lightspeed Charm). */
+/** Speed totems: sprint across water (and lava, with the Super Speed Totem). */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
 	@Inject(method = "canStandOnFluid", at = @At("HEAD"), cancellable = true)

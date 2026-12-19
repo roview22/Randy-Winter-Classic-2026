@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_tempest_charm": {
+    "has_basic_speed_totem": {
       "conditions": {
         "items": [
           {
-            "items": "randywinterclassic26:tempest_charm"
+            "items": "randywinterclassic26:basic_speed_totem"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "randywinterclassic26:thunderstride_charm"
+        "recipes": "randywinterclassic26:speed_totem"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_tempest_charm"
+      "has_basic_speed_totem"
     ]
   ],
   "rewards": {
     "recipes": [
-      "randywinterclassic26:thunderstride_charm"
+      "randywinterclassic26:speed_totem"
     ]
   }
 }

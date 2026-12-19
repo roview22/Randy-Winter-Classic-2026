@@ -27,8 +27,9 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 		return new RecipeProvider(recipes, advancements) {
 			@Override
 			public void buildRecipes() {
-				// Cost follows rarity: Uncommon = early game, Epic = a Totem of Undying,
-				// Legendary = the Epic totem plus boss/treasure loot. The Shrimp Totem (Mythic) has no recipe yet.
+				// Families: Basic (Uncommon) = early game; normal (Rare) = Basic + mid-game items;
+				// Super (Epic) = normal + boss or treasure loot. Each tier consumes the one below.
+				// The Shrimp Totem (Mythic) has no recipe yet.
 
 				// Growth Totem (Uncommon): bone block, saplings (any kind), moss.
 				this.shaped(RecipeCategory.MISC, ModItems.GROWTH_TOTEM)
@@ -41,29 +42,29 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.BONE_BLOCK), this.has(Items.BONE_BLOCK))
 						.save(this.output);
 
-				// Mining Totem (Epic): Totem of Undying, diamond pickaxe, gold blocks.
+				// Basic Mining Totem: iron pickaxe, iron blocks, coal blocks.
+				this.shaped(RecipeCategory.MISC, ModItems.BASIC_MINING_TOTEM)
+						.pattern("CIC")
+						.pattern("IPI")
+						.pattern("CIC")
+						.define('C', Items.COAL_BLOCK)
+						.define('I', Items.IRON_BLOCK)
+						.define('P', Items.IRON_PICKAXE)
+						.unlockedBy(getHasName(Items.IRON_PICKAXE), this.has(Items.IRON_PICKAXE))
+						.save(this.output);
+
+				// Mining Totem: Basic Mining Totem, diamond pickaxe, gold blocks.
 				this.shaped(RecipeCategory.MISC, ModItems.MINING_TOTEM)
 						.pattern("GPG")
 						.pattern("GTG")
 						.pattern("GGG")
 						.define('G', Items.GOLD_BLOCK)
 						.define('P', Items.DIAMOND_PICKAXE)
-						.define('T', Items.TOTEM_OF_UNDYING)
-						.unlockedBy(getHasName(Items.TOTEM_OF_UNDYING), this.has(Items.TOTEM_OF_UNDYING))
+						.define('T', ModItems.BASIC_MINING_TOTEM)
+						.unlockedBy(getHasName(ModItems.BASIC_MINING_TOTEM), this.has(ModItems.BASIC_MINING_TOTEM))
 						.save(this.output);
 
-				// Luck Totem (Epic): Totem of Undying, rabbit's feet, emeralds. No diamonds, so it can't feed its own Fortune loop.
-				this.shaped(RecipeCategory.MISC, ModItems.LUCK_TOTEM)
-						.pattern("ERE")
-						.pattern("RTR")
-						.pattern("ERE")
-						.define('E', Items.EMERALD)
-						.define('R', Items.RABBIT_FOOT)
-						.define('T', Items.TOTEM_OF_UNDYING)
-						.unlockedBy(getHasName(Items.TOTEM_OF_UNDYING), this.has(Items.TOTEM_OF_UNDYING))
-						.save(this.output);
-
-				// Super Mining Totem (Legendary): Mining Totem, Nether Star, netherite ingots.
+				// Super Mining Totem: Mining Totem, Nether Star, netherite ingots.
 				this.shaped(RecipeCategory.MISC, ModItems.SUPER_MINING_TOTEM)
 						.pattern("NSN")
 						.pattern("NMN")
@@ -73,7 +74,29 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(ModItems.MINING_TOTEM), this.has(ModItems.MINING_TOTEM))
 						.save(this.output);
 
-				// Super Luck Totem (Legendary): Luck Totem, Heart of the Sea, gold blocks.
+				// Basic Luck Totem: gold block, rabbit's feet, emeralds.
+				this.shaped(RecipeCategory.MISC, ModItems.BASIC_LUCK_TOTEM)
+						.pattern("ERE")
+						.pattern("RGR")
+						.pattern("ERE")
+						.define('E', Items.EMERALD)
+						.define('R', Items.RABBIT_FOOT)
+						.define('G', Items.GOLD_BLOCK)
+						.unlockedBy(getHasName(Items.RABBIT_FOOT), this.has(Items.RABBIT_FOOT))
+						.save(this.output);
+
+				// Luck Totem: Basic Luck Totem, emerald blocks, lapis blocks (no diamonds: no Fortune feedback loop).
+				this.shaped(RecipeCategory.MISC, ModItems.LUCK_TOTEM)
+						.pattern("ELE")
+						.pattern("LTL")
+						.pattern("ELE")
+						.define('E', Items.EMERALD_BLOCK)
+						.define('L', Items.LAPIS_BLOCK)
+						.define('T', ModItems.BASIC_LUCK_TOTEM)
+						.unlockedBy(getHasName(ModItems.BASIC_LUCK_TOTEM), this.has(ModItems.BASIC_LUCK_TOTEM))
+						.save(this.output);
+
+				// Super Luck Totem: Luck Totem, Heart of the Sea, gold blocks.
 				this.shaped(RecipeCategory.MISC, ModItems.SUPER_LUCK_TOTEM)
 						.pattern("GHG")
 						.pattern("GLG")
@@ -83,58 +106,67 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(ModItems.LUCK_TOTEM), this.has(ModItems.LUCK_TOTEM))
 						.save(this.output);
 
-				// Speedster charms: each one upgrades the previous charm.
-				// Swift Charm (Common): gold ingot, sugar, feathers.
-				this.shaped(RecipeCategory.MISC, ModItems.SWIFT_CHARM)
+				// Basic Speed Totem: redstone block, sugar, feathers.
+				this.shaped(RecipeCategory.MISC, ModItems.BASIC_SPEED_TOTEM)
 						.pattern("SFS")
-						.pattern("FGF")
+						.pattern("FRF")
 						.pattern("SFS")
 						.define('S', Items.SUGAR)
 						.define('F', Items.FEATHER)
-						.define('G', Items.GOLD_INGOT)
+						.define('R', Items.REDSTONE_BLOCK)
 						.unlockedBy(getHasName(Items.SUGAR), this.has(Items.SUGAR))
 						.save(this.output);
 
-				// Fleetfoot Charm (Uncommon): Swift Charm, sugar, redstone blocks.
-				this.shaped(RecipeCategory.MISC, ModItems.FLEETFOOT_CHARM)
-						.pattern("RSR")
-						.pattern("SCS")
-						.pattern("RSR")
-						.define('R', Items.REDSTONE_BLOCK)
-						.define('S', Items.SUGAR)
-						.define('C', ModItems.SWIFT_CHARM)
-						.unlockedBy(getHasName(ModItems.SWIFT_CHARM), this.has(ModItems.SWIFT_CHARM))
-						.save(this.output);
-
-				// Tempest Charm (Rare): Fleetfoot Charm, breeze rods, lightning rods (any oxidation).
-				this.shaped(RecipeCategory.MISC, ModItems.TEMPEST_CHARM)
+				// Speed Totem: Basic Speed Totem, breeze rods, lightning rods (any oxidation).
+				this.shaped(RecipeCategory.MISC, ModItems.SPEED_TOTEM)
 						.pattern("LBL")
-						.pattern("BCB")
+						.pattern("BTB")
 						.pattern("LBL")
 						.define('L', BlockItemTags.LIGHTNING_RODS.item())
 						.define('B', Items.BREEZE_ROD)
-						.define('C', ModItems.FLEETFOOT_CHARM)
-						.unlockedBy(getHasName(ModItems.FLEETFOOT_CHARM), this.has(ModItems.FLEETFOOT_CHARM))
+						.define('T', ModItems.BASIC_SPEED_TOTEM)
+						.unlockedBy(getHasName(ModItems.BASIC_SPEED_TOTEM), this.has(ModItems.BASIC_SPEED_TOTEM))
 						.save(this.output);
 
-				// Thunderstride Charm (Epic): Tempest Charm, Totem of Undying, glowstone blocks.
-				this.shaped(RecipeCategory.MISC, ModItems.THUNDERSTRIDE_CHARM)
+				// Super Speed Totem: Speed Totem, Totem of Undying, glowstone blocks.
+				this.shaped(RecipeCategory.MISC, ModItems.SUPER_SPEED_TOTEM)
+						.pattern("GUG")
 						.pattern("GTG")
-						.pattern("GCG")
 						.define('G', Items.GLOWSTONE)
-						.define('T', Items.TOTEM_OF_UNDYING)
-						.define('C', ModItems.TEMPEST_CHARM)
-						.unlockedBy(getHasName(ModItems.TEMPEST_CHARM), this.has(ModItems.TEMPEST_CHARM))
+						.define('U', Items.TOTEM_OF_UNDYING)
+						.define('T', ModItems.SPEED_TOTEM)
+						.unlockedBy(getHasName(ModItems.SPEED_TOTEM), this.has(ModItems.SPEED_TOTEM))
 						.save(this.output);
 
-				// Lightspeed Charm (Legendary): Thunderstride Charm, Nether Star, gold blocks.
-				this.shaped(RecipeCategory.MISC, ModItems.LIGHTSPEED_CHARM)
-						.pattern("GSG")
-						.pattern("GCG")
-						.define('G', Items.GOLD_BLOCK)
-						.define('S', Items.NETHER_STAR)
-						.define('C', ModItems.THUNDERSTRIDE_CHARM)
-						.unlockedBy(getHasName(ModItems.THUNDERSTRIDE_CHARM), this.has(ModItems.THUNDERSTRIDE_CHARM))
+				// Basic Strength Totem: iron sword, iron blocks, blaze powder.
+				this.shaped(RecipeCategory.MISC, ModItems.BASIC_STRENGTH_TOTEM)
+						.pattern("BIB")
+						.pattern("ISI")
+						.pattern("BIB")
+						.define('B', Items.BLAZE_POWDER)
+						.define('I', Items.IRON_BLOCK)
+						.define('S', Items.IRON_SWORD)
+						.unlockedBy(getHasName(Items.IRON_SWORD), this.has(Items.IRON_SWORD))
+						.save(this.output);
+
+				// Strength Totem: Basic Strength Totem, diamond sword, blaze rods.
+				this.shaped(RecipeCategory.MISC, ModItems.STRENGTH_TOTEM)
+						.pattern("RDR")
+						.pattern("RTR")
+						.define('R', Items.BLAZE_ROD)
+						.define('D', Items.DIAMOND_SWORD)
+						.define('T', ModItems.BASIC_STRENGTH_TOTEM)
+						.unlockedBy(getHasName(ModItems.BASIC_STRENGTH_TOTEM), this.has(ModItems.BASIC_STRENGTH_TOTEM))
+						.save(this.output);
+
+				// Super Strength Totem: Strength Totem, Heavy Core, netherite ingots.
+				this.shaped(RecipeCategory.MISC, ModItems.SUPER_STRENGTH_TOTEM)
+						.pattern("NHN")
+						.pattern("NTN")
+						.define('N', Items.NETHERITE_INGOT)
+						.define('H', Items.HEAVY_CORE)
+						.define('T', ModItems.STRENGTH_TOTEM)
+						.unlockedBy(getHasName(ModItems.STRENGTH_TOTEM), this.has(ModItems.STRENGTH_TOTEM))
 						.save(this.output);
 			}
 		};

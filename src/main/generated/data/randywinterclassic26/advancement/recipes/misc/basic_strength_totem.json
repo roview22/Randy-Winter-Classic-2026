@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_sugar": {
+    "has_iron_sword": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:sugar"
+            "items": "minecraft:iron_sword"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "randywinterclassic26:swift_charm"
+        "recipes": "randywinterclassic26:basic_strength_totem"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_sugar"
+      "has_iron_sword"
     ]
   ],
   "rewards": {
     "recipes": [
-      "randywinterclassic26:swift_charm"
+      "randywinterclassic26:basic_strength_totem"
     ]
   }
 }

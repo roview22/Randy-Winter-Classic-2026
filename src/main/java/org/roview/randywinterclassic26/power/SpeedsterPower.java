@@ -19,13 +19,15 @@ import org.roview.randywinterclassic26.emblem.EmblemRarity;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
- * Speedster charms. Speed, step height and attack speed are emblem attributes (ModItems); this class adds:
- * running on water (Tempest and up) and lava (Lightspeed) while sprinting, and a lightning trail.
+ * Speed totems. Speed, step height and attack speed are emblem attributes (ModItems); this class adds:
+ * running on water (Speed Totem and up) and lava (Super Speed Totem) while sprinting, and a lightning trail.
  * Hooks: LivingEntityMixin (fluid running), AbstractClientPlayerMixin (FOV cap).
  */
 public final class SpeedsterPower {
-	public static final int TEMPEST = 3;
-	public static final int LIGHTSPEED = 5;
+	/** Speed Totem and up: water running and the trail. */
+	public static final int WATER_RUNNER = 2;
+	/** Super Speed Totem: lava running too. */
+	public static final int LAVA_RUNNER = 3;
 	/** Blocks per tick before the trail appears (normal sprinting is about 0.28). */
 	private static final double TRAIL_SPEED = 0.35;
 
@@ -34,14 +36,12 @@ public final class SpeedsterPower {
 	private SpeedsterPower() {
 	}
 
-	/** 0 if no charm is worn, else 1 (Swift) to 5 (Lightspeed). */
+	/** 0 if no speed totem is worn, else 1 (Basic), 2 (Speed Totem) or 3 (Super). */
 	public static int tier(Player player) {
 		Item worn = Emblem.get(player).getItem();
-		if (worn == ModItems.SWIFT_CHARM) return 1;
-		if (worn == ModItems.FLEETFOOT_CHARM) return 2;
-		if (worn == ModItems.TEMPEST_CHARM) return 3;
-		if (worn == ModItems.THUNDERSTRIDE_CHARM) return 4;
-		if (worn == ModItems.LIGHTSPEED_CHARM) return 5;
+		if (worn == ModItems.BASIC_SPEED_TOTEM) return 1;
+		if (worn == ModItems.SPEED_TOTEM) return 2;
+		if (worn == ModItems.SUPER_SPEED_TOTEM) return 3;
 		return 0;
 	}
 
@@ -51,7 +51,7 @@ public final class SpeedsterPower {
 			return false;
 		}
 		int tier = tier(player);
-		return fluid.is(FluidTags.WATER) && tier >= TEMPEST || fluid.is(FluidTags.LAVA) && tier >= LIGHTSPEED;
+		return fluid.is(FluidTags.WATER) && tier >= WATER_RUNNER || fluid.is(FluidTags.LAVA) && tier >= LAVA_RUNNER;
 	}
 
 	public static void init() {
@@ -60,7 +60,7 @@ public final class SpeedsterPower {
 				Vec3 pos = player.position();
 				Vec3 last = LAST_POS.put(player, pos);
 				int tier = tier(player);
-				if (tier < TEMPEST || last == null || !player.isSprinting() || player.isSpectator()) {
+				if (tier < WATER_RUNNER || last == null || !player.isSprinting() || player.isSpectator()) {
 					continue;
 				}
 				double dx = pos.x - last.x;
@@ -70,7 +70,7 @@ public final class SpeedsterPower {
 				}
 				ServerLevel level = player.level();
 				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.x, pos.y + 0.6, pos.z, tier - 1, 0.25, 0.4, 0.25, 0.05);
-				int color = (tier >= LIGHTSPEED ? EmblemRarity.LEGENDARY : EmblemRarity.EPIC).color();
+				int color = (tier >= LAVA_RUNNER ? EmblemRarity.LEGENDARY : EmblemRarity.EPIC).color();
 				if (tier >= 4) {
 					level.sendParticles(new DustParticleOptions(color, 1.2F), last.x, last.y + 0.9, last.z, 4, 0.15, 0.45, 0.15, 0.0);
 				}

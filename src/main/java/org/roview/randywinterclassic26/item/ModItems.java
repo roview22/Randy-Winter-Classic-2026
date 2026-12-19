@@ -1,14 +1,19 @@
 package org.roview.randywinterclassic26.item;
 
+import static net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
+import static net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
+
 import java.util.List;
 import java.util.function.Function;
 
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -30,60 +35,78 @@ public final class ModItems {
 					List.of("tooltip.randywinterclassic26.perk.flight", "tooltip.randywinterclassic26.perk.flight.hint")),
 			new Item.Properties());
 
-	/** Epic emblem: fast mining of any block, with Silk Touch (MiningPower). */
-	public static final ResourceKey<Item> MINING_TOTEM_KEY = key("mining_totem");
-	public static final Item MINING_TOTEM = register(MINING_TOTEM_KEY,
-			properties -> new EmblemItem(properties, EmblemRarity.EPIC, ItemAttributeModifiers.EMPTY,
-					List.of("tooltip.randywinterclassic26.perk.mining", "tooltip.randywinterclassic26.perk.silk_touch")),
-			new Item.Properties());
+	// Families follow one naming convention: Basic X (Uncommon) -> X (Rare) -> Super X (Epic).
+	// Each recipe consumes the tier below (ModRecipeProvider).
 
-	/** Legendary emblem: insta-mines every block, with Silk Touch (MiningPower). */
-	public static final ResourceKey<Item> SUPER_MINING_TOTEM_KEY = key("super_mining_totem");
-	public static final Item SUPER_MINING_TOTEM = register(SUPER_MINING_TOTEM_KEY,
-			properties -> new EmblemItem(properties, EmblemRarity.LEGENDARY, ItemAttributeModifiers.EMPTY,
-					List.of("tooltip.randywinterclassic26.perk.insta_mine", "tooltip.randywinterclassic26.perk.silk_touch")),
-			new Item.Properties());
+	// Mining (MiningPower)
+	/** Uncommon: mines 2.5x faster. */
+	public static final Item BASIC_MINING_TOTEM = emblem("basic_mining_totem", EmblemRarity.UNCOMMON,
+			new Stats("basic_mining_totem").add(Attributes.BLOCK_BREAK_SPEED, "mining", 1.5, ADD_MULTIPLIED_BASE),
+			List.of());
+	/** Rare: fast mining of any block, with Silk Touch. */
+	public static final Item MINING_TOTEM = emblem("mining_totem", EmblemRarity.RARE, new Stats("mining_totem"),
+			List.of("tooltip.randywinterclassic26.perk.mining", "tooltip.randywinterclassic26.perk.silk_touch"));
+	/** Epic: insta-mines every block, with Silk Touch. */
+	public static final Item SUPER_MINING_TOTEM = emblem("super_mining_totem", EmblemRarity.EPIC, new Stats("super_mining_totem"),
+			List.of("tooltip.randywinterclassic26.perk.insta_mine", "tooltip.randywinterclassic26.perk.silk_touch"));
+
+	// Luck (LuckPower): Fortune on blocks, Looting on mobs, plus the Luck stat (fishing)
+	public static final Item BASIC_LUCK_TOTEM = emblem("basic_luck_totem", EmblemRarity.UNCOMMON,
+			new Stats("basic_luck_totem").add(Attributes.LUCK, "luck", 1.0, ADD_VALUE),
+			List.of("tooltip.randywinterclassic26.perk.basic_fortune", "tooltip.randywinterclassic26.perk.basic_looting", "tooltip.randywinterclassic26.perk.fortune.hint"));
+	public static final Item LUCK_TOTEM = emblem("luck_totem", EmblemRarity.RARE,
+			new Stats("luck_totem").add(Attributes.LUCK, "luck", 3.0, ADD_VALUE),
+			List.of("tooltip.randywinterclassic26.perk.fortune", "tooltip.randywinterclassic26.perk.looting", "tooltip.randywinterclassic26.perk.fortune.hint"));
+	public static final Item SUPER_LUCK_TOTEM = emblem("super_luck_totem", EmblemRarity.EPIC,
+			new Stats("super_luck_totem").add(Attributes.LUCK, "luck", 6.0, ADD_VALUE),
+			List.of("tooltip.randywinterclassic26.perk.super_fortune", "tooltip.randywinterclassic26.perk.super_looting", "tooltip.randywinterclassic26.perk.fortune.hint"));
+
+	// Speed (SpeedsterPower): water running, lava running and the lightning trail
+	public static final Item BASIC_SPEED_TOTEM = emblem("basic_speed_totem", EmblemRarity.UNCOMMON,
+			new Stats("basic_speed_totem")
+					.add(Attributes.MOVEMENT_SPEED, "speed", 0.4, ADD_MULTIPLIED_BASE)
+					.add(Attributes.STEP_HEIGHT, "step", 0.5, ADD_VALUE)
+					.add(Attributes.SAFE_FALL_DISTANCE, "safe_fall", 2.0, ADD_VALUE),
+			List.of());
+	public static final Item SPEED_TOTEM = emblem("speed_totem", EmblemRarity.RARE,
+			new Stats("speed_totem")
+					.add(Attributes.MOVEMENT_SPEED, "speed", 0.7, ADD_MULTIPLIED_BASE)
+					.add(Attributes.STEP_HEIGHT, "step", 0.5, ADD_VALUE)
+					.add(Attributes.ATTACK_SPEED, "attack_speed", 0.25, ADD_MULTIPLIED_BASE)
+					.add(Attributes.SAFE_FALL_DISTANCE, "safe_fall", 3.0, ADD_VALUE),
+			List.of("tooltip.randywinterclassic26.perk.water_run", "tooltip.randywinterclassic26.perk.trail", "tooltip.randywinterclassic26.perk.fluid_run.hint"));
+	public static final Item SUPER_SPEED_TOTEM = emblem("super_speed_totem", EmblemRarity.EPIC,
+			new Stats("super_speed_totem")
+					.add(Attributes.MOVEMENT_SPEED, "speed", 1.2, ADD_MULTIPLIED_BASE)
+					.add(Attributes.STEP_HEIGHT, "step", 1.0, ADD_VALUE)
+					.add(Attributes.ATTACK_SPEED, "attack_speed", 0.5, ADD_MULTIPLIED_BASE)
+					.add(Attributes.MOVEMENT_EFFICIENCY, "efficiency", 1.0, ADD_VALUE)
+					.add(Attributes.SAFE_FALL_DISTANCE, "safe_fall", 6.0, ADD_VALUE),
+			List.of("tooltip.randywinterclassic26.perk.lava_run", "tooltip.randywinterclassic26.perk.trail", "tooltip.randywinterclassic26.perk.fluid_run.hint"));
+
+	// Strength: pure combat stats
+	public static final Item BASIC_STRENGTH_TOTEM = emblem("basic_strength_totem", EmblemRarity.UNCOMMON,
+			new Stats("basic_strength_totem")
+					.add(Attributes.ATTACK_DAMAGE, "damage", 2.0, ADD_VALUE)
+					.add(Attributes.ATTACK_KNOCKBACK, "knockback", 0.5, ADD_VALUE),
+			List.of());
+	public static final Item STRENGTH_TOTEM = emblem("strength_totem", EmblemRarity.RARE,
+			new Stats("strength_totem")
+					.add(Attributes.ATTACK_DAMAGE, "damage", 4.0, ADD_VALUE)
+					.add(Attributes.ATTACK_KNOCKBACK, "knockback", 1.0, ADD_VALUE)
+					.add(Attributes.KNOCKBACK_RESISTANCE, "knockback_resistance", 0.25, ADD_VALUE),
+			List.of());
+	public static final Item SUPER_STRENGTH_TOTEM = emblem("super_strength_totem", EmblemRarity.EPIC,
+			new Stats("super_strength_totem")
+					.add(Attributes.ATTACK_DAMAGE, "damage", 7.0, ADD_VALUE)
+					.add(Attributes.ATTACK_KNOCKBACK, "knockback", 2.0, ADD_VALUE)
+					.add(Attributes.KNOCKBACK_RESISTANCE, "knockback_resistance", 0.5, ADD_VALUE)
+					.add(Attributes.SWEEPING_DAMAGE_RATIO, "sweeping", 0.5, ADD_VALUE),
+			List.of());
 
 	/** Uncommon emblem: right-click with an empty hand for infinite bone meal (GrowthPower). */
-	public static final ResourceKey<Item> GROWTH_TOTEM_KEY = key("growth_totem");
-	public static final Item GROWTH_TOTEM = register(GROWTH_TOTEM_KEY,
-			properties -> new EmblemItem(properties, EmblemRarity.UNCOMMON, ItemAttributeModifiers.EMPTY,
-					List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint")),
-			new Item.Properties());
-
-	/** Epic emblem: Fortune X on blocks, Looting X on mobs, plus luck (LuckPower). */
-	public static final ResourceKey<Item> LUCK_TOTEM_KEY = key("luck_totem");
-	public static final Item LUCK_TOTEM = register(LUCK_TOTEM_KEY,
-			properties -> new EmblemItem(properties, EmblemRarity.EPIC,
-					ItemAttributeModifiers.builder()
-							.add(Attributes.LUCK, new AttributeModifier(RandyWinterClassic26.id("luck_totem_luck"), 3.0, AttributeModifier.Operation.ADD_VALUE),
-									EquipmentSlotGroup.ANY)
-							.build(),
-					List.of("tooltip.randywinterclassic26.perk.fortune", "tooltip.randywinterclassic26.perk.looting", "tooltip.randywinterclassic26.perk.fortune.hint")),
-			new Item.Properties());
-
-	/** Legendary emblem: Fortune XX on blocks, Looting XX on mobs, plus more luck (LuckPower). */
-	public static final ResourceKey<Item> SUPER_LUCK_TOTEM_KEY = key("super_luck_totem");
-	public static final Item SUPER_LUCK_TOTEM = register(SUPER_LUCK_TOTEM_KEY,
-			properties -> new EmblemItem(properties, EmblemRarity.LEGENDARY,
-					ItemAttributeModifiers.builder()
-							.add(Attributes.LUCK, new AttributeModifier(RandyWinterClassic26.id("super_luck_totem_luck"), 6.0, AttributeModifier.Operation.ADD_VALUE),
-									EquipmentSlotGroup.ANY)
-							.build(),
-					List.of("tooltip.randywinterclassic26.perk.super_fortune", "tooltip.randywinterclassic26.perk.super_looting", "tooltip.randywinterclassic26.perk.fortune.hint")),
-			new Item.Properties());
-
-	// Speedster charms: one per rarity, each crafted from the one before.
-	public static final Item SWIFT_CHARM = charm("swift_charm", EmblemRarity.COMMON, 0.2, 0.0, 0.0, 0.0, 0.0,
-			List.of());
-	public static final Item FLEETFOOT_CHARM = charm("fleetfoot_charm", EmblemRarity.UNCOMMON, 0.4, 0.5, 0.0, 0.0, 2.0,
-			List.of());
-	public static final Item TEMPEST_CHARM = charm("tempest_charm", EmblemRarity.RARE, 0.7, 0.5, 0.25, 0.0, 3.0,
-			List.of("tooltip.randywinterclassic26.perk.water_run", "tooltip.randywinterclassic26.perk.trail", "tooltip.randywinterclassic26.perk.fluid_run.hint"));
-	public static final Item THUNDERSTRIDE_CHARM = charm("thunderstride_charm", EmblemRarity.EPIC, 1.0, 1.0, 0.5, 1.0, 5.0,
-			List.of("tooltip.randywinterclassic26.perk.water_run", "tooltip.randywinterclassic26.perk.trail", "tooltip.randywinterclassic26.perk.fluid_run.hint"));
-	public static final Item LIGHTSPEED_CHARM = charm("lightspeed_charm", EmblemRarity.LEGENDARY, 1.6, 1.0, 1.0, 1.0, 8.0,
-			List.of("tooltip.randywinterclassic26.perk.lava_run", "tooltip.randywinterclassic26.perk.trail", "tooltip.randywinterclassic26.perk.fluid_run.hint"));
+	public static final Item GROWTH_TOTEM = emblem("growth_totem", EmblemRarity.UNCOMMON, new Stats("growth_totem"),
+			List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint"));
 
 	private ModItems() {
 	}
@@ -109,29 +132,29 @@ public final class ModItems {
 				.build();
 	}
 
-	/**
-	 * A speedster charm. speed and attackSpeed are fractions of the base value; efficiency 1 ignores soul sand and
-	 * other slowing blocks; safeFall is extra blocks you can fall without damage.
-	 */
-	private static Item charm(String name, EmblemRarity rarity, double speed, double step, double attackSpeed,
-			double efficiency, double safeFall, List<String> perks) {
-		EquipmentSlotGroup slot = EquipmentSlotGroup.ANY;
-		ItemAttributeModifiers.Builder attributes = ItemAttributeModifiers.builder()
-				.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(RandyWinterClassic26.id(name + "_speed"), speed, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), slot);
-		if (step > 0) {
-			attributes.add(Attributes.STEP_HEIGHT, new AttributeModifier(RandyWinterClassic26.id(name + "_step"), step, AttributeModifier.Operation.ADD_VALUE), slot);
+	private static Item emblem(String name, EmblemRarity rarity, Stats stats, List<String> perks) {
+		ItemAttributeModifiers attributes = stats.build();
+		return register(key(name), properties -> new EmblemItem(properties, rarity, attributes, perks), new Item.Properties());
+	}
+
+	/** Emblem attribute bonuses; modifier ids are "<emblem>_<name>". */
+	private static final class Stats {
+		private final String prefix;
+		private final ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
+
+		Stats(String prefix) {
+			this.prefix = prefix;
 		}
-		if (attackSpeed > 0) {
-			attributes.add(Attributes.ATTACK_SPEED, new AttributeModifier(RandyWinterClassic26.id(name + "_attack_speed"), attackSpeed, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), slot);
+
+		Stats add(Holder<Attribute> attribute, String name, double amount, AttributeModifier.Operation operation) {
+			// The slot group is ignored: emblem bonuses only apply while worn in the emblem slot.
+			this.builder.add(attribute, new AttributeModifier(RandyWinterClassic26.id(this.prefix + "_" + name), amount, operation), EquipmentSlotGroup.ANY);
+			return this;
 		}
-		if (efficiency > 0) {
-			attributes.add(Attributes.MOVEMENT_EFFICIENCY, new AttributeModifier(RandyWinterClassic26.id(name + "_efficiency"), efficiency, AttributeModifier.Operation.ADD_VALUE), slot);
+
+		ItemAttributeModifiers build() {
+			return this.builder.build();
 		}
-		if (safeFall > 0) {
-			attributes.add(Attributes.SAFE_FALL_DISTANCE, new AttributeModifier(RandyWinterClassic26.id(name + "_safe_fall"), safeFall, AttributeModifier.Operation.ADD_VALUE), slot);
-		}
-		ItemAttributeModifiers built = attributes.build();
-		return register(key(name), properties -> new EmblemItem(properties, rarity, built, perks), new Item.Properties());
 	}
 
 	private static AttributeModifier modifier(String name, double amount, AttributeModifier.Operation operation) {
@@ -149,16 +172,10 @@ public final class ModItems {
 	public static void init() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
 			output.accept(SHRIMP_TOTEM);
-			output.accept(MINING_TOTEM);
-			output.accept(SUPER_MINING_TOTEM);
-			output.accept(GROWTH_TOTEM);
-			output.accept(LUCK_TOTEM);
-			output.accept(SUPER_LUCK_TOTEM);
-			output.accept(SWIFT_CHARM);
-			output.accept(FLEETFOOT_CHARM);
-			output.accept(TEMPEST_CHARM);
-			output.accept(THUNDERSTRIDE_CHARM);
-			output.accept(LIGHTSPEED_CHARM);
+			for (Item item : List.of(BASIC_MINING_TOTEM, MINING_TOTEM, SUPER_MINING_TOTEM, BASIC_LUCK_TOTEM, LUCK_TOTEM, SUPER_LUCK_TOTEM,
+					BASIC_SPEED_TOTEM, SPEED_TOTEM, SUPER_SPEED_TOTEM, BASIC_STRENGTH_TOTEM, STRENGTH_TOTEM, SUPER_STRENGTH_TOTEM, GROWTH_TOTEM)) {
+				output.accept(item);
+			}
 		});
 	}
 }

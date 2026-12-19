@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_speed_totem": {
+      "conditions": {
+        "items": [
+          {
+            "items": "randywinterclassic26:speed_totem"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "randywinterclassic26:super_speed_totem"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_speed_totem"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "randywinterclassic26:super_speed_totem"
+    ]
+  }
+}
