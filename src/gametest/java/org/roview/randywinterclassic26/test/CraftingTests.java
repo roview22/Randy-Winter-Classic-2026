@@ -1,5 +1,6 @@
 package org.roview.randywinterclassic26.test;
 
+import org.roview.randywinterclassic26.charm.CharmRarity;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -145,14 +146,25 @@ public class CraftingTests {
 	}
 
 	@GameTest
-	public void shrimpCharmTakesAllFourFragments(GameTestHelper helper) {
+	public void shrimpCharmTakesFragmentsAndEveryLegendary(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		player.getInventory().add(new ItemStack(ModItems.SHRIMP_FRAGMENT_HEAD));
 		player.getInventory().add(new ItemStack(ModItems.SHRIMP_FRAGMENT_SHELL));
 		player.getInventory().add(new ItemStack(ModItems.SHRIMP_FRAGMENT_LEGS));
 		helper.assertFalse(click(player, ModItems.SHRIMP_CHARM), "three fragments aren't enough");
 		player.getInventory().add(new ItemStack(ModItems.SHRIMP_FRAGMENT_TAIL));
-		helper.assertTrue(click(player, ModItems.SHRIMP_CHARM), "all four craft it");
+		helper.assertFalse(click(player, ModItems.SHRIMP_CHARM), "fragments alone aren't enough");
+		List<Item> legendaries = List.of(ModItems.PHOENIX_CHARM, ModItems.HEARTBEAM_CHARM, ModItems.RIVAL_CHARM, ModItems.ICARUS_CHARM);
+		helper.assertValueEqual(ModItems.CHARMS.stream().filter(charm -> charm.rarity() == CharmRarity.LEGENDARY).count(),
+				(long) legendaries.size(), "Legendary charms");
+		for (Item missing : legendaries) {
+			legendaries.forEach(charm -> Charm.learn(player, charm));
+			Charm.forget(player, missing);
+			helper.assertFalse(click(player, ModItems.SHRIMP_CHARM), "crafted without " + missing);
+		}
+		legendaries.forEach(charm -> Charm.learn(player, charm));
+		helper.assertTrue(click(player, ModItems.SHRIMP_CHARM), "fragments and Legendaries craft it");
+		helper.assertTrue(legendaries.stream().allMatch(charm -> Charm.owns(player, charm)), "the Legendaries are kept");
 		helper.assertTrue(Charm.owns(player, ModItems.SHRIMP_CHARM), "Shrimp Charm in the collection");
 		helper.assertTrue(player.getInventory().getNonEquipmentItems().stream().allMatch(ItemStack::isEmpty), "all four fragments used");
 		TestSupport.remove(player);

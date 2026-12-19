@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 
+import org.roview.randywinterclassic26.charm.CharmRarity;
 import org.roview.randywinterclassic26.item.ModItems;
 
 public class ModRecipeProvider extends FabricRecipeProvider {
@@ -36,9 +37,10 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 				// shape is what the menu's recipe preview shows.
 				// Families: Basic (Uncommon) = early game; normal (Rare) = mid-game items and the Basic charm in your
 				// collection; Super (Epic) = boss or treasure loot and the normal charm. The lower tier isn't used up.
-				// Shrimp Charm (Mythic): one of each Shrimp Fragment. For now; the plan is to add the Legendary charms
-				// as requirements once they're all designed.
-				this.charm(ModItems.SHRIMP_CHARM)
+				// Shrimp Charm (Mythic): one of each Shrimp Fragment, and every Legendary charm in the collection.
+				CharmRecipeBuilder shrimp = this.charm(ModItems.SHRIMP_CHARM);
+				ModItems.CHARMS.stream().filter(charm -> charm.rarity() == CharmRarity.LEGENDARY).forEach(shrimp::requires);
+				shrimp
 						.pattern("HS")
 						.pattern("LT")
 						.define('H', ModItems.SHRIMP_FRAGMENT_HEAD)

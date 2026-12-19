@@ -146,6 +146,18 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 			context.waitTicks(5);
 			context.takeScreenshot("07_third_person_worn_charm");
+			// From the front at an angle (head turned, body not): the charm lies on the shirt, or on a chestplate.
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			context.getInput().lookAt(0.0F, 0.0F);
+			context.waitTicks(30);
+			context.getInput().lookAt(48.0F, 0.0F);
+			context.waitTicks(10);
+			context.takeScreenshot("07d_charm_on_shirt");
+			onServer(world, player -> player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE)));
+			context.waitTicks(10);
+			context.takeScreenshot("07e_charm_on_chestplate");
+			onServer(world, player -> player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY));
+			context.getInput().lookAt(0.0F, 0.0F);
 			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
 
 			// 6. Heartbeam: R fires it.
@@ -265,6 +277,14 @@ public class CharmsClientTest implements FabricClientGameTest {
 			check(context.computeOnClient(client -> client.player.getAbilities().flying), "double-tapping jump didn't take off");
 			context.waitTicks(20);
 			context.takeScreenshot("16_wings_flying");
+			context.getInput().holdKey(options -> options.keyUp);
+			context.waitTicks(15);
+			float swing = context.computeOnClient(client -> ((net.minecraft.client.renderer.entity.state.LivingEntityRenderState)
+					client.getEntityRenderDispatcher().extractEntity(client.player, 1.0F)).walkAnimationSpeed);
+			context.takeScreenshot("16b_wings_flying_forward");
+			context.getInput().releaseKey(options -> options.keyUp);
+			check(swing == 0.0F, "arms and legs swing in flight: " + swing);
+			context.waitTicks(10);
 			double[] perch = new double[3];
 			onServer(world, player -> {
 				perch[0] = player.getX();

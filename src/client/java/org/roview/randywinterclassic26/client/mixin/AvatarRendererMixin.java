@@ -49,6 +49,9 @@ abstract class AvatarRendererMixin {
 
 		// Fast-flying Viltrumites render body-first along their look direction, like elytra flight (visual only).
 		if (entity instanceof Player player) {
+			if (SupermanPose.limbsStill(player)) {
+				state.walkAnimationSpeed = 0.0F;
+			}
 			float ticks = SupermanPose.poseTicks(player, partialTicks);
 			if (ticks > 0) {
 				state.isFallFlying = true;

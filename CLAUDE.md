@@ -147,13 +147,13 @@ for testing.
 terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 
 **Shrimp Fragments** (`ShrimpFragmentItem`; head, shell, legs, tail): crafting ingredients, treasure items.
-**The current Shrimp Charm recipe is one of each fragment** (2×2: head, shell / legs, tail), a placeholder the user
-chose on 2026-12-19.
+**The Shrimp Charm recipe is one of each fragment** (2×2: head, shell / legs, tail) **plus every Legendary charm in
+the collection** (the recipe provider adds all `LEGENDARY` charms, so new ones are picked up by datagen).
 
 ## Open items (on hold until the user decides)
 - **Fragment source:** where Shrimp Fragments come from is undecided, so they're only in creative and `/give`.
 - **Legendaries:** more Legendary charms are planned. Notes disagree on whether 3 or 4 remain; ask the user.
-  The long-term plan is for the Legendaries to become part of the Shrimp Charm recipe.
+  The Shrimp Charm requires all of them.
 - **Rejected alternative:** a Dragon Egg Shrimp recipe was once suggested, so only one could exist on the server.
 - **Placeholder metadata:** `fabric.mod.json` still has the template description, authors and contact. Leave it
   unless asked.
