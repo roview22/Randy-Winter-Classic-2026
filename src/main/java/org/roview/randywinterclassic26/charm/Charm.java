@@ -296,6 +296,10 @@ public final class Charm {
 		if (path.equals("double_double_jump_charm")) {
 			return "wings_charm";
 		}
+		// Nobody is both sizes at once.
+		if (path.equals("giant_charm")) {
+			return "tiny_charm";
+		}
 		if (path.startsWith("basic_")) {
 			return path.substring("basic_".length());
 		}

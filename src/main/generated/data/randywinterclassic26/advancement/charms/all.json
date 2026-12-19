@@ -34,6 +34,9 @@
     "feather_charm": {
       "trigger": "minecraft:impossible"
     },
+    "giant_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "gill_charm": {
       "trigger": "minecraft:impossible"
     },
@@ -82,6 +85,9 @@
     "quiver_charm": {
       "trigger": "minecraft:impossible"
     },
+    "reach_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "remembrance_charm": {
       "trigger": "minecraft:impossible"
     },
@@ -122,6 +128,9 @@
       "trigger": "minecraft:impossible"
     },
     "super_strength_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "tiny_charm": {
       "trigger": "minecraft:impossible"
     },
     "wings_charm": {
@@ -245,6 +254,15 @@
     ],
     [
       "keepsake_charm"
+    ],
+    [
+      "reach_charm"
+    ],
+    [
+      "tiny_charm"
+    ],
+    [
+      "giant_charm"
     ],
     [
       "wings_charm"

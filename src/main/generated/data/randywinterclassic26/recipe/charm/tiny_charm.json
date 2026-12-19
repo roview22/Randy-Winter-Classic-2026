@@ -1,0 +1,15 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:tiny_charm",
+  "shape": {
+    "key": {
+      "B": "minecraft:brown_mushroom_block",
+      "H": "minecraft:rabbit_hide"
+    },
+    "pattern": [
+      "BHB",
+      "HBH",
+      "BHB"
+    ]
+  }
+}

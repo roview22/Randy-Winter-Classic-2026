@@ -104,7 +104,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
   (`ViltrumitePower`) or a working Icarus' Charm (`IcarusPower.canFly`). Any future flight power must be added to that
   check, or it will be cancelled.
 
-## The charms (44, in menu order: `ModItems.CHARMS`)
+## The charms (47, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal | GrowthPower |
@@ -128,6 +128,8 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Basic / – / Super Map | Unc / Rare / Epic | Xaero's minimap; Rare adds the world map; Epic adds waypoints, cave maps and radar (mobs and players) | MapPower, EffectsInInventoryMixin (client) |
 | Shroud | Rare | Hidden from other players' radar and locator bar | ModItems (attribute), XaeroRadarMixin (client) |
 | Keepsake | Rare | Dying keeps inventory and experience, as with keepInventory; no limit | KeepsakeMixin, KeepsakeRespawnMixin |
+| Reach | Rare | +3 block and attack reach | ModItems |
+| Tiny / Giant | Rare | 1/8 size (+speed, half health and damage) / 5x size (+health, damage, reach, step; slower). One or the other; never grows into blocks | SizePower |
 | Double Jump | Uncommon | One extra jump in mid-air that restarts the fall; the next press opens an elytra. Internal id is still `wings_charm` | DoubleJumpPower, LocalPlayerMixin (client) |
 | Double Double Jump | Rare | Three extra jumps; requires Double Jump, and only one of the two is worn (special-cased in `Charm.family`) | DoubleJumpPower |
 | Snowstorm | Uncommon | Snowballs damage, slow, freeze | ProjectilePowers, SnowballMixin, ThrowableBallProjectileMixin |
@@ -209,7 +211,7 @@ entrypoint, in src/client).
   `CharmRecipesPayload`).
 
 **src/client**
-- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/44"
+- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/47"
   label y=53, collection grid y=64 with 9 columns):
   - Unowned charms are greyed out, equipped ones get a gold frame, and hovered charms get a white highlight.
   - The tooltip ends with an action line: click to craft, missing ingredients, needs X, click to equip, click to
@@ -249,7 +251,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
   new classes there).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 100 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot, Boss, Keepsake, EndermanAndGuide
+  - There are 105 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot, Boss, Keepsake, Size, EndermanAndGuide
     and Treasure classes.
   - Look for "All N required tests passed" or "failed at" in the output.
 - **`TestSupport`** helpers:

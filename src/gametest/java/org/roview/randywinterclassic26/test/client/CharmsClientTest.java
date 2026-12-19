@@ -376,6 +376,24 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			check(context.computeOnClient(client -> client.player.getZ()) > beforeTeleport + 5, "N didn't teleport");
 
+			// Tiny and Giant, seen from behind.
+			onServer(world, player -> {
+				equip(player, ModItems.TINY_CHARM);
+				player.teleportTo(220.5, -60, 220.5);
+			});
+			context.getInput().lookAt(0.0F, 15.0F);
+			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(30);
+			check(context.computeOnClient(client -> client.player.getBbHeight()) < 0.3F, "not tiny on the client");
+			context.takeScreenshot("20c_tiny");
+			onServer(world, player -> equip(player, ModItems.GIANT_CHARM));
+			context.waitTicks(30);
+			check(context.computeOnClient(client -> client.player.getBbHeight()) > 8.0F, "not giant on the client");
+			context.takeScreenshot("20d_giant");
+			onServer(world, player -> equip(player, ModItems.LANTERN_CHARM));
+			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+			context.waitTicks(10);
+
 			// 6g. The Rival: gears on the ground, then up a wall, Flashtime, and phasing through a wall.
 			onServer(world, player -> {
 				equip(player, ModItems.RIVAL_CHARM);

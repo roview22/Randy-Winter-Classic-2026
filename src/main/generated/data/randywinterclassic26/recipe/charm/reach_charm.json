@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:reach_charm",
+  "shape": {
+    "key": {
+      "E": "minecraft:ender_pearl",
+      "P": "minecraft:piston",
+      "S": "minecraft:stick"
+    },
+    "pattern": [
+      "SPS",
+      "PEP",
+      "SPS"
+    ]
+  }
+}

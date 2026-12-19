@@ -170,6 +170,29 @@ public final class ModItems {
 	public static final Item ENDERMAN_CHARM = charm("enderman_charm", CharmRarity.LEGENDARY, new Stats("enderman_charm"),
 			List.of("tooltip.randywinterclassic26.perk.enderman", "tooltip.randywinterclassic26.perk.enderman.hint"));
 
+	/** Rare: longer arms, for blocks and attacks. */
+	public static final Item REACH_CHARM = charm("reach_charm", CharmRarity.RARE,
+			new Stats("reach_charm").add(Attributes.BLOCK_INTERACTION_RANGE, "blocks", 3.0, AttributeModifier.Operation.ADD_VALUE)
+					.add(Attributes.ENTITY_INTERACTION_RANGE, "entities", 3.0, AttributeModifier.Operation.ADD_VALUE),
+			List.of());
+	/** Rare: an eighth of the size (SizePower). Quick, but fragile and weak. */
+	public static final Item TINY_CHARM = charm("tiny_charm", CharmRarity.RARE,
+			new Stats("tiny_charm").add(Attributes.MOVEMENT_SPEED, "speed", 0.3, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
+					.add(Attributes.MAX_HEALTH, "health", -10.0, AttributeModifier.Operation.ADD_VALUE)
+					.add(Attributes.ATTACK_DAMAGE, "damage", -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+			List.of("tooltip.randywinterclassic26.perk.tiny"));
+	/** Rare: five times the size (SizePower). Tough and hard-hitting, but slow. Reach keeps the ground in range. */
+	public static final Item GIANT_CHARM = charm("giant_charm", CharmRarity.RARE,
+			new Stats("giant_charm").add(Attributes.MAX_HEALTH, "health", 20.0, AttributeModifier.Operation.ADD_VALUE)
+					.add(Attributes.ATTACK_DAMAGE, "damage", 6.0, AttributeModifier.Operation.ADD_VALUE)
+					.add(Attributes.BLOCK_INTERACTION_RANGE, "blocks", 8.0, AttributeModifier.Operation.ADD_VALUE)
+					.add(Attributes.ENTITY_INTERACTION_RANGE, "entities", 8.0, AttributeModifier.Operation.ADD_VALUE)
+					.add(Attributes.STEP_HEIGHT, "step", 2.4, AttributeModifier.Operation.ADD_VALUE)
+					.add(Attributes.JUMP_STRENGTH, "jump", 0.2, AttributeModifier.Operation.ADD_VALUE)
+					.add(Attributes.SAFE_FALL_DISTANCE, "fall", 10.0, AttributeModifier.Operation.ADD_VALUE)
+					.add(Attributes.MOVEMENT_SPEED, "speed", -0.2, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
+			List.of("tooltip.randywinterclassic26.perk.giant"));
+
 	// Maps (MapPower): Xaero's minimap, then its world map, then waypoints, radar and cave maps
 	public static final Item BASIC_MAP_CHARM = charm("basic_map_charm", CharmRarity.UNCOMMON, new Stats("basic_map_charm"),
 			List.of("tooltip.randywinterclassic26.perk.minimap"));
@@ -218,7 +241,7 @@ public final class ModItems {
 			BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
 			BASIC_RESISTANCE_CHARM, RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, HEALTH_CHARM, SUPER_HEALTH_CHARM,
 			BASIC_MAP_CHARM, MAP_CHARM, SUPER_MAP_CHARM,
-			SHROUD_CHARM, KEEPSAKE_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, ENDERMAN_CHARM, SHRIMP_CHARM)
+			SHROUD_CHARM, KEEPSAKE_CHARM, REACH_CHARM, TINY_CHARM, GIANT_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, ENDERMAN_CHARM, SHRIMP_CHARM)
 			.stream().map(CharmItem.class::cast).toList();
 
 	private ModItems() {

@@ -335,6 +335,32 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('S', Items.NETHER_STAR)
 						.save(this.output);
 
+				// Reach, Tiny and Giant (Rare).
+				this.charm(ModItems.REACH_CHARM)
+						.pattern("SPS")
+						.pattern("PEP")
+						.pattern("SPS")
+						.define('S', Items.STICK)
+						.define('P', Items.PISTON)
+						.define('E', Items.ENDER_PEARL)
+						.save(this.output);
+
+				this.charm(ModItems.TINY_CHARM)
+						.pattern("BHB")
+						.pattern("HBH")
+						.pattern("BHB")
+						.define('B', Items.BROWN_MUSHROOM_BLOCK)
+						.define('H', Items.RABBIT_HIDE)
+						.save(this.output);
+
+				this.charm(ModItems.GIANT_CHARM)
+						.pattern("RSR")
+						.pattern("SRS")
+						.pattern("RSR")
+						.define('R', Items.RED_MUSHROOM_BLOCK)
+						.define('S', Items.SLIME_BLOCK)
+						.save(this.output);
+
 				// Snowstorm Charm (Uncommon): powder snow bucket, snow blocks, packed ice.
 				this.charm(ModItems.SNOWSTORM_CHARM)
 						.pattern("ISI")

@@ -80,6 +80,15 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("key.randywinterclassic26.teleport", "Enderman Teleport");
 		builder.add("hud.randywinterclassic26.teleport_ready", "Teleport [N]");
 		builder.add("gui.randywinterclassic26.teleport_nowhere", "Nowhere to teleport there");
+		builder.add(ModItems.REACH_CHARM, "Reach Charm");
+		builder.add("item.randywinterclassic26.reach_charm.desc", "Everything is closer than it looks.");
+		builder.add(ModItems.TINY_CHARM, "Tiny Charm");
+		builder.add("item.randywinterclassic26.tiny_charm.desc", "Mind where people step.");
+		builder.add("tooltip.randywinterclassic26.perk.tiny", "\u25be Shrink to an eighth of your size");
+		builder.add(ModItems.GIANT_CHARM, "Giant Charm");
+		builder.add("item.randywinterclassic26.giant_charm.desc", "Mind where you step.");
+		builder.add("tooltip.randywinterclassic26.perk.giant", "\u25b4 Grow to five times your size");
+		builder.add("gui.randywinterclassic26.no_room", "No room to grow here");
 		builder.add(ModItems.KEEPSAKE_CHARM, "Keepsake Charm");
 		builder.add("item.randywinterclassic26.keepsake_charm.desc", "What's yours stays yours.");
 		builder.add("tooltip.randywinterclassic26.perk.keepsake", "\u2691 Keep your items and experience when you die");

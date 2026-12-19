@@ -1,0 +1,15 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:giant_charm",
+  "shape": {
+    "key": {
+      "R": "minecraft:red_mushroom_block",
+      "S": "minecraft:slime_block"
+    },
+    "pattern": [
+      "RSR",
+      "SRS",
+      "RSR"
+    ]
+  }
+}
