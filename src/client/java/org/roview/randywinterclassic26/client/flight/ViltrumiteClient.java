@@ -19,7 +19,7 @@ import org.roview.randywinterclassic26.network.ViltrumiteMovePayload;
 import org.roview.randywinterclassic26.power.ViltrumiteFlight;
 
 /**
- * The Viltrumite's move keys. G: ground slam (in the air). V: grab, then throw. Hold attack with an empty hand,
+ * The Viltrumite's move keys. I: ground slam (in the air). V: grab, then throw. Hold attack with an empty hand,
  * not aiming at a block, and let go when it's full: charged punch.
  */
 public final class ViltrumiteClient {
@@ -34,7 +34,7 @@ public final class ViltrumiteClient {
 	}
 
 	public static void init() {
-		slamKey = key("key.randywinterclassic26.slam", InputConstants.KEY_G);
+		slamKey = key("key.randywinterclassic26.slam", InputConstants.KEY_I);
 		grabKey = key("key.randywinterclassic26.grab", InputConstants.KEY_V);
 		ClientTickEvents.END_CLIENT_TICK.register(ViltrumiteClient::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, RandyWinterClassic26.id("viltrumite"), ViltrumiteClient::draw);

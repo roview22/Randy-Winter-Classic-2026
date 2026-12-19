@@ -83,6 +83,7 @@ public class OneShotTests {
 		Entity cart = helper.spawn(EntityTypes.CHEST_MINECART, new Vec3(5.5, 1, 3.5));
 		((net.minecraft.world.Container) cart).setItem(0, new ItemStack(Items.EMERALD, 5));
 		ItemEntity treasure = helper.spawnItem(ModItems.SHRIMP_CHARM, new Vec3(6.5, 2, 3.5));
+		ItemEntity dropped = helper.spawnItem(Items.DIAMOND, new Vec3(5.5, 2, 3.5));
 		helper.assertTrue(HeartbeamPower.fire(player), "beam didn't start");
 		helper.runAfterDelay(AFTER, () -> {
 			for (int y = 1; y <= 3; y++) {
@@ -95,10 +96,12 @@ public class OneShotTests {
 			helper.assertBlockPresent(Blocks.OBSIDIAN, new BlockPos(3, 2, 1)); // beside it
 			helper.assertFalse(cart.isAlive(), "the minecart survived");
 			helper.assertTrue(treasure.isAlive(), "a dropped treasure was destroyed");
+			helper.assertTrue(dropped.isAlive(), "a dropped item was destroyed");
 			helper.assertEntityNotPresent(EntityTypes.ITEM, new BlockPos(4, 2, 3));
 			helper.assertValueEqual(helper.getLevel().getEntitiesOfClass(ItemEntity.class, treasure.getBoundingBox().inflate(8),
-					item -> item != treasure).size(), 0, "things dropped by what was destroyed");
+					item -> item != treasure && item != dropped).size(), 0, "things dropped by what was destroyed");
 			treasure.discard();
+			dropped.discard();
 			done(helper, player);
 		});
 	}

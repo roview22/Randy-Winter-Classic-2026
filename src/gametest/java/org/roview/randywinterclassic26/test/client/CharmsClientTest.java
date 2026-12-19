@@ -361,7 +361,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			double beforeSlam = context.computeOnClient(client -> client.player.getY());
 			context.runOnClient(client -> client.player.setXRot(50.0F));
-			context.getInput().pressKey(InputConstants.KEY_G);
+			context.getInput().pressKey(InputConstants.KEY_I);
 			context.waitTicks(30);
 			check(context.computeOnClient(client -> client.player.getY()) < beforeSlam - 10, "the slam didn't dive");
 			context.takeScreenshot("20_slam_crater");

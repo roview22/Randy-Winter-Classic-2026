@@ -142,11 +142,11 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Homing | Epic | Arrows/tridents curve to targets | ProjectilePowers, AbstractArrowMixin |
 | Explosive Arrow | Epic | Full-draw bow / crossbow shots explode (no block damage by default) | ProjectilePowers, AbstractArrowMixin |
 | Phoenix | Legendary | Cheats death (before a held Totem of Undying): full health, 8 s Strength and Speed, 8-block burst (6 hearts, fire, knockback); 5 min recharge | PhoenixPower, Cooldowns, LivingEntityMixin, ClientPacketListenerMixin |
-| One Shot | Legendary | Key **R**: charge, then a half-second 64-block chest beam that kills in one hit (Phoenix and Totem of Undying still save; a Viltrumite loses 70 hearts) and erases a 3x3 tunnel of everything breakable, with contents, no drops; 60 s cooldown. Internal names are still `heartbeam` | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
+| One Shot | Legendary | Key **R**: charge, then a half-second 64-block chest beam that kills in one hit (Phoenix and Totem of Undying still save; a Viltrumite loses 70 hearts) and erases a 3x3 tunnel of everything breakable, with contents, no drops (items already lying on the ground are spared); 60 s cooldown. Internal names are still `heartbeam` | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
 | The Rival | Legendary | Speedster: hold Sprint through 3 gears to 70 b/s, up walls and over water/lava; **H** Flashtime (6 s, 24 blocks, 30 s cooldown); hold **J** to phase through walls (3 s); quick healing, no fall damage or hunger, normal health | RivalPower, RivalClient, ServerLevelMixin, ClientLevelMixin, PlayerPhaseMixin |
 | Enderman | Legendary | Key **N**: teleport to the block you look at, up to 128; 0.5 s cooldown; never through a ceiling | EndermanPower, Cooldowns, EndermanAndGuide (client) |
 | Icarus' | Legendary | Creative-style flight with no time limit; wings fail above y=200 (just over the clouds), then real fall damage; they mend after 30 s on the ground | IcarusPower, PlayerFallMixin, IcarusWingsLayer |
-| Shrimp | Mythic | Viltrumite at full power: punches 40, 100 hearts, ignores 90% of damage (not Legendaries or other Viltrumites), fast healing, fireproof, no hunger or air. Superman flight: hover; hold Sprint through 3 gears to hypersonic (100 b/s), tunnelling through **anything breakable**, as One Shot does (not fluids; chest contents spill). **G** slam, **V** grab/throw, hold attack (empty hand) for a charged punch | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ViltrumiteMoves, ClientViltrumiteFlight, ViltrumiteClient, SupermanPose |
+| Shrimp | Mythic | Viltrumite at full power: punches 40, 100 hearts, ignores 90% of damage (not Legendaries or other Viltrumites), fast healing, fireproof, no hunger or air. Superman flight: hover; hold Sprint through 3 gears to hypersonic (100 b/s), tunnelling through **anything breakable**, as One Shot does (not fluids; chest contents spill). **I** slam, **V** grab/throw, hold attack (empty hand) for a charged punch | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ViltrumiteMoves, ClientViltrumiteFlight, ViltrumiteClient, SupermanPose |
 
 Tuning numbers are `public static final` constants at the top of each power class. Keep them easy to find and change.
 
@@ -159,7 +159,7 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 
 **Shrimp Fragments** (`charm/ShrimpFragments`): head, shell, legs, tail. **Never items in play**; each is a permanent
 per-player unlock (the registered items only supply names and icons), shown at the bottom of the Charms menu. Everyone
-who damaged a boss gets its fragment when it dies, once per player: Ender Dragon = head, Wither = shell, Warden =
+who damaged a boss gets its fragment when it dies, once per player (exploding beds and anchors count for whoever used them): Ender Dragon = head, Wither = shell, Warden =
 legs, Elder Guardian = tail. Offline damagers get theirs on return. **The Shrimp Charm recipe has no items:** all four
 fragments plus every Legendary charm (datagen adds new Legendaries).
 
@@ -256,7 +256,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
   new classes there).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 132 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot, Boss, Keepsake, UtilityCharm, Size, EndermanAndGuide,
+  - There are 134 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot, Boss, Keepsake, UtilityCharm, Size, EndermanAndGuide,
     Treasure, Audit (edge cases: relog, respawn, adventure, teams, logging out mid-power) and Sweep (every charm
     through relog/respawn/removal; random-click duplication checks) classes.
   - Look for "All N required tests passed" or "failed at" in the output.

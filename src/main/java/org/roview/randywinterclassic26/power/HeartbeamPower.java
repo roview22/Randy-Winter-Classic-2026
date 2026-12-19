@@ -50,7 +50,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.charm.Charm;
-import org.roview.randywinterclassic26.charm.RarityItem;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.network.BeamPayload;
 import org.roview.randywinterclassic26.network.FireBeamPayload;
@@ -215,11 +214,12 @@ public final class HeartbeamPower {
 		}
 	}
 
-	/** Non-living things the beam erases. Map markers aren't matter, and dropped treasures can't be destroyed. */
+	/** Non-living things the beam erases. Map markers aren't matter. */
 	private static boolean isMatter(ServerPlayer player, Entity entity) {
 		return !(entity instanceof Marker || entity instanceof Display || entity instanceof Interaction
 				|| entity instanceof EnderDragonPart || entity == player.getRootVehicle()
-				|| (entity instanceof ItemEntity item && item.getItem().getItem() instanceof RarityItem));
+				// Dropped items are spared, or a victim's gear would be gone with them.
+				|| entity instanceof ItemEntity);
 	}
 
 	/** Erases every breakable block and fluid around the beam's line. Nothing drops. */

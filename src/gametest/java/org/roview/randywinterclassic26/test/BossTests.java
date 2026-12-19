@@ -1,5 +1,14 @@
 package org.roview.randywinterclassic26.test;
 
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -121,5 +130,55 @@ public class BossTests {
 		helper.assertTrue(done(player, CharmAdvancements.ALL), "no advancement for every charm");
 		TestSupport.remove(player);
 		helper.succeed();
+	}
+
+	/** Beds and respawn anchors explode with no attacker: whoever set one off gets the credit. */
+	private static void blowUp(Object block, String method, GameTestHelper helper, ServerPlayer player, BlockPos at) {
+		BlockState state = helper.getLevel().getBlockState(at);
+		BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false);
+		try {
+			Class<?>[] types = method.equals("destroyOnUse")
+					? new Class<?>[] {BlockState.class, Level.class, BlockPos.class, Player.class}
+					: new Class<?>[] {BlockState.class, Level.class, BlockPos.class, Player.class, BlockHitResult.class};
+			Object[] args = types.length == 4 ? new Object[] {state, helper.getLevel(), at, player}
+					: new Object[] {state, helper.getLevel(), at, player, hit};
+			var use = block.getClass().getDeclaredMethod(method, types);
+			use.setAccessible(true);
+			use.invoke(block, args);
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
+		}
+	}
+
+	private static void explosionCredit(GameTestHelper helper, boolean bed) {
+		TestSupport.floor(helper);
+		ServerPlayer player = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(1.5, 1, 1.5));
+		ServerPlayer bystander = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(1.5, 1, 6.5));
+		Mob warden = helper.spawnWithNoFreeWill(EntityTypes.WARDEN, new Vec3(4.5, 1, 4.5));
+		BlockPos relative = new BlockPos(3, 1, 4);
+		helper.setBlock(relative, bed ? Blocks.BED.red().defaultBlockState()
+				: Blocks.RESPAWN_ANCHOR.defaultBlockState().setValue(RespawnAnchorBlock.CHARGE, 1));
+		float before = warden.getHealth();
+		BlockPos at = helper.absolutePos(relative);
+		blowUp(helper.getLevel().getBlockState(at).getBlock(), bed ? "destroyOnUse" : "useWithoutItem", helper, player, at);
+		helper.assertTrue(warden.getHealth() < before, "the explosion didn't hurt the warden");
+		warden.kill(helper.getLevel());
+		helper.runAfterDelay(30, () -> {
+			helper.assertTrue(ShrimpFragments.has(player, ModItems.SHRIMP_FRAGMENT_LEGS), "no credit for the explosion");
+			helper.assertTrue(!ShrimpFragments.has(bystander, ModItems.SHRIMP_FRAGMENT_LEGS), "a bystander got one");
+			TestSupport.remove(player);
+			TestSupport.remove(bystander);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(environment = "randywinterclassic26-test:alone_boss_bed_damage_counts", maxTicks = 100)
+	public void bedDamageCounts(GameTestHelper helper) {
+		explosionCredit(helper, true);
+	}
+
+	@GameTest(environment = "randywinterclassic26-test:alone_boss_anchor_damage_counts", maxTicks = 100)
+	public void respawnAnchorDamageCounts(GameTestHelper helper) {
+		explosionCredit(helper, false);
 	}
 }

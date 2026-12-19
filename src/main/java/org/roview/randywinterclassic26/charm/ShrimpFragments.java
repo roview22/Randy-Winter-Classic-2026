@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -26,6 +27,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -72,7 +74,20 @@ public final class ShrimpFragments {
 	public static final AttachmentType<Map<UUID, List<Item>>> OWED = AttachmentRegistry.create(RandyWinterClassic26.id("owed_fragments"),
 			builder -> builder.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, ITEMS)));
 
+	/** The player whose bed or respawn anchor is blowing up right now; the explosion itself names nobody. */
+	private static Player detonator;
+
 	private ShrimpFragments() {
+	}
+
+	/** Runs a bed or anchor use, crediting {@code player} with any boss damage it does. */
+	public static <T> T detonating(Player player, Supplier<T> use) {
+		detonator = player;
+		try {
+			return use.get();
+		} finally {
+			detonator = null;
+		}
 	}
 
 	public static void init() {
@@ -122,6 +137,9 @@ public final class ShrimpFragments {
 			return;
 		}
 		Entity attacker = source.getEntity();
+		if (attacker == null && source.is(DamageTypes.BAD_RESPAWN_POINT)) {
+			attacker = detonator;
+		}
 		// A wolf's bite is its owner's doing.
 		if (attacker instanceof OwnableEntity pet && pet.getOwner() != null) {
 			attacker = pet.getOwner();
