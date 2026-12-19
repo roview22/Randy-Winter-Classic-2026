@@ -1,0 +1,14 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "H": "randywinterclassic26:shrimp_fragment_head",
+    "L": "randywinterclassic26:shrimp_fragment_legs",
+    "S": "randywinterclassic26:shrimp_fragment_shell",
+    "T": "randywinterclassic26:shrimp_fragment_tail"
+  },
+  "pattern": [
+    "HS",
+    "LT"
+  ],
+  "result": "randywinterclassic26:shrimp_charm"
+}

@@ -138,7 +138,22 @@ public class CraftingTests {
 		CraftingInput input = CraftingInput.of(3, 3, grid);
 		helper.assertTrue(level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).isEmpty(),
 				"a crafting table makes nothing from a charm pattern");
-		helper.assertValueEqual(CharmRecipe.all(level.getServer()).size(), ModItems.CHARMS.size() - 1, "every charm but the Shrimp Charm has a recipe");
+		helper.assertValueEqual(CharmRecipe.all(level.getServer()).size(), ModItems.CHARMS.size(), "every charm has a recipe");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void shrimpCharmTakesAllFourFragments(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.getInventory().add(new ItemStack(ModItems.SHRIMP_FRAGMENT_HEAD));
+		player.getInventory().add(new ItemStack(ModItems.SHRIMP_FRAGMENT_SHELL));
+		player.getInventory().add(new ItemStack(ModItems.SHRIMP_FRAGMENT_LEGS));
+		helper.assertFalse(click(player, ModItems.SHRIMP_CHARM), "three fragments aren't enough");
+		player.getInventory().add(new ItemStack(ModItems.SHRIMP_FRAGMENT_TAIL));
+		helper.assertTrue(click(player, ModItems.SHRIMP_CHARM), "all four craft it");
+		helper.assertTrue(Charm.owns(player, ModItems.SHRIMP_CHARM), "Shrimp Charm in the collection");
+		helper.assertTrue(player.getInventory().getNonEquipmentItems().stream().allMatch(ItemStack::isEmpty), "all four fragments used");
+		TestSupport.remove(player);
 		helper.succeed();
 	}
 

@@ -37,7 +37,17 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 				// shape is what the menu's recipe preview shows.
 				// Families: Basic (Uncommon) = early game; normal (Rare) = mid-game items and the Basic charm in your
 				// collection; Super (Epic) = boss or treasure loot and the normal charm. The lower tier isn't used up.
-				// The Shrimp Charm (Mythic) has no recipe yet.
+				// Shrimp Charm (Mythic): one of each Shrimp Fragment. For now; the plan is to add the Legendary charms
+				// as requirements once they're all designed.
+				this.charm(ModItems.SHRIMP_CHARM)
+						.pattern("HS")
+						.pattern("LT")
+						.define('H', ModItems.SHRIMP_FRAGMENT_HEAD)
+						.define('S', ModItems.SHRIMP_FRAGMENT_SHELL)
+						.define('L', ModItems.SHRIMP_FRAGMENT_LEGS)
+						.define('T', ModItems.SHRIMP_FRAGMENT_TAIL)
+						.save(this.output);
+
 
 				// Growth Charm (Common): bone block, saplings (any kind), moss.
 				this.charm(ModItems.GROWTH_CHARM)
