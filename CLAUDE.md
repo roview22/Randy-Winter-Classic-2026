@@ -233,8 +233,7 @@ entrypoint, in src/client).
   exposes leftPos/topPos).
 - `datagen/`: `ModRecipeProvider` (charm recipes via `this.charm(item)` → `CharmRecipeBuilder`, with
   `pattern/define(char, item or tag)/requires(charm)/save`; output `data/randywinterclassic26/recipe/charm/<id>.json`),
-  `ModModelProvider` (flat item models; many charms reuse vanilla textures, e.g. pickaxes, swords, chestplates,
-  flowers), and `ModEnglishLangProvider` (all text: item names, tooltips, perks, GUI strings, keybinds).
+  `ModModelProvider` (flat item models), and `ModEnglishLangProvider` (all text: item names, tooltips, perks, GUI strings, keybinds).
 
 **Resources:** custom textures in `src/main/resources/assets/randywinterclassic26/textures/` (item: every charm and
 fragment has its own 16x16 art, `item/<id>.png`, never a vanilla texture; gui sprites: `charms_button(_highlighted)`,
