@@ -33,6 +33,7 @@ public class CharmItem extends Item implements RarityItem {
 	private static final int MAX_STAT_LINES = 4;
 	/** Perk line to the key bindings it names; a bare name is one of the mod's. */
 	private static final Map<String, List<String>> PERK_KEYS = Map.of(
+			"veinminer.hint", List.of("key.sneak"),
 			"flight.hint", List.of("key.sprint"),
 			"moves.hint", List.of("slam", "grab", "key.attack"),
 			"rival.hint", List.of("key.sprint", "flashtime", "phase"),

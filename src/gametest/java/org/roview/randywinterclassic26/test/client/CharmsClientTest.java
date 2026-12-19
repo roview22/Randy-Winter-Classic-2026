@@ -406,6 +406,34 @@ public class CharmsClientTest implements FabricClientGameTest {
 			check(wetZ > 415 && wetY > -60.2, "didn't run on water: y=" + wetY + " z=" + wetZ);
 			context.waitTicks(20);
 
+			// Satchel, ender chest button, hidden hunger and endless experience.
+			onServer(world, player -> {
+				player.getAbilities().flying = false;
+				player.onUpdateAbilities();
+				equip(player, ModItems.SUPER_SATCHEL_CHARM);
+				for (var charm : new Item[] {ModItems.ENDER_CHEST_CHARM, ModItems.SATIETY_CHARM}) {
+					Charm.learn(player, charm);
+					Charm.equip(player, charm);
+				}
+				player.teleportTo(300.5, -60, 300.5);
+				player.getInventory().setItem(9, new ItemStack(Items.DIAMOND, 5));
+			});
+			context.waitTicks(120); // let the advancement popups go
+			context.takeScreenshot("21_satiety_hud");
+			context.getInput().pressKey(options -> options.keyInventory);
+			context.waitTicks(10);
+			context.takeScreenshot("22_satchel_inventory");
+			// Shift-click the diamonds (first main slot) into the satchel, by the server's own rules.
+			onServer(world, player -> player.inventoryMenu.quickMoveStack(player, 9));
+			context.waitTicks(10);
+			check(context.computeOnClient(client -> client.player.inventoryMenu.getSlot(46).getItem().getCount()) == 5, "satchel not synced");
+			context.takeScreenshot("23_satchel_filled");
+			context.setScreen(() -> null);
+			onServer(world, player -> equip(player, ModItems.INFINITY_CHARM));
+			context.waitTicks(120);
+			check(context.computeOnClient(client -> client.player.experienceLevel) > 9000, "no endless experience");
+			context.takeScreenshot("24_infinity_hud");
+
 			// 6g-pre. Remembrance's trail, then Enderman: look at the ground ahead and press N.
 			onServer(world, player -> {
 				equip(player, ModItems.REMEMBRANCE_CHARM);

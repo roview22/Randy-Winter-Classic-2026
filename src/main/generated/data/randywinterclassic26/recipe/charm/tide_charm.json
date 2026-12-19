@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:tide_charm",
+  "shape": {
+    "key": {
+      "H": "minecraft:heart_of_the_sea",
+      "N": "minecraft:nautilus_shell",
+      "P": "minecraft:prismarine_crystals"
+    },
+    "pattern": [
+      "PNP",
+      "NHN",
+      "PNP"
+    ]
+  }
+}

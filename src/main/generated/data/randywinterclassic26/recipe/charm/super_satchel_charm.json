@@ -1,0 +1,19 @@
+{
+  "type": "randywinterclassic26:charm",
+  "requires": [
+    "randywinterclassic26:satchel_charm"
+  ],
+  "result": "randywinterclassic26:super_satchel_charm",
+  "shape": {
+    "key": {
+      "D": "minecraft:diamond_block",
+      "E": "minecraft:ender_chest",
+      "S": "minecraft:shulker_shell"
+    },
+    "pattern": [
+      "SDS",
+      "DED",
+      "SDS"
+    ]
+  }
+}

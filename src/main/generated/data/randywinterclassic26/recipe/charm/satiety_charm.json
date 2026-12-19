@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:satiety_charm",
+  "shape": {
+    "key": {
+      "B": "minecraft:bread",
+      "C": "minecraft:cake",
+      "G": "minecraft:golden_carrot"
+    },
+    "pattern": [
+      "BGB",
+      "GCG",
+      "BGB"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:ender_chest_charm",
+  "shape": {
+    "key": {
+      "C": "minecraft:chest",
+      "E": "minecraft:ender_pearl",
+      "O": "minecraft:obsidian"
+    },
+    "pattern": [
+      "OEO",
+      "ECE",
+      "OEO"
+    ]
+  }
+}

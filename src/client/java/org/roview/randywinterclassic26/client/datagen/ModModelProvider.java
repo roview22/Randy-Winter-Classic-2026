@@ -38,6 +38,14 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.REACH_CHARM, Items.STICK, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.TINY_CHARM, Items.RABBIT_HIDE, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.GIANT_CHARM, Items.SLIME_BALL, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.SATIETY_CHARM, Items.BREAD, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.TIDE_CHARM, Items.PRISMARINE_CRYSTALS, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.INFINITY_CHARM, Items.ENCHANTED_BOOK, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.VEINMINER_CHARM, Items.IRON_AXE, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.ENDER_CHEST_CHARM, Items.CHORUS_FRUIT, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.BASIC_SATCHEL_CHARM, Items.LEATHER, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.SATCHEL_CHARM, Items.SADDLE, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.SUPER_SATCHEL_CHARM, Items.SHULKER_SHELL, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.KEEPSAKE_CHARM, Items.BUNDLE, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.DOUBLE_DOUBLE_JUMP_CHARM, Items.WIND_CHARGE, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SNOWSTORM_CHARM, Items.SNOWBALL, ModelTemplates.FLAT_ITEM);

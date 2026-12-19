@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:infinity_charm",
+  "shape": {
+    "key": {
+      "B": "minecraft:experience_bottle",
+      "L": "minecraft:lapis_block",
+      "S": "minecraft:nether_star"
+    },
+    "pattern": [
+      "BLB",
+      "LSL",
+      "BLB"
+    ]
+  }
+}

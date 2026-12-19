@@ -17,6 +17,7 @@
       "org.roview.randywinterclassic26.test.OneShotTests",
       "org.roview.randywinterclassic26.test.BossTests",
       "org.roview.randywinterclassic26.test.KeepsakeTests",
+      "org.roview.randywinterclassic26.test.UtilityCharmTests",
       "org.roview.randywinterclassic26.test.SizeTests",
       "org.roview.randywinterclassic26.test.EndermanAndGuideTests",
 			"org.roview.randywinterclassic26.test.CommonCharmTests",

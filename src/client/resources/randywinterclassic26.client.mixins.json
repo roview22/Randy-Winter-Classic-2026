@@ -15,7 +15,9 @@
 		"LocalPlayerMixin",
 		"MouseHandlerMixin",
 		"PlayerTravelMixin",
-		"XaeroRadarMixin"
+		"XaeroRadarMixin",
+		"SatchelPanelMixin",
+		"SatchelClickMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

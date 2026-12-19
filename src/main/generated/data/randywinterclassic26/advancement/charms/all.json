@@ -19,10 +19,16 @@
     "basic_resistance_charm": {
       "trigger": "minecraft:impossible"
     },
+    "basic_satchel_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "basic_strength_charm": {
       "trigger": "minecraft:impossible"
     },
     "double_double_jump_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "ender_chest_charm": {
       "trigger": "minecraft:impossible"
     },
     "enderman_charm": {
@@ -56,6 +62,9 @@
       "trigger": "minecraft:impossible"
     },
     "icarus_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "infinity_charm": {
       "trigger": "minecraft:impossible"
     },
     "keepsake_charm": {
@@ -97,6 +106,12 @@
     "rival_charm": {
       "trigger": "minecraft:impossible"
     },
+    "satchel_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "satiety_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "shrimp_charm": {
       "trigger": "minecraft:impossible"
     },
@@ -127,10 +142,19 @@
     "super_resistance_charm": {
       "trigger": "minecraft:impossible"
     },
+    "super_satchel_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "super_strength_charm": {
       "trigger": "minecraft:impossible"
     },
+    "tide_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "tiny_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "veinminer_charm": {
       "trigger": "minecraft:impossible"
     },
     "wings_charm": {
@@ -263,6 +287,30 @@
     ],
     [
       "giant_charm"
+    ],
+    [
+      "satiety_charm"
+    ],
+    [
+      "tide_charm"
+    ],
+    [
+      "infinity_charm"
+    ],
+    [
+      "veinminer_charm"
+    ],
+    [
+      "ender_chest_charm"
+    ],
+    [
+      "basic_satchel_charm"
+    ],
+    [
+      "satchel_charm"
+    ],
+    [
+      "super_satchel_charm"
     ],
     [
       "wings_charm"

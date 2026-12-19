@@ -104,7 +104,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
   (`ViltrumitePower`) or a working Icarus' Charm (`IcarusPower.canFly`). Any future flight power must be added to that
   check, or it will be cancelled.
 
-## The charms (47, in menu order: `ModItems.CHARMS`)
+## The charms (55, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal | GrowthPower |
@@ -130,6 +130,12 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Keepsake | Rare | Dying keeps inventory and experience, as with keepInventory; no limit | KeepsakeMixin, KeepsakeRespawnMixin |
 | Reach | Epic | Triple block and attack reach | ModItems |
 | Tiny / Giant | Rare | 1/8 size (+speed, half health and damage) / the Giant mob's size (speed and reach scale with it; +health, damage, step). One or the other; never grows into blocks | SizePower |
+| Satiety | Uncommon | Never hungry; the hunger bar is hidden | SatietyPower, CharmHud (client) |
+| Tide | Epic | Breathe and move freely in water; Strength II, Resistance II and fast swimming while in it | TidePower |
+| Infinity | Epic | Endless XP (level shows as ∞); your own XP is set aside and returned on removal or death | InfinityPower, InfinityMixin |
+| Veinminer | Rare | Sneak-mine an ore or log to take the vein or tree (64) | VeinminerPower |
+| Ender Chest | Uncommon | Button on the inventory opens your ender chest | EnderChestPower, InventoryExtras (client) |
+| Basic / – / Super Satchel | Unc / Rare / Epic | 18 / 36 / 54 extra slots beside the inventory; take pickup overflow and shift-clicks; spill when taken off or on death | SatchelPower, SatchelSlot, InventoryMenuMixin, SatchelPanel (client) |
 | Double Jump | Uncommon | One extra jump in mid-air that restarts the fall; the next press opens an elytra. Internal id is still `wings_charm` | DoubleJumpPower, LocalPlayerMixin (client) |
 | Double Double Jump | Rare | Three extra jumps; requires Double Jump, and only one of the two is worn (special-cased in `Charm.family`) | DoubleJumpPower |
 | Snowstorm | Uncommon | Snowballs damage, slow, freeze | ProjectilePowers, SnowballMixin, ThrowableBallProjectileMixin |
@@ -211,7 +217,7 @@ entrypoint, in src/client).
   `CharmRecipesPayload`).
 
 **src/client**
-- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/47"
+- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/55"
   label y=53, collection grid y=64 with 9 columns):
   - Unowned charms are greyed out, equipped ones get a gold frame, and hovered charms get a white highlight.
   - The tooltip ends with an action line: click to craft, missing ingredients, needs X, click to equip, click to
@@ -251,7 +257,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
   new classes there).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 105 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot, Boss, Keepsake, Size, EndermanAndGuide
+  - There are 115 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot, Boss, Keepsake, UtilityCharm, Size, EndermanAndGuide
     and Treasure classes.
   - Look for "All N required tests passed" or "failed at" in the output.
 - **`TestSupport`** helpers:

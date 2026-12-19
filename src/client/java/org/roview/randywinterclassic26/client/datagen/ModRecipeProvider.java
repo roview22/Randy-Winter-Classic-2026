@@ -361,6 +361,82 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('S', Items.SLIME_BLOCK)
 						.save(this.output);
 
+				// Satiety, Tide, Infinity, Veinminer, Ender Chest and the Satchels.
+				this.charm(ModItems.SATIETY_CHARM)
+						.pattern("BGB")
+						.pattern("GCG")
+						.pattern("BGB")
+						.define('B', Items.BREAD)
+						.define('G', Items.GOLDEN_CARROT)
+						.define('C', Items.CAKE)
+						.save(this.output);
+
+				this.charm(ModItems.TIDE_CHARM)
+						.pattern("PNP")
+						.pattern("NHN")
+						.pattern("PNP")
+						.define('P', Items.PRISMARINE_CRYSTALS)
+						.define('N', Items.NAUTILUS_SHELL)
+						.define('H', Items.HEART_OF_THE_SEA)
+						.save(this.output);
+
+				this.charm(ModItems.INFINITY_CHARM)
+						.pattern("BLB")
+						.pattern("LSL")
+						.pattern("BLB")
+						.define('B', Items.EXPERIENCE_BOTTLE)
+						.define('L', Items.LAPIS_BLOCK)
+						.define('S', Items.NETHER_STAR)
+						.save(this.output);
+
+				this.charm(ModItems.VEINMINER_CHARM)
+						.pattern("RDR")
+						.pattern("APA")
+						.pattern("RDR")
+						.define('R', Items.REDSTONE_BLOCK)
+						.define('D', Items.DIAMOND)
+						.define('A', Items.IRON_AXE)
+						.define('P', Items.DIAMOND_PICKAXE)
+						.save(this.output);
+
+				this.charm(ModItems.ENDER_CHEST_CHARM)
+						.pattern("OEO")
+						.pattern("ECE")
+						.pattern("OEO")
+						.define('O', Items.OBSIDIAN)
+						.define('E', Items.ENDER_PEARL)
+						.define('C', Items.CHEST)
+						.save(this.output);
+
+				this.charm(ModItems.BASIC_SATCHEL_CHARM)
+						.pattern("SLS")
+						.pattern("LCL")
+						.pattern("LLL")
+						.define('S', Items.STRING)
+						.define('L', Items.LEATHER)
+						.define('C', Items.CHEST)
+						.save(this.output);
+
+				this.charm(ModItems.SATCHEL_CHARM)
+						.pattern("LGL")
+						.pattern("GBG")
+						.pattern("LGL")
+						.define('L', Items.LEATHER)
+						.define('G', Items.GOLD_INGOT)
+						.define('B', Items.BARREL)
+						.requires(ModItems.BASIC_SATCHEL_CHARM)
+						.save(this.output);
+
+				this.charm(ModItems.SUPER_SATCHEL_CHARM)
+						.pattern("SDS")
+						.pattern("DED")
+						.pattern("SDS")
+						.define('S', Items.SHULKER_SHELL)
+						.define('D', Items.DIAMOND_BLOCK)
+						.define('E', Items.ENDER_CHEST)
+						.requires(ModItems.SATCHEL_CHARM)
+						.save(this.output);
+
 				// Snowstorm Charm (Uncommon): powder snow bucket, snow blocks, packed ice.
 				this.charm(ModItems.SNOWSTORM_CHARM)
 						.pattern("ISI")

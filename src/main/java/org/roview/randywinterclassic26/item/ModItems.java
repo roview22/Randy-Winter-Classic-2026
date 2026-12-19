@@ -192,6 +192,33 @@ public final class ModItems {
 					.add(Attributes.SAFE_FALL_DISTANCE, "fall", 10.0, AttributeModifier.Operation.ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.giant", "tooltip.randywinterclassic26.perk.giant_stats"));
 
+	/** Uncommon: never hungry (SatietyPower). */
+	public static final Item SATIETY_CHARM = charm("satiety_charm", CharmRarity.UNCOMMON, new Stats("satiety_charm"),
+			List.of("tooltip.randywinterclassic26.perk.satiety"));
+	/** Epic: at home in water (TidePower). */
+	public static final Item TIDE_CHARM = charm("tide_charm", CharmRarity.EPIC, new Stats("tide_charm")
+					.add(Attributes.WATER_MOVEMENT_EFFICIENCY, "wading", 1.0, AttributeModifier.Operation.ADD_VALUE)
+					.add(Attributes.SUBMERGED_MINING_SPEED, "mining", 0.8, AttributeModifier.Operation.ADD_VALUE),
+			List.of("tooltip.randywinterclassic26.perk.tide", "tooltip.randywinterclassic26.perk.tide_power"));
+	/** Epic: endless experience (InfinityPower). */
+	public static final Item INFINITY_CHARM = charm("infinity_charm", CharmRarity.EPIC, new Stats("infinity_charm"),
+			List.of("tooltip.randywinterclassic26.perk.infinity", "tooltip.randywinterclassic26.perk.infinity.hint"));
+	/** Rare: whole veins and trees (VeinminerPower). */
+	public static final Item VEINMINER_CHARM = charm("veinminer_charm", CharmRarity.RARE, new Stats("veinminer_charm"),
+			List.of("tooltip.randywinterclassic26.perk.veinminer", "tooltip.randywinterclassic26.perk.veinminer.hint"));
+	/** Uncommon: the ender chest from your inventory (EnderChestPower). */
+	public static final Item ENDER_CHEST_CHARM = charm("ender_chest_charm", CharmRarity.UNCOMMON, new Stats("ender_chest_charm"),
+			List.of("tooltip.randywinterclassic26.perk.ender_chest"));
+	/** Uncommon: 18 more slots (SatchelPower). */
+	public static final Item BASIC_SATCHEL_CHARM = charm("basic_satchel_charm", CharmRarity.UNCOMMON, new Stats("basic_satchel_charm"),
+			List.of("tooltip.randywinterclassic26.perk.basic_satchel", "tooltip.randywinterclassic26.perk.satchel.hint"));
+	/** Rare: 36 more slots. */
+	public static final Item SATCHEL_CHARM = charm("satchel_charm", CharmRarity.RARE, new Stats("satchel_charm"),
+			List.of("tooltip.randywinterclassic26.perk.satchel", "tooltip.randywinterclassic26.perk.satchel.hint"));
+	/** Epic: 54 more slots. */
+	public static final Item SUPER_SATCHEL_CHARM = charm("super_satchel_charm", CharmRarity.EPIC, new Stats("super_satchel_charm"),
+			List.of("tooltip.randywinterclassic26.perk.super_satchel", "tooltip.randywinterclassic26.perk.satchel.hint"));
+
 	// Maps (MapPower): Xaero's minimap, then its world map, then waypoints, radar and cave maps
 	public static final Item BASIC_MAP_CHARM = charm("basic_map_charm", CharmRarity.UNCOMMON, new Stats("basic_map_charm"),
 			List.of("tooltip.randywinterclassic26.perk.minimap"));
@@ -240,7 +267,8 @@ public final class ModItems {
 			BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
 			BASIC_RESISTANCE_CHARM, RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, HEALTH_CHARM, SUPER_HEALTH_CHARM,
 			BASIC_MAP_CHARM, MAP_CHARM, SUPER_MAP_CHARM,
-			SHROUD_CHARM, KEEPSAKE_CHARM, REACH_CHARM, TINY_CHARM, GIANT_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, ENDERMAN_CHARM, SHRIMP_CHARM)
+			SHROUD_CHARM, KEEPSAKE_CHARM, REACH_CHARM, TINY_CHARM, GIANT_CHARM, SATIETY_CHARM, TIDE_CHARM, INFINITY_CHARM, VEINMINER_CHARM, ENDER_CHEST_CHARM,
+			BASIC_SATCHEL_CHARM, SATCHEL_CHARM, SUPER_SATCHEL_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, ENDERMAN_CHARM, SHRIMP_CHARM)
 			.stream().map(CharmItem.class::cast).toList();
 
 	private ModItems() {

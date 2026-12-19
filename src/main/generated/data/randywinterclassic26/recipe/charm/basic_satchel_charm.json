@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:basic_satchel_charm",
+  "shape": {
+    "key": {
+      "C": "minecraft:chest",
+      "L": "minecraft:leather",
+      "S": "minecraft:string"
+    },
+    "pattern": [
+      "SLS",
+      "LCL",
+      "LLL"
+    ]
+  }
+}
