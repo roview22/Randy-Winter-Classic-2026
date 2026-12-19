@@ -305,6 +305,16 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.requires(ModItems.WINGS_CHARM)
 						.save(this.output);
 
+				// Keepsake Charm (Rare): an ender chest, gold and leather.
+				this.charm(ModItems.KEEPSAKE_CHARM)
+						.pattern("LGL")
+						.pattern("GEG")
+						.pattern("LGL")
+						.define('L', Items.LEATHER)
+						.define('G', Items.GOLD_INGOT)
+						.define('E', Items.ENDER_CHEST)
+						.save(this.output);
+
 				// Snowstorm Charm (Uncommon): powder snow bucket, snow blocks, packed ice.
 				this.charm(ModItems.SNOWSTORM_CHARM)
 						.pattern("ISI")

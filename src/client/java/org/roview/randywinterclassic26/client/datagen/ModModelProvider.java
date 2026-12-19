@@ -33,6 +33,7 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.SUPER_MAP_CHARM, Items.SPYGLASS, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SHROUD_CHARM, Items.INK_SAC, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.WINGS_CHARM, Items.PHANTOM_MEMBRANE, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.KEEPSAKE_CHARM, Items.BUNDLE, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.DOUBLE_DOUBLE_JUMP_CHARM, Items.WIND_CHARGE, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SNOWSTORM_CHARM, Items.SNOWBALL, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.HOMING_CHARM, Items.SPECTRAL_ARROW, ModelTemplates.FLAT_ITEM);

@@ -52,6 +52,9 @@
     "icarus_charm": {
       "trigger": "minecraft:impossible"
     },
+    "keepsake_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "lantern_charm": {
       "trigger": "minecraft:impossible"
     },
@@ -230,6 +233,9 @@
     ],
     [
       "shroud_charm"
+    ],
+    [
+      "keepsake_charm"
     ],
     [
       "wings_charm"

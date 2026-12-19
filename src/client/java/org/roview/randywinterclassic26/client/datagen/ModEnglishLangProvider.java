@@ -70,6 +70,9 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.shroud", "\u25cc Hidden from radar and the locator bar");
 		builder.add(ModItems.WINGS_CHARM, "Double Jump Charm");
 		builder.add("item.randywinterclassic26.wings_charm.desc", "The air holds you, just once.");
+		builder.add(ModItems.KEEPSAKE_CHARM, "Keepsake Charm");
+		builder.add("item.randywinterclassic26.keepsake_charm.desc", "What's yours stays yours.");
+		builder.add("tooltip.randywinterclassic26.perk.keepsake", "\u2691 Keep your items and experience when you die");
 		builder.add(ModItems.DOUBLE_DOUBLE_JUMP_CHARM, "Double Double Jump Charm");
 		builder.add("item.randywinterclassic26.double_double_jump_charm.desc", "Twice the double. Don't check the math.");
 		builder.add("tooltip.randywinterclassic26.perk.double_double_jump", "\u21c8 Jump three more times in mid-air");

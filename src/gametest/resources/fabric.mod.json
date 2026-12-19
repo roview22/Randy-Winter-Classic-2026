@@ -16,6 +16,7 @@
 			"org.roview.randywinterclassic26.test.ProjectileTests",
       "org.roview.randywinterclassic26.test.OneShotTests",
       "org.roview.randywinterclassic26.test.BossTests",
+      "org.roview.randywinterclassic26.test.KeepsakeTests",
 			"org.roview.randywinterclassic26.test.CommonCharmTests",
 			"org.roview.randywinterclassic26.test.TreasureTests",
 			"org.roview.randywinterclassic26.test.EdgeCaseTests",

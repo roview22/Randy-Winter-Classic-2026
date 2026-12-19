@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:keepsake_charm",
+  "shape": {
+    "key": {
+      "E": "minecraft:ender_chest",
+      "G": "minecraft:gold_ingot",
+      "L": "minecraft:leather"
+    },
+    "pattern": [
+      "LGL",
+      "GEG",
+      "LGL"
+    ]
+  }
+}
