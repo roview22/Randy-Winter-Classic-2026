@@ -1,0 +1,15 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "E": "minecraft:enchanted_golden_apple",
+    "G": "minecraft:gold_block"
+  },
+  "pattern": [
+    "GEG",
+    "G G"
+  ],
+  "requires": [
+    "randywinterclassic26:health_charm"
+  ],
+  "result": "randywinterclassic26:super_health_charm"
+}

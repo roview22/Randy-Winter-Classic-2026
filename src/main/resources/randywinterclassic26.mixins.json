@@ -10,7 +10,6 @@
 		"ItemEntityMixin",
 		"LivingEntityMixin",
 		"PlayerCommonCharmsMixin",
-		"PlayerDropEquipmentMixin",
 		"PlayerMiningMixin",
 		"ProjectileWeaponItemMixin",
 		"ServerPlayerGameModeMixin",

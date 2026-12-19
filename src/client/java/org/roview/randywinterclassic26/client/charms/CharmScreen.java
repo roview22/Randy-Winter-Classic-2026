@@ -1,5 +1,6 @@
 package org.roview.randywinterclassic26.client.charms;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -7,38 +8,59 @@ import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import org.jspecify.annotations.Nullable;
 
+import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.charm.CharmItem;
 import org.roview.randywinterclassic26.charm.CharmMenu;
+import org.roview.randywinterclassic26.item.ModItems;
+import org.roview.randywinterclassic26.recipe.CharmRecipe;
 
 /**
- * Charms screen: nine charm slots, a notch meter under them (one pip per notch, colored by the charm using it;
- * locked notches are dark, and clicking the next one unlocks it), and the player inventory. Background is vanilla's chest texture, with its second row covered for the meter.
+ * Charms screen (Hollow Knight style): the equipped charms across the top, the notch meter (one pip per notch,
+ * colored by the charm using it; locked notches are dark, and clicking the next one unlocks it), and the whole
+ * collection below. Click a charm to equip or take it off. Charms not crafted yet are dimmed; hovering any charm
+ * shows its recipe beside the window. The background is pieced together from vanilla's chest texture.
  */
 public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	private static final Identifier CHEST = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
-	/** Chest texture rows drawn above the inventory: one for the charm slots, one for the notch meter. */
-	private static final int ROWS = 2;
+	private static final Identifier EMPTY_SLOT = RandyWinterClassic26.id("container/slot/charm");
 	private static final int PANEL = 0xFFC6C6C6;
+	private static final int COLUMNS = 9;
+	private static final int EQUIPPED_Y = 18;
 	private static final int PIP_Y = 40;
 	private static final int PIP_WIDTH = 16;
 	private static final int PIP_HEIGHT = 7;
+	private static final int COLLECTION_LABEL_Y = 53;
+	private static final int COLLECTION_Y = 64;
+	private static final int ROWS = (ModItems.CHARMS.size() + COLUMNS - 1) / COLUMNS;
 
 	private final Player player;
 
 	public CharmScreen(CharmMenu menu, Inventory inventory, Component title) {
-		super(menu, inventory, title, 176, 114 + ROWS * 18);
-		this.inventoryLabelY = this.imageHeight - 94;
+		super(menu, inventory, title, 176, COLLECTION_Y - 1 + ROWS * 18 + 7);
 		this.player = inventory.player;
+	}
+
+	private static int slotX(int index) {
+		return 8 + (index % COLUMNS) * 18;
+	}
+
+	private static int collectionY(int index) {
+		return COLLECTION_Y + (index / COLUMNS) * 18;
 	}
 
 	@Override
@@ -46,20 +68,65 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		super.extractBackground(graphics);
 		int x = this.leftPos;
 		int y = this.topPos;
-		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y, 0.0F, 0.0F, this.imageWidth, ROWS * 18 + 17, 256, 256);
-		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y + ROWS * 18 + 17, 0.0F, 126.0F, this.imageWidth, 96, 256, 256);
-		// Cover the second slot row: the notch meter goes there.
-		graphics.fill(x + 7, y + 35, x + 169, y + 53, PANEL);
+		// Title bar and one slot row (equipped).
+		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y, 0.0F, 0.0F, this.imageWidth, 35, 256, 256);
+		// Notch meter strip: chest side borders, plain panel inside.
+		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y + 35, 0.0F, 17.0F, this.imageWidth, COLLECTION_Y - 1 - 35, 256, 256);
+		graphics.fill(x + 7, y + 35, x + 169, y + COLLECTION_Y - 1, PANEL);
+		// Collection rows and the bottom edge.
+		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y + COLLECTION_Y - 1, 0.0F, 17.0F, this.imageWidth, ROWS * 18, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y + COLLECTION_Y - 1 + ROWS * 18, 0.0F, 215.0F, this.imageWidth, 7, 256, 256);
+		// Cover collection slots past the last charm.
+		for (int i = ModItems.CHARMS.size(); i < ROWS * COLUMNS; i++) {
+			graphics.fill(x + slotX(i) - 1, y + collectionY(i) - 1, x + slotX(i) + 17, y + collectionY(i) + 17, PANEL);
+		}
 
-		// One pip per notch, aligned under the slot columns, filled in slot order with each charm's rarity color.
+		this.extractPips(graphics, x, y);
+
+		List<CharmItem> equipped = Charm.equipped(this.player);
+		for (int i = 0; i < Charm.SLOTS; i++) {
+			if (i < equipped.size()) {
+				graphics.item(new ItemStack(equipped.get(i)), x + slotX(i), y + EQUIPPED_Y);
+			} else {
+				graphics.blitSprite(GuiPipeline.TEXTURED, EMPTY_SLOT, x + slotX(i), y + EQUIPPED_Y, 16, 16);
+			}
+		}
+		for (int i = 0; i < ModItems.CHARMS.size(); i++) {
+			graphics.item(new ItemStack(ModItems.CHARMS.get(i)), x + slotX(i), y + collectionY(i));
+		}
+
+		// Over the icons: dim charms not crafted yet, mark equipped ones, highlight the hovered one.
+		graphics.nextStratum();
+		double mouseX = this.mouseX();
+		double mouseY = this.mouseY();
+		for (int i = 0; i < ModItems.CHARMS.size(); i++) {
+			CharmItem charm = ModItems.CHARMS.get(i);
+			int sx = x + slotX(i);
+			int sy = y + collectionY(i);
+			if (!Charm.owns(this.player, charm)) {
+				graphics.fill(sx, sy, sx + 16, sy + 16, 0xC08B8B8B);
+			} else if (equipped.contains(charm)) {
+				// Equipped: a gold frame.
+				graphics.fill(sx - 1, sy - 1, sx + 17, sy, 0xFFFFD34A);
+				graphics.fill(sx - 1, sy + 16, sx + 17, sy + 17, 0xFFFFD34A);
+				graphics.fill(sx - 1, sy, sx, sy + 16, 0xFFFFD34A);
+				graphics.fill(sx + 16, sy, sx + 17, sy + 16, 0xFFFFD34A);
+			}
+		}
+		Item hovered = this.charmAt(mouseX, mouseY);
+		if (hovered != null) {
+			int[] pos = this.hoveredSlot(mouseX, mouseY);
+			graphics.fill(pos[0], pos[1], pos[0] + 16, pos[1] + 16, 0x80FFFFFF);
+		}
+	}
+
+	private void extractPips(GuiGraphicsExtractor graphics, int x, int y) {
+		// One pip per notch, aligned under the slot columns, filled in equip order with each charm's rarity color.
 		int[] colors = new int[Charm.NOTCHES];
 		int filled = 0;
-		for (int slot = 0; slot < Charm.SLOTS; slot++) {
-			ItemStack stack = Charm.get(this.player, slot);
-			if (stack.getItem() instanceof CharmItem charm) {
-				for (int n = 0; n < charm.rarity().notches() && filled < colors.length; n++) {
-					colors[filled++] = 0xFF000000 | charm.rarity().color();
-				}
+		for (CharmItem charm : Charm.equipped(this.player)) {
+			for (int n = 0; n < charm.rarity().notches() && filled < colors.length; n++) {
+				colors[filled++] = 0xFF000000 | charm.rarity().color();
 			}
 		}
 		int capacity = Charm.capacity(this.player);
@@ -82,9 +149,11 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
+		double mouseX = this.mouseX();
+		double mouseY = this.mouseY();
 		int capacity = Charm.capacity(this.player);
 		Item cost = Charm.nextUnlockCost(this.player);
-		if (cost != null && this.isOverPip(capacity, this.mouseX(), this.mouseY())) {
+		if (cost != null && this.isOverPip(capacity, mouseX, mouseY)) {
 			boolean affordable = this.player.hasInfiniteMaterials() || this.player.getInventory().hasAnyOf(Set.of(cost));
 			graphics.setTooltipForNextFrame(this.font, List.of(
 					Component.translatable("gui.randywinterclassic26.unlock_notch", capacity + 1).withStyle(ChatFormatting.GOLD),
@@ -92,17 +161,153 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 					affordable
 							? Component.translatable("gui.randywinterclassic26.unlock_click").withStyle(ChatFormatting.GREEN)
 							: Component.translatable("gui.randywinterclassic26.unlock_missing").withStyle(ChatFormatting.RED)),
-					Optional.empty(), (int) this.mouseX(), (int) this.mouseY());
+					Optional.empty(), (int) mouseX, (int) mouseY);
+			return;
 		}
+		Item hovered = this.charmAt(mouseX, mouseY);
+		if (hovered == null) {
+			return;
+		}
+		List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(this.minecraft, new ItemStack(hovered)));
+		lines.add(Component.empty());
+		lines.add(this.actionLine(hovered));
+		graphics.setTooltipForNextFrame(this.font, lines, Optional.empty(), (int) mouseX, (int) mouseY);
+		this.extractRecipe(graphics, hovered);
+	}
+
+	private Component actionLine(Item charm) {
+		if (!Charm.owns(this.player, charm)) {
+			return Component.translatable("gui.randywinterclassic26.charm.not_crafted").withStyle(ChatFormatting.GRAY);
+		}
+		if (Charm.isWearing(this.player, charm)) {
+			return Component.translatable("gui.randywinterclassic26.charm.click_remove").withStyle(ChatFormatting.YELLOW);
+		}
+		Component reason = Charm.checkEquip(this.player, charm).reason();
+		return reason == null
+				? Component.translatable("gui.randywinterclassic26.charm.click_equip").withStyle(ChatFormatting.GREEN)
+				: reason.copy().withStyle(ChatFormatting.RED);
+	}
+
+	/** The hovered charm's recipe in a small panel beside the window: the 3x3 grid and any charms it needs. */
+	private void extractRecipe(GuiGraphicsExtractor graphics, Item charm) {
+		CharmRecipe recipe = CharmRecipesClient.recipeFor(charm);
+		int px = this.leftPos + this.imageWidth + 4;
+		int py = this.topPos;
+		int width = 78;
+		List<Component> notes = new ArrayList<>();
+		if (recipe == null) {
+			notes.add(Component.translatable("gui.randywinterclassic26.recipe.none").withStyle(ChatFormatting.GRAY));
+		} else {
+			for (Item required : recipe.requires()) {
+				boolean have = Charm.owns(this.player, required);
+				notes.add(Component.translatable(have ? "gui.randywinterclassic26.recipe.have" : "gui.randywinterclassic26.recipe.need",
+						required.getName(new ItemStack(required))).withStyle(have ? ChatFormatting.DARK_GREEN : ChatFormatting.DARK_RED));
+			}
+		}
+		List<net.minecraft.util.FormattedCharSequence> wrapped = new ArrayList<>();
+		for (Component note : notes) {
+			wrapped.addAll(this.font.split(note, width - 8));
+		}
+		int gridHeight = recipe == null ? 0 : 3 * 18 + 4;
+		int height = 16 + gridHeight + wrapped.size() * 10 + 4;
+		graphics.fill(px, py, px + width, py + height, 0xFF373737);
+		graphics.fill(px + 1, py + 1, px + width - 1, py + height - 1, PANEL);
+		graphics.text(this.font, Component.translatable("gui.randywinterclassic26.recipe.title"), px + 5, py + 5, 0xFF404040, false);
+		int ty = py + 16;
+		if (recipe != null) {
+			int gx = px + (width - 54) / 2;
+			int pw = recipe.pattern().width();
+			int ph = recipe.pattern().height();
+			// Centre smaller patterns in the 3x3 grid, as a crafting table would accept them anywhere.
+			int ox = (3 - pw) / 2;
+			int oy = (3 - ph) / 2;
+			List<Optional<Ingredient>> ingredients = recipe.pattern().ingredients();
+			for (int row = 0; row < 3; row++) {
+				for (int col = 0; col < 3; col++) {
+					int sx = gx + col * 18;
+					int sy = ty + row * 18;
+					graphics.fill(sx, sy, sx + 18, sy + 18, 0xFF8B8B8B);
+					graphics.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xFF555555);
+					int c = col - ox;
+					int r = row - oy;
+					if (c >= 0 && c < pw && r >= 0 && r < ph) {
+						ingredients.get(c + r * pw).ifPresent(ingredient -> {
+							ItemStack shown = cycle(ingredient);
+							if (!shown.isEmpty()) {
+								graphics.item(shown, sx + 1, sy + 1);
+							}
+						});
+					}
+				}
+			}
+			ty += gridHeight;
+		}
+		for (net.minecraft.util.FormattedCharSequence line : wrapped) {
+			graphics.text(this.font, line, px + 5, ty, 0xFFFFFFFF, false);
+			ty += 10;
+		}
+	}
+
+	/** One of the ingredient's items, changing every second (e.g. the different saplings). */
+	private static ItemStack cycle(Ingredient ingredient) {
+		List<Holder<Item>> items = ingredient.items().toList();
+		if (items.isEmpty()) {
+			return ItemStack.EMPTY;
+		}
+		return new ItemStack(items.get((int) (Util.getMillis() / 1000L % items.size())));
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (!event.isLeftMouse()) {
+			return super.mouseClicked(event, doubleClick);
+		}
 		if (Charm.nextUnlockCost(this.player) != null && this.isOverPip(Charm.capacity(this.player), event.x(), event.y())) {
 			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CharmMenu.UNLOCK_BUTTON);
 			return true;
 		}
+		Item charm = this.charmAt(event.x(), event.y());
+		if (charm != null) {
+			int index = ModItems.CHARMS.indexOf(charm);
+			if (index >= 0) {
+				this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CharmMenu.toggleButton(index));
+			}
+			return true;
+		}
 		return super.mouseClicked(event, doubleClick);
+	}
+
+	/** The charm under the mouse, in the equipped row or the collection. */
+	private @Nullable Item charmAt(double mouseX, double mouseY) {
+		int[] slot = this.hoveredSlot(mouseX, mouseY);
+		return slot == null ? null : this.slotCharm(slot);
+	}
+
+	private @Nullable Item slotCharm(int[] slot) {
+		if (slot[3] == 1) {
+			List<CharmItem> equipped = Charm.equipped(this.player);
+			return slot[2] < equipped.size() ? equipped.get(slot[2]) : null;
+		}
+		return ModItems.CHARMS.get(slot[2]);
+	}
+
+	/** {screen x, screen y, index, isEquippedRow} of the charm slot under the mouse, or null. */
+	private int @Nullable [] hoveredSlot(double mouseX, double mouseY) {
+		for (int i = 0; i < Charm.SLOTS; i++) {
+			int sx = this.leftPos + slotX(i);
+			int sy = this.topPos + EQUIPPED_Y;
+			if (mouseX >= sx - 1 && mouseX < sx + 17 && mouseY >= sy - 1 && mouseY < sy + 17) {
+				return i < Charm.equipped(this.player).size() ? new int[] {sx, sy, i, 1} : null;
+			}
+		}
+		for (int i = 0; i < ModItems.CHARMS.size(); i++) {
+			int sx = this.leftPos + slotX(i);
+			int sy = this.topPos + collectionY(i);
+			if (mouseX >= sx - 1 && mouseX < sx + 17 && mouseY >= sy - 1 && mouseY < sy + 17) {
+				return new int[] {sx, sy, i, 0};
+			}
+		}
+		return null;
 	}
 
 	private static int pipX(int index) {
@@ -125,8 +330,11 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor graphics) {
-		super.extractLabels(graphics);
-		Component notches = Component.translatable("gui.randywinterclassic26.notches", Charm.usedNotches(this.player, -1), Charm.capacity(this.player));
+		graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
+		Component notches = Component.translatable("gui.randywinterclassic26.notches", Charm.usedNotches(this.player), Charm.capacity(this.player));
 		graphics.text(this.font, notches, this.imageWidth - 8 - this.font.width(notches), this.titleLabelY, 0xFF404040, false);
+		Component collection = Component.translatable("gui.randywinterclassic26.collection",
+				Charm.collection(this.player).size(), ModItems.CHARMS.size());
+		graphics.text(this.font, collection, 8, COLLECTION_LABEL_Y, 0xFF404040, false);
 	}
 }

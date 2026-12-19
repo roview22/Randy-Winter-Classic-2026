@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import java.util.List;
+
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,6 +17,8 @@ import net.minecraft.world.level.GameType;
 
 import org.roview.randywinterclassic26.client.mixin.AbstractContainerScreenAccessor;
 import org.roview.randywinterclassic26.client.charms.CharmScreen;
+import org.roview.randywinterclassic26.client.charms.CharmWorkstationScreen;
+import org.roview.randywinterclassic26.charm.CharmWorkstationMenu;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
@@ -40,9 +44,12 @@ public class CharmsClientTest implements FabricClientGameTest {
 
 			// 2. K opens the Charms menu. One notch to start; one Common charm equipped.
 			onServer(world, player -> {
-				Charm.set(player, 0, new ItemStack(ModItems.MAGNET_CHARM));
+				for (Item charm : List.of(ModItems.MAGNET_CHARM, ModItems.STRENGTH_CHARM, ModItems.HEARTBEAM_CHARM, ModItems.SPEED_CHARM,
+						ModItems.HOMEWARD_CHARM, ModItems.LANTERN_CHARM, ModItems.GROWTH_CHARM)) {
+					Charm.learn(player, charm);
+				}
+				Charm.equip(player, ModItems.MAGNET_CHARM);
 				player.getInventory().add(new ItemStack(Items.DIAMOND, 1));
-				player.getInventory().add(new ItemStack(ModItems.STRENGTH_CHARM));
 			});
 			context.waitTicks(5);
 			context.getInput().pressKey(InputConstants.KEY_K);
@@ -61,7 +68,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.getInput().setCursorPos(pip[0], pip[1]);
 			context.waitTicks(2);
 			context.takeScreenshot("03_unlock_tooltip");
-			context.getInput().pressMouse(0);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			world.getConnection().waitForServerboundPackets();
 			int notches = world.getServer().computeOnServer(server -> Charm.capacity(player(server)));
 			int diamonds = world.getServer().computeOnServer(server -> player(server).getInventory().countItem(Items.DIAMOND));
@@ -70,6 +77,23 @@ public class CharmsClientTest implements FabricClientGameTest {
 			world.getConnection().waitForClientboundPackets();
 			context.waitTicks(2);
 			context.takeScreenshot("04_after_unlock");
+
+			// 3b. Click Growth (first in the collection) to equip it with the second notch.
+			context.getInput().setCursorPos(collectionSlot(context, ModItems.GROWTH_CHARM)[0], collectionSlot(context, ModItems.GROWTH_CHARM)[1]);
+			context.waitTicks(2);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			world.getConnection().waitForServerboundPackets();
+			boolean growth = world.getServer().computeOnServer(server -> Charm.isWearing(player(server), ModItems.GROWTH_CHARM));
+			check(growth, "clicking Growth in the collection equipped it");
+			world.getConnection().waitForClientboundPackets();
+			context.waitTicks(2);
+			context.takeScreenshot("04b_clicked_to_equip");
+
+			// 3c. Hover a charm not crafted yet: its recipe shows beside the window.
+			double[] superSpeed = collectionSlot(context, ModItems.SUPER_SPEED_CHARM);
+			context.getInput().setCursorPos(superSpeed[0], superSpeed[1]);
+			context.waitTicks(2);
+			context.takeScreenshot("04c_recipe_preview");
 			context.setScreen(() -> null);
 
 			// 4. Full loadout: all nine notches, a spread of rarities, as the menu shows it.
@@ -113,6 +137,45 @@ public class CharmsClientTest implements FabricClientGameTest {
 			// Let the beam end and its particles fade.
 			context.waitTicks(100);
 
+			// 6b. Charm Workstation: Basic Speed ingredients in the grid, then click the result.
+			onServer(world, player -> {
+				net.minecraft.core.BlockPos pos = player.blockPosition().offset(2, 0, 0);
+				player.level().setBlockAndUpdate(pos, org.roview.randywinterclassic26.block.ModBlocks.CHARM_WORKSTATION.defaultBlockState());
+				player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> new CharmWorkstationMenu(id, inventory,
+						net.minecraft.world.inventory.ContainerLevelAccess.create(player.level(), pos)),
+						net.minecraft.network.chat.Component.translatable("container.randywinterclassic26.charm_workstation")));
+				Item s = Items.SUGAR;
+				Item f = Items.FEATHER;
+				Item[] grid = {s, f, s, f, Items.REDSTONE_BLOCK, f, s, f, s};
+				CharmWorkstationMenu menu = (CharmWorkstationMenu) player.containerMenu;
+				for (int i = 0; i < 9; i++) {
+					menu.getSlot(1 + i).set(new ItemStack(grid[i]));
+				}
+				menu.broadcastChanges();
+			});
+			context.waitForScreen(CharmWorkstationScreen.class);
+			world.getConnection().waitForClientboundPackets();
+			context.waitTicks(3);
+			context.takeScreenshot("09a_workstation_ready");
+			double[] result = context.computeOnClient(client -> {
+				AbstractContainerScreenAccessor screen = (AbstractContainerScreenAccessor) client.gui.screen();
+				double scale = client.getWindow().getGuiScale();
+				return new double[] {(screen.randywinterclassic26$getLeftPos() + 124 + 8) * scale, (screen.randywinterclassic26$getTopPos() + 35 + 8) * scale};
+			});
+			context.getInput().setCursorPos(result[0], result[1]);
+			context.waitTicks(2);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			world.getConnection().waitForServerboundPackets();
+			boolean crafted = world.getServer().computeOnServer(server -> Charm.owns(player(server), ModItems.BASIC_SPEED_CHARM));
+			boolean noItem = world.getServer().computeOnServer(server -> player(server).getInventory().countItem(ModItems.BASIC_SPEED_CHARM) == 0
+					&& player(server).containerMenu.getCarried().isEmpty());
+			check(crafted, "clicking the result crafted the Basic Speed Charm into the collection");
+			check(noItem, "crafting didn't give a charm item");
+			world.getConnection().waitForClientboundPackets();
+			context.waitTicks(3);
+			context.takeScreenshot("09b_workstation_after_craft");
+			context.setScreen(() -> null);
+
 			// 7. A dropped charm: glow and particles on the ground.
 			onServer(world, player -> {
 				ItemEntity drop = new ItemEntity(player.level(), player.getX() + 2.5, player.getY() + 0.5, player.getZ(),
@@ -125,6 +188,17 @@ public class CharmsClientTest implements FabricClientGameTest {
 		}
 	}
 
+	/** Window coordinates of a charm's slot in the open Charms screen's collection grid. */
+	private static double[] collectionSlot(ClientGameTestContext context, Item charm) {
+		int index = ModItems.CHARMS.indexOf(charm);
+		return context.computeOnClient(client -> {
+			AbstractContainerScreenAccessor screen = (AbstractContainerScreenAccessor) client.gui.screen();
+			double scale = client.getWindow().getGuiScale();
+			return new double[] {(screen.randywinterclassic26$getLeftPos() + 8 + (index % 9) * 18 + 8) * scale,
+					(screen.randywinterclassic26$getTopPos() + 64 + (index / 9) * 18 + 8) * scale};
+		});
+	}
+
 	private static ServerPlayer player(net.minecraft.server.MinecraftServer server) {
 		return server.getPlayerList().getPlayers().getFirst();
 	}
@@ -134,8 +208,12 @@ public class CharmsClientTest implements FabricClientGameTest {
 	}
 
 	private static void equip(ServerPlayer player, Item... charms) {
-		for (int i = 0; i < Charm.SLOTS; i++) {
-			Charm.set(player, i, i < charms.length ? new ItemStack(charms[i]) : ItemStack.EMPTY);
+		for (Item charm : List.copyOf(Charm.equipped(player))) {
+			Charm.unequip(player, charm);
+		}
+		for (Item charm : charms) {
+			Charm.learn(player, charm);
+			Charm.equip(player, charm);
 		}
 	}
 

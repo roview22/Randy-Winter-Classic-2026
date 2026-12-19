@@ -1,0 +1,15 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "S": "minecraft:nether_star"
+  },
+  "pattern": [
+    "NSN",
+    "N N"
+  ],
+  "requires": [
+    "randywinterclassic26:mining_charm"
+  ],
+  "result": "randywinterclassic26:super_mining_charm"
+}

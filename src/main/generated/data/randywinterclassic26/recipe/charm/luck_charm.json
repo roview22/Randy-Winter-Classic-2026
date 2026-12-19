@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "E": "minecraft:emerald_block",
+    "L": "minecraft:lapis_block"
+  },
+  "pattern": [
+    "ELE",
+    "L L",
+    "ELE"
+  ],
+  "requires": [
+    "randywinterclassic26:basic_luck_charm"
+  ],
+  "result": "randywinterclassic26:luck_charm"
+}

@@ -1,0 +1,14 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "D": "minecraft:glowstone_dust",
+    "L": "minecraft:lantern",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    "DTD",
+    "TLT",
+    "DTD"
+  ],
+  "result": "randywinterclassic26:lantern_charm"
+}

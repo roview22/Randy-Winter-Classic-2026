@@ -1,7 +1,6 @@
 package org.roview.randywinterclassic26.charm;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -10,7 +9,6 @@ import java.util.WeakHashMap;
 
 import com.mojang.serialization.Codec;
 import org.jspecify.annotations.Nullable;
-
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -18,14 +16,16 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Prediction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -40,12 +40,14 @@ import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.network.OpenCharmsPayload;
 
 /**
- * Charm equipping, Hollow Knight charm style: nine charm slots share a notch budget, and each charm costs notches
- * by rarity. Players start with one notch and unlock up to nine by spending items (UNLOCK_COSTS) (CharmRarity.notches). Only one charm per family (Basic/normal/Super X) can be worn.
- * Stored as a player attachment: saved, kept on death with keepInventory, and synced to every client that can see
- * the player (the chest render shows the rarest worn charm).
+ * Charms, Hollow Knight style. Crafting a charm (at the Charm Workstation) adds it to the player's collection for good:
+ * charms are never items in the inventory, can't be dropped or traded, and are kept through death.
+ * From the collection the player equips charms into a notch budget: each charm costs notches by rarity
+ * (CharmRarity.notches), players start with one notch and unlock up to nine by spending items (UNLOCK_COSTS).
+ * Only one charm per family (Basic/normal/Super X) can be equipped.
  */
 public final class Charm {
+	/** Most charms equipped at once (nine Common charms fill nine notches). */
 	public static final int SLOTS = 9;
 	/** Most notches a player can unlock. Everyone starts with 1. */
 	public static final int NOTCHES = 9;
@@ -54,21 +56,27 @@ public final class Charm {
 	public static final List<Item> UNLOCK_COSTS = List.of(Items.DIAMOND, Items.NAUTILUS_SHELL, Items.SNIFFER_EGG, Items.BREEZE_ROD,
 			Items.TOTEM_OF_UNDYING, Items.GOAT_HORN, Items.ECHO_SHARD, Items.ENCHANTED_GOLDEN_APPLE);
 
+	private static final Codec<List<Item>> ITEM_LIST_CODEC = BuiltInRegistries.ITEM.byNameCodec().listOf();
+	private static final StreamCodec<RegistryFriendlyByteBuf, List<Item>> ITEM_LIST_STREAM_CODEC =
+			ByteBufCodecs.registry(Registries.ITEM).apply(ByteBufCodecs.list());
+
 	/** Notches unlocked so far. Kept forever (including through death). */
 	public static final AttachmentType<Integer> UNLOCKED_NOTCHES = AttachmentRegistry.create(RandyWinterClassic26.id("notches"), builder -> builder
 			.persistent(Codec.INT)
 			.copyOnDeath()
 			.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
-	public static final AttachmentType<List<ItemStack>> CHARMS = AttachmentRegistry.create(RandyWinterClassic26.id("charms"), builder -> builder
-			.persistent(ItemStack.OPTIONAL_CODEC.listOf())
+	/** Every charm the player has crafted, in crafting order. Only the player needs to see it. */
+	public static final AttachmentType<List<Item>> COLLECTION = AttachmentRegistry.create(RandyWinterClassic26.id("charm_collection"), builder -> builder
+			.persistent(ITEM_LIST_CODEC)
 			.copyOnDeath()
-			.syncWith(ItemStack.OPTIONAL_LIST_STREAM_CODEC, AttachmentSyncPredicate.all()));
+			.syncWith(ITEM_LIST_STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
-	/** The old single charm slot. Still read so worlds from before the notch system keep their charm. */
-	private static final AttachmentType<ItemStack> LEGACY_SLOT = AttachmentRegistry.create(RandyWinterClassic26.id("charm"), builder -> builder
-			.persistent(ItemStack.OPTIONAL_CODEC)
-			.copyOnDeath());
+	/** Equipped charms, in equip order. Everyone nearby sees it (the chest render shows the rarest). */
+	public static final AttachmentType<List<Item>> EQUIPPED = AttachmentRegistry.create(RandyWinterClassic26.id("equipped_charms"), builder -> builder
+			.persistent(ITEM_LIST_CODEC)
+			.copyOnDeath()
+			.syncWith(ITEM_LIST_STREAM_CODEC, AttachmentSyncPredicate.all()));
 
 	/** Charms whose attribute bonuses are currently applied to each player. Keyed by entity, so respawns start clean. */
 	private static final Map<ServerPlayer, Set<CharmItem>> APPLIED = new WeakHashMap<>();
@@ -88,70 +96,136 @@ public final class Charm {
 				Component.translatable("container.randywinterclassic26.charms")));
 	}
 
-	// ---- Slots
+	// ---- Collection
 
-	public static ItemStack get(Player player, int slot) {
-		List<ItemStack> charms = player.getAttached(CHARMS);
-		return charms != null && slot < charms.size() ? charms.get(slot) : ItemStack.EMPTY;
-	}
-
-	public static void set(Player player, int slot, ItemStack stack) {
-		List<ItemStack> charms = new ArrayList<>(Collections.nCopies(SLOTS, ItemStack.EMPTY));
-		boolean any = !stack.isEmpty();
-		for (int i = 0; i < SLOTS; i++) {
-			if (i != slot) {
-				charms.set(i, get(player, i));
-				any |= !charms.get(i).isEmpty();
+	private static List<CharmItem> charms(@Nullable List<Item> items) {
+		List<CharmItem> charms = new ArrayList<>();
+		if (items != null) {
+			for (Item item : items) {
+				if (item instanceof CharmItem charm && !charms.contains(charm)) {
+					charms.add(charm);
+				}
 			}
 		}
-		charms.set(slot, stack);
-		if (any) {
-			player.setAttached(CHARMS, List.copyOf(charms));
-		} else {
-			player.removeAttached(CHARMS);
+		return charms;
+	}
+
+	/** Charms the player has crafted. */
+	public static List<CharmItem> collection(Player player) {
+		return charms(player.getAttached(COLLECTION));
+	}
+
+	public static boolean owns(Player player, Item item) {
+		return collection(player).contains(item);
+	}
+
+	/** Add a charm to the collection. Returns false if it was already there (each charm is crafted once). */
+	public static boolean learn(Player player, Item item) {
+		if (!(item instanceof CharmItem charm) || owns(player, charm)) {
+			return false;
 		}
+		List<Item> collection = new ArrayList<>(collection(player));
+		collection.add(charm);
+		player.setAttached(COLLECTION, List.copyOf(collection));
+		return true;
 	}
 
-	/** Every non-empty charm slot. */
-	public static List<ItemStack> worn(Player player) {
-		List<ItemStack> worn = new ArrayList<>();
-		for (int i = 0; i < SLOTS; i++) {
-			ItemStack stack = get(player, i);
-			if (!stack.isEmpty()) {
-				worn.add(stack);
-			}
+	/** Remove a charm from the collection (and unequip it). For admins and tests. */
+	public static boolean forget(Player player, Item item) {
+		if (!owns(player, item)) {
+			return false;
 		}
-		return worn;
+		unequip(player, item);
+		List<Item> collection = new ArrayList<>(collection(player));
+		collection.remove(item);
+		setOrRemove(player, COLLECTION, collection);
+		return true;
 	}
 
-	public static boolean isCharm(ItemStack stack) {
-		return stack.getItem() instanceof CharmItem;
-	}
+	// ---- Equipped
 
-	/** Charms and Shrimp Fragments: protected when dropped (never despawn, indestructible, rescued from the void). */
-	public static boolean isTreasure(ItemStack stack) {
-		return stack.getItem() instanceof RarityItem;
+	public static List<CharmItem> equipped(Player player) {
+		return charms(player.getAttached(EQUIPPED));
 	}
 
 	public static boolean isWearing(Player player, Item item) {
-		for (int i = 0; i < SLOTS; i++) {
-			if (get(player, i).is(item)) {
-				return true;
-			}
-		}
-		return false;
+		return equipped(player).contains(item);
 	}
 
-	/** The charm shown on the chest: the rarest one worn (first slot wins ties), or empty. */
+	/** The charm shown on the chest: the rarest one equipped (equipped first wins ties), or empty. */
 	public static ItemStack displayed(Player player) {
-		ItemStack best = ItemStack.EMPTY;
-		for (ItemStack stack : worn(player)) {
-			if (stack.getItem() instanceof CharmItem charm
-					&& (best.isEmpty() || charm.rarity().ordinal() > ((CharmItem) best.getItem()).rarity().ordinal())) {
-				best = stack;
+		CharmItem best = null;
+		for (CharmItem charm : equipped(player)) {
+			if (best == null || charm.rarity().ordinal() > best.rarity().ordinal()) {
+				best = charm;
 			}
 		}
-		return best;
+		return best == null ? ItemStack.EMPTY : new ItemStack(best);
+	}
+
+	public enum EquipResult {
+		OK, NOT_OWNED, ALREADY_EQUIPPED, SAME_FAMILY, NO_NOTCHES, FULL;
+
+		/** Why the charm can't be equipped, for the tooltip, or null when it can. */
+		public @Nullable Component reason() {
+			return this == OK ? null : Component.translatable("gui.randywinterclassic26.equip." + this.name().toLowerCase(java.util.Locale.ROOT));
+		}
+	}
+
+	public static EquipResult checkEquip(Player player, Item item) {
+		if (!(item instanceof CharmItem charm) || !owns(player, charm)) {
+			return EquipResult.NOT_OWNED;
+		}
+		List<CharmItem> equipped = equipped(player);
+		if (equipped.contains(charm)) {
+			return EquipResult.ALREADY_EQUIPPED;
+		}
+		String family = family(charm);
+		for (CharmItem other : equipped) {
+			if (family(other).equals(family)) {
+				return EquipResult.SAME_FAMILY;
+			}
+		}
+		if (equipped.size() >= SLOTS) {
+			return EquipResult.FULL;
+		}
+		return usedNotches(player) + cost(charm) > capacity(player) ? EquipResult.NO_NOTCHES : EquipResult.OK;
+	}
+
+	public static boolean canEquip(Player player, Item item) {
+		return checkEquip(player, item) == EquipResult.OK;
+	}
+
+	public static boolean equip(Player player, Item item) {
+		if (!canEquip(player, item)) {
+			return false;
+		}
+		List<Item> equipped = new ArrayList<>(equipped(player));
+		equipped.add(item);
+		player.setAttached(EQUIPPED, List.copyOf(equipped));
+		return true;
+	}
+
+	public static boolean unequip(Player player, Item item) {
+		List<Item> equipped = new ArrayList<>(equipped(player));
+		if (!equipped.remove(item)) {
+			return false;
+		}
+		setOrRemove(player, EQUIPPED, equipped);
+		return true;
+	}
+
+	/** Equip it if it's off (and fits), take it off if it's on. Server side, from the Charms menu. */
+	public static boolean toggle(Player player, Item item) {
+		return isWearing(player, item) ? unequip(player, item) : equip(player, item);
+	}
+
+	private static void setOrRemove(Player player, AttachmentType<List<Item>> type, List<Item> items) {
+		if (items.isEmpty()) {
+			player.removeAttached(type);
+		} else {
+			player.setAttached(type, List.copyOf(items));
+		}
 	}
 
 	// ---- Notches
@@ -190,22 +264,19 @@ public final class Charm {
 		return true;
 	}
 
-	public static int cost(ItemStack stack) {
-		return stack.getItem() instanceof CharmItem charm ? charm.rarity().notches() : 0;
+	public static int cost(Item item) {
+		return item instanceof CharmItem charm ? charm.rarity().notches() : 0;
 	}
 
-	/** Notches used by every slot except {@code exceptSlot} (pass -1 for all). */
-	public static int usedNotches(Player player, int exceptSlot) {
+	public static int usedNotches(Player player) {
 		int used = 0;
-		for (int i = 0; i < SLOTS; i++) {
-			if (i != exceptSlot) {
-				used += cost(get(player, i));
-			}
+		for (CharmItem charm : equipped(player)) {
+			used += cost(charm);
 		}
 		return used;
 	}
 
-	/** "mining_charm" for the Basic, normal and Super Mining Charms: only one per family can be worn. */
+	/** "mining_charm" for the Basic, normal and Super Mining Charms: only one per family can be equipped. */
 	public static String family(Item item) {
 		String path = BuiltInRegistries.ITEM.getKey(item).getPath();
 		if (path.startsWith("basic_")) {
@@ -214,34 +285,18 @@ public final class Charm {
 		return path.startsWith("super_") ? path.substring("super_".length()) : path;
 	}
 
-	/** Whether {@code stack} may go into {@code slot}, replacing whatever is there now. */
-	public static boolean canEquip(Player player, int slot, ItemStack stack) {
-		if (!isCharm(stack) || cost(stack) + usedNotches(player, slot) > capacity(player)) {
-			return false;
-		}
-		String family = family(stack.getItem());
-		for (int i = 0; i < SLOTS; i++) {
-			ItemStack other = get(player, i);
-			if (i != slot && !other.isEmpty() && family(other.getItem()).equals(family)) {
-				return false;
-			}
-		}
-		return true;
+	/** Charms and Shrimp Fragments: protected when dropped (never despawn, indestructible, rescued from the void). */
+	public static boolean isTreasure(ItemStack stack) {
+		return stack.getItem() instanceof RarityItem;
 	}
 
-	// ---- Server tick: legacy migration and attribute bonuses
+	// ---- Server tick: keep the loadout valid and apply attribute bonuses
 
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			migrateLegacySlot(player);
-			enforceCapacity(player);
+			enforceLoadout(player);
 
-			Set<CharmItem> current = new HashSet<>();
-			for (ItemStack stack : worn(player)) {
-				if (stack.getItem() instanceof CharmItem charm) {
-					current.add(charm);
-				}
-			}
+			Set<CharmItem> current = new HashSet<>(equipped(player));
 			Set<CharmItem> applied = APPLIED.getOrDefault(player, Set.of());
 			if (current.equals(applied)) {
 				continue;
@@ -260,35 +315,28 @@ public final class Charm {
 		}
 	}
 
-	/** Charms over the notch budget (e.g. equipped before notches had to be unlocked) go back to the inventory. */
-	private static void enforceCapacity(ServerPlayer player) {
-		for (int i = SLOTS - 1; i >= 0 && usedNotches(player, -1) > capacity(player); i--) {
-			ItemStack stack = get(player, i);
-			if (!stack.isEmpty()) {
-				set(player, i, ItemStack.EMPTY);
-				giveOrDrop(player, stack);
-			}
-		}
-	}
-
-	private static void giveOrDrop(ServerPlayer player, ItemStack stack) {
-		if (!player.getInventory().add(stack)) {
-			player.drop(stack, false, Prediction.SERVER_ONLY);
-		}
-	}
-
-	private static void migrateLegacySlot(ServerPlayer player) {
-		ItemStack legacy = player.removeAttached(LEGACY_SLOT);
-		if (legacy == null || legacy.isEmpty()) {
+	/**
+	 * Equipped charms that aren't in the collection (e.g. forgotten by an admin), duplicates of a family, or over the
+	 * notch budget come off. They stay in the collection.
+	 */
+	private static void enforceLoadout(ServerPlayer player) {
+		List<Item> raw = player.getAttached(EQUIPPED);
+		if (raw == null) {
 			return;
 		}
-		for (int i = 0; i < SLOTS; i++) {
-			if (get(player, i).isEmpty() && canEquip(player, i, legacy)) {
-				set(player, i, legacy);
-				return;
+		List<Item> valid = new ArrayList<>();
+		Set<String> families = new HashSet<>();
+		int used = 0;
+		int capacity = capacity(player);
+		for (CharmItem charm : charms(raw)) {
+			if (owns(player, charm) && families.add(family(charm)) && used + cost(charm) <= capacity && valid.size() < SLOTS) {
+				valid.add(charm);
+				used += cost(charm);
 			}
 		}
-		giveOrDrop(player, legacy);
+		if (!valid.equals(raw)) {
+			setOrRemove(player, EQUIPPED, valid);
+		}
 	}
 
 	private static void applyModifiers(ServerPlayer player, CharmItem charm, boolean add) {

@@ -5,9 +5,11 @@ import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 
+import org.roview.randywinterclassic26.block.ModBlocks;
 import org.roview.randywinterclassic26.item.ModItems;
 
 public class ModModelProvider extends FabricModelProvider {
@@ -17,6 +19,8 @@ public class ModModelProvider extends FabricModelProvider {
 
 	@Override
 	public void generateBlockStateModels(BlockModelGenerators blockModelGenerators) {
+		// Charm Workstation: charm_workstation_top / _side / _bottom textures.
+		blockModelGenerators.createTrivialBlock(ModBlocks.CHARM_WORKSTATION, TexturedModel.CUBE_BOTTOM_TOP);
 	}
 
 	@Override

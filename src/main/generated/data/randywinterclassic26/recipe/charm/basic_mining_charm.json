@@ -1,0 +1,14 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "C": "minecraft:coal_block",
+    "I": "minecraft:iron_block",
+    "P": "minecraft:iron_pickaxe"
+  },
+  "pattern": [
+    "CIC",
+    "IPI",
+    "CIC"
+  ],
+  "result": "randywinterclassic26:basic_mining_charm"
+}

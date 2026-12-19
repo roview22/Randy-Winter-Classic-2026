@@ -1,0 +1,14 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "F": "minecraft:feather",
+    "R": "minecraft:redstone_block",
+    "S": "minecraft:sugar"
+  },
+  "pattern": [
+    "SFS",
+    "FRF",
+    "SFS"
+  ],
+  "result": "randywinterclassic26:basic_speed_charm"
+}

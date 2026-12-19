@@ -1,0 +1,12 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "B": "#minecraft:beds",
+    "C": "minecraft:compass"
+  },
+  "pattern": [
+    "B",
+    "C"
+  ],
+  "result": "randywinterclassic26:homeward_charm"
+}

@@ -1,0 +1,14 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "C": "minecraft:end_crystal",
+    "F": "minecraft:fire_charge",
+    "T": "minecraft:tnt"
+  },
+  "pattern": [
+    "FTF",
+    "TCT",
+    "FTF"
+  ],
+  "result": "randywinterclassic26:explosive_arrow_charm"
+}

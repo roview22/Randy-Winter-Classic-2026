@@ -9,17 +9,33 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 import org.roview.randywinterclassic26.charm.Charm;
+import org.roview.randywinterclassic26.charm.CharmMenu;
 import org.roview.randywinterclassic26.item.ModItems;
 
-/** Notch budget, unlocking, the one-per-family rule and enforcement. */
+/** Notch budget, unlocking, the one-per-family rule and the Charms menu buttons. */
 public class NotchTests {
 	@GameTest
 	public void startsWithOneNotch(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		Charm.learn(player, ModItems.GROWTH_CHARM);
+		Charm.learn(player, ModItems.BASIC_SPEED_CHARM);
 		helper.assertValueEqual(Charm.capacity(player), 1, "starting notches");
-		helper.assertTrue(Charm.canEquip(player, 0, new ItemStack(ModItems.GROWTH_CHARM)), "a Common (1 notch) charm fits");
-		helper.assertFalse(Charm.canEquip(player, 0, new ItemStack(ModItems.BASIC_SPEED_CHARM)), "an Uncommon (2 notch) charm doesn't fit");
-		helper.assertFalse(Charm.canEquip(player, 0, new ItemStack(Items.DIAMOND)), "non-charms never fit");
+		helper.assertTrue(Charm.canEquip(player, ModItems.GROWTH_CHARM), "a Common (1 notch) charm fits");
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.BASIC_SPEED_CHARM), Charm.EquipResult.NO_NOTCHES, "Uncommon (2 notches)");
+		helper.assertValueEqual(Charm.checkEquip(player, Items.DIAMOND), Charm.EquipResult.NOT_OWNED, "non-charms");
+		TestSupport.remove(player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void onlyOwnedCharmsCanBeEquipped(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.GROWTH_CHARM), Charm.EquipResult.NOT_OWNED, "before crafting it");
+		helper.assertFalse(Charm.equip(player, ModItems.GROWTH_CHARM), "equip refused");
+		helper.assertTrue(Charm.learn(player, ModItems.GROWTH_CHARM), "learned");
+		helper.assertFalse(Charm.learn(player, ModItems.GROWTH_CHARM), "can't learn a charm twice");
+		helper.assertTrue(Charm.equip(player, ModItems.GROWTH_CHARM), "equipped once owned");
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.GROWTH_CHARM), Charm.EquipResult.ALREADY_EQUIPPED, "equipping twice");
 		TestSupport.remove(player);
 		helper.succeed();
 	}
@@ -56,10 +72,14 @@ public class NotchTests {
 	public void oneCharmPerFamily(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		TestSupport.equip(player, ModItems.SPEED_CHARM);
-		helper.assertFalse(Charm.canEquip(player, 1, new ItemStack(ModItems.SUPER_SPEED_CHARM)), "Super Speed next to Speed");
-		helper.assertFalse(Charm.canEquip(player, 1, new ItemStack(ModItems.BASIC_SPEED_CHARM)), "Basic Speed next to Speed");
-		helper.assertTrue(Charm.canEquip(player, 0, new ItemStack(ModItems.SUPER_SPEED_CHARM)), "swapping Speed for Super Speed in the same slot");
-		helper.assertTrue(Charm.canEquip(player, 1, new ItemStack(ModItems.STRENGTH_CHARM)), "a different family");
+		Charm.learn(player, ModItems.SUPER_SPEED_CHARM);
+		Charm.learn(player, ModItems.BASIC_SPEED_CHARM);
+		Charm.learn(player, ModItems.STRENGTH_CHARM);
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.SUPER_SPEED_CHARM), Charm.EquipResult.SAME_FAMILY, "Super Speed next to Speed");
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.BASIC_SPEED_CHARM), Charm.EquipResult.SAME_FAMILY, "Basic Speed next to Speed");
+		helper.assertTrue(Charm.canEquip(player, ModItems.STRENGTH_CHARM), "a different family");
+		Charm.unequip(player, ModItems.SPEED_CHARM);
+		helper.assertTrue(Charm.canEquip(player, ModItems.SUPER_SPEED_CHARM), "swap once Speed is off");
 		TestSupport.remove(player);
 		helper.succeed();
 	}
@@ -68,26 +88,65 @@ public class NotchTests {
 	public void budgetIsEnforcedWhenEquipping(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		TestSupport.equip(player, ModItems.SUPER_MINING_CHARM, ModItems.SUPER_LUCK_CHARM);
-		helper.assertValueEqual(Charm.usedNotches(player, -1), 8, "two Epics use 8 notches");
-		helper.assertFalse(Charm.canEquip(player, 2, new ItemStack(ModItems.STRENGTH_CHARM)), "a Rare doesn't fit in the last notch");
-		helper.assertTrue(Charm.canEquip(player, 2, new ItemStack(ModItems.MAGNET_CHARM)), "a Common fits in the last notch");
-		helper.assertFalse(Charm.canEquip(player, 2, new ItemStack(ModItems.SHRIMP_CHARM)), "the Shrimp Charm needs all nine");
+		for (var charm : new net.minecraft.world.item.Item[] {ModItems.STRENGTH_CHARM, ModItems.MAGNET_CHARM, ModItems.SHRIMP_CHARM}) {
+			Charm.learn(player, charm);
+		}
+		helper.assertValueEqual(Charm.usedNotches(player), 8, "two Epics use 8 notches");
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.STRENGTH_CHARM), Charm.EquipResult.NO_NOTCHES, "a Rare in the last notch");
+		helper.assertTrue(Charm.canEquip(player, ModItems.MAGNET_CHARM), "a Common fits in the last notch");
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.SHRIMP_CHARM), Charm.EquipResult.NO_NOTCHES, "the Shrimp Charm needs all nine");
 		TestSupport.unequipAll(player);
-		helper.assertTrue(Charm.canEquip(player, 0, new ItemStack(ModItems.SHRIMP_CHARM)), "the Shrimp Charm alone fits");
+		helper.assertTrue(Charm.canEquip(player, ModItems.SHRIMP_CHARM), "the Shrimp Charm alone fits");
+		TestSupport.remove(player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void nineCommonsFillEverySlot(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		TestSupport.equip(player, ModItems.CHARMS.subList(0, 9).toArray(net.minecraft.world.item.Item[]::new));
+		Charm.learn(player, ModItems.CHARMS.get(9));
+		helper.assertValueEqual(Charm.equipped(player).size(), 9, "charms equipped");
+		helper.assertFalse(Charm.canEquip(player, ModItems.CHARMS.get(9)), "a tenth charm");
 		TestSupport.remove(player);
 		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 40)
-	public void overBudgetCharmsGoBackToInventory(GameTestHelper helper) {
+	public void overBudgetCharmsComeOffButStayInTheCollection(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		// Equipped behind the menu's back (e.g. from before notches had to be unlocked).
-		Charm.set(player, 0, new ItemStack(ModItems.STRENGTH_CHARM));
+		// Equipped behind the menu's back: a Rare with only one notch.
+		Charm.learn(player, ModItems.STRENGTH_CHARM);
+		player.setAttached(Charm.EQUIPPED, java.util.List.of(ModItems.STRENGTH_CHARM));
+		// And a charm the player doesn't own.
 		helper.runAfterDelay(3, () -> {
-			helper.assertTrue(Charm.get(player, 0).isEmpty(), "over-budget charm unequipped");
-			helper.assertValueEqual(player.getInventory().countItem(ModItems.STRENGTH_CHARM), 1, "charm returned to inventory");
-			TestSupport.remove(player);
-			helper.succeed();
+			helper.assertFalse(Charm.isWearing(player, ModItems.STRENGTH_CHARM), "over-budget charm unequipped");
+			helper.assertTrue(Charm.owns(player, ModItems.STRENGTH_CHARM), "still in the collection");
+			player.setAttached(Charm.EQUIPPED, java.util.List.of(ModItems.GROWTH_CHARM));
+			helper.runAfterDelay(3, () -> {
+				helper.assertFalse(Charm.isWearing(player, ModItems.GROWTH_CHARM), "a charm you don't own comes off");
+				TestSupport.remove(player);
+				helper.succeed();
+			});
 		});
+	}
+
+	@GameTest
+	public void menuButtonsToggleAndUnlock(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		CharmMenu menu = new CharmMenu(0, player.getInventory());
+		int growth = CharmMenu.toggleButton(ModItems.CHARMS.indexOf(ModItems.GROWTH_CHARM));
+		helper.assertFalse(menu.clickMenuButton(player, growth), "can't equip an uncrafted charm from the menu");
+		Charm.learn(player, ModItems.GROWTH_CHARM);
+		helper.assertTrue(menu.clickMenuButton(player, growth), "click equips");
+		helper.assertTrue(Charm.isWearing(player, ModItems.GROWTH_CHARM), "equipped");
+		helper.assertTrue(menu.clickMenuButton(player, growth), "click again takes it off");
+		helper.assertFalse(Charm.isWearing(player, ModItems.GROWTH_CHARM), "taken off");
+		helper.assertFalse(menu.clickMenuButton(player, CharmMenu.toggleButton(9999)), "out-of-range button ignored");
+		player.getInventory().add(new ItemStack(Items.DIAMOND));
+		helper.assertTrue(menu.clickMenuButton(player, CharmMenu.UNLOCK_BUTTON), "unlock button");
+		helper.assertValueEqual(Charm.capacity(player), 2, "notches");
+		TestSupport.remove(player);
+		helper.succeed();
 	}
 }

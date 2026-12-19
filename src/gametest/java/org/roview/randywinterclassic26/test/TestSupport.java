@@ -71,17 +71,21 @@ final class TestSupport {
 		player.level().getServer().getPlayerList().remove(player);
 	}
 
-	/** Unlock every notch and equip {@code charms} in slots 0, 1, ... */
+	/** Unlock every notch, add {@code charms} to the collection and equip them. Fails the test if one won't go on. */
 	static void equip(ServerPlayer player, Item... charms) {
 		player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
-		for (int i = 0; i < charms.length; i++) {
-			Charm.set(player, i, new ItemStack(charms[i]));
+		for (Item charm : charms) {
+			Charm.learn(player, charm);
+			if (!Charm.equip(player, charm)) {
+				throw new IllegalStateException("couldn't equip " + charm + ": " + Charm.checkEquip(player, charm));
+			}
 		}
 	}
 
+	/** Take every charm off (they stay in the collection). */
 	static void unequipAll(ServerPlayer player) {
-		for (int i = 0; i < Charm.SLOTS; i++) {
-			Charm.set(player, i, ItemStack.EMPTY);
+		for (Item charm : java.util.List.copyOf(Charm.equipped(player))) {
+			Charm.unequip(player, charm);
 		}
 	}
 

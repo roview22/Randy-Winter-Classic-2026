@@ -21,6 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
+import org.roview.randywinterclassic26.block.ModBlocks;
 import org.roview.randywinterclassic26.charm.CharmItem;
 import org.roview.randywinterclassic26.charm.CharmRarity;
 
@@ -36,7 +37,7 @@ public final class ModItems {
 			new Item.Properties());
 
 	// Families follow one naming convention: Basic X (Uncommon) -> X (Rare) -> Super X (Epic).
-	// Each recipe consumes the tier below (ModRecipeProvider).
+	// Each tier needs the one below in your collection (ModRecipeProvider).
 
 	// Mining (MiningPower)
 	/** Uncommon: mines 2.5x faster. */
@@ -183,6 +184,15 @@ public final class ModItems {
 	public static final Item SHRIMP_FRAGMENT_LEGS = fragment("shrimp_fragment_legs", 3);
 	public static final Item SHRIMP_FRAGMENT_TAIL = fragment("shrimp_fragment_tail", 4);
 
+	/** Every charm, in the order the Charms menu lists them: Common first, the families, then the rarest. */
+	public static final List<CharmItem> CHARMS = List.of(GROWTH_CHARM, QUIVER_CHARM, MAGNET_CHARM, NIGHT_EYE_CHARM, FEATHER_CHARM,
+			GILL_CHARM, HEARTH_CHARM, LANTERN_CHARM, WISDOM_CHARM, ANGLER_CHARM, HOMEWARD_CHARM, TRADER_CHARM, SPRINTER_CHARM,
+			BASIC_MINING_CHARM, MINING_CHARM, SUPER_MINING_CHARM, BASIC_LUCK_CHARM, LUCK_CHARM, SUPER_LUCK_CHARM,
+			BASIC_SPEED_CHARM, SPEED_CHARM, SUPER_SPEED_CHARM, BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
+			BASIC_RESISTANCE_CHARM, RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, HEALTH_CHARM, SUPER_HEALTH_CHARM,
+			SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, SHRIMP_CHARM)
+			.stream().map(CharmItem.class::cast).toList();
+
 	private ModItems() {
 	}
 
@@ -249,25 +259,16 @@ public final class ModItems {
 	}
 
 	public static void init() {
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> output.accept(ModBlocks.CHARM_WORKSTATION));
+		// Charms are never items in survival; in creative, right-clicking one adds it to your collection.
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
-			output.accept(SHRIMP_CHARM);
-			output.accept(PHOENIX_CHARM);
-			output.accept(HEARTBEAM_CHARM);
-			output.accept(SNOWSTORM_CHARM);
-			output.accept(HOMING_CHARM);
-			output.accept(EXPLOSIVE_ARROW_CHARM);
+			for (Item item : CHARMS) {
+				output.accept(item);
+			}
 			output.accept(SHRIMP_FRAGMENT_HEAD);
 			output.accept(SHRIMP_FRAGMENT_SHELL);
 			output.accept(SHRIMP_FRAGMENT_LEGS);
 			output.accept(SHRIMP_FRAGMENT_TAIL);
-			for (Item item : List.of(BASIC_MINING_CHARM, MINING_CHARM, SUPER_MINING_CHARM, BASIC_LUCK_CHARM, LUCK_CHARM, SUPER_LUCK_CHARM,
-					BASIC_SPEED_CHARM, SPEED_CHARM, SUPER_SPEED_CHARM, BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
-					BASIC_RESISTANCE_CHARM, RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM,
-					BASIC_HEALTH_CHARM, HEALTH_CHARM, SUPER_HEALTH_CHARM, GROWTH_CHARM,
-					QUIVER_CHARM, MAGNET_CHARM, NIGHT_EYE_CHARM, FEATHER_CHARM, GILL_CHARM, HEARTH_CHARM, LANTERN_CHARM, WISDOM_CHARM,
-					ANGLER_CHARM, HOMEWARD_CHARM, TRADER_CHARM, SPRINTER_CHARM)) {
-				output.accept(item);
-			}
 		});
 	}
 }

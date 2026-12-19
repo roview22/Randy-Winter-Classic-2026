@@ -1,0 +1,14 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "B": "minecraft:bone_block",
+    "M": "minecraft:moss_block",
+    "S": "#minecraft:saplings"
+  },
+  "pattern": [
+    "MSM",
+    "SBS",
+    "MSM"
+  ],
+  "result": "randywinterclassic26:growth_charm"
+}

@@ -1,0 +1,14 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "B": "minecraft:blaze_rod",
+    "E": "minecraft:enchanted_golden_apple",
+    "T": "minecraft:totem_of_undying"
+  },
+  "pattern": [
+    "BTB",
+    "TET",
+    "BTB"
+  ],
+  "result": "randywinterclassic26:phoenix_charm"
+}

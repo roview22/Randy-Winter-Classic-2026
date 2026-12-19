@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "B": "minecraft:breeze_rod",
+    "L": "#minecraft:lightning_rods"
+  },
+  "pattern": [
+    "LBL",
+    "B B",
+    "LBL"
+  ],
+  "requires": [
+    "randywinterclassic26:basic_speed_charm"
+  ],
+  "result": "randywinterclassic26:speed_charm"
+}

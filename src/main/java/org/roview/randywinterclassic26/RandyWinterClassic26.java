@@ -6,6 +6,9 @@ import net.minecraft.resources.Identifier;
 
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
+import org.roview.randywinterclassic26.block.ModBlocks;
+import org.roview.randywinterclassic26.charm.CharmWorkstationMenu;
+import org.roview.randywinterclassic26.recipe.CharmRecipe;
 import org.roview.randywinterclassic26.power.GrowthPower;
 import org.roview.randywinterclassic26.power.CommonPowers;
 import org.roview.randywinterclassic26.power.HealthPower;
@@ -28,7 +31,10 @@ public class RandyWinterClassic26 implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		ModBlocks.init();
 		ModItems.init();
+		CharmRecipe.init();
+		CharmWorkstationMenu.init();
 		Charm.init();
 		ViltrumitePower.init();
 		GrowthPower.init();

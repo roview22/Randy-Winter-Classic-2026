@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "randywinterclassic26:block/charm_workstation_bottom",
+    "side": "randywinterclassic26:block/charm_workstation_side",
+    "top": "randywinterclassic26:block/charm_workstation_top"
+  }
+}

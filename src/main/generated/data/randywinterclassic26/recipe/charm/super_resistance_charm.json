@@ -1,0 +1,15 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "S": "minecraft:shulker_shell",
+    "U": "minecraft:totem_of_undying"
+  },
+  "pattern": [
+    "SUS",
+    "S S"
+  ],
+  "requires": [
+    "randywinterclassic26:resistance_charm"
+  ],
+  "result": "randywinterclassic26:super_resistance_charm"
+}

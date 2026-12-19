@@ -1,0 +1,15 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "G": "minecraft:glowstone",
+    "U": "minecraft:totem_of_undying"
+  },
+  "pattern": [
+    "GUG",
+    "G G"
+  ],
+  "requires": [
+    "randywinterclassic26:speed_charm"
+  ],
+  "result": "randywinterclassic26:super_speed_charm"
+}

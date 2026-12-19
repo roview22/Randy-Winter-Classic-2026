@@ -1,0 +1,14 @@
+{
+  "type": "randywinterclassic26:charm",
+  "key": {
+    "B": "minecraft:bell",
+    "E": "minecraft:emerald",
+    "G": "minecraft:gold_ingot"
+  },
+  "pattern": [
+    "EGE",
+    "GBG",
+    "EGE"
+  ],
+  "result": "randywinterclassic26:trader_charm"
+}

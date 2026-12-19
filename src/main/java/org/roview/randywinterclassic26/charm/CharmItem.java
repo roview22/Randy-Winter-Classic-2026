@@ -1,5 +1,12 @@
 package org.roview.randywinterclassic26.charm;
 
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -14,7 +21,8 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 /**
- * An item that only does anything while worn in the charm slot.
+ * A charm. Charms live in the player's collection (Charm), not the inventory: the item exists so charms have a name,
+ * icon and tooltip. If one does turn up as an item (creative, /give), using it adds it to the collection.
  * Its attribute bonuses are deliberately NOT the vanilla attribute component, so holding it gives nothing.
  */
 public class CharmItem extends Item implements RarityItem {
@@ -28,6 +36,20 @@ public class CharmItem extends Item implements RarityItem {
 		this.rarity = rarity;
 		this.wornModifiers = wornModifiers;
 		this.perks = perks;
+	}
+
+	@Override
+	public InteractionResult use(Level level, Player player, InteractionHand hand) {
+		if (!level.isClientSide()) {
+			if (Charm.learn(player, this)) {
+				player.getItemInHand(hand).consume(1, player);
+				player.sendOverlayMessage(Component.translatable("gui.randywinterclassic26.learned", this.getName(new ItemStack(this))));
+				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.5F, 1.0F);
+			} else {
+				player.sendOverlayMessage(Component.translatable("gui.randywinterclassic26.already_known", this.getName(new ItemStack(this))));
+			}
+		}
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override
