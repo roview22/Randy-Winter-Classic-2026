@@ -6,7 +6,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import org.roview.randywinterclassic26.power.SpeedsterPower;
+import org.roview.randywinterclassic26.client.speed.RivalClient;
+import org.roview.randywinterclassic26.power.RivalPower;
 import org.roview.randywinterclassic26.power.ViltrumiteFlight;
 
 /** Field of view stretches with flight speed; speed charms cap vanilla's speed FOV. */
@@ -18,7 +19,10 @@ abstract class AbstractClientPlayerMixin {
 		if (ViltrumiteFlight.isFlying(self)) {
 			float speedShare = (float) Math.min(self.getDeltaMovement().length() / ViltrumiteFlight.MAX_SPEED, 1.0);
 			cir.setReturnValue(Math.min(cir.getReturnValueF(), 1.0F) * (1.0F + speedShare * 0.4F));
-		} else if (SpeedsterPower.tier(self) > 0 || ViltrumiteFlight.isViltrumite(self)) {
+		} else if (RivalPower.wears(self)) {
+			float speedShare = (float) Math.min(RivalClient.runSpeed() / RivalClient.GEAR_SPEEDS[2], 1.0);
+			cir.setReturnValue(Math.min(cir.getReturnValueF(), 1.0F) * (1.0F + speedShare * 0.35F * effectScale));
+		} else if (ViltrumiteFlight.isViltrumite(self)) {
 			// Vanilla widens FOV with the speed attribute; at speedster speeds that becomes a fisheye tunnel. Cap it.
 			cir.setReturnValue(Math.min(cir.getReturnValueF(), 1.0F + 0.25F * effectScale));
 		}

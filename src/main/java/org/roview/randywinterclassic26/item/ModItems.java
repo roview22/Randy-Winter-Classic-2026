@@ -1,6 +1,7 @@
 package org.roview.randywinterclassic26.item;
 
 import static net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
+import static net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
 import static net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
 
 import java.util.List;
@@ -61,28 +62,17 @@ public final class ModItems {
 			new Stats("super_luck_charm").add(Attributes.LUCK, "luck", 6.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.super_fortune", "tooltip.randywinterclassic26.perk.super_looting", "tooltip.randywinterclassic26.perk.fortune.hint"));
 
-	// Speed (SpeedsterPower): water running, lava running and the lightning trail
-	public static final Item BASIC_SPEED_CHARM = charm("basic_speed_charm", CharmRarity.UNCOMMON,
-			new Stats("basic_speed_charm")
-					.add(Attributes.MOVEMENT_SPEED, "speed", 0.4, ADD_MULTIPLIED_BASE)
+	/** The speedster (RivalPower): gears up to 70 blocks a second, Flashtime and phasing. Mortal otherwise. */
+	public static final Item RIVAL_CHARM = charm("rival_charm", CharmRarity.LEGENDARY,
+			new Stats("rival_charm")
+					.add(Attributes.MOVEMENT_SPEED, "speed", 1.0, ADD_MULTIPLIED_BASE)
 					.add(Attributes.STEP_HEIGHT, "step", 0.5, ADD_VALUE)
-					.add(Attributes.SAFE_FALL_DISTANCE, "safe_fall", 2.0, ADD_VALUE),
-			List.of());
-	public static final Item SPEED_CHARM = charm("speed_charm", CharmRarity.RARE,
-			new Stats("speed_charm")
-					.add(Attributes.MOVEMENT_SPEED, "speed", 0.7, ADD_MULTIPLIED_BASE)
-					.add(Attributes.STEP_HEIGHT, "step", 0.5, ADD_VALUE)
-					.add(Attributes.ATTACK_SPEED, "attack_speed", 0.25, ADD_MULTIPLIED_BASE)
-					.add(Attributes.SAFE_FALL_DISTANCE, "safe_fall", 3.0, ADD_VALUE),
-			List.of("tooltip.randywinterclassic26.perk.water_run", "tooltip.randywinterclassic26.perk.trail", "tooltip.randywinterclassic26.perk.fluid_run.hint"));
-	public static final Item SUPER_SPEED_CHARM = charm("super_speed_charm", CharmRarity.EPIC,
-			new Stats("super_speed_charm")
-					.add(Attributes.MOVEMENT_SPEED, "speed", 1.2, ADD_MULTIPLIED_BASE)
-					.add(Attributes.STEP_HEIGHT, "step", 1.0, ADD_VALUE)
-					.add(Attributes.ATTACK_SPEED, "attack_speed", 0.5, ADD_MULTIPLIED_BASE)
+					.add(Attributes.ATTACK_SPEED, "attack_speed", 1.0, ADD_MULTIPLIED_BASE)
+					.add(Attributes.BLOCK_BREAK_SPEED, "mining", 1.0, ADD_MULTIPLIED_BASE)
 					.add(Attributes.MOVEMENT_EFFICIENCY, "efficiency", 1.0, ADD_VALUE)
-					.add(Attributes.SAFE_FALL_DISTANCE, "safe_fall", 6.0, ADD_VALUE),
-			List.of("tooltip.randywinterclassic26.perk.lava_run", "tooltip.randywinterclassic26.perk.trail", "tooltip.randywinterclassic26.perk.fluid_run.hint"));
+					.add(Attributes.FALL_DAMAGE_MULTIPLIER, "no_fall_damage", -1.0, ADD_MULTIPLIED_TOTAL),
+			List.of("tooltip.randywinterclassic26.perk.rival_run", "tooltip.randywinterclassic26.perk.rival_powers",
+					"tooltip.randywinterclassic26.perk.rival.hint"));
 
 	// Strength: pure combat stats
 	public static final Item BASIC_STRENGTH_CHARM = charm("basic_strength_charm", CharmRarity.UNCOMMON,
@@ -209,10 +199,10 @@ public final class ModItems {
 	public static final List<CharmItem> CHARMS = List.of(GROWTH_CHARM, QUIVER_CHARM, MAGNET_CHARM, NIGHT_EYE_CHARM, FEATHER_CHARM,
 			GILL_CHARM, HEARTH_CHARM, LANTERN_CHARM, WISDOM_CHARM, ANGLER_CHARM, SPRINTER_CHARM, ZOOM_CHARM,
 			BASIC_MINING_CHARM, MINING_CHARM, SUPER_MINING_CHARM, BASIC_LUCK_CHARM, LUCK_CHARM, SUPER_LUCK_CHARM,
-			BASIC_SPEED_CHARM, SPEED_CHARM, SUPER_SPEED_CHARM, BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
+			BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
 			BASIC_RESISTANCE_CHARM, RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, HEALTH_CHARM, SUPER_HEALTH_CHARM,
 			BASIC_MAP_CHARM, MAP_CHARM, SUPER_MAP_CHARM,
-			SHROUD_CHARM, WINGS_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, ICARUS_CHARM, SHRIMP_CHARM)
+			SHROUD_CHARM, WINGS_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, SHRIMP_CHARM)
 			.stream().map(CharmItem.class::cast).toList();
 
 	private ModItems() {

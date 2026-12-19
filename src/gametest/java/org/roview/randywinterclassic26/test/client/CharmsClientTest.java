@@ -49,7 +49,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 
 			// 2. K opens the Charms menu. One notch to start; one Common charm equipped.
 			onServer(world, player -> {
-				for (Item charm : List.of(ModItems.MAGNET_CHARM, ModItems.STRENGTH_CHARM, ModItems.HEARTBEAM_CHARM, ModItems.SPEED_CHARM,
+				for (Item charm : List.of(ModItems.MAGNET_CHARM, ModItems.STRENGTH_CHARM, ModItems.HEARTBEAM_CHARM, ModItems.HEALTH_CHARM,
 						ModItems.LANTERN_CHARM, ModItems.GROWTH_CHARM)) {
 					Charm.learn(player, charm);
 				}
@@ -94,33 +94,33 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.waitTicks(2);
 			context.takeScreenshot("04b_clicked_to_equip");
 
-			// 3b'. Click Basic Speed (not owned) with its ingredients in the inventory: crafts it into the collection.
+			// 3b'. Click Basic Strength (not owned) with its ingredients in the inventory: crafts it into the collection.
 			onServer(world, player -> {
-				player.getInventory().add(new ItemStack(Items.SUGAR, 4));
-				player.getInventory().add(new ItemStack(Items.FEATHER, 4));
-				player.getInventory().add(new ItemStack(Items.REDSTONE_BLOCK));
+				player.getInventory().add(new ItemStack(Items.BLAZE_POWDER, 4));
+				player.getInventory().add(new ItemStack(Items.IRON_BLOCK, 4));
+				player.getInventory().add(new ItemStack(Items.IRON_SWORD));
 			});
 			world.getConnection().waitForClientboundPackets();
-			double[] basicSpeed = collectionSlot(context, ModItems.BASIC_SPEED_CHARM);
+			double[] basicSpeed = collectionSlot(context, ModItems.BASIC_STRENGTH_CHARM);
 			context.getInput().setCursorPos(basicSpeed[0], basicSpeed[1]);
 			context.waitTicks(2);
 			boolean clientSeesCraftable = context.computeOnClient(client -> org.roview.randywinterclassic26.client.charms.CharmRecipesClient
-					.recipeFor(ModItems.BASIC_SPEED_CHARM).canCraft(client.player));
+					.recipeFor(ModItems.BASIC_STRENGTH_CHARM).canCraft(client.player));
 			check(clientSeesCraftable, "the open Charms screen sees ingredients added to the inventory");
 			context.takeScreenshot("04b2_craftable_charm");
 			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			world.getConnection().waitForServerboundPackets();
-			boolean crafted = world.getServer().computeOnServer(server -> Charm.owns(player(server), ModItems.BASIC_SPEED_CHARM)
-					&& player(server).getInventory().countItem(Items.SUGAR) == 0);
+			boolean crafted = world.getServer().computeOnServer(server -> Charm.owns(player(server), ModItems.BASIC_STRENGTH_CHARM)
+					&& player(server).getInventory().countItem(Items.BLAZE_POWDER) == 0);
 			check(crafted, "clicking an uncrafted charm with its ingredients crafted it");
 			world.getConnection().waitForClientboundPackets();
 			context.waitTicks(2);
-			int clientSugar = context.computeOnClient(client -> client.player.getInventory().countItem(Items.SUGAR));
-			check(clientSugar == 0, "the open Charms screen sees the ingredients a craft used (client sugar " + clientSugar + ")");
+			int clientPowder = context.computeOnClient(client -> client.player.getInventory().countItem(Items.BLAZE_POWDER));
+			check(clientPowder == 0, "the open Charms screen sees the ingredients a craft used (client blaze powder " + clientPowder + ")");
 			context.takeScreenshot("04b3_after_craft");
 
 			// 3c. Hover a charm not crafted yet: its recipe shows beside the window.
-			double[] superSpeed = collectionSlot(context, ModItems.SUPER_SPEED_CHARM);
+			double[] superSpeed = collectionSlot(context, ModItems.SUPER_STRENGTH_CHARM);
 			context.getInput().setCursorPos(superSpeed[0], superSpeed[1]);
 			context.waitTicks(2);
 			context.takeScreenshot("04c_recipe_preview");
@@ -129,7 +129,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 			// 4. Full loadout: all nine notches, a spread of rarities, as the menu shows it.
 			onServer(world, player -> {
 				player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
-				equip(player, ModItems.HEARTBEAM_CHARM, ModItems.SPEED_CHARM);
+				equip(player, ModItems.HEARTBEAM_CHARM, ModItems.STRENGTH_CHARM);
 			});
 			context.waitTicks(5);
 			context.getInput().pressKey(InputConstants.KEY_K);
@@ -310,6 +310,64 @@ public class CharmsClientTest implements FabricClientGameTest {
 			check(context.computeOnClient(client -> client.player.getY()) < beforeSlam - 10, "the slam didn't dive");
 			context.takeScreenshot("20_slam_crater");
 
+			// 6g. The Rival: gears on the ground, then up a wall, Flashtime, and phasing through a wall.
+			onServer(world, player -> {
+				equip(player, ModItems.RIVAL_CHARM);
+				player.teleportTo(300.5, -60, 300.5);
+			});
+			context.waitTicks(40);
+			context.runOnClient(client -> {
+				client.player.setYRot(0.0F);
+				client.player.setXRot(0.0F);
+			});
+			context.getInput().holdKey(options -> options.keySprint);
+			context.getInput().holdKey(options -> options.keyUp);
+			context.waitTicks(14);
+			check(Math.abs(runSpeed(context) - 0.9) < 0.1, "gear 1 speed " + runSpeed(context));
+			context.waitTicks(22);
+			check(Math.abs(runSpeed(context) - 1.9) < 0.15, "gear 2 speed " + runSpeed(context));
+			double z = context.computeOnClient(client -> client.player.getZ());
+			context.waitTicks(30);
+			check(runSpeed(context) > 3.3, "gear 3 speed " + runSpeed(context));
+			check(context.computeOnClient(client -> client.player.getZ()) - z > 70, "didn't cover ground at light speed");
+			context.takeScreenshot("21_light_speed");
+			context.getInput().releaseKey(options -> options.keyUp);
+			context.getInput().releaseKey(options -> options.keySprint);
+			context.waitTicks(20);
+			check(context.computeOnClient(client -> client.player.getDeltaMovement().horizontalDistance()) < 0.05, "didn't stop");
+			// A wall across the way: run up it.
+			onServer(world, player -> wall(player, 12));
+			context.waitTicks(10);
+			double ground = context.computeOnClient(client -> client.player.getY());
+			context.getInput().holdKey(options -> options.keySprint);
+			context.getInput().holdKey(options -> options.keyUp);
+			context.waitTicks(30);
+			double highest = context.computeOnClient(client -> client.player.getY());
+			context.getInput().releaseKey(options -> options.keyUp);
+			context.getInput().releaseKey(options -> options.keySprint);
+			check(highest - ground > 4 || context.computeOnClient(client -> client.player.getZ()) > 0, "didn't run up the wall: " + (highest - ground));
+			context.waitTicks(20);
+			context.getInput().pressKey(InputConstants.KEY_H);
+			context.waitTicks(5);
+			check(context.computeOnClient(client -> org.roview.randywinterclassic26.power.RivalPower.inFlashtime(client.player)), "H didn't start Flashtime");
+			context.takeScreenshot("22_flashtime");
+			// Phase through a fresh wall.
+			onServer(world, player -> {
+				player.teleportTo(500.5, -60, 500.5);
+			});
+			context.waitTicks(30);
+			onServer(world, player -> wall(player, 3));
+			context.waitTicks(10);
+			context.getInput().holdKey(InputConstants.KEY_J);
+			context.waitTicks(5);
+			context.getInput().holdKey(options -> options.keyUp);
+			context.waitTicks(25);
+			context.getInput().releaseKey(options -> options.keyUp);
+			context.getInput().releaseKey(InputConstants.KEY_J);
+			context.waitTicks(10);
+			check(context.computeOnClient(client -> client.player.getZ()) > 505, "didn't phase through: z " + context.computeOnClient(client -> client.player.getZ()));
+			context.takeScreenshot("23_phased");
+
 			// 7. A dropped charm: glow and particles on the ground.
 			onServer(world, player -> {
 				ItemEntity drop = new ItemEntity(player.level(), player.getX() + 2.5, player.getY() + 0.5, player.getZ(),
@@ -355,6 +413,20 @@ public class CharmsClientTest implements FabricClientGameTest {
 
 	private static double speed(ClientGameTestContext context) {
 		return context.computeOnClient(client -> client.player.getDeltaMovement().length());
+	}
+
+	private static double runSpeed(ClientGameTestContext context) {
+		return context.computeOnClient(client -> org.roview.randywinterclassic26.client.speed.RivalClient.runSpeed());
+	}
+
+	/** A stone wall across the way, {@code ahead} blocks south of the player. */
+	private static void wall(ServerPlayer player, int ahead) {
+		var origin = player.blockPosition();
+		for (int x = -4; x <= 4; x++) {
+			for (int y = 0; y < 6; y++) {
+				player.level().setBlockAndUpdate(origin.offset(x, y, ahead), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+			}
+		}
 	}
 
 	private static float fov(ClientGameTestContext context) {

@@ -15,6 +15,7 @@ import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.Cooldowns;
 import org.roview.randywinterclassic26.power.IcarusPower;
+import org.roview.randywinterclassic26.power.RivalPower;
 
 /**
  * Bottom-right corner: the icon of each worn charm that has a cooldown, with the time left beside it, or
@@ -40,6 +41,8 @@ public final class CooldownHud {
 		int y = graphics.guiHeight() - 20;
 		y = row(graphics, player, ModItems.HEARTBEAM_CHARM, Cooldowns.HEARTBEAM, "hud.randywinterclassic26.ready_key", y);
 		y = row(graphics, player, ModItems.PHOENIX_CHARM, Cooldowns.PHOENIX, "hud.randywinterclassic26.ready", y);
+		y = row(graphics, player, ModItems.RIVAL_CHARM, Cooldowns.FLASHTIME, "hud.randywinterclassic26.flashtime_ready", y);
+		y = phase(graphics, player, y);
 		flight(graphics, player, y);
 	}
 
@@ -50,6 +53,16 @@ public final class CooldownHud {
 		}
 		int ticks = Cooldowns.remainingTicks(player, cooldown);
 		draw(graphics, charm, ticks > 0 ? time(ticks) : I18n.get(readyKey), ticks > 0 ? RECHARGING : READY, y);
+		return y - 18;
+	}
+
+	/** The Rival's phasing: how much is left. */
+	private static int phase(GuiGraphicsExtractor graphics, LocalPlayer player, int y) {
+		if (!Charm.isWearing(player, ModItems.RIVAL_CHARM)) {
+			return y;
+		}
+		int left = 100 - player.getAttachedOrElse(RivalPower.PHASE_USED, 0) * 100 / RivalPower.PHASE_TICKS;
+		draw(graphics, ModItems.RIVAL_CHARM, I18n.get("hud.randywinterclassic26.phase", Math.max(left, 0)), left < 30 ? LOW : RECHARGING, y);
 		return y - 18;
 	}
 

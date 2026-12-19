@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.power.ResistancePower;
+import org.roview.randywinterclassic26.power.RivalPower;
 
 /** A charm or Shrimp Fragment dropped into the void is rescued onto solid ground instead of being deleted; fireproof charm. */
 @Mixin(Entity.class)
@@ -42,6 +43,14 @@ abstract class EntityMixin {
 		item.setDeltaMovement(Vec3.ZERO);
 		item.teleportTo(x + 0.5, y + 1.0, z + 0.5);
 		ci.cancel();
+	}
+
+	/** The Rival, phasing: arrows and other projectiles pass straight through. */
+	@Inject(method = "canBeHitByProjectile", at = @At("HEAD"), cancellable = true)
+	private void randywinterclassic26$phaseThroughProjectiles(CallbackInfoReturnable<Boolean> cir) {
+		if ((Object) this instanceof Player player && RivalPower.isPhasing(player)) {
+			cir.setReturnValue(false);
+		}
 	}
 
 	/** Super Resistance Charm: fireproof (no fire or lava damage, never burning). */

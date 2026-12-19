@@ -17,7 +17,7 @@ import org.roview.randywinterclassic26.power.HeartbeamPower;
 import org.roview.randywinterclassic26.power.IcarusPower;
 import org.roview.randywinterclassic26.power.MapPower;
 import org.roview.randywinterclassic26.power.ProjectilePowers;
-import org.roview.randywinterclassic26.power.SpeedsterPower;
+import org.roview.randywinterclassic26.power.RivalPower;
 import org.roview.randywinterclassic26.power.ViltrumiteCombat;
 import org.roview.randywinterclassic26.power.ViltrumiteMoves;
 import org.roview.randywinterclassic26.power.ViltrumitePower;
@@ -42,7 +42,7 @@ public class RandyWinterClassic26 implements ModInitializer {
 		ViltrumiteCombat.init();
 		ViltrumiteMoves.init();
 		CharmsCommand.init();
-		SpeedsterPower.init();
+		RivalPower.init();
 		HealthPower.init();
 		Cooldowns.init();
 		HeartbeamPower.init();

@@ -13,15 +13,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import org.roview.randywinterclassic26.power.PhoenixPower;
 import org.roview.randywinterclassic26.power.ResistancePower;
-import org.roview.randywinterclassic26.power.SpeedsterPower;
+import org.roview.randywinterclassic26.power.RivalPower;
 import org.roview.randywinterclassic26.power.ViltrumitePower;
 
-/** Speed charms: sprint across water (and lava, with the Super Speed Charm). Resistance charms: less damage. */
+/** The Rival: sprint across water and lava. Resistance charms: less damage. */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
 	@Inject(method = "canStandOnFluid", at = @At("HEAD"), cancellable = true)
 	private void randywinterclassic26$speedsterFluidRunning(FluidState fluid, CallbackInfoReturnable<Boolean> cir) {
-		if ((Object) this instanceof Player player && SpeedsterPower.canRunOn(player, fluid)) {
+		if ((Object) this instanceof Player player && RivalPower.canRunOn(player, fluid)) {
 			cir.setReturnValue(true);
 		}
 	}

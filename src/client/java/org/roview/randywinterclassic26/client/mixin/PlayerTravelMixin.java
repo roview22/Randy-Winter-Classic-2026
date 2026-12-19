@@ -9,12 +9,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import org.roview.randywinterclassic26.client.flight.ClientViltrumiteFlight;
+import org.roview.randywinterclassic26.client.speed.RivalClient;
 
 @Mixin(Player.class)
 abstract class PlayerTravelMixin {
 	@Inject(method = "travel", at = @At("HEAD"), cancellable = true)
 	private void randywinterclassic26$viltrumiteTravel(Vec3 input, CallbackInfo ci) {
-		if ((Object) this instanceof LocalPlayer player && ClientViltrumiteFlight.travel(player, input)) {
+		if ((Object) this instanceof LocalPlayer player
+				&& (ClientViltrumiteFlight.travel(player, input) || RivalClient.travel(player, input))) {
 			ci.cancel();
 		}
 	}

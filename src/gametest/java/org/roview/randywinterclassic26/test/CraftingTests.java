@@ -24,24 +24,26 @@ public class CraftingTests {
 		return new CharmMenu(0, player.getInventory()).clickMenuButton(player, CharmMenu.toggleButton(ModItems.CHARMS.indexOf(charm)));
 	}
 
-	/** Basic Speed Charm: 4 sugar, 4 feathers, 1 redstone block. */
+	/** Basic Strength Charm: 4 blaze powder, 4 iron blocks, 1 iron sword. */
 	private static void giveBasicSpeedIngredients(ServerPlayer player, int sets) {
-		player.getInventory().add(new ItemStack(Items.SUGAR, 4 * sets));
-		player.getInventory().add(new ItemStack(Items.FEATHER, 4 * sets));
-		player.getInventory().add(new ItemStack(Items.REDSTONE_BLOCK, sets));
+		player.getInventory().add(new ItemStack(Items.BLAZE_POWDER, 4 * sets));
+		player.getInventory().add(new ItemStack(Items.IRON_BLOCK, 4 * sets));
+		for (int i = 0; i < sets; i++) {
+			player.getInventory().add(new ItemStack(Items.IRON_SWORD));
+		}
 	}
 
 	@GameTest
 	public void clickingCraftsIntoTheCollection(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		giveBasicSpeedIngredients(player, 2);
-		helper.assertTrue(click(player, ModItems.BASIC_SPEED_CHARM), "click crafts");
-		helper.assertTrue(Charm.owns(player, ModItems.BASIC_SPEED_CHARM), "charm in the collection");
-		helper.assertFalse(Charm.isWearing(player, ModItems.BASIC_SPEED_CHARM), "crafting doesn't equip it");
-		helper.assertValueEqual(player.getInventory().countItem(ModItems.BASIC_SPEED_CHARM), 0, "no charm item");
-		helper.assertValueEqual(player.getInventory().countItem(Items.SUGAR), 4, "4 sugar used");
-		helper.assertValueEqual(player.getInventory().countItem(Items.FEATHER), 4, "4 feathers used");
-		helper.assertValueEqual(player.getInventory().countItem(Items.REDSTONE_BLOCK), 1, "1 redstone block used");
+		helper.assertTrue(click(player, ModItems.BASIC_STRENGTH_CHARM), "click crafts");
+		helper.assertTrue(Charm.owns(player, ModItems.BASIC_STRENGTH_CHARM), "charm in the collection");
+		helper.assertFalse(Charm.isWearing(player, ModItems.BASIC_STRENGTH_CHARM), "crafting doesn't equip it");
+		helper.assertValueEqual(player.getInventory().countItem(ModItems.BASIC_STRENGTH_CHARM), 0, "no charm item");
+		helper.assertValueEqual(player.getInventory().countItem(Items.BLAZE_POWDER), 4, "4 blaze powder used");
+		helper.assertValueEqual(player.getInventory().countItem(Items.IRON_BLOCK), 4, "4 iron blocks used");
+		helper.assertValueEqual(player.getInventory().countItem(Items.IRON_SWORD), 1, "1 sword used");
 		TestSupport.remove(player);
 		helper.succeed();
 	}
@@ -51,12 +53,12 @@ public class CraftingTests {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		// Split across several stacks and slots, including the hotbar and the far end of the main inventory.
 		var inventory = player.getInventory();
-		inventory.setItem(0, new ItemStack(Items.SUGAR, 1));
-		inventory.setItem(35, new ItemStack(Items.SUGAR, 3));
-		inventory.setItem(10, new ItemStack(Items.FEATHER, 2));
-		inventory.setItem(20, new ItemStack(Items.FEATHER, 2));
-		inventory.setItem(8, new ItemStack(Items.REDSTONE_BLOCK));
-		helper.assertTrue(click(player, ModItems.BASIC_SPEED_CHARM), "crafted from split stacks");
+		inventory.setItem(0, new ItemStack(Items.BLAZE_POWDER, 1));
+		inventory.setItem(35, new ItemStack(Items.BLAZE_POWDER, 3));
+		inventory.setItem(10, new ItemStack(Items.IRON_BLOCK, 2));
+		inventory.setItem(20, new ItemStack(Items.IRON_BLOCK, 2));
+		inventory.setItem(8, new ItemStack(Items.IRON_SWORD));
+		helper.assertTrue(click(player, ModItems.BASIC_STRENGTH_CHARM), "crafted from split stacks");
 		for (int slot = 0; slot < 36; slot++) {
 			helper.assertTrue(inventory.getItem(slot).isEmpty(), "everything used, slot " + slot);
 		}
@@ -67,13 +69,13 @@ public class CraftingTests {
 	@GameTest
 	public void missingIngredientsMeanNoCraft(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		player.getInventory().add(new ItemStack(Items.SUGAR, 4));
-		player.getInventory().add(new ItemStack(Items.FEATHER, 3));
-		player.getInventory().add(new ItemStack(Items.REDSTONE_BLOCK));
-		helper.assertFalse(click(player, ModItems.BASIC_SPEED_CHARM), "one feather short");
-		helper.assertFalse(Charm.owns(player, ModItems.BASIC_SPEED_CHARM), "not crafted");
-		helper.assertValueEqual(player.getInventory().countItem(Items.SUGAR), 4, "nothing used");
-		helper.assertValueEqual(player.getInventory().countItem(Items.FEATHER), 3, "nothing used");
+		player.getInventory().add(new ItemStack(Items.BLAZE_POWDER, 4));
+		player.getInventory().add(new ItemStack(Items.IRON_BLOCK, 3));
+		player.getInventory().add(new ItemStack(Items.IRON_SWORD));
+		helper.assertFalse(click(player, ModItems.BASIC_STRENGTH_CHARM), "one iron block short");
+		helper.assertFalse(Charm.owns(player, ModItems.BASIC_STRENGTH_CHARM), "not crafted");
+		helper.assertValueEqual(player.getInventory().countItem(Items.BLAZE_POWDER), 4, "nothing used");
+		helper.assertValueEqual(player.getInventory().countItem(Items.IRON_BLOCK), 3, "nothing used");
 		TestSupport.remove(player);
 		helper.succeed();
 	}
@@ -82,12 +84,12 @@ public class CraftingTests {
 	public void eachCharmCanOnlyBeCraftedOnce(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		giveBasicSpeedIngredients(player, 2);
-		click(player, ModItems.BASIC_SPEED_CHARM);
+		click(player, ModItems.BASIC_STRENGTH_CHARM);
 		// Owned now: the second click equips it instead of crafting again.
 		player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
-		helper.assertTrue(click(player, ModItems.BASIC_SPEED_CHARM), "second click");
-		helper.assertTrue(Charm.isWearing(player, ModItems.BASIC_SPEED_CHARM), "second click equipped it");
-		helper.assertValueEqual(player.getInventory().countItem(Items.REDSTONE_BLOCK), 1, "nothing used by the second click");
+		helper.assertTrue(click(player, ModItems.BASIC_STRENGTH_CHARM), "second click");
+		helper.assertTrue(Charm.isWearing(player, ModItems.BASIC_STRENGTH_CHARM), "second click equipped it");
+		helper.assertValueEqual(player.getInventory().countItem(Items.IRON_SWORD), 1, "nothing used by the second click");
 		helper.assertValueEqual(Charm.collection(player).size(), 1, "collection size");
 		TestSupport.remove(player);
 		helper.succeed();
@@ -96,15 +98,15 @@ public class CraftingTests {
 	@GameTest
 	public void upgradesNeedTheLowerTierAndKeepIt(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		// Speed Charm: 4 lightning rods and 4 breeze rods, plus Basic Speed in the collection.
-		player.getInventory().add(new ItemStack(Items.LIGHTNING_ROD.weathering().unaffected(), 4));
-		player.getInventory().add(new ItemStack(Items.BREEZE_ROD, 4));
-		helper.assertFalse(click(player, ModItems.SPEED_CHARM), "not without Basic Speed");
-		helper.assertValueEqual(player.getInventory().countItem(Items.BREEZE_ROD), 4, "nothing used");
-		Charm.learn(player, ModItems.BASIC_SPEED_CHARM);
-		helper.assertTrue(click(player, ModItems.SPEED_CHARM), "crafted with Basic Speed owned");
-		helper.assertTrue(Charm.owns(player, ModItems.SPEED_CHARM) && Charm.owns(player, ModItems.BASIC_SPEED_CHARM), "both owned");
-		helper.assertValueEqual(player.getInventory().countItem(Items.BREEZE_ROD), 0, "breeze rods used");
+		// Strength Charm: 4 blaze rods and a diamond sword, plus Basic Strength in the collection.
+		player.getInventory().add(new ItemStack(Items.DIAMOND_SWORD));
+		player.getInventory().add(new ItemStack(Items.BLAZE_ROD, 4));
+		helper.assertFalse(click(player, ModItems.STRENGTH_CHARM), "not without Basic Strength");
+		helper.assertValueEqual(player.getInventory().countItem(Items.BLAZE_ROD), 4, "nothing used");
+		Charm.learn(player, ModItems.BASIC_STRENGTH_CHARM);
+		helper.assertTrue(click(player, ModItems.STRENGTH_CHARM), "crafted with Basic Strength owned");
+		helper.assertTrue(Charm.owns(player, ModItems.STRENGTH_CHARM) && Charm.owns(player, ModItems.BASIC_STRENGTH_CHARM), "both owned");
+		helper.assertValueEqual(player.getInventory().countItem(Items.BLAZE_ROD), 0, "blaze rods used");
 		TestSupport.remove(player);
 		helper.succeed();
 	}

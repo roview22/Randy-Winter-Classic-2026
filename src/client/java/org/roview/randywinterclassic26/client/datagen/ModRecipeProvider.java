@@ -9,7 +9,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
-import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -117,33 +116,15 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.requires(ModItems.LUCK_CHARM)
 						.save(this.output);
 
-				// Basic Speed Charm: redstone block, sugar, feathers.
-				this.charm(ModItems.BASIC_SPEED_CHARM)
-						.pattern("SFS")
-						.pattern("FRF")
-						.pattern("SFS")
+				// The Rival (Legendary): echo shards, rabbit feet, sugar and a Nether Star.
+				this.charm(ModItems.RIVAL_CHARM)
+						.pattern("ERE")
+						.pattern("SNS")
+						.pattern("ERE")
+						.define('E', Items.ECHO_SHARD)
+						.define('R', Items.RABBIT_FOOT)
 						.define('S', Items.SUGAR)
-						.define('F', Items.FEATHER)
-						.define('R', Items.REDSTONE_BLOCK)
-						.save(this.output);
-
-				// Speed Charm: Basic Speed Charm, breeze rods, lightning rods (any oxidation).
-				this.charm(ModItems.SPEED_CHARM)
-						.pattern("LBL")
-						.pattern("B B")
-						.pattern("LBL")
-						.define('L', BlockItemTags.LIGHTNING_RODS.item())
-						.define('B', Items.BREEZE_ROD)
-						.requires(ModItems.BASIC_SPEED_CHARM)
-						.save(this.output);
-
-				// Super Speed Charm: Speed Charm, Totem of Undying, glowstone blocks.
-				this.charm(ModItems.SUPER_SPEED_CHARM)
-						.pattern("GUG")
-						.pattern("G G")
-						.define('G', Items.GLOWSTONE)
-						.define('U', Items.TOTEM_OF_UNDYING)
-						.requires(ModItems.SPEED_CHARM)
+						.define('N', Items.NETHER_STAR)
 						.save(this.output);
 
 				// Basic Strength Charm: iron sword, iron blocks, blaze powder.

@@ -11,6 +11,8 @@
 		"LivingEntityMixin",
 		"PlayerCommonCharmsMixin",
 		"PlayerFallMixin",
+		"PlayerPhaseMixin",
+		"ServerLevelMixin",
 		"PlayerMiningMixin",
 		"ProjectileWeaponItemMixin",
 		"ServerPlayerGameModeMixin",

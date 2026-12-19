@@ -70,7 +70,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
   `checkTotemDeathProtection`.
 - Charm families are named **Basic X** (Uncommon) → **X** (Rare) → **Super X** (Epic). New families must follow
   this pattern. `Charm.family()` derives the family from the item id by stripping `basic_`/`super_`, so the ids
-  must follow it too (`basic_speed_charm`, `speed_charm`, `super_speed_charm`).
+  must follow it too (`basic_strength_charm`, `strength_charm`, `super_strength_charm`).
 
 ## How charms work (user decisions; don't change without asking)
 - **Charms are never items in survival.** Crafting a charm adds it to the player's permanent **collection**.
@@ -104,7 +104,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
   (`ViltrumitePower`) or a working Icarus' Charm (`IcarusPower.canFly`). Any future flight power must be added to that
   check, or it will be cancelled.
 
-## The charms (42, in menu order: `ModItems.CHARMS`)
+## The charms (40, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal | GrowthPower |
@@ -121,7 +121,6 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Zoom | Common | Hold **C** to zoom 4x, scroll for 2x–6x | ZoomClient, CameraMixin, MouseHandlerMixin (client) |
 | Basic / – / Super Mining | Unc / Rare / Epic | Faster mining; Rare: any block fast + Silk Touch; Epic: insta-mine + Silk Touch | MiningPower, PlayerMiningMixin, ServerPlayerGameModeMixin |
 | Basic / – / Super Luck | Unc / Rare / Epic | Fortune & Looting V / X / XX + Luck stat; self-dropping blocks not multiplied | LuckPower, ServerPlayerGameModeMixin, EnchantmentHelperMixin |
-| Basic / – / Super Speed | Unc / Rare / Epic | Speed stats; Rare runs on water, Epic also lava; lightning trail | SpeedsterPower, LivingEntityMixin, AbstractClientPlayerMixin (FOV cap) |
 | Basic / – / Super Strength | Unc / Rare / Epic | Damage, knockback, sweeping (attributes) | ModItems |
 | Basic / – / Super Resistance | Unc / Rare / Epic | −15/25/40% damage after armor; Super is fireproof | ResistancePower, LivingEntityMixin, EntityMixin |
 | Basic / – / Super Health | Unc / Rare / Epic | +4/8/12 hearts; Rare/Epic regenerate | HealthPower |
@@ -133,6 +132,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Explosive Arrow | Epic | Full-draw bow / crossbow shots explode (no block damage by default) | ProjectilePowers, AbstractArrowMixin |
 | Phoenix | Legendary | Cheats death (before a held Totem of Undying): full health, 8 s Strength and Speed, 8-block burst (6 hearts, fire, knockback); 5 min recharge | PhoenixPower, Cooldowns, LivingEntityMixin, ClientPacketListenerMixin |
 | Heartbeam | Legendary | Key **R**: charge, then a 64-block chest beam; 28 hearts before armor (some ignores it), through up to 2 blocks; 15 s cooldown | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
+| The Rival | Legendary | Speedster: hold Sprint through 3 gears to 70 b/s, up walls and over water/lava; **H** Flashtime (6 s, 24 blocks, 30 s cooldown); hold **J** to phase through walls (3 s); quick healing, no fall damage or hunger, normal health | RivalPower, RivalClient, ServerLevelMixin, ClientLevelMixin, PlayerPhaseMixin |
 | Icarus' | Legendary | Creative-style flight for 2 min; wings fail after that or above the build limit, then real fall damage; refills on the ground (4 min), and after a failure only when full | IcarusPower, PlayerFallMixin, IcarusWingsLayer |
 | Shrimp | Mythic | Viltrumite at full power: punches 40, 100 hearts, ignores 90% of damage (not Legendaries or other Viltrumites), fast healing, fireproof, no hunger or air. Superman flight: hover; hold Sprint through 3 gears to hypersonic (100 b/s), tunnelling through **natural blocks only** (tag `viltrumite_smashable`). **G** slam, **V** grab/throw, hold attack (empty hand) for a charged punch | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ViltrumiteMoves, ClientViltrumiteFlight, ViltrumiteClient, SupermanPose |
 
@@ -200,7 +200,7 @@ entrypoint, in src/client).
   `CharmRecipesPayload`).
 
 **src/client**
-- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/42"
+- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/40"
   label y=53, collection grid y=64 with 9 columns):
   - Unowned charms are greyed out, equipped ones get a gold frame, and hovered charms get a white highlight.
   - The tooltip ends with an action line: click to craft, missing ingredients, needs X, click to equip, click to
@@ -220,7 +220,7 @@ entrypoint, in src/client).
   flowers), and `ModEnglishLangProvider` (all text: item names, tooltips, perks, GUI strings, keybinds).
 
 **Resources:** custom textures in `src/main/resources/assets/randywinterclassic26/textures/` (item: shrimp,
-fragments, speed and health tiers, heartbeam, magnet; gui sprites: `charms_button(_highlighted)`,
+fragments, health tiers, rival, heartbeam, magnet; gui sprites: `charms_button(_highlighted)`,
 `container/slot/charm`). Generated output goes to `src/main/generated` and is committed. If a provider stops
 producing a file, delete `src/main/generated` before `runDatagen` so stale files don't linger.
 
@@ -240,7 +240,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
   new classes there).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 87 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Projectile
+  - There are 90 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile
     and Treasure classes.
   - Look for "All N required tests passed" or "failed at" in the output.
 - **`TestSupport`** helpers:
@@ -255,10 +255,10 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   Structure `long_range` (9×6×24 stone floor) for homing tests.
 - **Client gametest** `test/client/CharmsClientTest`, run with `./gradlew runClientGameTest`. It is not part of
   build. It opens a window and runs a session:
-  - inventory button; K opens the menu; unlock a notch by clicking its pip; click to equip; craft Basic Speed by
+  - inventory button; K opens the menu; unlock a notch by clicking its pip; click to equip; craft Basic Strength by
     clicking it with ingredients;
   - hover for the recipe preview; full loadout; cooldown HUD; third-person chest render; Heartbeam (charging, first
-    person, third person); Wings double jump; map charms (locked, minimap, world map) and the radar Shroud check; zoom and scroll; Icarus flight; Viltrumite gears, tunnelling and slam; dropped-charm effects.
+    person, third person); Wings double jump; map charms (locked, minimap, world map) and the radar Shroud check; zoom and scroll; The Rival's running, Flashtime and phasing; Icarus flight; Viltrumite gears, tunnelling and slam; dropped-charm effects.
   - Screenshots go to `build/run/clientGameTest/screenshots/`. **A later `runGameTest` or `build` wipes them**, so
     copy them out first. Look at them: they've caught real bugs. Zoom in with ImageMagick (`magick`) when
     details are small.

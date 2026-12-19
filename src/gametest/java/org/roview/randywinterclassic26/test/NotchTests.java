@@ -33,10 +33,10 @@ public class NotchTests {
 	public void startsWithOneNotch(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		Charm.learn(player, ModItems.GROWTH_CHARM);
-		Charm.learn(player, ModItems.BASIC_SPEED_CHARM);
+		Charm.learn(player, ModItems.BASIC_STRENGTH_CHARM);
 		helper.assertValueEqual(Charm.capacity(player), 1, "starting notches");
 		helper.assertTrue(Charm.canEquip(player, ModItems.GROWTH_CHARM), "a Common (1 notch) charm fits");
-		helper.assertValueEqual(Charm.checkEquip(player, ModItems.BASIC_SPEED_CHARM), Charm.EquipResult.NO_NOTCHES, "Uncommon (2 notches)");
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.BASIC_STRENGTH_CHARM), Charm.EquipResult.NO_NOTCHES, "Uncommon (2 notches)");
 		helper.assertValueEqual(Charm.checkEquip(player, Items.DIAMOND), Charm.EquipResult.NOT_OWNED, "non-charms");
 		TestSupport.remove(player);
 		helper.succeed();
@@ -86,15 +86,15 @@ public class NotchTests {
 	@GameTest
 	public void oneCharmPerFamily(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.SPEED_CHARM);
-		Charm.learn(player, ModItems.SUPER_SPEED_CHARM);
-		Charm.learn(player, ModItems.BASIC_SPEED_CHARM);
-		Charm.learn(player, ModItems.STRENGTH_CHARM);
-		helper.assertValueEqual(Charm.checkEquip(player, ModItems.SUPER_SPEED_CHARM), Charm.EquipResult.SAME_FAMILY, "Super Speed next to Speed");
-		helper.assertValueEqual(Charm.checkEquip(player, ModItems.BASIC_SPEED_CHARM), Charm.EquipResult.SAME_FAMILY, "Basic Speed next to Speed");
-		helper.assertTrue(Charm.canEquip(player, ModItems.STRENGTH_CHARM), "a different family");
-		Charm.unequip(player, ModItems.SPEED_CHARM);
-		helper.assertTrue(Charm.canEquip(player, ModItems.SUPER_SPEED_CHARM), "swap once Speed is off");
+		TestSupport.equip(player, ModItems.STRENGTH_CHARM);
+		Charm.learn(player, ModItems.SUPER_STRENGTH_CHARM);
+		Charm.learn(player, ModItems.BASIC_STRENGTH_CHARM);
+		Charm.learn(player, ModItems.HEALTH_CHARM);
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.SUPER_STRENGTH_CHARM), Charm.EquipResult.SAME_FAMILY, "Super Strength next to Strength");
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.BASIC_STRENGTH_CHARM), Charm.EquipResult.SAME_FAMILY, "Basic Strength next to Strength");
+		helper.assertTrue(Charm.canEquip(player, ModItems.HEALTH_CHARM), "a different family");
+		Charm.unequip(player, ModItems.STRENGTH_CHARM);
+		helper.assertTrue(Charm.canEquip(player, ModItems.SUPER_STRENGTH_CHARM), "swap once Strength is off");
 		TestSupport.remove(player);
 		helper.succeed();
 	}

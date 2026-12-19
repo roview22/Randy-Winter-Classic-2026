@@ -61,10 +61,7 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_LUCK_CHARM, Identifier.withDefaultNamespace("block/dandelion"), ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.LUCK_CHARM, Identifier.withDefaultNamespace("block/lily_of_the_valley"), ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SUPER_LUCK_CHARM, Identifier.withDefaultNamespace("block/sunflower_front"), ModelTemplates.FLAT_ITEM);
-		// Speed: lightning bolts in their rarity color (textures/item/*_speed_charm.png).
-		itemModelGenerators.generateFlatItem(ModItems.BASIC_SPEED_CHARM, ModelTemplates.FLAT_ITEM);
-		itemModelGenerators.generateFlatItem(ModItems.SPEED_CHARM, ModelTemplates.FLAT_ITEM);
-		itemModelGenerators.generateFlatItem(ModItems.SUPER_SPEED_CHARM, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.RIVAL_CHARM, ModelTemplates.FLAT_ITEM);
 		// Strength: iron, diamond, netherite sword.
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_STRENGTH_CHARM, Items.IRON_SWORD, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.STRENGTH_CHARM, Items.DIAMOND_SWORD, ModelTemplates.FLAT_ITEM);

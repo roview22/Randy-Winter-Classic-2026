@@ -23,6 +23,8 @@ public final class Cooldowns {
 	public static final AttachmentType<Long> PHOENIX = create("phoenix_ready_at");
 	public static final AttachmentType<Long> HEARTBEAM = create("heartbeam_ready_at");
 
+	public static final AttachmentType<Long> FLASHTIME = create("flashtime_ready_at");
+
 	private Cooldowns() {
 	}
 
@@ -39,6 +41,7 @@ public final class Cooldowns {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				showOnIcon(player, ModItems.PHOENIX_CHARM, PHOENIX);
 				showOnIcon(player, ModItems.HEARTBEAM_CHARM, HEARTBEAM);
+				showOnIcon(player, ModItems.RIVAL_CHARM, FLASHTIME);
 			}
 		});
 	}
