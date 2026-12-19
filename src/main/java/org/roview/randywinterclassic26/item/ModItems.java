@@ -129,6 +129,11 @@ public final class ModItems {
 	public static final Item GROWTH_TOTEM = emblem("growth_totem", EmblemRarity.UNCOMMON, new Stats("growth_totem"),
 			List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint"));
 
+	// Legendary totems (standalone, one of a kind; all five are needed for The Shrimp Totem)
+	/** Cheat death, recharging every 10 minutes (PhoenixPower). */
+	public static final Item PHOENIX_TOTEM = emblem("phoenix_totem", EmblemRarity.LEGENDARY, new Stats("phoenix_totem"),
+			List.of("tooltip.randywinterclassic26.perk.rebirth", "tooltip.randywinterclassic26.perk.rebirth_burst", "tooltip.randywinterclassic26.perk.rebirth.hint"));
+
 	// The Shrimp Totem's four pieces (crafting ingredients).
 	public static final Item SHRIMP_FRAGMENT_HEAD = fragment("shrimp_fragment_head", 1);
 	public static final Item SHRIMP_FRAGMENT_SHELL = fragment("shrimp_fragment_shell", 2);
@@ -203,6 +208,7 @@ public final class ModItems {
 	public static void init() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
 			output.accept(SHRIMP_TOTEM);
+			output.accept(PHOENIX_TOTEM);
 			output.accept(SHRIMP_FRAGMENT_HEAD);
 			output.accept(SHRIMP_FRAGMENT_SHELL);
 			output.accept(SHRIMP_FRAGMENT_LEGS);

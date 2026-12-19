@@ -222,6 +222,17 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(ModItems.HEALTH_TOTEM), this.has(ModItems.HEALTH_TOTEM))
 						.save(this.output);
 
+				// Phoenix Totem (Legendary): Enchanted Golden Apple, Totems of Undying, blaze rods.
+				this.shaped(RecipeCategory.MISC, ModItems.PHOENIX_TOTEM)
+						.pattern("BTB")
+						.pattern("TET")
+						.pattern("BTB")
+						.define('B', Items.BLAZE_ROD)
+						.define('T', Items.TOTEM_OF_UNDYING)
+						.define('E', Items.ENCHANTED_GOLDEN_APPLE)
+						.unlockedBy(getHasName(Items.TOTEM_OF_UNDYING), this.has(Items.TOTEM_OF_UNDYING))
+						.save(this.output);
+
 				// Super Strength Totem: Strength Totem, Heavy Core, netherite ingots.
 				this.shaped(RecipeCategory.MISC, ModItems.SUPER_STRENGTH_TOTEM)
 						.pattern("NHN")

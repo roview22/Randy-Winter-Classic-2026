@@ -1,5 +1,6 @@
 package org.roview.randywinterclassic26.mixin;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import org.roview.randywinterclassic26.power.PhoenixPower;
 import org.roview.randywinterclassic26.power.ResistancePower;
 import org.roview.randywinterclassic26.power.SpeedsterPower;
 
@@ -19,6 +21,14 @@ abstract class LivingEntityMixin {
 	@Inject(method = "canStandOnFluid", at = @At("HEAD"), cancellable = true)
 	private void randywinterclassic26$speedsterFluidRunning(FluidState fluid, CallbackInfoReturnable<Boolean> cir) {
 		if ((Object) this instanceof Player player && SpeedsterPower.canRunOn(player, fluid)) {
+			cir.setReturnValue(true);
+		}
+	}
+
+	/** Phoenix Totem: cheat death before the vanilla Totem of Undying check (so a held totem isn't used up). */
+	@Inject(method = "checkTotemDeathProtection", at = @At("HEAD"), cancellable = true)
+	private void randywinterclassic26$phoenixRebirth(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+		if ((Object) this instanceof ServerPlayer player && PhoenixPower.tryRebirth(player, source)) {
 			cir.setReturnValue(true);
 		}
 	}

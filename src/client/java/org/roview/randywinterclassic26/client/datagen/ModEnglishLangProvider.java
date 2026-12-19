@@ -57,6 +57,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add(ModItems.GROWTH_TOTEM, "Growth Totem");
 		builder.add("item.randywinterclassic26.growth_totem.desc", "Nature answers your touch.");
 
+		builder.add(ModItems.PHOENIX_TOTEM, "Phoenix Totem");
+		builder.add("item.randywinterclassic26.phoenix_totem.desc", "From the ashes, again and again.");
 		builder.add(ModItems.SHRIMP_FRAGMENT_HEAD, "Shrimp Fragment: Head");
 		builder.add(ModItems.SHRIMP_FRAGMENT_SHELL, "Shrimp Fragment: Shell");
 		builder.add(ModItems.SHRIMP_FRAGMENT_LEGS, "Shrimp Fragment: Legs");
@@ -89,6 +91,9 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.fireproof", "\u2668 Immune to fire and lava");
 		builder.add("tooltip.randywinterclassic26.perk.regen", "\u2764 Regenerate half a heart every 4 seconds");
 		builder.add("tooltip.randywinterclassic26.perk.super_regen", "\u2764 Regenerate half a heart every 1.5 seconds");
+		builder.add("tooltip.randywinterclassic26.perk.rebirth", "\u2668 Cheat death, like a Totem of Undying that isn't used up");
+		builder.add("tooltip.randywinterclassic26.perk.rebirth_burst", "\u2604 Rebirth sets nearby enemies ablaze and throws them back");
+		builder.add("tooltip.randywinterclassic26.perk.rebirth.hint", "Recharges 10 minutes after each rebirth.");
 		builder.add("tooltip.randywinterclassic26.perk.insta_mine", "\u26cf Insta-mine every block");
 		builder.add("tooltip.randywinterclassic26.perk.fortune.hint", "Works with any tool or weapon, even your bare hand.");
 		builder.add("rarity.randywinterclassic26.common", "Common");
