@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:golden_carrot",
+    "D": "minecraft:glowstone_dust",
+    "G": "minecraft:glow_ink_sac"
+  },
+  "pattern": [
+    "DGD",
+    "GCG",
+    "DGD"
+  ],
+  "result": {
+    "id": "randywinterclassic26:night_eye_charm"
+  }
+}

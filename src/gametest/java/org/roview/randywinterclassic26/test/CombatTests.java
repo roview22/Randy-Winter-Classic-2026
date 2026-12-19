@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /** Stats, damage reduction, Phoenix rebirth, regeneration and death drops. */
@@ -15,7 +15,7 @@ public class CombatTests {
 	public void statsApplyAndComeOff(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		double base = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
-		TestSupport.equip(player, ModItems.SUPER_STRENGTH_TOTEM);
+		TestSupport.equip(player, ModItems.SUPER_STRENGTH_CHARM);
 		helper.runAfterDelay(2, () -> {
 			helper.assertValueEqual(player.getAttributeValue(Attributes.ATTACK_DAMAGE), base + 7.0, "attack damage with Super Strength");
 			TestSupport.unequipAll(player);
@@ -30,7 +30,7 @@ public class CombatTests {
 	@GameTest(maxTicks = 40)
 	public void resistanceCutsDamage(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.SUPER_RESISTANCE_TOTEM);
+		TestSupport.equip(player, ModItems.SUPER_RESISTANCE_CHARM);
 		helper.runAfterDelay(2, () -> {
 			player.setHealth(player.getMaxHealth());
 			float before = player.getHealth();
@@ -44,7 +44,7 @@ public class CombatTests {
 	@GameTest(maxTicks = 40)
 	public void resistanceDoesNotBlockKill(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.SUPER_RESISTANCE_TOTEM);
+		TestSupport.equip(player, ModItems.SUPER_RESISTANCE_CHARM);
 		helper.runAfterDelay(2, () -> {
 			player.hurtServer(helper.getLevel(), player.damageSources().genericKill(), Float.MAX_VALUE);
 			helper.assertTrue(player.isDeadOrDying(), "/kill still kills");
@@ -56,11 +56,11 @@ public class CombatTests {
 	@GameTest(maxTicks = 60)
 	public void phoenixSavesOnceThenRecharges(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.PHOENIX_TOTEM);
+		TestSupport.equip(player, ModItems.PHOENIX_CHARM);
 		helper.runAfterDelay(2, () -> {
 			player.hurtServer(helper.getLevel(), player.damageSources().generic(), 1000.0F);
-			helper.assertTrue(player.isAlive() && player.getHealth() > 0, "Phoenix Totem saved the player");
-			helper.assertTrue(Emblem.isWearing(player, ModItems.PHOENIX_TOTEM), "the Phoenix Totem isn't used up");
+			helper.assertTrue(player.isAlive() && player.getHealth() > 0, "Phoenix Charm saved the player");
+			helper.assertTrue(Charm.isWearing(player, ModItems.PHOENIX_CHARM), "the Phoenix Charm isn't used up");
 			// Past vanilla's half-second damage cooldown, still far inside the 10 minute recharge.
 			helper.runAfterDelay(25, () -> {
 				player.hurtServer(helper.getLevel(), player.damageSources().generic(), 1000.0F);
@@ -74,10 +74,10 @@ public class CombatTests {
 	@GameTest(maxTicks = 40)
 	public void phoenixDoesNotBlockKill(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.PHOENIX_TOTEM);
+		TestSupport.equip(player, ModItems.PHOENIX_CHARM);
 		helper.runAfterDelay(2, () -> {
 			player.hurtServer(helper.getLevel(), player.damageSources().genericKill(), Float.MAX_VALUE);
-			helper.assertTrue(player.isDeadOrDying(), "/kill bypasses the Phoenix Totem");
+			helper.assertTrue(player.isDeadOrDying(), "/kill bypasses the Phoenix Charm");
 			TestSupport.remove(player);
 			helper.succeed();
 		});
@@ -86,7 +86,7 @@ public class CombatTests {
 	@GameTest(maxTicks = 100)
 	public void superHealthRegenerates(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.SUPER_HEALTH_TOTEM);
+		TestSupport.equip(player, ModItems.SUPER_HEALTH_CHARM);
 		player.getFoodData().setFoodLevel(0);
 		helper.runAfterDelay(2, () -> {
 			helper.assertValueEqual(player.getMaxHealth(), 20.0F + 24.0F, "max health with Super Health");
@@ -100,15 +100,15 @@ public class CombatTests {
 	}
 
 	@GameTest(maxTicks = 40)
-	public void totemsDropOnDeath(GameTestHelper helper) {
+	public void charmsDropOnDeath(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.STRENGTH_TOTEM, ModItems.MAGNET_TOTEM);
+		TestSupport.equip(player, ModItems.STRENGTH_CHARM, ModItems.MAGNET_CHARM);
 		player.hurtServer(helper.getLevel(), player.damageSources().genericKill(), Float.MAX_VALUE);
 		helper.runAfterDelay(2, () -> {
-			helper.assertTrue(Emblem.worn(player).isEmpty(), "slots emptied on death");
-			helper.assertItemEntityPresent(ModItems.STRENGTH_TOTEM);
-			helper.assertItemEntityPresent(ModItems.MAGNET_TOTEM);
-			helper.assertValueEqual(Emblem.capacity(player), Emblem.NOTCHES, "unlocked notches survive death");
+			helper.assertTrue(Charm.worn(player).isEmpty(), "slots emptied on death");
+			helper.assertItemEntityPresent(ModItems.STRENGTH_CHARM);
+			helper.assertItemEntityPresent(ModItems.MAGNET_CHARM);
+			helper.assertValueEqual(Charm.capacity(player), Charm.NOTCHES, "unlocked notches survive death");
 			TestSupport.remove(player);
 			helper.succeed();
 		});

@@ -19,7 +19,7 @@ import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.LuckPower;
 import org.roview.randywinterclassic26.power.MiningPower;
 
-/** Mining and Luck totems. */
+/** Mining and Luck charms. */
 public class MiningAndLootTests {
 	private static int dropped(GameTestHelper helper, Item item) {
 		int count = 0;
@@ -31,7 +31,7 @@ public class MiningAndLootTests {
 		return count;
 	}
 
-	/** Break five diamond ores with an iron pickaxe while wearing {@code totem}; return diamonds dropped. */
+	/** Break five diamond ores with an iron pickaxe while wearing {@code charm}; return diamonds dropped. */
 	private static void breakOres(GameTestHelper helper, ServerPlayer player) {
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
 		for (int x = 2; x < 7; x++) {
@@ -42,10 +42,10 @@ public class MiningAndLootTests {
 	}
 
 	@GameTest(maxTicks = 40)
-	public void luckTotemMultipliesOreDrops(GameTestHelper helper) {
+	public void luckCharmMultipliesOreDrops(GameTestHelper helper) {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.LUCK_TOTEM);
+		TestSupport.equip(player, ModItems.LUCK_CHARM);
 		breakOres(helper, player);
 		helper.runAfterDelay(2, () -> {
 			int diamonds = dropped(helper, Items.DIAMOND);
@@ -57,22 +57,22 @@ public class MiningAndLootTests {
 	}
 
 	@GameTest(maxTicks = 40)
-	public void noTotemNoBonus(GameTestHelper helper) {
+	public void noCharmNoBonus(GameTestHelper helper) {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		breakOres(helper, player);
 		helper.runAfterDelay(2, () -> {
-			helper.assertValueEqual(dropped(helper, Items.DIAMOND), 5, "diamonds from five ores without a totem");
+			helper.assertValueEqual(dropped(helper, Items.DIAMOND), 5, "diamonds from five ores without a charm");
 			TestSupport.remove(player);
 			helper.succeed();
 		});
 	}
 
 	@GameTest(maxTicks = 40)
-	public void miningTotemGivesSilkTouchBareHanded(GameTestHelper helper) {
+	public void miningCharmGivesSilkTouchBareHanded(GameTestHelper helper) {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.MINING_TOTEM);
+		TestSupport.equip(player, ModItems.MINING_CHARM);
 		BlockPos pos = new BlockPos(3, 1, 5);
 		helper.setBlock(pos, Blocks.DIAMOND_ORE);
 		player.gameMode.destroyBlock(helper.absolutePos(pos));
@@ -87,7 +87,7 @@ public class MiningAndLootTests {
 	@GameTest
 	public void superMiningIsInstant(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.SUPER_MINING_TOTEM);
+		TestSupport.equip(player, ModItems.SUPER_MINING_CHARM);
 		float speed = player.getDestroySpeed(Blocks.OBSIDIAN.defaultBlockState());
 		helper.assertTrue(speed >= MiningPower.INSTANT_SPEED, "obsidian break speed " + speed);
 		helper.assertTrue(player.hasCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState()), "harvests obsidian bare-handed");
@@ -96,14 +96,14 @@ public class MiningAndLootTests {
 	}
 
 	@GameTest
-	public void luckTotemsGiveLooting(GameTestHelper helper) {
+	public void luckCharmsGiveLooting(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		var looting = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING);
-		helper.assertValueEqual(EnchantmentHelper.getEnchantmentLevel(looting, player), 0, "looting without a totem");
-		TestSupport.equip(player, ModItems.BASIC_LUCK_TOTEM);
+		helper.assertValueEqual(EnchantmentHelper.getEnchantmentLevel(looting, player), 0, "looting without a charm");
+		TestSupport.equip(player, ModItems.BASIC_LUCK_CHARM);
 		helper.assertValueEqual(EnchantmentHelper.getEnchantmentLevel(looting, player), LuckPower.BASIC_LUCK_LEVEL, "looting with Basic Luck");
 		TestSupport.unequipAll(player);
-		TestSupport.equip(player, ModItems.SUPER_LUCK_TOTEM);
+		TestSupport.equip(player, ModItems.SUPER_LUCK_CHARM);
 		helper.assertValueEqual(EnchantmentHelper.getEnchantmentLevel(looting, player), LuckPower.SUPER_LUCK_LEVEL, "looting with Super Luck");
 		TestSupport.remove(player);
 		helper.succeed();

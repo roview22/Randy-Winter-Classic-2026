@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import org.roview.randywinterclassic26.power.ProjectilePowers;
 
-/** Snowstorm Totem: the wearer's snowballs also slow and chill what they hit. */
+/** Snowstorm Charm: the wearer's snowballs also slow and chill what they hit. */
 @Mixin(ThrowableBallProjectile.class)
 abstract class ThrowableBallProjectileMixin {
 	@Inject(method = "onHitEntity", at = @At("TAIL"))

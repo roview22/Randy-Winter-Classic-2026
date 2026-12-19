@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import org.roview.randywinterclassic26.client.flight.SupermanPose;
-import org.roview.randywinterclassic26.client.render.EmblemLayer;
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.client.render.CharmLayer;
+import org.roview.randywinterclassic26.charm.Charm;
 
 @Mixin(AvatarRenderer.class)
 abstract class AvatarRendererMixin {
@@ -24,19 +24,19 @@ abstract class AvatarRendererMixin {
 			at = @At("TAIL"))
 	private void randywinterclassic26$extractViltrumiteState(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		FabricRenderState data = (FabricRenderState) state;
-		ItemStackRenderState emblem = data.getData(EmblemLayer.EMBLEM);
-		ItemStack emblemStack = entity instanceof Player player ? Emblem.displayed(player) : ItemStack.EMPTY;
-		if (emblemStack.isEmpty()) {
-			if (emblem != null) {
-				emblem.clear();
+		ItemStackRenderState charm = data.getData(CharmLayer.CHARM);
+		ItemStack charmStack = entity instanceof Player player ? Charm.displayed(player) : ItemStack.EMPTY;
+		if (charmStack.isEmpty()) {
+			if (charm != null) {
+				charm.clear();
 			}
 		} else {
-			if (emblem == null) {
-				emblem = new ItemStackRenderState();
-				data.setData(EmblemLayer.EMBLEM, emblem);
+			if (charm == null) {
+				charm = new ItemStackRenderState();
+				data.setData(CharmLayer.CHARM, charm);
 			}
 			((LivingEntityRendererAccessor) this).randywinterclassic26$getItemModelResolver()
-					.updateForLiving(emblem, emblemStack, ItemDisplayContext.FIXED, entity);
+					.updateForLiving(charm, charmStack, ItemDisplayContext.FIXED, entity);
 		}
 
 		// Fast-flying Viltrumites render body-first along their look direction, like elytra flight (visual only).

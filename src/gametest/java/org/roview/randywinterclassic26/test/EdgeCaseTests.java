@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /** Edge cases: interactions with vanilla rules, blocks and items. */
@@ -31,12 +31,12 @@ public class EdgeCaseTests {
 	// ---- Death
 
 	@GameTest(environment = KEEP_INVENTORY, maxTicks = 40)
-	public void keepInventoryKeepsTotemsOn(GameTestHelper helper) {
+	public void keepInventoryKeepsCharmsOn(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.STRENGTH_TOTEM);
+		TestSupport.equip(player, ModItems.STRENGTH_CHARM);
 		player.hurtServer(helper.getLevel(), player.damageSources().genericKill(), Float.MAX_VALUE);
 		helper.runAfterDelay(2, () -> {
-			helper.assertTrue(Emblem.isWearing(player, ModItems.STRENGTH_TOTEM), "keepInventory: totem still equipped");
+			helper.assertTrue(Charm.isWearing(player, ModItems.STRENGTH_CHARM), "keepInventory: charm still equipped");
 			helper.assertTrue(helper.getEntities(EntityTypes.ITEM).isEmpty(), "keepInventory: nothing dropped");
 			TestSupport.remove(player);
 			helper.succeed();
@@ -46,7 +46,7 @@ public class EdgeCaseTests {
 	@GameTest(maxTicks = 60)
 	public void phoenixGoesBeforeAHeldTotemOfUndying(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.PHOENIX_TOTEM);
+		TestSupport.equip(player, ModItems.PHOENIX_CHARM);
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
 		helper.runAfterDelay(2, () -> {
 			player.hurtServer(helper.getLevel(), player.damageSources().generic(), 1000.0F);
@@ -65,15 +65,15 @@ public class EdgeCaseTests {
 	// ---- Dropped treasure
 
 	@GameTest(maxTicks = 60)
-	public void totemsAreRescuedFromTheVoid(GameTestHelper helper) {
+	public void charmsAreRescuedFromTheVoid(GameTestHelper helper) {
 		var level = helper.getLevel();
 		Vec3 above = helper.absoluteVec(new Vec3(3.5, 2, 3.5));
-		ItemEntity totem = new ItemEntity(level, above.x, level.getMinY() - 70, above.z, new ItemStack(ModItems.PHOENIX_TOTEM));
+		ItemEntity charm = new ItemEntity(level, above.x, level.getMinY() - 70, above.z, new ItemStack(ModItems.PHOENIX_CHARM));
 		ItemEntity dirt = new ItemEntity(level, above.x, level.getMinY() - 70, above.z, new ItemStack(Items.DIRT));
-		level.addFreshEntity(totem);
+		level.addFreshEntity(charm);
 		level.addFreshEntity(dirt);
 		helper.succeedWhen(() -> {
-			helper.assertTrue(totem.isAlive() && totem.getY() > level.getMinY(), "totem not rescued (y " + totem.getY() + ")");
+			helper.assertTrue(charm.isAlive() && charm.getY() > level.getMinY(), "charm not rescued (y " + charm.getY() + ")");
 			helper.assertTrue(dirt.isRemoved(), "ordinary items still fall out of the world");
 		});
 	}
@@ -84,7 +84,7 @@ public class EdgeCaseTests {
 	private static int arrowsUsed(GameTestHelper helper, boolean quiver, int shots) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		if (quiver) {
-			TestSupport.equip(player, ModItems.QUIVER_TOTEM);
+			TestSupport.equip(player, ModItems.QUIVER_CHARM);
 		}
 		player.snapTo(player.getX(), player.getY(), player.getZ(), 0.0F, -90.0F);
 		ItemStack bow = new ItemStack(Items.BOW);
@@ -108,10 +108,10 @@ public class EdgeCaseTests {
 
 	@GameTest(maxTicks = 20)
 	public void quiverSavesAboutAQuarterOfArrows(GameTestHelper helper) {
-		helper.assertValueEqual(arrowsUsed(helper, false, 200), 200, "arrows used by 200 shots without a Quiver Totem");
+		helper.assertValueEqual(arrowsUsed(helper, false, 200), 200, "arrows used by 200 shots without a Quiver Charm");
 		int used = arrowsUsed(helper, true, 200);
 		// Expect 150; 120..175 is over four standard deviations either way.
-		helper.assertTrue(used >= 120 && used <= 175, "arrows used by 200 shots with a Quiver Totem: " + used);
+		helper.assertTrue(used >= 120 && used <= 175, "arrows used by 200 shots with a Quiver Charm: " + used);
 		helper.succeed();
 	}
 
@@ -135,10 +135,10 @@ public class EdgeCaseTests {
 		TestSupport.remove(plain);
 
 		ServerPlayer trader = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(trader, ModItems.TRADER_TOTEM);
+		TestSupport.equip(trader, ModItems.TRADER_CHARM);
 		villager.mobInteract(trader, InteractionHand.MAIN_HAND);
-		helper.assertValueEqual(plainPrice, 20, "diamond price without the totem");
-		helper.assertValueEqual(villager.getOffers().get(0).getCostA().getCount(), 18, "diamond price with the Trader Totem");
+		helper.assertValueEqual(plainPrice, 20, "diamond price without the charm");
+		helper.assertValueEqual(villager.getOffers().get(0).getCostA().getCount(), 18, "diamond price with the Trader Charm");
 		helper.assertValueEqual(villager.getOffers().get(1).getCostA().getCount(), 1, "1-emerald trades can't go below 1");
 		TestSupport.remove(trader);
 		helper.succeed();
@@ -152,7 +152,7 @@ public class EdgeCaseTests {
 		helper.setBlock(1, 1, 1, Blocks.COBWEB);
 		helper.setBlock(1, 2, 1, Blocks.COBWEB);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.LANTERN_TOTEM);
+		TestSupport.equip(player, ModItems.LANTERN_CHARM);
 		helper.runAfterDelay(3, () -> {
 			helper.assertBlockPresent(Blocks.COBWEB, new BlockPos(1, 1, 1));
 			helper.assertBlockPresent(Blocks.COBWEB, new BlockPos(1, 2, 1));
@@ -168,7 +168,7 @@ public class EdgeCaseTests {
 			helper.setBlock(1, y, 1, Fluids.WATER.getSource().createLegacyBlock());
 		}
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.LANTERN_TOTEM);
+		TestSupport.equip(player, ModItems.LANTERN_CHARM);
 		helper.runAfterDelay(3, () -> {
 			var state = helper.getBlockState(new BlockPos(1, 2, 1));
 			helper.assertTrue(state.is(Blocks.LIGHT) && state.getValue(LightBlock.WATERLOGGED), "waterlogged light at head height, was " + state);
@@ -187,7 +187,7 @@ public class EdgeCaseTests {
 	public void griefingRuleLetsExplosiveArrowsBreakBlocks(GameTestHelper helper) {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.EXPLOSIVE_ARROW_TOTEM);
+		TestSupport.equip(player, ModItems.EXPLOSIVE_ARROW_CHARM);
 		Arrow arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW), new ItemStack(Items.CROSSBOW));
 		Vec3 pos = helper.absoluteVec(new Vec3(5.5, 4.5, 5.5));
 		arrow.setPos(pos.x, pos.y, pos.z);

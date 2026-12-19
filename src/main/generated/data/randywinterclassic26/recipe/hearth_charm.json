@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:bread",
+    "C": "minecraft:campfire",
+    "H": "minecraft:hay_block"
+  },
+  "pattern": [
+    "HBH",
+    "BCB",
+    "HBH"
+  ],
+  "result": {
+    "id": "randywinterclassic26:hearth_charm"
+  }
+}

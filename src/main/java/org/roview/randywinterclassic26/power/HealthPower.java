@@ -3,15 +3,15 @@ package org.roview.randywinterclassic26.power;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.level.ServerPlayer;
 
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
- * Health totems: extra hearts are emblem attributes (ModItems); this adds the Rare and Epic tiers' regeneration,
- * which works on an empty stomach and fills the new hearts after you put the totem on.
+ * Health charms: extra hearts are charm attributes (ModItems); this adds the Rare and Epic tiers' regeneration,
+ * which works on an empty stomach and fills the new hearts after you put the charm on.
  */
 public final class HealthPower {
-	/** Ticks per half-heart healed: Health Totem 4 s, Super Health Totem 1.5 s. */
+	/** Ticks per half-heart healed: Health Charm 4 s, Super Health Charm 1.5 s. */
 	public static final int REGEN_INTERVAL = 80;
 	public static final int SUPER_REGEN_INTERVAL = 30;
 
@@ -20,8 +20,8 @@ public final class HealthPower {
 
 	/** Ticks between heals, or 0 for none. */
 	public static int regenInterval(ServerPlayer player) {
-		if (Emblem.isWearing(player, ModItems.SUPER_HEALTH_TOTEM)) return SUPER_REGEN_INTERVAL;
-		if (Emblem.isWearing(player, ModItems.HEALTH_TOTEM)) return REGEN_INTERVAL;
+		if (Charm.isWearing(player, ModItems.SUPER_HEALTH_CHARM)) return SUPER_REGEN_INTERVAL;
+		if (Charm.isWearing(player, ModItems.HEALTH_CHARM)) return REGEN_INTERVAL;
 		return 0;
 	}
 

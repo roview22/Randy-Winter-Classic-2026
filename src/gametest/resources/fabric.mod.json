@@ -11,12 +11,12 @@
 			"org.roview.randywinterclassic26.test.MiningAndLootTests",
 			"org.roview.randywinterclassic26.test.MovementTests",
 			"org.roview.randywinterclassic26.test.ProjectileTests",
-			"org.roview.randywinterclassic26.test.CommonTotemTests",
+			"org.roview.randywinterclassic26.test.CommonCharmTests",
 			"org.roview.randywinterclassic26.test.TreasureTests",
 			"org.roview.randywinterclassic26.test.EdgeCaseTests"
 		],
 		"fabric-client-gametest": [
-			"org.roview.randywinterclassic26.test.client.TotemsClientTest"
+			"org.roview.randywinterclassic26.test.client.CharmsClientTest"
 		]
 	},
 	"depends": {

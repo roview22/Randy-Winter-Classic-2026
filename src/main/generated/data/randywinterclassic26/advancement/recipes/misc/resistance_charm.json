@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_basic_resistance_charm": {
+      "conditions": {
+        "items": [
+          {
+            "items": "randywinterclassic26:basic_resistance_charm"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "randywinterclassic26:resistance_charm"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_basic_resistance_charm"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "randywinterclassic26:resistance_charm"
+    ]
+  }
+}

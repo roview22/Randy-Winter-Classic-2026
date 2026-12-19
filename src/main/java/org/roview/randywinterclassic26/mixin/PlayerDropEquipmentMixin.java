@@ -10,24 +10,24 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 
-/** Worn totems drop on death like the rest of the inventory (unless keepInventory is on). */
+/** Worn charms drop on death like the rest of the inventory (unless keepInventory is on). */
 @Mixin(Player.class)
 abstract class PlayerDropEquipmentMixin {
 	@Inject(method = "dropEquipment", at = @At("TAIL"))
-	private void randywinterclassic26$dropEmblem(ServerLevel level, CallbackInfo ci) {
+	private void randywinterclassic26$dropCharm(ServerLevel level, CallbackInfo ci) {
 		Player player = (Player) (Object) this;
 		if (level.getGameRules().get(GameRules.KEEP_INVENTORY)) {
 			return;
 		}
-		for (int i = 0; i < Emblem.SLOTS; i++) {
-			ItemStack totem = Emblem.get(player, i);
-			if (totem.isEmpty()) {
+		for (int i = 0; i < Charm.SLOTS; i++) {
+			ItemStack charm = Charm.get(player, i);
+			if (charm.isEmpty()) {
 				continue;
 			}
-			Emblem.set(player, i, ItemStack.EMPTY);
-			ItemEntity drop = player.createItemStackToDrop(totem, true, false);
+			Charm.set(player, i, ItemStack.EMPTY);
+			ItemEntity drop = player.createItemStackToDrop(charm, true, false);
 			if (drop != null) {
 				level.addFreshEntity(drop);
 			}

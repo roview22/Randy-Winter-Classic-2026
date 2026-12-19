@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import org.roview.randywinterclassic26.power.ProjectilePowers;
 
-/** Homing Totem steers arrows each tick; Explosive Arrow Totem detonates them where they land. */
+/** Homing Charm steers arrows each tick; Explosive Arrow Charm detonates them where they land. */
 @Mixin(AbstractArrow.class)
 abstract class AbstractArrowMixin {
 	@Shadow

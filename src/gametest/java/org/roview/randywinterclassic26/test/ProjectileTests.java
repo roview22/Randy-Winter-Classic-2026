@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.HeartbeamPower;
 
-/** Snowstorm, Explosive Arrow, Homing and Heartbeam totems. Targets are AI-less husks (they don't burn in daylight). */
+/** Snowstorm, Explosive Arrow, Homing and Heartbeam charms. Targets are AI-less husks (they don't burn in daylight). */
 public class ProjectileTests {
 	private static Husk target(GameTestHelper helper, double x, double z) {
 		Husk husk = helper.spawn(EntityTypes.HUSK, new Vec3(x, 1, z));
@@ -43,7 +43,7 @@ public class ProjectileTests {
 	public void snowstormSnowballsHurtAndSlow(GameTestHelper helper) {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.SNOWSTORM_TOTEM);
+		TestSupport.equip(player, ModItems.SNOWSTORM_CHARM);
 		Husk husk = target(helper, 4.5, 4.5);
 		Snowball snowball = new Snowball(helper.getLevel(), player, new ItemStack(Items.SNOWBALL));
 		Vec3 pos = helper.absoluteVec(new Vec3(4.5, 4.5, 4.5));
@@ -61,7 +61,7 @@ public class ProjectileTests {
 	public void explosiveArrowsExplodeButSpareShooterAndBlocks(GameTestHelper helper) {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.EXPLOSIVE_ARROW_TOTEM);
+		TestSupport.equip(player, ModItems.EXPLOSIVE_ARROW_CHARM);
 		Husk husk = target(helper, 5.5, 5.5);
 		float shooterHealth = player.getHealth();
 		// Crossbow shots always count as fully charged.
@@ -78,7 +78,7 @@ public class ProjectileTests {
 	public void weakBowShotsDontExplode(GameTestHelper helper) {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.EXPLOSIVE_ARROW_TOTEM);
+		TestSupport.equip(player, ModItems.EXPLOSIVE_ARROW_CHARM);
 		Husk husk = target(helper, 5.5, 6.5);
 		// Not a crit and not from a crossbow: lands quietly 2 blocks from the husk.
 		Arrow shot = arrow(helper, player, new Vec3(5.5, 4.5, 4.5), new Vec3(0, -1, 0), new ItemStack(Items.BOW));
@@ -99,7 +99,7 @@ public class ProjectileTests {
 	private static Husk longShot(GameTestHelper helper, boolean homing) {
 		ServerPlayer player = TestSupport.player(helper, GameType.CREATIVE, new Vec3(1.5, 1, 1.5));
 		if (homing) {
-			TestSupport.equip(player, ModItems.HOMING_TOTEM);
+			TestSupport.equip(player, ModItems.HOMING_CHARM);
 		}
 		Husk husk = target(helper, 4.5, 16.0);
 		arrow(helper, player, new Vec3(1.5, 2.0, 1.5), new Vec3(0, 0.1, 1), new ItemStack(Items.BOW));
@@ -127,7 +127,7 @@ public class ProjectileTests {
 		// Facing +X (yaw -90).
 		ServerPlayer player = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(1.5, 1, 3.5));
 		TestSupport.face(player, -90.0F);
-		TestSupport.equip(player, ModItems.HEARTBEAM_TOTEM);
+		TestSupport.equip(player, ModItems.HEARTBEAM_CHARM);
 		Husk husk = target(helper, 6.0, 3.5);
 		helper.assertTrue(HeartbeamPower.fire(player), "beam didn't start");
 		helper.assertFalse(HeartbeamPower.fire(player), "beam fired again during its cooldown");
@@ -142,7 +142,7 @@ public class ProjectileTests {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(1.5, 1, 3.5));
 		TestSupport.face(player, -90.0F);
-		TestSupport.equip(player, ModItems.HEARTBEAM_TOTEM);
+		TestSupport.equip(player, ModItems.HEARTBEAM_CHARM);
 		for (int y = 1; y < 4; y++) {
 			for (int z = 2; z < 6; z++) {
 				helper.setBlock(3, y, z, Blocks.STONE);

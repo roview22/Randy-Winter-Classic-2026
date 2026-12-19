@@ -17,7 +17,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 
 /** Shared setup: a stone floor and fake players that are really in the world (so server-tick powers see them). */
 final class TestSupport {
@@ -71,17 +71,17 @@ final class TestSupport {
 		player.level().getServer().getPlayerList().remove(player);
 	}
 
-	/** Unlock every notch and equip {@code totems} in slots 0, 1, ... */
-	static void equip(ServerPlayer player, Item... totems) {
-		player.setAttached(Emblem.UNLOCKED_NOTCHES, Emblem.NOTCHES);
-		for (int i = 0; i < totems.length; i++) {
-			Emblem.set(player, i, new ItemStack(totems[i]));
+	/** Unlock every notch and equip {@code charms} in slots 0, 1, ... */
+	static void equip(ServerPlayer player, Item... charms) {
+		player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
+		for (int i = 0; i < charms.length; i++) {
+			Charm.set(player, i, new ItemStack(charms[i]));
 		}
 	}
 
 	static void unequipAll(ServerPlayer player) {
-		for (int i = 0; i < Emblem.SLOTS; i++) {
-			Emblem.set(player, i, ItemStack.EMPTY);
+		for (int i = 0; i < Charm.SLOTS; i++) {
+			Charm.set(player, i, ItemStack.EMPTY);
 		}
 	}
 

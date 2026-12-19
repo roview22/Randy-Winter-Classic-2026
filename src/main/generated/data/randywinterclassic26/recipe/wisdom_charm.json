@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:book",
+    "L": "minecraft:lapis_lazuli",
+    "X": "minecraft:experience_bottle"
+  },
+  "pattern": [
+    "LXL",
+    "XBX",
+    "LXL"
+  ],
+  "result": {
+    "id": "randywinterclassic26:wisdom_charm"
+  }
+}

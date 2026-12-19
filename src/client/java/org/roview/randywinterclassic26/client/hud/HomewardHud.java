@@ -11,12 +11,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
-import org.roview.randywinterclassic26.emblem.EmblemRarity;
+import org.roview.randywinterclassic26.charm.CharmRarity;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.network.HomePayload;
 import org.roview.randywinterclassic26.power.CommonPowers;
 
-/** Homeward Totem: a small "⌂ 152m ↗" pointer to your respawn point in the top-left corner. */
+/** Homeward Charm: a small "⌂ 152m ↗" pointer to your respawn point in the top-left corner. */
 public final class HomewardHud {
 	private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 	private static GlobalPos home;
@@ -32,7 +32,7 @@ public final class HomewardHud {
 	private static void draw(GuiGraphicsExtractor graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		if (player == null || home == null || !CommonPowers.wears(player, ModItems.HOMEWARD_TOTEM)) {
+		if (player == null || home == null || !CommonPowers.wears(player, ModItems.HOMEWARD_CHARM)) {
 			return;
 		}
 		Component text;
@@ -48,6 +48,6 @@ public final class HomewardHud {
 			String arrow = distance < 2 ? "•" : ARROWS[Math.floorMod(Math.round(relative / 45.0F), 8)];
 			text = Component.translatable("hud.randywinterclassic26.home", distance, arrow);
 		}
-		graphics.text(minecraft.font, text, 4, 4, 0xFF000000 | EmblemRarity.COMMON.color(), true);
+		graphics.text(minecraft.font, text, 4, 4, 0xFF000000 | CharmRarity.COMMON.color(), true);
 	}
 }

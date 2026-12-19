@@ -7,7 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
 
-/** Server to client: where a Homeward Totem wearer respawns (bed, anchor or world spawn). Sent once a second. */
+/** Server to client: where a Homeward Charm wearer respawns (bed, anchor or world spawn). Sent once a second. */
 public record HomePayload(GlobalPos home) implements CustomPacketPayload {
 	public static final Type<HomePayload> TYPE = new Type<>(RandyWinterClassic26.id("home"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, HomePayload> CODEC = StreamCodec.composite(

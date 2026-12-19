@@ -13,15 +13,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.power.ResistancePower;
 
-/** An emblem dropped into the void is rescued onto solid ground instead of being deleted; fireproof totem. */
+/** An charm dropped into the void is rescued onto solid ground instead of being deleted; fireproof charm. */
 @Mixin(Entity.class)
 abstract class EntityMixin {
 	@Inject(method = "onBelowWorld", at = @At("HEAD"), cancellable = true)
-	private void randywinterclassic26$rescueEmblemFromVoid(CallbackInfo ci) {
-		if (!((Object) this instanceof ItemEntity item) || !Emblem.isTreasure(item.getItem()) || !(item.level() instanceof ServerLevel level)) {
+	private void randywinterclassic26$rescueCharmFromVoid(CallbackInfo ci) {
+		if (!((Object) this instanceof ItemEntity item) || !Charm.isTreasure(item.getItem()) || !(item.level() instanceof ServerLevel level)) {
 			return;
 		}
 		int x = item.getBlockX();
@@ -44,9 +44,9 @@ abstract class EntityMixin {
 		ci.cancel();
 	}
 
-	/** Super Resistance Totem: fireproof (no fire or lava damage, never burning). */
+	/** Super Resistance Charm: fireproof (no fire or lava damage, never burning). */
 	@Inject(method = "fireImmune", at = @At("HEAD"), cancellable = true)
-	private void randywinterclassic26$fireproofTotem(CallbackInfoReturnable<Boolean> cir) {
+	private void randywinterclassic26$fireproofCharm(CallbackInfoReturnable<Boolean> cir) {
 		if ((Object) this instanceof Player player && ResistancePower.isFireproof(player)) {
 			cir.setReturnValue(true);
 		}

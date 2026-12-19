@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "G": "minecraft:gold_block",
+    "P": "minecraft:diamond_pickaxe",
+    "T": "randywinterclassic26:basic_mining_charm"
+  },
+  "pattern": [
+    "GPG",
+    "GTG",
+    "GGG"
+  ],
+  "result": {
+    "id": "randywinterclassic26:mining_charm"
+  }
+}

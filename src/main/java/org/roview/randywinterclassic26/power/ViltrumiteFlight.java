@@ -5,7 +5,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
@@ -52,10 +52,10 @@ public final class ViltrumiteFlight {
 	}
 
 	public static boolean isViltrumite(Player player) {
-		return Emblem.isWearing(player, ModItems.SHRIMP_TOTEM);
+		return Charm.isWearing(player, ModItems.SHRIMP_CHARM);
 	}
 
-	/** Wearing the Shrimp Totem and in (creative-style) flight mode, toggled with double-jump. */
+	/** Wearing the Shrimp Charm and in (creative-style) flight mode, toggled with double-jump. */
 	public static boolean isFlying(Player player) {
 		return player.getAbilities().flying && !player.isSpectator() && !player.isPassenger() && isViltrumite(player);
 	}

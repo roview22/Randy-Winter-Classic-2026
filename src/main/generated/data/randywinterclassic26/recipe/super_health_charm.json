@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "E": "minecraft:enchanted_golden_apple",
+    "G": "minecraft:gold_block",
+    "H": "randywinterclassic26:health_charm"
+  },
+  "pattern": [
+    "GEG",
+    "GHG"
+  ],
+  "result": {
+    "id": "randywinterclassic26:super_health_charm"
+  }
+}

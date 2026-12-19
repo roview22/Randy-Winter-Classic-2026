@@ -24,14 +24,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
- * Projectile totems. Hooks: AbstractArrowMixin (homing, explosive arrows), SnowballMixin (snowstorm).
- * Homing Totem: arrows and tridents curve toward the nearest player or hostile mob ahead of them.
- * Explosive Arrow Totem: fully drawn bow shots and crossbow shots explode where they land.
- * Snowstorm Totem: snowballs deal damage, slow and chill.
+ * Projectile charms. Hooks: AbstractArrowMixin (homing, explosive arrows), SnowballMixin (snowstorm).
+ * Homing Charm: arrows and tridents curve toward the nearest player or hostile mob ahead of them.
+ * Explosive Arrow Charm: fully drawn bow shots and crossbow shots explode where they land.
+ * Snowstorm Charm: snowballs deal damage, slow and chill.
  */
 public final class ProjectilePowers {
 	/** Whether explosive arrows break blocks. Off by default so bases are safe. */
@@ -60,9 +60,9 @@ public final class ProjectilePowers {
 		// Loading the class registers the gamerule.
 	}
 
-	/** The player who fired {@code projectile}, if they wear {@code totem}. */
-	public static @Nullable Player shooterWearing(Projectile projectile, net.minecraft.world.item.Item totem) {
-		return projectile.getOwner() instanceof Player player && Emblem.isWearing(player, totem) ? player : null;
+	/** The player who fired {@code projectile}, if they wear {@code charm}. */
+	public static @Nullable Player shooterWearing(Projectile projectile, net.minecraft.world.item.Item charm) {
+		return projectile.getOwner() instanceof Player player && Charm.isWearing(player, charm) ? player : null;
 	}
 
 	// ---- Homing
@@ -71,7 +71,7 @@ public final class ProjectilePowers {
 		if (!(arrow.level() instanceof ServerLevel level) || inGround || arrow.tickCount > HOMING_TICKS) {
 			return;
 		}
-		Player shooter = shooterWearing(arrow, ModItems.HOMING_TOTEM);
+		Player shooter = shooterWearing(arrow, ModItems.HOMING_CHARM);
 		if (shooter == null) {
 			return;
 		}
@@ -120,7 +120,7 @@ public final class ProjectilePowers {
 		if (!(arrow.level() instanceof ServerLevel level) || arrow instanceof ThrownTrident) {
 			return;
 		}
-		Player shooter = shooterWearing(arrow, ModItems.EXPLOSIVE_ARROW_TOTEM);
+		Player shooter = shooterWearing(arrow, ModItems.EXPLOSIVE_ARROW_CHARM);
 		if (shooter == null) {
 			return;
 		}
@@ -150,7 +150,7 @@ public final class ProjectilePowers {
 	// ---- Snowstorm
 
 	public static boolean isSnowstorm(Projectile snowball) {
-		return shooterWearing(snowball, ModItems.SNOWSTORM_TOTEM) != null;
+		return shooterWearing(snowball, ModItems.SNOWSTORM_CHARM) != null;
 	}
 
 	public static void chill(Projectile snowball, Entity hit) {

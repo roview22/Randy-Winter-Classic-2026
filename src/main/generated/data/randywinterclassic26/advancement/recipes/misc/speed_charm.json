@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_basic_speed_charm": {
+      "conditions": {
+        "items": [
+          {
+            "items": "randywinterclassic26:basic_speed_charm"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "randywinterclassic26:speed_charm"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_basic_speed_charm"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "randywinterclassic26:speed_charm"
+    ]
+  }
+}

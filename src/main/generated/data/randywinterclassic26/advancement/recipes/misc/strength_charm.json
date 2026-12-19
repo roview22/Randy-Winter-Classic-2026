@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_basic_strength_charm": {
+      "conditions": {
+        "items": [
+          {
+            "items": "randywinterclassic26:basic_strength_charm"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "randywinterclassic26:strength_charm"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_basic_strength_charm"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "randywinterclassic26:strength_charm"
+    ]
+  }
+}

@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Abilities;
 
 /**
- * Grants flight to whoever wears the Shrimp Totem, and takes it away when they stop.
+ * Grants flight to whoever wears the Shrimp Charm, and takes it away when they stop.
  * The flight itself (jet physics) is simulated client-side; see ViltrumiteFlight / ViltrumiteCombat.
  */
 public final class ViltrumitePower {
@@ -35,7 +35,7 @@ public final class ViltrumitePower {
 					player.onUpdateAbilities();
 				}
 			} else if (abilities.mayfly || abilities.getFlyingSpeed() != DEFAULT_FLYING_SPEED) {
-				// Took the totem off: no more flying. Survival players get no flight from anywhere else.
+				// Took the charm off: no more flying. Survival players get no flight from anywhere else.
 				abilities.mayfly = false;
 				abilities.flying = false;
 				abilities.setFlyingSpeed(DEFAULT_FLYING_SPEED);

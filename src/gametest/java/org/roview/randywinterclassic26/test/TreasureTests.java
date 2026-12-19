@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 
 import org.roview.randywinterclassic26.item.ModItems;
 
-/** Dropped totems and Shrimp Fragments never despawn and can't be destroyed. */
+/** Dropped charms and Shrimp Fragments never despawn and can't be destroyed. */
 public class TreasureTests {
 	private static void check(GameTestHelper helper, Item item) {
 		Vec3 pos = helper.absoluteVec(new Vec3(3.5, 2, 3.5));
@@ -25,8 +25,8 @@ public class TreasureTests {
 	}
 
 	@GameTest(maxTicks = 20)
-	public void droppedTotemsAreProtected(GameTestHelper helper) {
-		check(helper, ModItems.STRENGTH_TOTEM);
+	public void droppedCharmsAreProtected(GameTestHelper helper) {
+		check(helper, ModItems.STRENGTH_CHARM);
 	}
 
 	@GameTest(maxTicks = 20)

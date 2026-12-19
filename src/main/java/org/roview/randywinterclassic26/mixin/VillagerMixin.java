@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.CommonPowers;
 
-/** Trader Totem: an extra discount on every trade, on top of reputation and Hero of the Village. */
+/** Trader Charm: an extra discount on every trade, on top of reputation and Hero of the Village. */
 @Mixin(Villager.class)
 abstract class VillagerMixin {
 	@Inject(method = "updateSpecialPrices", at = @At("TAIL"))
 	private void randywinterclassic26$traderDiscount(Player player, CallbackInfo ci) {
-		if (!CommonPowers.wears(player, ModItems.TRADER_TOTEM)) {
+		if (!CommonPowers.wears(player, ModItems.TRADER_CHARM)) {
 			return;
 		}
 		for (MerchantOffer offer : ((Villager) (Object) this).getOffers()) {

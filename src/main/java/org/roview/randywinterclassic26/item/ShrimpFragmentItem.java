@@ -9,10 +9,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 
-import org.roview.randywinterclassic26.emblem.EmblemRarity;
-import org.roview.randywinterclassic26.emblem.RarityItem;
+import org.roview.randywinterclassic26.charm.CharmRarity;
+import org.roview.randywinterclassic26.charm.RarityItem;
 
-/** One of the four pieces of The Shrimp Totem. Does nothing on its own; it is a crafting ingredient. */
+/** One of the four pieces of The Shrimp Charm. Does nothing on its own; it is a crafting ingredient. */
 public class ShrimpFragmentItem extends Item implements RarityItem {
 	private final int number;
 
@@ -22,13 +22,13 @@ public class ShrimpFragmentItem extends Item implements RarityItem {
 	}
 
 	@Override
-	public EmblemRarity rarity() {
-		return EmblemRarity.MYTHIC;
+	public CharmRarity rarity() {
+		return CharmRarity.MYTHIC;
 	}
 
 	@Override
 	public Component getName(ItemStack itemStack) {
-		return super.getName(itemStack).copy().withColor(EmblemRarity.MYTHIC.color()).withStyle(ChatFormatting.BOLD);
+		return super.getName(itemStack).copy().withColor(CharmRarity.MYTHIC.color()).withStyle(ChatFormatting.BOLD);
 	}
 
 	@Override
@@ -39,8 +39,8 @@ public class ShrimpFragmentItem extends Item implements RarityItem {
 	@SuppressWarnings("deprecation")
 	@Override
 	public void appendHoverText(ItemStack itemStack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag tooltipFlag) {
-		builder.accept(Component.translatable("tooltip.randywinterclassic26.fragment_rarity", Component.translatable(EmblemRarity.MYTHIC.translationKey()))
-				.withColor(EmblemRarity.MYTHIC.color()).withStyle(ChatFormatting.BOLD));
+		builder.accept(Component.translatable("tooltip.randywinterclassic26.fragment_rarity", Component.translatable(CharmRarity.MYTHIC.translationKey()))
+				.withColor(CharmRarity.MYTHIC.color()).withStyle(ChatFormatting.BOLD));
 		builder.accept(Component.translatable("tooltip.randywinterclassic26.fragment_number", this.number).withStyle(ChatFormatting.GRAY));
 		builder.accept(Component.translatable("tooltip.randywinterclassic26.fragment_hint").withStyle(ChatFormatting.DARK_GRAY));
 	}

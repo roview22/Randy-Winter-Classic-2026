@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:blaze_powder",
+    "I": "minecraft:iron_block",
+    "S": "minecraft:iron_sword"
+  },
+  "pattern": [
+    "BIB",
+    "ISI",
+    "BIB"
+  ],
+  "result": {
+    "id": "randywinterclassic26:basic_strength_charm"
+  }
+}

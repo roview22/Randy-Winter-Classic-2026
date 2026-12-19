@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import org.roview.randywinterclassic26.power.ProjectilePowers;
 
-/** Snowstorm Totem: the wearer's snowballs deal real damage. */
+/** Snowstorm Charm: the wearer's snowballs deal real damage. */
 @Mixin(Snowball.class)
 abstract class SnowballMixin {
 	@Inject(method = "getDamage", at = @At("RETURN"), cancellable = true)

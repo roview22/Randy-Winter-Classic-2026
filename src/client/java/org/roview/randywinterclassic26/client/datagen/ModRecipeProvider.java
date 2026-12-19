@@ -29,10 +29,10 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 			public void buildRecipes() {
 				// Families: Basic (Uncommon) = early game; normal (Rare) = Basic + mid-game items;
 				// Super (Epic) = normal + boss or treasure loot. Each tier consumes the one below.
-				// The Shrimp Totem (Mythic) has no recipe yet.
+				// The Shrimp Charm (Mythic) has no recipe yet.
 
-				// Growth Totem (Common): bone block, saplings (any kind), moss.
-				this.shaped(RecipeCategory.MISC, ModItems.GROWTH_TOTEM)
+				// Growth Charm (Common): bone block, saplings (any kind), moss.
+				this.shaped(RecipeCategory.MISC, ModItems.GROWTH_CHARM)
 						.pattern("MSM")
 						.pattern("SBS")
 						.pattern("MSM")
@@ -42,8 +42,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.BONE_BLOCK), this.has(Items.BONE_BLOCK))
 						.save(this.output);
 
-				// Basic Mining Totem: iron pickaxe, iron blocks, coal blocks.
-				this.shaped(RecipeCategory.MISC, ModItems.BASIC_MINING_TOTEM)
+				// Basic Mining Charm: iron pickaxe, iron blocks, coal blocks.
+				this.shaped(RecipeCategory.MISC, ModItems.BASIC_MINING_CHARM)
 						.pattern("CIC")
 						.pattern("IPI")
 						.pattern("CIC")
@@ -53,29 +53,29 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.IRON_PICKAXE), this.has(Items.IRON_PICKAXE))
 						.save(this.output);
 
-				// Mining Totem: Basic Mining Totem, diamond pickaxe, gold blocks.
-				this.shaped(RecipeCategory.MISC, ModItems.MINING_TOTEM)
+				// Mining Charm: Basic Mining Charm, diamond pickaxe, gold blocks.
+				this.shaped(RecipeCategory.MISC, ModItems.MINING_CHARM)
 						.pattern("GPG")
 						.pattern("GTG")
 						.pattern("GGG")
 						.define('G', Items.GOLD_BLOCK)
 						.define('P', Items.DIAMOND_PICKAXE)
-						.define('T', ModItems.BASIC_MINING_TOTEM)
-						.unlockedBy(getHasName(ModItems.BASIC_MINING_TOTEM), this.has(ModItems.BASIC_MINING_TOTEM))
+						.define('T', ModItems.BASIC_MINING_CHARM)
+						.unlockedBy(getHasName(ModItems.BASIC_MINING_CHARM), this.has(ModItems.BASIC_MINING_CHARM))
 						.save(this.output);
 
-				// Super Mining Totem: Mining Totem, Nether Star, netherite ingots.
-				this.shaped(RecipeCategory.MISC, ModItems.SUPER_MINING_TOTEM)
+				// Super Mining Charm: Mining Charm, Nether Star, netherite ingots.
+				this.shaped(RecipeCategory.MISC, ModItems.SUPER_MINING_CHARM)
 						.pattern("NSN")
 						.pattern("NMN")
 						.define('N', Items.NETHERITE_INGOT)
 						.define('S', Items.NETHER_STAR)
-						.define('M', ModItems.MINING_TOTEM)
-						.unlockedBy(getHasName(ModItems.MINING_TOTEM), this.has(ModItems.MINING_TOTEM))
+						.define('M', ModItems.MINING_CHARM)
+						.unlockedBy(getHasName(ModItems.MINING_CHARM), this.has(ModItems.MINING_CHARM))
 						.save(this.output);
 
-				// Basic Luck Totem: gold block, rabbit's feet, emeralds.
-				this.shaped(RecipeCategory.MISC, ModItems.BASIC_LUCK_TOTEM)
+				// Basic Luck Charm: gold block, rabbit's feet, emeralds.
+				this.shaped(RecipeCategory.MISC, ModItems.BASIC_LUCK_CHARM)
 						.pattern("ERE")
 						.pattern("RGR")
 						.pattern("ERE")
@@ -85,29 +85,29 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.RABBIT_FOOT), this.has(Items.RABBIT_FOOT))
 						.save(this.output);
 
-				// Luck Totem: Basic Luck Totem, emerald blocks, lapis blocks (no diamonds: no Fortune feedback loop).
-				this.shaped(RecipeCategory.MISC, ModItems.LUCK_TOTEM)
+				// Luck Charm: Basic Luck Charm, emerald blocks, lapis blocks (no diamonds: no Fortune feedback loop).
+				this.shaped(RecipeCategory.MISC, ModItems.LUCK_CHARM)
 						.pattern("ELE")
 						.pattern("LTL")
 						.pattern("ELE")
 						.define('E', Items.EMERALD_BLOCK)
 						.define('L', Items.LAPIS_BLOCK)
-						.define('T', ModItems.BASIC_LUCK_TOTEM)
-						.unlockedBy(getHasName(ModItems.BASIC_LUCK_TOTEM), this.has(ModItems.BASIC_LUCK_TOTEM))
+						.define('T', ModItems.BASIC_LUCK_CHARM)
+						.unlockedBy(getHasName(ModItems.BASIC_LUCK_CHARM), this.has(ModItems.BASIC_LUCK_CHARM))
 						.save(this.output);
 
-				// Super Luck Totem: Luck Totem, Heart of the Sea, gold blocks.
-				this.shaped(RecipeCategory.MISC, ModItems.SUPER_LUCK_TOTEM)
+				// Super Luck Charm: Luck Charm, Heart of the Sea, gold blocks.
+				this.shaped(RecipeCategory.MISC, ModItems.SUPER_LUCK_CHARM)
 						.pattern("GHG")
 						.pattern("GLG")
 						.define('G', Items.GOLD_BLOCK)
 						.define('H', Items.HEART_OF_THE_SEA)
-						.define('L', ModItems.LUCK_TOTEM)
-						.unlockedBy(getHasName(ModItems.LUCK_TOTEM), this.has(ModItems.LUCK_TOTEM))
+						.define('L', ModItems.LUCK_CHARM)
+						.unlockedBy(getHasName(ModItems.LUCK_CHARM), this.has(ModItems.LUCK_CHARM))
 						.save(this.output);
 
-				// Basic Speed Totem: redstone block, sugar, feathers.
-				this.shaped(RecipeCategory.MISC, ModItems.BASIC_SPEED_TOTEM)
+				// Basic Speed Charm: redstone block, sugar, feathers.
+				this.shaped(RecipeCategory.MISC, ModItems.BASIC_SPEED_CHARM)
 						.pattern("SFS")
 						.pattern("FRF")
 						.pattern("SFS")
@@ -117,29 +117,29 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.SUGAR), this.has(Items.SUGAR))
 						.save(this.output);
 
-				// Speed Totem: Basic Speed Totem, breeze rods, lightning rods (any oxidation).
-				this.shaped(RecipeCategory.MISC, ModItems.SPEED_TOTEM)
+				// Speed Charm: Basic Speed Charm, breeze rods, lightning rods (any oxidation).
+				this.shaped(RecipeCategory.MISC, ModItems.SPEED_CHARM)
 						.pattern("LBL")
 						.pattern("BTB")
 						.pattern("LBL")
 						.define('L', BlockItemTags.LIGHTNING_RODS.item())
 						.define('B', Items.BREEZE_ROD)
-						.define('T', ModItems.BASIC_SPEED_TOTEM)
-						.unlockedBy(getHasName(ModItems.BASIC_SPEED_TOTEM), this.has(ModItems.BASIC_SPEED_TOTEM))
+						.define('T', ModItems.BASIC_SPEED_CHARM)
+						.unlockedBy(getHasName(ModItems.BASIC_SPEED_CHARM), this.has(ModItems.BASIC_SPEED_CHARM))
 						.save(this.output);
 
-				// Super Speed Totem: Speed Totem, Totem of Undying, glowstone blocks.
-				this.shaped(RecipeCategory.MISC, ModItems.SUPER_SPEED_TOTEM)
+				// Super Speed Charm: Speed Charm, Totem of Undying, glowstone blocks.
+				this.shaped(RecipeCategory.MISC, ModItems.SUPER_SPEED_CHARM)
 						.pattern("GUG")
 						.pattern("GTG")
 						.define('G', Items.GLOWSTONE)
 						.define('U', Items.TOTEM_OF_UNDYING)
-						.define('T', ModItems.SPEED_TOTEM)
-						.unlockedBy(getHasName(ModItems.SPEED_TOTEM), this.has(ModItems.SPEED_TOTEM))
+						.define('T', ModItems.SPEED_CHARM)
+						.unlockedBy(getHasName(ModItems.SPEED_CHARM), this.has(ModItems.SPEED_CHARM))
 						.save(this.output);
 
-				// Basic Strength Totem: iron sword, iron blocks, blaze powder.
-				this.shaped(RecipeCategory.MISC, ModItems.BASIC_STRENGTH_TOTEM)
+				// Basic Strength Charm: iron sword, iron blocks, blaze powder.
+				this.shaped(RecipeCategory.MISC, ModItems.BASIC_STRENGTH_CHARM)
 						.pattern("BIB")
 						.pattern("ISI")
 						.pattern("BIB")
@@ -149,18 +149,18 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.IRON_SWORD), this.has(Items.IRON_SWORD))
 						.save(this.output);
 
-				// Strength Totem: Basic Strength Totem, diamond sword, blaze rods.
-				this.shaped(RecipeCategory.MISC, ModItems.STRENGTH_TOTEM)
+				// Strength Charm: Basic Strength Charm, diamond sword, blaze rods.
+				this.shaped(RecipeCategory.MISC, ModItems.STRENGTH_CHARM)
 						.pattern("RDR")
 						.pattern("RTR")
 						.define('R', Items.BLAZE_ROD)
 						.define('D', Items.DIAMOND_SWORD)
-						.define('T', ModItems.BASIC_STRENGTH_TOTEM)
-						.unlockedBy(getHasName(ModItems.BASIC_STRENGTH_TOTEM), this.has(ModItems.BASIC_STRENGTH_TOTEM))
+						.define('T', ModItems.BASIC_STRENGTH_CHARM)
+						.unlockedBy(getHasName(ModItems.BASIC_STRENGTH_CHARM), this.has(ModItems.BASIC_STRENGTH_CHARM))
 						.save(this.output);
 
-				// Basic Resistance Totem: iron chestplate, iron blocks, obsidian.
-				this.shaped(RecipeCategory.MISC, ModItems.BASIC_RESISTANCE_TOTEM)
+				// Basic Resistance Charm: iron chestplate, iron blocks, obsidian.
+				this.shaped(RecipeCategory.MISC, ModItems.BASIC_RESISTANCE_CHARM)
 						.pattern("OIO")
 						.pattern("ICI")
 						.pattern("OIO")
@@ -170,29 +170,29 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.IRON_CHESTPLATE), this.has(Items.IRON_CHESTPLATE))
 						.save(this.output);
 
-				// Resistance Totem: Basic Resistance Totem, diamond chestplate, armadillo scutes.
-				this.shaped(RecipeCategory.MISC, ModItems.RESISTANCE_TOTEM)
+				// Resistance Charm: Basic Resistance Charm, diamond chestplate, armadillo scutes.
+				this.shaped(RecipeCategory.MISC, ModItems.RESISTANCE_CHARM)
 						.pattern("SDS")
 						.pattern("STS")
 						.pattern("SSS")
 						.define('S', Items.ARMADILLO_SCUTE)
 						.define('D', Items.DIAMOND_CHESTPLATE)
-						.define('T', ModItems.BASIC_RESISTANCE_TOTEM)
-						.unlockedBy(getHasName(ModItems.BASIC_RESISTANCE_TOTEM), this.has(ModItems.BASIC_RESISTANCE_TOTEM))
+						.define('T', ModItems.BASIC_RESISTANCE_CHARM)
+						.unlockedBy(getHasName(ModItems.BASIC_RESISTANCE_CHARM), this.has(ModItems.BASIC_RESISTANCE_CHARM))
 						.save(this.output);
 
-				// Super Resistance Totem: Resistance Totem, Totem of Undying, shulker shells.
-				this.shaped(RecipeCategory.MISC, ModItems.SUPER_RESISTANCE_TOTEM)
+				// Super Resistance Charm: Resistance Charm, Totem of Undying, shulker shells.
+				this.shaped(RecipeCategory.MISC, ModItems.SUPER_RESISTANCE_CHARM)
 						.pattern("SUS")
 						.pattern("STS")
 						.define('S', Items.SHULKER_SHELL)
 						.define('U', Items.TOTEM_OF_UNDYING)
-						.define('T', ModItems.RESISTANCE_TOTEM)
-						.unlockedBy(getHasName(ModItems.RESISTANCE_TOTEM), this.has(ModItems.RESISTANCE_TOTEM))
+						.define('T', ModItems.RESISTANCE_CHARM)
+						.unlockedBy(getHasName(ModItems.RESISTANCE_CHARM), this.has(ModItems.RESISTANCE_CHARM))
 						.save(this.output);
 
-				// Basic Health Totem: golden apple, gold ingots, glistering melon slices.
-				this.shaped(RecipeCategory.MISC, ModItems.BASIC_HEALTH_TOTEM)
+				// Basic Health Charm: golden apple, gold ingots, glistering melon slices.
+				this.shaped(RecipeCategory.MISC, ModItems.BASIC_HEALTH_CHARM)
 						.pattern("MGM")
 						.pattern("GAG")
 						.pattern("MGM")
@@ -202,28 +202,28 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.GOLDEN_APPLE), this.has(Items.GOLDEN_APPLE))
 						.save(this.output);
 
-				// Health Totem: Basic Health Totem, golden apple, ghast tears.
-				this.shaped(RecipeCategory.MISC, ModItems.HEALTH_TOTEM)
+				// Health Charm: Basic Health Charm, golden apple, ghast tears.
+				this.shaped(RecipeCategory.MISC, ModItems.HEALTH_CHARM)
 						.pattern("TAT")
 						.pattern("THT")
 						.define('T', Items.GHAST_TEAR)
 						.define('A', Items.GOLDEN_APPLE)
-						.define('H', ModItems.BASIC_HEALTH_TOTEM)
-						.unlockedBy(getHasName(ModItems.BASIC_HEALTH_TOTEM), this.has(ModItems.BASIC_HEALTH_TOTEM))
+						.define('H', ModItems.BASIC_HEALTH_CHARM)
+						.unlockedBy(getHasName(ModItems.BASIC_HEALTH_CHARM), this.has(ModItems.BASIC_HEALTH_CHARM))
 						.save(this.output);
 
-				// Super Health Totem: Health Totem, Enchanted Golden Apple (treasure loot), gold blocks.
-				this.shaped(RecipeCategory.MISC, ModItems.SUPER_HEALTH_TOTEM)
+				// Super Health Charm: Health Charm, Enchanted Golden Apple (treasure loot), gold blocks.
+				this.shaped(RecipeCategory.MISC, ModItems.SUPER_HEALTH_CHARM)
 						.pattern("GEG")
 						.pattern("GHG")
 						.define('G', Items.GOLD_BLOCK)
 						.define('E', Items.ENCHANTED_GOLDEN_APPLE)
-						.define('H', ModItems.HEALTH_TOTEM)
-						.unlockedBy(getHasName(ModItems.HEALTH_TOTEM), this.has(ModItems.HEALTH_TOTEM))
+						.define('H', ModItems.HEALTH_CHARM)
+						.unlockedBy(getHasName(ModItems.HEALTH_CHARM), this.has(ModItems.HEALTH_CHARM))
 						.save(this.output);
 
-				// Phoenix Totem (Legendary): Enchanted Golden Apple, Totems of Undying, blaze rods.
-				this.shaped(RecipeCategory.MISC, ModItems.PHOENIX_TOTEM)
+				// Phoenix Charm (Legendary): Enchanted Golden Apple, Totems of Undying, blaze rods.
+				this.shaped(RecipeCategory.MISC, ModItems.PHOENIX_CHARM)
 						.pattern("BTB")
 						.pattern("TET")
 						.pattern("BTB")
@@ -233,8 +233,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.TOTEM_OF_UNDYING), this.has(Items.TOTEM_OF_UNDYING))
 						.save(this.output);
 
-				// Heartbeam Totem (Legendary): beacon, End Crystals, redstone blocks.
-				this.shaped(RecipeCategory.MISC, ModItems.HEARTBEAM_TOTEM)
+				// Heartbeam Charm (Legendary): beacon, End Crystals, redstone blocks.
+				this.shaped(RecipeCategory.MISC, ModItems.HEARTBEAM_CHARM)
 						.pattern("RCR")
 						.pattern("CBC")
 						.pattern("RCR")
@@ -244,8 +244,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.BEACON), this.has(Items.BEACON))
 						.save(this.output);
 
-				// Snowstorm Totem (Uncommon): powder snow bucket, snow blocks, packed ice.
-				this.shaped(RecipeCategory.MISC, ModItems.SNOWSTORM_TOTEM)
+				// Snowstorm Charm (Uncommon): powder snow bucket, snow blocks, packed ice.
+				this.shaped(RecipeCategory.MISC, ModItems.SNOWSTORM_CHARM)
 						.pattern("ISI")
 						.pattern("SPS")
 						.pattern("ISI")
@@ -255,8 +255,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.POWDER_SNOW_BUCKET), this.has(Items.POWDER_SNOW_BUCKET))
 						.save(this.output);
 
-				// Homing Totem (Epic): lodestone, spectral arrows, eyes of ender.
-				this.shaped(RecipeCategory.MISC, ModItems.HOMING_TOTEM)
+				// Homing Charm (Epic): lodestone, spectral arrows, eyes of ender.
+				this.shaped(RecipeCategory.MISC, ModItems.HOMING_CHARM)
 						.pattern("EAE")
 						.pattern("ALA")
 						.pattern("EAE")
@@ -266,8 +266,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.LODESTONE), this.has(Items.LODESTONE))
 						.save(this.output);
 
-				// Explosive Arrow Totem (Epic): End Crystal, TNT, fire charges.
-				this.shaped(RecipeCategory.MISC, ModItems.EXPLOSIVE_ARROW_TOTEM)
+				// Explosive Arrow Charm (Epic): End Crystal, TNT, fire charges.
+				this.shaped(RecipeCategory.MISC, ModItems.EXPLOSIVE_ARROW_CHARM)
 						.pattern("FTF")
 						.pattern("TCT")
 						.pattern("FTF")
@@ -277,8 +277,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.TNT), this.has(Items.TNT))
 						.save(this.output);
 
-				// Quiver Totem (Common): bow, arrows, string.
-				this.shaped(RecipeCategory.MISC, ModItems.QUIVER_TOTEM)
+				// Quiver Charm (Common): bow, arrows, string.
+				this.shaped(RecipeCategory.MISC, ModItems.QUIVER_CHARM)
 						.pattern("SAS")
 						.pattern("ABA")
 						.pattern("SAS")
@@ -288,8 +288,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.BOW), this.has(Items.BOW))
 						.save(this.output);
 
-				// Magnet Totem (Common): compass, iron ingots, redstone.
-				this.shaped(RecipeCategory.MISC, ModItems.MAGNET_TOTEM)
+				// Magnet Charm (Common): compass, iron ingots, redstone.
+				this.shaped(RecipeCategory.MISC, ModItems.MAGNET_CHARM)
 						.pattern("RIR")
 						.pattern("ICI")
 						.pattern("RIR")
@@ -299,8 +299,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.COMPASS), this.has(Items.COMPASS))
 						.save(this.output);
 
-				// Night Eye Totem (Common): golden carrot, glow ink sacs, glowstone dust.
-				this.shaped(RecipeCategory.MISC, ModItems.NIGHT_EYE_TOTEM)
+				// Night Eye Charm (Common): golden carrot, glow ink sacs, glowstone dust.
+				this.shaped(RecipeCategory.MISC, ModItems.NIGHT_EYE_CHARM)
 						.pattern("DGD")
 						.pattern("GCG")
 						.pattern("DGD")
@@ -310,8 +310,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.GOLDEN_CARROT), this.has(Items.GOLDEN_CARROT))
 						.save(this.output);
 
-				// Feather Totem (Common): leather, feathers.
-				this.shaped(RecipeCategory.MISC, ModItems.FEATHER_TOTEM)
+				// Feather Charm (Common): leather, feathers.
+				this.shaped(RecipeCategory.MISC, ModItems.FEATHER_CHARM)
 						.pattern("FFF")
 						.pattern("FLF")
 						.pattern("FFF")
@@ -320,8 +320,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.FEATHER), this.has(Items.FEATHER))
 						.save(this.output);
 
-				// Gill Totem (Common): pufferfish, kelp, prismarine shards.
-				this.shaped(RecipeCategory.MISC, ModItems.GILL_TOTEM)
+				// Gill Charm (Common): pufferfish, kelp, prismarine shards.
+				this.shaped(RecipeCategory.MISC, ModItems.GILL_CHARM)
 						.pattern("SKS")
 						.pattern("KPK")
 						.pattern("SKS")
@@ -331,8 +331,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.PUFFERFISH), this.has(Items.PUFFERFISH))
 						.save(this.output);
 
-				// Hearth Totem (Common): campfire, bread, hay bales.
-				this.shaped(RecipeCategory.MISC, ModItems.HEARTH_TOTEM)
+				// Hearth Charm (Common): campfire, bread, hay bales.
+				this.shaped(RecipeCategory.MISC, ModItems.HEARTH_CHARM)
 						.pattern("HBH")
 						.pattern("BCB")
 						.pattern("HBH")
@@ -342,8 +342,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.CAMPFIRE), this.has(Items.CAMPFIRE))
 						.save(this.output);
 
-				// Lantern Totem (Common): lantern, torches, glowstone dust.
-				this.shaped(RecipeCategory.MISC, ModItems.LANTERN_TOTEM)
+				// Lantern Charm (Common): lantern, torches, glowstone dust.
+				this.shaped(RecipeCategory.MISC, ModItems.LANTERN_CHARM)
 						.pattern("DTD")
 						.pattern("TLT")
 						.pattern("DTD")
@@ -353,8 +353,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.LANTERN), this.has(Items.LANTERN))
 						.save(this.output);
 
-				// Wisdom Totem (Common): book, lapis, bottles o' enchanting.
-				this.shaped(RecipeCategory.MISC, ModItems.WISDOM_TOTEM)
+				// Wisdom Charm (Common): book, lapis, bottles o' enchanting.
+				this.shaped(RecipeCategory.MISC, ModItems.WISDOM_CHARM)
 						.pattern("LXL")
 						.pattern("XBX")
 						.pattern("LXL")
@@ -364,8 +364,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.EXPERIENCE_BOTTLE), this.has(Items.EXPERIENCE_BOTTLE))
 						.save(this.output);
 
-				// Angler Totem (Common): fishing rod, cod, string.
-				this.shaped(RecipeCategory.MISC, ModItems.ANGLER_TOTEM)
+				// Angler Charm (Common): fishing rod, cod, string.
+				this.shaped(RecipeCategory.MISC, ModItems.ANGLER_CHARM)
 						.pattern("SCS")
 						.pattern("CRC")
 						.pattern("SCS")
@@ -375,8 +375,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.FISHING_ROD), this.has(Items.FISHING_ROD))
 						.save(this.output);
 
-				// Homeward Totem (Common): a bed (any colour) over a compass.
-				this.shaped(RecipeCategory.MISC, ModItems.HOMEWARD_TOTEM)
+				// Homeward Charm (Common): a bed (any colour) over a compass.
+				this.shaped(RecipeCategory.MISC, ModItems.HOMEWARD_CHARM)
 						.pattern("B")
 						.pattern("C")
 						.define('B', ItemTags.BEDS)
@@ -384,8 +384,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.COMPASS), this.has(Items.COMPASS))
 						.save(this.output);
 
-				// Trader Totem (Common): bell, emeralds, gold ingots.
-				this.shaped(RecipeCategory.MISC, ModItems.TRADER_TOTEM)
+				// Trader Charm (Common): bell, emeralds, gold ingots.
+				this.shaped(RecipeCategory.MISC, ModItems.TRADER_CHARM)
 						.pattern("EGE")
 						.pattern("GBG")
 						.pattern("EGE")
@@ -395,8 +395,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.BELL), this.has(Items.BELL))
 						.save(this.output);
 
-				// Sprinter Totem (Common): leather boots, sugar.
-				this.shaped(RecipeCategory.MISC, ModItems.SPRINTER_TOTEM)
+				// Sprinter Charm (Common): leather boots, sugar.
+				this.shaped(RecipeCategory.MISC, ModItems.SPRINTER_CHARM)
 						.pattern("SSS")
 						.pattern("SBS")
 						.pattern("SSS")
@@ -405,14 +405,14 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.LEATHER_BOOTS), this.has(Items.LEATHER_BOOTS))
 						.save(this.output);
 
-				// Super Strength Totem: Strength Totem, Heavy Core, netherite ingots.
-				this.shaped(RecipeCategory.MISC, ModItems.SUPER_STRENGTH_TOTEM)
+				// Super Strength Charm: Strength Charm, Heavy Core, netherite ingots.
+				this.shaped(RecipeCategory.MISC, ModItems.SUPER_STRENGTH_CHARM)
 						.pattern("NHN")
 						.pattern("NTN")
 						.define('N', Items.NETHERITE_INGOT)
 						.define('H', Items.HEAVY_CORE)
-						.define('T', ModItems.STRENGTH_TOTEM)
-						.unlockedBy(getHasName(ModItems.STRENGTH_TOTEM), this.has(ModItems.STRENGTH_TOTEM))
+						.define('T', ModItems.STRENGTH_CHARM)
+						.unlockedBy(getHasName(ModItems.STRENGTH_CHARM), this.has(ModItems.STRENGTH_CHARM))
 						.save(this.output);
 			}
 		};

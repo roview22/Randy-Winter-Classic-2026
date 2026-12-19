@@ -5,11 +5,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
- * Mining Totem: while worn, every breakable block mines fast and drops as if mined with the right tool and Silk Touch.
+ * Mining Charm: while worn, every breakable block mines fast and drops as if mined with the right tool and Silk Touch.
  * Hooks: PlayerMiningMixin (speed, harvest) and ServerPlayerGameModeMixin (silk touch).
  */
 public final class MiningPower {
@@ -25,18 +25,18 @@ public final class MiningPower {
 	/** Speed that breaks every breakable block in one tick, even mid-air or underwater (obsidian needs 1500). */
 	public static final float INSTANT_SPEED = 1.0E7F;
 
-	/** Mining Totem or Super Mining Totem: harvest anything, Silk Touch. */
+	/** Mining Charm or Super Mining Charm: harvest anything, Silk Touch. */
 	public static boolean isMiner(Player player) {
-		return Emblem.isWearing(player, ModItems.MINING_TOTEM) || isInstaMiner(player);
+		return Charm.isWearing(player, ModItems.MINING_CHARM) || isInstaMiner(player);
 	}
 
-	/** Super Mining Totem: everything breaks instantly. */
+	/** Super Mining Charm: everything breaks instantly. */
 	public static boolean isInstaMiner(Player player) {
-		return Emblem.isWearing(player, ModItems.SUPER_MINING_TOTEM);
+		return Charm.isWearing(player, ModItems.SUPER_MINING_CHARM);
 	}
 
 	/** The tool the drops are calculated with: the held item (or a stone pickaxe for a bare hand) plus Silk Touch. */
 	public static ItemStack withSilkTouch(ServerPlayer player, ItemStack tool) {
-		return EmblemTools.withEnchantment(player, tool, Enchantments.SILK_TOUCH, 1);
+		return CharmTools.withEnchantment(player, tool, Enchantments.SILK_TOUCH, 1);
 	}
 }

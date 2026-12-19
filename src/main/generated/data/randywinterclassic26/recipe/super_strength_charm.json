@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "H": "minecraft:heavy_core",
+    "N": "minecraft:netherite_ingot",
+    "T": "randywinterclassic26:strength_charm"
+  },
+  "pattern": [
+    "NHN",
+    "NTN"
+  ],
+  "result": {
+    "id": "randywinterclassic26:super_strength_charm"
+  }
+}

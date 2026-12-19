@@ -4,7 +4,7 @@ import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
 
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.GrowthPower;
 import org.roview.randywinterclassic26.power.CommonPowers;
@@ -29,7 +29,7 @@ public class RandyWinterClassic26 implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ModItems.init();
-		Emblem.init();
+		Charm.init();
 		ViltrumitePower.init();
 		GrowthPower.init();
 		ViltrumiteCombat.init();

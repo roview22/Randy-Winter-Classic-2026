@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "E": "minecraft:emerald",
+    "G": "minecraft:gold_block",
+    "R": "minecraft:rabbit_foot"
+  },
+  "pattern": [
+    "ERE",
+    "RGR",
+    "ERE"
+  ],
+  "result": {
+    "id": "randywinterclassic26:basic_luck_charm"
+  }
+}

@@ -9,7 +9,7 @@
 		"FishingRodItemMixin",
 		"ItemEntityMixin",
 		"LivingEntityMixin",
-		"PlayerCommonTotemsMixin",
+		"PlayerCommonCharmsMixin",
 		"PlayerDropEquipmentMixin",
 		"PlayerMiningMixin",
 		"ProjectileWeaponItemMixin",

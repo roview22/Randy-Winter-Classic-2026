@@ -26,27 +26,27 @@ import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.network.HomePayload;
 
 /**
- * Common (1-notch) totems with behaviour beyond plain stats. Feather and Gill are pure attributes (ModItems).
+ * Common (1-notch) charms with behaviour beyond plain stats. Feather and Gill are pure attributes (ModItems).
  * Hooks: ProjectileWeaponItemMixin (Quiver), FishingRodItemMixin (Angler), VillagerMixin (Trader),
- * PlayerCommonTotemsMixin (Hearth, Sprinter, Wisdom). Homeward's on-screen pointer is HomewardHud (client).
+ * PlayerCommonCharmsMixin (Hearth, Sprinter, Wisdom). Homeward's on-screen pointer is HomewardHud (client).
  */
 public final class CommonPowers {
-	/** Quiver Totem: chance a shot doesn't use up an arrow. */
+	/** Quiver Charm: chance a shot doesn't use up an arrow. */
 	public static final float QUIVER_SAVE_CHANCE = 0.25F;
-	/** Angler Totem: Lure II, in hook wait-time ticks (Lure removes 5 seconds per level). */
+	/** Angler Charm: Lure II, in hook wait-time ticks (Lure removes 5 seconds per level). */
 	public static final int ANGLER_LURE_TICKS = 2 * 5 * 20;
-	/** Trader Totem: villager price cut. */
+	/** Trader Charm: villager price cut. */
 	public static final double TRADER_DISCOUNT = 0.10;
-	/** Hearth Totem: hunger drain multiplier. */
+	/** Hearth Charm: hunger drain multiplier. */
 	public static final float HEARTH_EXHAUSTION = 0.7F;
-	/** Sprinter Totem: hunger drain multiplier while sprinting. */
+	/** Sprinter Charm: hunger drain multiplier while sprinting. */
 	public static final float SPRINTER_EXHAUSTION = 0.5F;
-	/** Wisdom Totem: XP multiplier. */
+	/** Wisdom Charm: XP multiplier. */
 	public static final float WISDOM_XP = 1.25F;
 
 	private static final double MAGNET_RANGE = 6.0;
@@ -54,7 +54,7 @@ public final class CommonPowers {
 	private static final int NIGHT_VISION_TICKS = 400;
 	private static final int LANTERN_LIGHT = 14;
 
-	/** Light block each Lantern Totem wearer has placed, so it can be removed when they move. */
+	/** Light block each Lantern Charm wearer has placed, so it can be removed when they move. */
 	private static final Map<ServerPlayer, GlobalPos> LIGHTS = new HashMap<>();
 
 	private CommonPowers() {
@@ -71,8 +71,8 @@ public final class CommonPowers {
 		});
 	}
 
-	public static boolean wears(Player player, net.minecraft.world.item.Item totem) {
-		return Emblem.isWearing(player, totem);
+	public static boolean wears(Player player, net.minecraft.world.item.Item charm) {
+		return Charm.isWearing(player, charm);
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -89,12 +89,12 @@ public final class CommonPowers {
 				removeLight(server, player);
 				continue;
 			}
-			if (wears(player, ModItems.MAGNET_TOTEM)) {
+			if (wears(player, ModItems.MAGNET_CHARM)) {
 				magnet(player);
 			}
 			nightVision(player);
 			lantern(server, player);
-			if (player.tickCount % 20 == 0 && wears(player, ModItems.HOMEWARD_TOTEM)) {
+			if (player.tickCount % 20 == 0 && wears(player, ModItems.HOMEWARD_CHARM)) {
 				ServerPlayNetworking.send(player, new HomePayload(home(server, player)));
 			}
 		}
@@ -121,7 +121,7 @@ public final class CommonPowers {
 	private static void nightVision(ServerPlayer player) {
 		MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
 		boolean ours = current != null && current.isAmbient() && !current.isVisible() && !current.showIcon();
-		if (wears(player, ModItems.NIGHT_EYE_TOTEM)) {
+		if (wears(player, ModItems.NIGHT_EYE_CHARM)) {
 			// Refresh well above 200 ticks, where vanilla starts flickering the screen.
 			if (current == null || (ours && current.getDuration() < NIGHT_VISION_TICKS - 100)) {
 				player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, NIGHT_VISION_TICKS, 0, true, false, false));
@@ -135,7 +135,7 @@ public final class CommonPowers {
 
 	private static void lantern(MinecraftServer server, ServerPlayer player) {
 		GlobalPos current = LIGHTS.get(player);
-		if (!wears(player, ModItems.LANTERN_TOTEM)) {
+		if (!wears(player, ModItems.LANTERN_CHARM)) {
 			if (current != null) {
 				removeLight(server, player);
 			}

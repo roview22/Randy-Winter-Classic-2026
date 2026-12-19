@@ -17,11 +17,11 @@ import net.minecraft.world.item.component.DeathProtection;
 import net.minecraft.world.phys.Vec3;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
- * Phoenix Totem: cheats death like a Totem of Undying without being used up, then recharges.
+ * Phoenix Charm: cheats death like a Totem of Undying without being used up, then recharges.
  * The rebirth bursts into flame, setting nearby creatures alight and throwing them back.
  * Hook: LivingEntityMixin (checkTotemDeathProtection).
  */
@@ -31,7 +31,7 @@ public final class PhoenixPower {
 	private static final double BURST_RADIUS = 5.0;
 	private static final int BURST_FIRE_TICKS = 100;
 
-	/** Game time when the Phoenix Totem is ready again. Saved, so relogging or dying doesn't reset it. */
+	/** Game time when the Phoenix Charm is ready again. Saved, so relogging or dying doesn't reset it. */
 	private static final AttachmentType<Long> READY_AT = AttachmentRegistry.create(RandyWinterClassic26.id("phoenix_ready_at"), builder -> builder
 			.persistent(Codec.LONG)
 			.copyOnDeath());
@@ -40,12 +40,12 @@ public final class PhoenixPower {
 	}
 
 	public static void init() {
-		// Keep the cooldown overlay on the totem's icon in step with the saved timer (it is lost on relog otherwise).
+		// Keep the cooldown overlay on the charm's icon in step with the saved timer (it is lost on relog otherwise).
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				int remaining = remainingTicks(player);
-				ItemStack icon = new ItemStack(ModItems.PHOENIX_TOTEM);
-				if (remaining > 0 && Emblem.isWearing(player, ModItems.PHOENIX_TOTEM) && !player.getCooldowns().isOnCooldown(icon)) {
+				ItemStack icon = new ItemStack(ModItems.PHOENIX_CHARM);
+				if (remaining > 0 && Charm.isWearing(player, ModItems.PHOENIX_CHARM) && !player.getCooldowns().isOnCooldown(icon)) {
 					player.getCooldowns().addCooldown(icon, remaining);
 				}
 			}
@@ -57,12 +57,12 @@ public final class PhoenixPower {
 		return (int) Math.max(0L, readyAt - player.level().getGameTime());
 	}
 
-	/** Called when the player would die. Returns true if the Phoenix Totem saved them. */
+	/** Called when the player would die. Returns true if the Phoenix Charm saved them. */
 	public static boolean tryRebirth(ServerPlayer player, DamageSource source) {
-		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !Emblem.isWearing(player, ModItems.PHOENIX_TOTEM) || remainingTicks(player) > 0) {
+		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !Charm.isWearing(player, ModItems.PHOENIX_CHARM) || remainingTicks(player) > 0) {
 			return false;
 		}
-		ItemStack icon = new ItemStack(ModItems.PHOENIX_TOTEM);
+		ItemStack icon = new ItemStack(ModItems.PHOENIX_CHARM);
 		player.setHealth(1.0F);
 		DeathProtection.TOTEM_OF_UNDYING.applyEffects(icon, player);
 		ServerLevel level = player.level();

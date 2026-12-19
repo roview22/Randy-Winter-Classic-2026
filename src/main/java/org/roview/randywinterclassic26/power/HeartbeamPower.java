@@ -23,13 +23,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.network.BeamPayload;
 import org.roview.randywinterclassic26.network.FireBeamPayload;
 
 /**
- * Heartbeam Totem: press the beam key to charge, then fire a red beam from the chest along your view. Everything
+ * Heartbeam Charm: press the beam key to charge, then fire a red beam from the chest along your view. Everything
  * in its path (up to the first solid block) takes damage and is pushed away. The wearer is slowed while it runs.
  * Clients draw the beam themselves from a BeamPayload (HeartbeamClient), so no per-tick particle packets.
  */
@@ -79,8 +79,8 @@ public final class HeartbeamPower {
 
 	/** Start the beam if the player can fire it now. Returns whether it started. */
 	public static boolean fire(ServerPlayer player) {
-		ItemStack icon = new ItemStack(ModItems.HEARTBEAM_TOTEM);
-		if (!Emblem.isWearing(player, ModItems.HEARTBEAM_TOTEM) || ACTIVE.containsKey(player) || player.isSpectator()
+		ItemStack icon = new ItemStack(ModItems.HEARTBEAM_CHARM);
+		if (!Charm.isWearing(player, ModItems.HEARTBEAM_CHARM) || ACTIVE.containsKey(player) || player.isSpectator()
 				|| player.getCooldowns().isOnCooldown(icon)) {
 			return false;
 		}
@@ -103,7 +103,7 @@ public final class HeartbeamPower {
 
 	private static void tick(ServerPlayer player, int ticks) {
 		ServerLevel level = player.level();
-		boolean done = ticks >= CHARGE_TICKS + FIRE_TICKS || !player.isAlive() || !Emblem.isWearing(player, ModItems.HEARTBEAM_TOTEM);
+		boolean done = ticks >= CHARGE_TICKS + FIRE_TICKS || !player.isAlive() || !Charm.isWearing(player, ModItems.HEARTBEAM_CHARM);
 		if (done) {
 			stop(player);
 			return;

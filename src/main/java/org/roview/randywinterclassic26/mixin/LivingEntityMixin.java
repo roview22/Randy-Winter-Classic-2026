@@ -15,7 +15,7 @@ import org.roview.randywinterclassic26.power.PhoenixPower;
 import org.roview.randywinterclassic26.power.ResistancePower;
 import org.roview.randywinterclassic26.power.SpeedsterPower;
 
-/** Speed totems: sprint across water (and lava, with the Super Speed Totem). Resistance totems: less damage. */
+/** Speed charms: sprint across water (and lava, with the Super Speed Charm). Resistance charms: less damage. */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
 	@Inject(method = "canStandOnFluid", at = @At("HEAD"), cancellable = true)
@@ -25,7 +25,7 @@ abstract class LivingEntityMixin {
 		}
 	}
 
-	/** Phoenix Totem: cheat death before the vanilla Totem of Undying check (so a held totem isn't used up). */
+	/** Phoenix Charm: cheat death before the vanilla Totem of Undying check (so a held totem isn't used up). */
 	@Inject(method = "checkTotemDeathProtection", at = @At("HEAD"), cancellable = true)
 	private void randywinterclassic26$phoenixRebirth(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
 		if ((Object) this instanceof ServerPlayer player && PhoenixPower.tryRebirth(player, source)) {
@@ -33,9 +33,9 @@ abstract class LivingEntityMixin {
 		}
 	}
 
-	/** Resistance totems: cut damage after armor, like the Resistance effect (and honoring the same bypass tags). */
+	/** Resistance charms: cut damage after armor, like the Resistance effect (and honoring the same bypass tags). */
 	@Inject(method = "getDamageAfterMagicAbsorb", at = @At("RETURN"), cancellable = true)
-	private void randywinterclassic26$resistanceTotem(DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
+	private void randywinterclassic26$resistanceCharm(DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
 		if (!((Object) this instanceof Player player) || source.is(DamageTypeTags.BYPASSES_EFFECTS) || source.is(DamageTypeTags.BYPASSES_RESISTANCE)) {
 			return;
 		}

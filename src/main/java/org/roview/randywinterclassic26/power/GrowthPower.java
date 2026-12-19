@@ -7,11 +7,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
- * Growth Totem: while worn, right-clicking with an empty hand works like bone meal that never runs out.
+ * Growth Charm: while worn, right-clicking with an empty hand works like bone meal that never runs out.
  * Blocks that can't be bonemealed (doors, chests, ...) are used normally.
  */
 public final class GrowthPower {
@@ -23,7 +23,7 @@ public final class GrowthPower {
 			if (hand != InteractionHand.MAIN_HAND
 					|| !player.getMainHandItem().isEmpty()
 					|| player.isSpectator()
-					|| !Emblem.isWearing(player, ModItems.GROWTH_TOTEM)) {
+					|| !Charm.isWearing(player, ModItems.GROWTH_CHARM)) {
 				return InteractionResult.PASS;
 			}
 			// Vanilla bone meal logic (growth, particles, sounds) on a throwaway stack, so nothing is consumed.

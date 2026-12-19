@@ -19,7 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-import org.roview.randywinterclassic26.emblem.Emblem;
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.network.BeamPayload;
 import org.roview.randywinterclassic26.network.FireBeamPayload;
@@ -52,7 +52,7 @@ public final class HeartbeamClient {
 
 	private static void tick(Minecraft client) {
 		while (fireKey.consumeClick()) {
-			if (client.player != null && client.gui.screen() == null && Emblem.isWearing(client.player, ModItems.HEARTBEAM_TOTEM)) {
+			if (client.player != null && client.gui.screen() == null && Charm.isWearing(client.player, ModItems.HEARTBEAM_CHARM)) {
 				ClientPlayNetworking.send(FireBeamPayload.INSTANCE);
 			}
 		}

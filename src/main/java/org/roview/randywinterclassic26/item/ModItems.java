@@ -21,17 +21,17 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
-import org.roview.randywinterclassic26.emblem.EmblemItem;
-import org.roview.randywinterclassic26.emblem.EmblemRarity;
+import org.roview.randywinterclassic26.charm.CharmItem;
+import org.roview.randywinterclassic26.charm.CharmRarity;
 
 public final class ModItems {
 	/**
-	 * Mythic emblem. Worn in the emblem slot, it turns the player into a Viltrumite: the stats below,
+	 * Mythic charm. Worn in the charm slot, it turns the player into a Viltrumite: the stats below,
 	 * plus flight (ViltrumitePower / ViltrumiteFlight).
 	 */
-	public static final ResourceKey<Item> SHRIMP_TOTEM_KEY = key("shrimp_totem");
-	public static final Item SHRIMP_TOTEM = register(SHRIMP_TOTEM_KEY,
-			properties -> new EmblemItem(properties, EmblemRarity.MYTHIC, viltrumiteAttributes(),
+	public static final ResourceKey<Item> SHRIMP_CHARM_KEY = key("shrimp_charm");
+	public static final Item SHRIMP_CHARM = register(SHRIMP_CHARM_KEY,
+			properties -> new CharmItem(properties, CharmRarity.MYTHIC, viltrumiteAttributes(),
 					List.of("tooltip.randywinterclassic26.perk.flight", "tooltip.randywinterclassic26.perk.flight.hint")),
 			new Item.Properties());
 
@@ -40,43 +40,43 @@ public final class ModItems {
 
 	// Mining (MiningPower)
 	/** Uncommon: mines 2.5x faster. */
-	public static final Item BASIC_MINING_TOTEM = emblem("basic_mining_totem", EmblemRarity.UNCOMMON,
-			new Stats("basic_mining_totem").add(Attributes.BLOCK_BREAK_SPEED, "mining", 1.5, ADD_MULTIPLIED_BASE),
+	public static final Item BASIC_MINING_CHARM = charm("basic_mining_charm", CharmRarity.UNCOMMON,
+			new Stats("basic_mining_charm").add(Attributes.BLOCK_BREAK_SPEED, "mining", 1.5, ADD_MULTIPLIED_BASE),
 			List.of());
 	/** Rare: fast mining of any block, with Silk Touch. */
-	public static final Item MINING_TOTEM = emblem("mining_totem", EmblemRarity.RARE, new Stats("mining_totem"),
+	public static final Item MINING_CHARM = charm("mining_charm", CharmRarity.RARE, new Stats("mining_charm"),
 			List.of("tooltip.randywinterclassic26.perk.mining", "tooltip.randywinterclassic26.perk.silk_touch"));
 	/** Epic: insta-mines every block, with Silk Touch. */
-	public static final Item SUPER_MINING_TOTEM = emblem("super_mining_totem", EmblemRarity.EPIC, new Stats("super_mining_totem"),
+	public static final Item SUPER_MINING_CHARM = charm("super_mining_charm", CharmRarity.EPIC, new Stats("super_mining_charm"),
 			List.of("tooltip.randywinterclassic26.perk.insta_mine", "tooltip.randywinterclassic26.perk.silk_touch"));
 
 	// Luck (LuckPower): Fortune on blocks, Looting on mobs, plus the Luck stat (fishing)
-	public static final Item BASIC_LUCK_TOTEM = emblem("basic_luck_totem", EmblemRarity.UNCOMMON,
-			new Stats("basic_luck_totem").add(Attributes.LUCK, "luck", 1.0, ADD_VALUE),
+	public static final Item BASIC_LUCK_CHARM = charm("basic_luck_charm", CharmRarity.UNCOMMON,
+			new Stats("basic_luck_charm").add(Attributes.LUCK, "luck", 1.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.basic_fortune", "tooltip.randywinterclassic26.perk.basic_looting", "tooltip.randywinterclassic26.perk.fortune.hint"));
-	public static final Item LUCK_TOTEM = emblem("luck_totem", EmblemRarity.RARE,
-			new Stats("luck_totem").add(Attributes.LUCK, "luck", 3.0, ADD_VALUE),
+	public static final Item LUCK_CHARM = charm("luck_charm", CharmRarity.RARE,
+			new Stats("luck_charm").add(Attributes.LUCK, "luck", 3.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.fortune", "tooltip.randywinterclassic26.perk.looting", "tooltip.randywinterclassic26.perk.fortune.hint"));
-	public static final Item SUPER_LUCK_TOTEM = emblem("super_luck_totem", EmblemRarity.EPIC,
-			new Stats("super_luck_totem").add(Attributes.LUCK, "luck", 6.0, ADD_VALUE),
+	public static final Item SUPER_LUCK_CHARM = charm("super_luck_charm", CharmRarity.EPIC,
+			new Stats("super_luck_charm").add(Attributes.LUCK, "luck", 6.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.super_fortune", "tooltip.randywinterclassic26.perk.super_looting", "tooltip.randywinterclassic26.perk.fortune.hint"));
 
 	// Speed (SpeedsterPower): water running, lava running and the lightning trail
-	public static final Item BASIC_SPEED_TOTEM = emblem("basic_speed_totem", EmblemRarity.UNCOMMON,
-			new Stats("basic_speed_totem")
+	public static final Item BASIC_SPEED_CHARM = charm("basic_speed_charm", CharmRarity.UNCOMMON,
+			new Stats("basic_speed_charm")
 					.add(Attributes.MOVEMENT_SPEED, "speed", 0.4, ADD_MULTIPLIED_BASE)
 					.add(Attributes.STEP_HEIGHT, "step", 0.5, ADD_VALUE)
 					.add(Attributes.SAFE_FALL_DISTANCE, "safe_fall", 2.0, ADD_VALUE),
 			List.of());
-	public static final Item SPEED_TOTEM = emblem("speed_totem", EmblemRarity.RARE,
-			new Stats("speed_totem")
+	public static final Item SPEED_CHARM = charm("speed_charm", CharmRarity.RARE,
+			new Stats("speed_charm")
 					.add(Attributes.MOVEMENT_SPEED, "speed", 0.7, ADD_MULTIPLIED_BASE)
 					.add(Attributes.STEP_HEIGHT, "step", 0.5, ADD_VALUE)
 					.add(Attributes.ATTACK_SPEED, "attack_speed", 0.25, ADD_MULTIPLIED_BASE)
 					.add(Attributes.SAFE_FALL_DISTANCE, "safe_fall", 3.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.water_run", "tooltip.randywinterclassic26.perk.trail", "tooltip.randywinterclassic26.perk.fluid_run.hint"));
-	public static final Item SUPER_SPEED_TOTEM = emblem("super_speed_totem", EmblemRarity.EPIC,
-			new Stats("super_speed_totem")
+	public static final Item SUPER_SPEED_CHARM = charm("super_speed_charm", CharmRarity.EPIC,
+			new Stats("super_speed_charm")
 					.add(Attributes.MOVEMENT_SPEED, "speed", 1.2, ADD_MULTIPLIED_BASE)
 					.add(Attributes.STEP_HEIGHT, "step", 1.0, ADD_VALUE)
 					.add(Attributes.ATTACK_SPEED, "attack_speed", 0.5, ADD_MULTIPLIED_BASE)
@@ -85,19 +85,19 @@ public final class ModItems {
 			List.of("tooltip.randywinterclassic26.perk.lava_run", "tooltip.randywinterclassic26.perk.trail", "tooltip.randywinterclassic26.perk.fluid_run.hint"));
 
 	// Strength: pure combat stats
-	public static final Item BASIC_STRENGTH_TOTEM = emblem("basic_strength_totem", EmblemRarity.UNCOMMON,
-			new Stats("basic_strength_totem")
+	public static final Item BASIC_STRENGTH_CHARM = charm("basic_strength_charm", CharmRarity.UNCOMMON,
+			new Stats("basic_strength_charm")
 					.add(Attributes.ATTACK_DAMAGE, "damage", 2.0, ADD_VALUE)
 					.add(Attributes.ATTACK_KNOCKBACK, "knockback", 0.5, ADD_VALUE),
 			List.of());
-	public static final Item STRENGTH_TOTEM = emblem("strength_totem", EmblemRarity.RARE,
-			new Stats("strength_totem")
+	public static final Item STRENGTH_CHARM = charm("strength_charm", CharmRarity.RARE,
+			new Stats("strength_charm")
 					.add(Attributes.ATTACK_DAMAGE, "damage", 4.0, ADD_VALUE)
 					.add(Attributes.ATTACK_KNOCKBACK, "knockback", 1.0, ADD_VALUE)
 					.add(Attributes.KNOCKBACK_RESISTANCE, "knockback_resistance", 0.25, ADD_VALUE),
 			List.of());
-	public static final Item SUPER_STRENGTH_TOTEM = emblem("super_strength_totem", EmblemRarity.EPIC,
-			new Stats("super_strength_totem")
+	public static final Item SUPER_STRENGTH_CHARM = charm("super_strength_charm", CharmRarity.EPIC,
+			new Stats("super_strength_charm")
 					.add(Attributes.ATTACK_DAMAGE, "damage", 7.0, ADD_VALUE)
 					.add(Attributes.ATTACK_KNOCKBACK, "knockback", 2.0, ADD_VALUE)
 					.add(Attributes.KNOCKBACK_RESISTANCE, "knockback_resistance", 0.5, ADD_VALUE)
@@ -105,79 +105,79 @@ public final class ModItems {
 			List.of());
 
 	// Resistance (ResistancePower): less damage taken, extra hearts; Super is fireproof
-	public static final Item BASIC_RESISTANCE_TOTEM = emblem("basic_resistance_totem", EmblemRarity.UNCOMMON, new Stats("basic_resistance_totem"),
+	public static final Item BASIC_RESISTANCE_CHARM = charm("basic_resistance_charm", CharmRarity.UNCOMMON, new Stats("basic_resistance_charm"),
 			List.of("tooltip.randywinterclassic26.perk.basic_resistance"));
-	public static final Item RESISTANCE_TOTEM = emblem("resistance_totem", EmblemRarity.RARE,
-			new Stats("resistance_totem").add(Attributes.MAX_HEALTH, "health", 4.0, ADD_VALUE),
+	public static final Item RESISTANCE_CHARM = charm("resistance_charm", CharmRarity.RARE,
+			new Stats("resistance_charm").add(Attributes.MAX_HEALTH, "health", 4.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.resistance"));
-	public static final Item SUPER_RESISTANCE_TOTEM = emblem("super_resistance_totem", EmblemRarity.EPIC,
-			new Stats("super_resistance_totem").add(Attributes.MAX_HEALTH, "health", 8.0, ADD_VALUE),
+	public static final Item SUPER_RESISTANCE_CHARM = charm("super_resistance_charm", CharmRarity.EPIC,
+			new Stats("super_resistance_charm").add(Attributes.MAX_HEALTH, "health", 8.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.super_resistance", "tooltip.randywinterclassic26.perk.fireproof"));
 
 	// Health (HealthPower): extra hearts; Rare and Epic also regenerate
-	public static final Item BASIC_HEALTH_TOTEM = emblem("basic_health_totem", EmblemRarity.UNCOMMON,
-			new Stats("basic_health_totem").add(Attributes.MAX_HEALTH, "health", 8.0, ADD_VALUE),
+	public static final Item BASIC_HEALTH_CHARM = charm("basic_health_charm", CharmRarity.UNCOMMON,
+			new Stats("basic_health_charm").add(Attributes.MAX_HEALTH, "health", 8.0, ADD_VALUE),
 			List.of());
-	public static final Item HEALTH_TOTEM = emblem("health_totem", EmblemRarity.RARE,
-			new Stats("health_totem").add(Attributes.MAX_HEALTH, "health", 16.0, ADD_VALUE),
+	public static final Item HEALTH_CHARM = charm("health_charm", CharmRarity.RARE,
+			new Stats("health_charm").add(Attributes.MAX_HEALTH, "health", 16.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.regen"));
-	public static final Item SUPER_HEALTH_TOTEM = emblem("super_health_totem", EmblemRarity.EPIC,
-			new Stats("super_health_totem").add(Attributes.MAX_HEALTH, "health", 24.0, ADD_VALUE),
+	public static final Item SUPER_HEALTH_CHARM = charm("super_health_charm", CharmRarity.EPIC,
+			new Stats("super_health_charm").add(Attributes.MAX_HEALTH, "health", 24.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.super_regen"));
 
-	// Common totems (1 notch): small conveniences that never decide a fight (CommonPowers).
-	public static final Item QUIVER_TOTEM = emblem("quiver_totem", EmblemRarity.COMMON, new Stats("quiver_totem"),
+	// Common charms (1 notch): small conveniences that never decide a fight (CommonPowers).
+	public static final Item QUIVER_CHARM = charm("quiver_charm", CharmRarity.COMMON, new Stats("quiver_charm"),
 			List.of("tooltip.randywinterclassic26.perk.quiver"));
-	public static final Item MAGNET_TOTEM = emblem("magnet_totem", EmblemRarity.COMMON, new Stats("magnet_totem"),
+	public static final Item MAGNET_CHARM = charm("magnet_charm", CharmRarity.COMMON, new Stats("magnet_charm"),
 			List.of("tooltip.randywinterclassic26.perk.magnet"));
-	public static final Item NIGHT_EYE_TOTEM = emblem("night_eye_totem", EmblemRarity.COMMON, new Stats("night_eye_totem"),
+	public static final Item NIGHT_EYE_CHARM = charm("night_eye_charm", CharmRarity.COMMON, new Stats("night_eye_charm"),
 			List.of("tooltip.randywinterclassic26.perk.night_eye"));
-	public static final Item FEATHER_TOTEM = emblem("feather_totem", EmblemRarity.COMMON,
-			new Stats("feather_totem").add(Attributes.FALL_DAMAGE_MULTIPLIER, "fall", -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+	public static final Item FEATHER_CHARM = charm("feather_charm", CharmRarity.COMMON,
+			new Stats("feather_charm").add(Attributes.FALL_DAMAGE_MULTIPLIER, "fall", -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
 			List.of());
-	public static final Item GILL_TOTEM = emblem("gill_totem", EmblemRarity.COMMON,
-			new Stats("gill_totem")
+	public static final Item GILL_CHARM = charm("gill_charm", CharmRarity.COMMON,
+			new Stats("gill_charm")
 					.add(Attributes.OXYGEN_BONUS, "oxygen", 2.0, ADD_VALUE)
 					.add(Attributes.SUBMERGED_MINING_SPEED, "submerged_mining", 0.8, ADD_VALUE),
 			List.of());
-	public static final Item HEARTH_TOTEM = emblem("hearth_totem", EmblemRarity.COMMON, new Stats("hearth_totem"),
+	public static final Item HEARTH_CHARM = charm("hearth_charm", CharmRarity.COMMON, new Stats("hearth_charm"),
 			List.of("tooltip.randywinterclassic26.perk.hearth"));
-	public static final Item LANTERN_TOTEM = emblem("lantern_totem", EmblemRarity.COMMON, new Stats("lantern_totem"),
+	public static final Item LANTERN_CHARM = charm("lantern_charm", CharmRarity.COMMON, new Stats("lantern_charm"),
 			List.of("tooltip.randywinterclassic26.perk.lantern"));
-	public static final Item WISDOM_TOTEM = emblem("wisdom_totem", EmblemRarity.COMMON, new Stats("wisdom_totem"),
+	public static final Item WISDOM_CHARM = charm("wisdom_charm", CharmRarity.COMMON, new Stats("wisdom_charm"),
 			List.of("tooltip.randywinterclassic26.perk.wisdom"));
-	public static final Item ANGLER_TOTEM = emblem("angler_totem", EmblemRarity.COMMON,
-			new Stats("angler_totem").add(Attributes.LUCK, "luck", 1.0, ADD_VALUE),
+	public static final Item ANGLER_CHARM = charm("angler_charm", CharmRarity.COMMON,
+			new Stats("angler_charm").add(Attributes.LUCK, "luck", 1.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.angler"));
-	public static final Item HOMEWARD_TOTEM = emblem("homeward_totem", EmblemRarity.COMMON, new Stats("homeward_totem"),
+	public static final Item HOMEWARD_CHARM = charm("homeward_charm", CharmRarity.COMMON, new Stats("homeward_charm"),
 			List.of("tooltip.randywinterclassic26.perk.homeward"));
-	public static final Item TRADER_TOTEM = emblem("trader_totem", EmblemRarity.COMMON, new Stats("trader_totem"),
+	public static final Item TRADER_CHARM = charm("trader_charm", CharmRarity.COMMON, new Stats("trader_charm"),
 			List.of("tooltip.randywinterclassic26.perk.trader"));
-	public static final Item SPRINTER_TOTEM = emblem("sprinter_totem", EmblemRarity.COMMON, new Stats("sprinter_totem"),
+	public static final Item SPRINTER_CHARM = charm("sprinter_charm", CharmRarity.COMMON, new Stats("sprinter_charm"),
 			List.of("tooltip.randywinterclassic26.perk.sprinter"));
 
-	/** Common emblem (1 notch): right-click with an empty hand for infinite bone meal (GrowthPower). */
-	public static final Item GROWTH_TOTEM = emblem("growth_totem", EmblemRarity.COMMON, new Stats("growth_totem"),
+	/** Common charm (1 notch): right-click with an empty hand for infinite bone meal (GrowthPower). */
+	public static final Item GROWTH_CHARM = charm("growth_charm", CharmRarity.COMMON, new Stats("growth_charm"),
 			List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint"));
 
-	// Projectile totems (ProjectilePowers)
-	public static final Item SNOWSTORM_TOTEM = emblem("snowstorm_totem", EmblemRarity.UNCOMMON, new Stats("snowstorm_totem"),
+	// Projectile charms (ProjectilePowers)
+	public static final Item SNOWSTORM_CHARM = charm("snowstorm_charm", CharmRarity.UNCOMMON, new Stats("snowstorm_charm"),
 			List.of("tooltip.randywinterclassic26.perk.snowstorm"));
-	public static final Item HOMING_TOTEM = emblem("homing_totem", EmblemRarity.EPIC, new Stats("homing_totem"),
+	public static final Item HOMING_CHARM = charm("homing_charm", CharmRarity.EPIC, new Stats("homing_charm"),
 			List.of("tooltip.randywinterclassic26.perk.homing", "tooltip.randywinterclassic26.perk.homing.hint"));
-	public static final Item EXPLOSIVE_ARROW_TOTEM = emblem("explosive_arrow_totem", EmblemRarity.EPIC, new Stats("explosive_arrow_totem"),
+	public static final Item EXPLOSIVE_ARROW_CHARM = charm("explosive_arrow_charm", CharmRarity.EPIC, new Stats("explosive_arrow_charm"),
 			List.of("tooltip.randywinterclassic26.perk.explosive_arrows", "tooltip.randywinterclassic26.perk.explosive_arrows.hint"));
 
-	// Legendary totems (standalone, one of a kind; all five are needed for The Shrimp Totem)
+	// Legendary charms (standalone, one of a kind; all five are needed for The Shrimp Charm)
 	/** Cheat death, recharging every 10 minutes (PhoenixPower). */
-	public static final Item PHOENIX_TOTEM = emblem("phoenix_totem", EmblemRarity.LEGENDARY, new Stats("phoenix_totem"),
+	public static final Item PHOENIX_CHARM = charm("phoenix_charm", CharmRarity.LEGENDARY, new Stats("phoenix_charm"),
 			List.of("tooltip.randywinterclassic26.perk.rebirth", "tooltip.randywinterclassic26.perk.rebirth_burst", "tooltip.randywinterclassic26.perk.rebirth.hint"));
 
 	/** Fire a red beam from your chest (HeartbeamPower). */
-	public static final Item HEARTBEAM_TOTEM = emblem("heartbeam_totem", EmblemRarity.LEGENDARY, new Stats("heartbeam_totem"),
+	public static final Item HEARTBEAM_CHARM = charm("heartbeam_charm", CharmRarity.LEGENDARY, new Stats("heartbeam_charm"),
 			List.of("tooltip.randywinterclassic26.perk.heartbeam", "tooltip.randywinterclassic26.perk.heartbeam.hint"));
 
-	// The Shrimp Totem's four pieces (crafting ingredients).
+	// The Shrimp Charm's four pieces (crafting ingredients).
 	public static final Item SHRIMP_FRAGMENT_HEAD = fragment("shrimp_fragment_head", 1);
 	public static final Item SHRIMP_FRAGMENT_SHELL = fragment("shrimp_fragment_shell", 2);
 	public static final Item SHRIMP_FRAGMENT_LEGS = fragment("shrimp_fragment_legs", 3);
@@ -187,7 +187,7 @@ public final class ModItems {
 	}
 
 	private static ItemAttributeModifiers viltrumiteAttributes() {
-		// The slot group is ignored: emblem bonuses only apply while worn in the emblem slot.
+		// The slot group is ignored: charm bonuses only apply while worn in the charm slot.
 		EquipmentSlotGroup slot = EquipmentSlotGroup.ANY;
 		return ItemAttributeModifiers.builder()
 				// Super strength
@@ -211,12 +211,12 @@ public final class ModItems {
 		return register(key(name), properties -> new ShrimpFragmentItem(properties, number), new Item.Properties());
 	}
 
-	private static Item emblem(String name, EmblemRarity rarity, Stats stats, List<String> perks) {
+	private static Item charm(String name, CharmRarity rarity, Stats stats, List<String> perks) {
 		ItemAttributeModifiers attributes = stats.build();
-		return register(key(name), properties -> new EmblemItem(properties, rarity, attributes, perks), new Item.Properties());
+		return register(key(name), properties -> new CharmItem(properties, rarity, attributes, perks), new Item.Properties());
 	}
 
-	/** Emblem attribute bonuses; modifier ids are "<emblem>_<name>". */
+	/** Charm attribute bonuses; modifier ids are "<charm>_<name>". */
 	private static final class Stats {
 		private final String prefix;
 		private final ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
@@ -226,7 +226,7 @@ public final class ModItems {
 		}
 
 		Stats add(Holder<Attribute> attribute, String name, double amount, AttributeModifier.Operation operation) {
-			// The slot group is ignored: emblem bonuses only apply while worn in the emblem slot.
+			// The slot group is ignored: charm bonuses only apply while worn in the charm slot.
 			this.builder.add(attribute, new AttributeModifier(RandyWinterClassic26.id(this.prefix + "_" + name), amount, operation), EquipmentSlotGroup.ANY);
 			return this;
 		}
@@ -237,7 +237,7 @@ public final class ModItems {
 	}
 
 	private static AttributeModifier modifier(String name, double amount, AttributeModifier.Operation operation) {
-		return new AttributeModifier(RandyWinterClassic26.id("shrimp_totem_" + name), amount, operation);
+		return new AttributeModifier(RandyWinterClassic26.id("shrimp_charm_" + name), amount, operation);
 	}
 
 	private static ResourceKey<Item> key(String name) {
@@ -250,22 +250,22 @@ public final class ModItems {
 
 	public static void init() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
-			output.accept(SHRIMP_TOTEM);
-			output.accept(PHOENIX_TOTEM);
-			output.accept(HEARTBEAM_TOTEM);
-			output.accept(SNOWSTORM_TOTEM);
-			output.accept(HOMING_TOTEM);
-			output.accept(EXPLOSIVE_ARROW_TOTEM);
+			output.accept(SHRIMP_CHARM);
+			output.accept(PHOENIX_CHARM);
+			output.accept(HEARTBEAM_CHARM);
+			output.accept(SNOWSTORM_CHARM);
+			output.accept(HOMING_CHARM);
+			output.accept(EXPLOSIVE_ARROW_CHARM);
 			output.accept(SHRIMP_FRAGMENT_HEAD);
 			output.accept(SHRIMP_FRAGMENT_SHELL);
 			output.accept(SHRIMP_FRAGMENT_LEGS);
 			output.accept(SHRIMP_FRAGMENT_TAIL);
-			for (Item item : List.of(BASIC_MINING_TOTEM, MINING_TOTEM, SUPER_MINING_TOTEM, BASIC_LUCK_TOTEM, LUCK_TOTEM, SUPER_LUCK_TOTEM,
-					BASIC_SPEED_TOTEM, SPEED_TOTEM, SUPER_SPEED_TOTEM, BASIC_STRENGTH_TOTEM, STRENGTH_TOTEM, SUPER_STRENGTH_TOTEM,
-					BASIC_RESISTANCE_TOTEM, RESISTANCE_TOTEM, SUPER_RESISTANCE_TOTEM,
-					BASIC_HEALTH_TOTEM, HEALTH_TOTEM, SUPER_HEALTH_TOTEM, GROWTH_TOTEM,
-					QUIVER_TOTEM, MAGNET_TOTEM, NIGHT_EYE_TOTEM, FEATHER_TOTEM, GILL_TOTEM, HEARTH_TOTEM, LANTERN_TOTEM, WISDOM_TOTEM,
-					ANGLER_TOTEM, HOMEWARD_TOTEM, TRADER_TOTEM, SPRINTER_TOTEM)) {
+			for (Item item : List.of(BASIC_MINING_CHARM, MINING_CHARM, SUPER_MINING_CHARM, BASIC_LUCK_CHARM, LUCK_CHARM, SUPER_LUCK_CHARM,
+					BASIC_SPEED_CHARM, SPEED_CHARM, SUPER_SPEED_CHARM, BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
+					BASIC_RESISTANCE_CHARM, RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM,
+					BASIC_HEALTH_CHARM, HEALTH_CHARM, SUPER_HEALTH_CHARM, GROWTH_CHARM,
+					QUIVER_CHARM, MAGNET_CHARM, NIGHT_EYE_CHARM, FEATHER_CHARM, GILL_CHARM, HEARTH_CHARM, LANTERN_CHARM, WISDOM_CHARM,
+					ANGLER_CHARM, HOMEWARD_CHARM, TRADER_CHARM, SPRINTER_CHARM)) {
 				output.accept(item);
 			}
 		});
