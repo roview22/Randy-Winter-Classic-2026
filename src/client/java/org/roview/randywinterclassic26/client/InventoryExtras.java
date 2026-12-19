@@ -15,10 +15,10 @@ import org.roview.randywinterclassic26.client.mixin.AbstractContainerScreenAcces
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.network.OpenEnderChestPayload;
 
-/** The Ender Chest Charm's button on the inventory screen, above the Charms button. */
+/** The Ender Chest Charm's button on the inventory screen, beside the recipe book button. */
 public final class InventoryExtras {
-	public static final int BUTTON_X = 76;
-	public static final int BUTTON_Y = 23;
+	public static final int BUTTON_X = 128;
+	public static final int BUTTON_Y = 61;
 
 	private InventoryExtras() {
 	}
@@ -34,6 +34,8 @@ public final class InventoryExtras {
 					.bounds(pos.randywinterclassic26$getLeftPos() + BUTTON_X, pos.randywinterclassic26$getTopPos() + BUTTON_Y, 18, 18)
 					.tooltip(Tooltip.create(Component.translatable("gui.randywinterclassic26.open_ender_chest")))
 					.build();
+			// It must stay clear of the slots' boxes: vanilla treats the whole rectangle around the armor and offhand
+			// slots (x 8-93) as one click target, and a widget added inside it never gets clicked.
 			Screens.getWidgets(screen).add(button);
 			ScreenEvents.beforeExtract(screen).register((s, graphics) -> button.setX(pos.randywinterclassic26$getLeftPos() + BUTTON_X));
 			ScreenEvents.afterExtract(screen).register((s, graphics) ->

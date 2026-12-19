@@ -81,7 +81,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 - **Each charm can be crafted only once.**
 - **Upgrades** (X needs Basic X, Super X needs X) need the lower tier *in the collection*. It isn't used up:
   the player keeps both. Recipes don't put charms in the grid; required charms are a separate `requires` list.
-- **Equipping:** in the Charms menu (key **K**, or the button on the survival inventory screen) click an owned
+- **Equipping:** in the Charms menu (key **K**; there is no inventory button, the user had it removed) click an owned
   charm to equip it or take it off.
 - **Notches:** at most 9 charms equipped (`Charm.SLOTS`), sharing a budget of up to 9 notches (`Charm.NOTCHES`).
   - Cost by rarity (`CharmRarity`): Common 1, Uncommon 2, Rare 3, Epic 4, Legendary 6, Mythic 9. The Shrimp
@@ -218,15 +218,15 @@ entrypoint, in src/client).
 
 **src/client**
 - `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/55"
-  label y=53, collection grid y=64 with 9 columns):
+  label y=53, collection grid y=64 with 9 columns; the Shrimp Charm is not in the grid but at the end of the bottom row,
+  after the four fragments):
   - Unowned charms are greyed out, equipped ones get a gold frame, and hovered charms get a white highlight.
   - The tooltip ends with an action line: click to craft, missing ingredients, needs X, click to equip, click to
     take off, or the reason it won't fit.
   - A recipe panel beside the window shows the 3×3 grid, with missing ingredients tinted red and tag ingredients
     cycling every second.
   - **Only left clicks act.**
-- `charms/CharmsClient` registers the screen, the **K** keybind, and the Charms button on the survival
-  inventory (moves with the recipe book). `charms/CharmRecipesClient` holds the synced recipes.
+- `charms/CharmsClient` registers the screen and the **K** keybind. `charms/CharmRecipesClient` holds the synced recipes.
 - `render/CharmLayer` (chest render), `render/DroppedCharmEffects`, `beam/HeartbeamClient` (key **R**,
   particles drawn locally, `FIRST_PERSON_GAP` keeps them out of your own face), `hud/CooldownHud` (bottom-right timers for worn Phoenix and One Shot),
   `flight/*`, and `mixin/*` (`randywinterclassic26.client.mixins.json`; `AbstractContainerScreenAccessor`
@@ -236,8 +236,7 @@ entrypoint, in src/client).
   `ModModelProvider` (flat item models), and `ModEnglishLangProvider` (all text: item names, tooltips, perks, GUI strings, keybinds).
 
 **Resources:** custom textures in `src/main/resources/assets/randywinterclassic26/textures/` (item: every charm and
-fragment has its own 16x16 art, `item/<id>.png`, never a vanilla texture; gui sprites: `charms_button(_highlighted)`,
-`container/slot/charm`). Generated output goes to `src/main/generated` and is committed. If a provider stops
+fragment has its own 16x16 art, `item/<id>.png`, never a vanilla texture; gui sprite: `container/slot/charm`). Generated output goes to `src/main/generated` and is committed. If a provider stops
 producing a file, delete `src/main/generated` before `runDatagen` so stale files don't linger.
 
 **Adding a charm (checklist):**
@@ -273,7 +272,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   Structure `long_range` (9×6×24 stone floor) for homing tests.
 - **Client gametest** `test/client/CharmsClientTest`, run with `./gradlew runClientGameTest`. It is not part of
   build. It opens a window and runs a session:
-  - inventory button; K opens the menu; unlock a notch by clicking its pip; click to equip; craft Basic Strength by
+  - plain inventory; K opens the menu; unlock a notch by clicking its pip; click to equip; craft Basic Strength by
     clicking it with ingredients;
   - hover for the recipe preview; full loadout; cooldown HUD; third-person chest render; Heartbeam (charging, first
     person, third person); double and double double jumps; map charms (locked, minimap, world map) and the radar Shroud check; zoom and scroll; The Rival's running, Flashtime and phasing; Icarus flight; Viltrumite gears, tunnelling and slam; dropped-charm effects.
@@ -303,6 +302,9 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
 **Menus, screens and input**
 - `ContainerInput` replaces `ClickType`. `Slot` constructors take a `Slot.Section`.
 - Left mouse button is `InputConstants.MOUSE_BUTTON_LEFT = 1` (**not 0**); `MouseButtonEvent.isLeftMouse()`.
+- A container screen's slot groups hit-test as one rectangle around all their slots (armor + offhand covers x 8-93).
+  A widget added inside one never gets clicks (Fabric appends it after them), so keep
+  inventory buttons clear of them, and click them for real in the client test.
 - Screen drawing goes through `GuiGraphicsExtractor`: `item`, `blitSprite(GuiPipeline.TEXTURED, ...)`, `fill`,
   `text`, and `nextStratum()` to draw above items. Screen methods are `extractBackground`/`extractLabels`.
 - Container screens find the hovered slot via `SlotWidget`s (`getHoveredSlot()`).

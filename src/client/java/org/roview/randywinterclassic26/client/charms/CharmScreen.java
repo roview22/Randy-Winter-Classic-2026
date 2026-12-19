@@ -50,8 +50,10 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	private static final int PIP_HEIGHT = 7;
 	private static final int COLLECTION_LABEL_Y = 53;
 	private static final int COLLECTION_Y = 64;
-	private static final int ROWS = (ModItems.CHARMS.size() + COLUMNS - 1) / COLUMNS;
-	/** Below the collection: the label on the left, the four Shrimp Fragments in the last four columns. */
+	/** The collection grid holds every charm but the last, the Shrimp Charm, which sits with its fragments. */
+	private static final int GRID = ModItems.CHARMS.size() - 1;
+	private static final int ROWS = (GRID + COLUMNS - 1) / COLUMNS;
+	/** Below the collection: the label, the four Shrimp Fragments, an arrow and the Shrimp Charm they make. */
 	private static final int FRAGMENT_Y = COLLECTION_Y + ROWS * 18 + 4;
 	private static final int FRAGMENT_ROW = 22;
 
@@ -66,8 +68,13 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		return 8 + (index % COLUMNS) * 18;
 	}
 
-	private static int collectionY(int index) {
-		return COLLECTION_Y + (index / COLUMNS) * 18;
+	/** Where the charm ModItems.CHARMS.get(index) is drawn, within the window. */
+	private static int charmX(int index) {
+		return slotX(index < GRID ? index : COLUMNS - 1);
+	}
+
+	private static int charmY(int index) {
+		return index < GRID ? COLLECTION_Y + (index / COLUMNS) * 18 : FRAGMENT_Y;
 	}
 
 	@Override
@@ -87,9 +94,14 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		graphics.fill(x + 7, below, x + 169, below + FRAGMENT_ROW, PANEL);
 		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, below + FRAGMENT_ROW, 0.0F, 215.0F, this.imageWidth, 7, 256, 256);
 		// Cover collection slots past the last charm.
-		for (int i = ModItems.CHARMS.size(); i < ROWS * COLUMNS; i++) {
-			graphics.fill(x + slotX(i) - 1, y + collectionY(i) - 1, x + slotX(i) + 17, y + collectionY(i) + 17, PANEL);
+		for (int i = GRID; i < ROWS * COLUMNS; i++) {
+			int cx = x + slotX(i) - 1;
+			int cy = y + COLLECTION_Y + (i / COLUMNS) * 18 - 1;
+			graphics.fill(cx, cy, cx + 18, cy + 18, PANEL);
 		}
+		// The Shrimp Charm's slot, down with the fragments.
+		int shrimpX = x + charmX(GRID);
+		graphics.fill(shrimpX - 1, y + FRAGMENT_Y - 1, shrimpX + 17, y + FRAGMENT_Y + 17, 0xFF8B8B8B);
 
 		this.extractPips(graphics, x, y);
 
@@ -102,7 +114,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			}
 		}
 		for (int i = 0; i < ModItems.CHARMS.size(); i++) {
-			graphics.item(new ItemStack(ModItems.CHARMS.get(i)), x + slotX(i), y + collectionY(i));
+			graphics.item(new ItemStack(ModItems.CHARMS.get(i)), x + charmX(i), y + charmY(i));
 		}
 
 		for (int i = 0; i < ShrimpFragments.ALL.size(); i++) {
@@ -117,8 +129,8 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		double mouseY = this.mouseY();
 		for (int i = 0; i < ModItems.CHARMS.size(); i++) {
 			CharmItem charm = ModItems.CHARMS.get(i);
-			int sx = x + slotX(i);
-			int sy = y + collectionY(i);
+			int sx = x + charmX(i);
+			int sy = y + charmY(i);
 			if (!Charm.owns(this.player, charm)) {
 				graphics.fill(sx, sy, sx + 16, sy + 16, 0xC08B8B8B);
 			} else if (equipped.contains(charm)) {
@@ -219,7 +231,8 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	}
 
 	private static int fragmentX(int index) {
-		return slotX(COLUMNS - ShrimpFragments.ALL.size() + index);
+		// Two columns short of the end, leaving room for the arrow and the Shrimp Charm.
+		return slotX(COLUMNS - 2 - ShrimpFragments.ALL.size() + index);
 	}
 
 	private @Nullable Item fragmentAt(double mouseX, double mouseY) {
@@ -389,8 +402,8 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			}
 		}
 		for (int i = 0; i < ModItems.CHARMS.size(); i++) {
-			int sx = this.leftPos + slotX(i);
-			int sy = this.topPos + collectionY(i);
+			int sx = this.leftPos + charmX(i);
+			int sy = this.topPos + charmY(i);
 			if (mouseX >= sx - 1 && mouseX < sx + 17 && mouseY >= sy - 1 && mouseY < sy + 17) {
 				return new int[] {sx, sy, i, 0};
 			}
@@ -425,5 +438,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 				Charm.collection(this.player).size(), ModItems.CHARMS.size());
 		graphics.text(this.font, collection, 8, COLLECTION_LABEL_Y, 0xFF404040, false);
 		graphics.text(this.font, Component.translatable("gui.randywinterclassic26.fragments"), 8, FRAGMENT_Y + 4, 0xFF404040, false);
+		String arrow = "\u2192";
+		graphics.text(this.font, arrow, slotX(COLUMNS - 2) + (16 - this.font.width(arrow)) / 2, FRAGMENT_Y + 4, 0xFF404040, false);
 	}
 }

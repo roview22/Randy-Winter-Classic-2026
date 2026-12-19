@@ -50,10 +50,10 @@ public class CharmsClientTest implements FabricClientGameTest {
 			world.getServer().runCommand("gamemode survival @a");
 			context.waitTicks(5);
 
-			// 1. Inventory: the Charms button sits next to the player model.
+			// 1. The plain inventory: nothing of the mod's without a charm (K opens the Charms menu).
 			context.getInput().pressKey(options -> options.keyInventory);
 			context.waitForScreen(InventoryScreen.class);
-			context.takeScreenshot("01_inventory_charms_button");
+			context.takeScreenshot("01_inventory");
 			context.setScreen(() -> null);
 
 			// 2. K opens the Charms menu. One notch to start; one Common charm equipped.
@@ -455,6 +455,23 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.getInput().pressKey(options -> options.keyInventory);
 			context.waitTicks(10);
 			context.takeScreenshot("22_satchel_inventory");
+			// The ender chest button, clicked with the mouse.
+			double[] chest = context.computeOnClient(client -> {
+				AbstractContainerScreenAccessor screen = (AbstractContainerScreenAccessor) client.gui.screen();
+				double scale = client.getWindow().getGuiScale();
+				return new double[] {(screen.randywinterclassic26$getLeftPos() + 137) * scale, (screen.randywinterclassic26$getTopPos() + 70) * scale};
+			});
+			context.getInput().setCursorPos(chest[0], chest[1]);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			context.waitTicks(20);
+			context.takeScreenshot("22b_ender_chest");
+			check(context.computeOnClient(client -> client.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen),
+					"the ender chest didn't open: " + context.computeOnClient(client -> String.valueOf(client.gui.screen())));
+			// Close it the way a player does, so the server closes the chest too.
+			context.runOnClient(client -> client.player.closeContainer());
+			context.waitTicks(5);
+			context.getInput().pressKey(options -> options.keyInventory);
+			context.waitTicks(10);
 			// Shift-click the diamonds (first main slot) into the satchel, by the server's own rules.
 			onServer(world, player -> player.inventoryMenu.quickMoveStack(player, 9));
 			context.waitTicks(10);
@@ -680,8 +697,12 @@ public class CharmsClientTest implements FabricClientGameTest {
 		return context.computeOnClient(client -> {
 			AbstractContainerScreenAccessor screen = (AbstractContainerScreenAccessor) client.gui.screen();
 			double scale = client.getWindow().getGuiScale();
-			return new double[] {(screen.randywinterclassic26$getLeftPos() + 8 + (index % 9) * 18 + 8) * scale,
-					(screen.randywinterclassic26$getTopPos() + 64 + (index / 9) * 18 + 8) * scale};
+			// The Shrimp Charm, last in the list, sits at the end of the fragment row under the six grid rows.
+			boolean shrimp = charm == ModItems.SHRIMP_CHARM;
+			int column = shrimp ? 8 : index % 9;
+			int top = shrimp ? 64 + 6 * 18 + 4 : 64 + (index / 9) * 18;
+			return new double[] {(screen.randywinterclassic26$getLeftPos() + 8 + column * 18 + 8) * scale,
+					(screen.randywinterclassic26$getTopPos() + top + 8) * scale};
 		});
 	}
 

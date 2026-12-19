@@ -172,7 +172,7 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("advancements.randywinterclassic26.fragment.description", "Obtain a Shrimp Fragment");
 		builder.add("advancements.randywinterclassic26.all.title", "Gotta Charm 'Em All");
 		builder.add("advancements.randywinterclassic26.all.description", "Collect every charm");
-		builder.add("gui.randywinterclassic26.fragments", "Shrimp Fragments");
+		builder.add("gui.randywinterclassic26.fragments", "Shrimp");
 		builder.add("gui.randywinterclassic26.fragment.obtained_from", "Damage %s and see it die");
 		builder.add("gui.randywinterclassic26.fragment.owned", "Obtained");
 		builder.add("gui.randywinterclassic26.fragment_obtained", "You obtained %s!");
@@ -284,7 +284,6 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("gui.randywinterclassic26.learned", "Added %s to your charm collection");
 		builder.add("gui.randywinterclassic26.already_known", "You already have %s");
 		builder.add("gui.randywinterclassic26.notches", "Notches: %s/%s");
-		builder.add("gui.randywinterclassic26.open_charms", "Charms (K)");
 		builder.add("key.randywinterclassic26.charms", "Open Charms");
 		builder.add("gui.randywinterclassic26.unlock_notch", "Locked notch (#%s)");
 		builder.add("gui.randywinterclassic26.unlock_cost", "Unlock cost: 1 %s");
