@@ -32,6 +32,17 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add(ModItems.SUPER_LUCK_TOTEM, "Super Luck Totem");
 		builder.add("item.randywinterclassic26.super_luck_totem.desc", "Fortune itself follows you.");
 
+		builder.add(ModItems.SWIFT_CHARM, "Swift Charm");
+		builder.add("item.randywinterclassic26.swift_charm.desc", "A little faster than everyone else.");
+		builder.add(ModItems.FLEETFOOT_CHARM, "Fleetfoot Charm");
+		builder.add("item.randywinterclassic26.fleetfoot_charm.desc", "Your feet barely touch the ground.");
+		builder.add(ModItems.TEMPEST_CHARM, "Tempest Charm");
+		builder.add("item.randywinterclassic26.tempest_charm.desc", "Outrun the storm.");
+		builder.add(ModItems.THUNDERSTRIDE_CHARM, "Thunderstride Charm");
+		builder.add("item.randywinterclassic26.thunderstride_charm.desc", "Every step, a thunderclap.");
+		builder.add(ModItems.LIGHTSPEED_CHARM, "Lightspeed Charm");
+		builder.add("item.randywinterclassic26.lightspeed_charm.desc", "The world stands still around you.");
+
 		builder.add("tooltip.randywinterclassic26.emblem_rarity", "\u2726 %s Emblem \u2726");
 		builder.add("tooltip.randywinterclassic26.when_worn", "When worn as Emblem:");
 		builder.add("tooltip.randywinterclassic26.perk.flight", "\u2708 Viltrumite flight");
@@ -44,6 +55,10 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.looting", "\u2694 Looting X on every mob you kill");
 		builder.add("tooltip.randywinterclassic26.perk.super_fortune", "\u2740 Fortune XX on every block you break");
 		builder.add("tooltip.randywinterclassic26.perk.super_looting", "\u2694 Looting XX on every mob you kill");
+		builder.add("tooltip.randywinterclassic26.perk.water_run", "\u224b Sprint across water");
+		builder.add("tooltip.randywinterclassic26.perk.lava_run", "\u224b Sprint across water and lava");
+		builder.add("tooltip.randywinterclassic26.perk.trail", "\u26a1 Leaves a lightning trail");
+		builder.add("tooltip.randywinterclassic26.perk.fluid_run.hint", "Only on still surfaces. Stop sprinting and you sink.");
 		builder.add("tooltip.randywinterclassic26.perk.insta_mine", "\u26cf Insta-mine every block");
 		builder.add("tooltip.randywinterclassic26.perk.fortune.hint", "Works with any tool or weapon, even your bare hand.");
 		builder.add("rarity.randywinterclassic26.common", "Common");

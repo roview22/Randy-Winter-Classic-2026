@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fleetfoot_charm": {
+      "conditions": {
+        "items": [
+          {
+            "items": "randywinterclassic26:fleetfoot_charm"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "randywinterclassic26:tempest_charm"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fleetfoot_charm"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "randywinterclassic26:tempest_charm"
+    ]
+  }
+}

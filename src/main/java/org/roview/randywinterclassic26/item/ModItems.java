@@ -73,6 +73,18 @@ public final class ModItems {
 					List.of("tooltip.randywinterclassic26.perk.super_fortune", "tooltip.randywinterclassic26.perk.super_looting", "tooltip.randywinterclassic26.perk.fortune.hint")),
 			new Item.Properties());
 
+	// Speedster charms: one per rarity, each crafted from the one before.
+	public static final Item SWIFT_CHARM = charm("swift_charm", EmblemRarity.COMMON, 0.2, 0.0, 0.0, 0.0, 0.0,
+			List.of());
+	public static final Item FLEETFOOT_CHARM = charm("fleetfoot_charm", EmblemRarity.UNCOMMON, 0.4, 0.5, 0.0, 0.0, 2.0,
+			List.of());
+	public static final Item TEMPEST_CHARM = charm("tempest_charm", EmblemRarity.RARE, 0.7, 0.5, 0.25, 0.0, 3.0,
+			List.of("tooltip.randywinterclassic26.perk.water_run", "tooltip.randywinterclassic26.perk.trail", "tooltip.randywinterclassic26.perk.fluid_run.hint"));
+	public static final Item THUNDERSTRIDE_CHARM = charm("thunderstride_charm", EmblemRarity.EPIC, 1.0, 1.0, 0.5, 1.0, 5.0,
+			List.of("tooltip.randywinterclassic26.perk.water_run", "tooltip.randywinterclassic26.perk.trail", "tooltip.randywinterclassic26.perk.fluid_run.hint"));
+	public static final Item LIGHTSPEED_CHARM = charm("lightspeed_charm", EmblemRarity.LEGENDARY, 1.6, 1.0, 1.0, 1.0, 8.0,
+			List.of("tooltip.randywinterclassic26.perk.lava_run", "tooltip.randywinterclassic26.perk.trail", "tooltip.randywinterclassic26.perk.fluid_run.hint"));
+
 	private ModItems() {
 	}
 
@@ -97,6 +109,31 @@ public final class ModItems {
 				.build();
 	}
 
+	/**
+	 * A speedster charm. speed and attackSpeed are fractions of the base value; efficiency 1 ignores soul sand and
+	 * other slowing blocks; safeFall is extra blocks you can fall without damage.
+	 */
+	private static Item charm(String name, EmblemRarity rarity, double speed, double step, double attackSpeed,
+			double efficiency, double safeFall, List<String> perks) {
+		EquipmentSlotGroup slot = EquipmentSlotGroup.ANY;
+		ItemAttributeModifiers.Builder attributes = ItemAttributeModifiers.builder()
+				.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(RandyWinterClassic26.id(name + "_speed"), speed, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), slot);
+		if (step > 0) {
+			attributes.add(Attributes.STEP_HEIGHT, new AttributeModifier(RandyWinterClassic26.id(name + "_step"), step, AttributeModifier.Operation.ADD_VALUE), slot);
+		}
+		if (attackSpeed > 0) {
+			attributes.add(Attributes.ATTACK_SPEED, new AttributeModifier(RandyWinterClassic26.id(name + "_attack_speed"), attackSpeed, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), slot);
+		}
+		if (efficiency > 0) {
+			attributes.add(Attributes.MOVEMENT_EFFICIENCY, new AttributeModifier(RandyWinterClassic26.id(name + "_efficiency"), efficiency, AttributeModifier.Operation.ADD_VALUE), slot);
+		}
+		if (safeFall > 0) {
+			attributes.add(Attributes.SAFE_FALL_DISTANCE, new AttributeModifier(RandyWinterClassic26.id(name + "_safe_fall"), safeFall, AttributeModifier.Operation.ADD_VALUE), slot);
+		}
+		ItemAttributeModifiers built = attributes.build();
+		return register(key(name), properties -> new EmblemItem(properties, rarity, built, perks), new Item.Properties());
+	}
+
 	private static AttributeModifier modifier(String name, double amount, AttributeModifier.Operation operation) {
 		return new AttributeModifier(RandyWinterClassic26.id("shrimp_totem_" + name), amount, operation);
 	}
@@ -117,6 +154,11 @@ public final class ModItems {
 			output.accept(GROWTH_TOTEM);
 			output.accept(LUCK_TOTEM);
 			output.accept(SUPER_LUCK_TOTEM);
+			output.accept(SWIFT_CHARM);
+			output.accept(FLEETFOOT_CHARM);
+			output.accept(TEMPEST_CHARM);
+			output.accept(THUNDERSTRIDE_CHARM);
+			output.accept(LIGHTSPEED_CHARM);
 		});
 	}
 }

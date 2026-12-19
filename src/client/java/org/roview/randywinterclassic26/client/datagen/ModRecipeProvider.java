@@ -9,6 +9,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
@@ -80,6 +81,60 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('H', Items.HEART_OF_THE_SEA)
 						.define('L', ModItems.LUCK_TOTEM)
 						.unlockedBy(getHasName(ModItems.LUCK_TOTEM), this.has(ModItems.LUCK_TOTEM))
+						.save(this.output);
+
+				// Speedster charms: each one upgrades the previous charm.
+				// Swift Charm (Common): gold ingot, sugar, feathers.
+				this.shaped(RecipeCategory.MISC, ModItems.SWIFT_CHARM)
+						.pattern("SFS")
+						.pattern("FGF")
+						.pattern("SFS")
+						.define('S', Items.SUGAR)
+						.define('F', Items.FEATHER)
+						.define('G', Items.GOLD_INGOT)
+						.unlockedBy(getHasName(Items.SUGAR), this.has(Items.SUGAR))
+						.save(this.output);
+
+				// Fleetfoot Charm (Uncommon): Swift Charm, sugar, redstone blocks.
+				this.shaped(RecipeCategory.MISC, ModItems.FLEETFOOT_CHARM)
+						.pattern("RSR")
+						.pattern("SCS")
+						.pattern("RSR")
+						.define('R', Items.REDSTONE_BLOCK)
+						.define('S', Items.SUGAR)
+						.define('C', ModItems.SWIFT_CHARM)
+						.unlockedBy(getHasName(ModItems.SWIFT_CHARM), this.has(ModItems.SWIFT_CHARM))
+						.save(this.output);
+
+				// Tempest Charm (Rare): Fleetfoot Charm, breeze rods, lightning rods (any oxidation).
+				this.shaped(RecipeCategory.MISC, ModItems.TEMPEST_CHARM)
+						.pattern("LBL")
+						.pattern("BCB")
+						.pattern("LBL")
+						.define('L', BlockItemTags.LIGHTNING_RODS.item())
+						.define('B', Items.BREEZE_ROD)
+						.define('C', ModItems.FLEETFOOT_CHARM)
+						.unlockedBy(getHasName(ModItems.FLEETFOOT_CHARM), this.has(ModItems.FLEETFOOT_CHARM))
+						.save(this.output);
+
+				// Thunderstride Charm (Epic): Tempest Charm, Totem of Undying, glowstone blocks.
+				this.shaped(RecipeCategory.MISC, ModItems.THUNDERSTRIDE_CHARM)
+						.pattern("GTG")
+						.pattern("GCG")
+						.define('G', Items.GLOWSTONE)
+						.define('T', Items.TOTEM_OF_UNDYING)
+						.define('C', ModItems.TEMPEST_CHARM)
+						.unlockedBy(getHasName(ModItems.TEMPEST_CHARM), this.has(ModItems.TEMPEST_CHARM))
+						.save(this.output);
+
+				// Lightspeed Charm (Legendary): Thunderstride Charm, Nether Star, gold blocks.
+				this.shaped(RecipeCategory.MISC, ModItems.LIGHTSPEED_CHARM)
+						.pattern("GSG")
+						.pattern("GCG")
+						.define('G', Items.GOLD_BLOCK)
+						.define('S', Items.NETHER_STAR)
+						.define('C', ModItems.THUNDERSTRIDE_CHARM)
+						.unlockedBy(getHasName(ModItems.THUNDERSTRIDE_CHARM), this.has(ModItems.THUNDERSTRIDE_CHARM))
 						.save(this.output);
 			}
 		};

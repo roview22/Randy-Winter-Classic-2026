@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "randywinterclassic26:thunderstride_charm",
+    "G": "minecraft:gold_block",
+    "S": "minecraft:nether_star"
+  },
+  "pattern": [
+    "GSG",
+    "GCG"
+  ],
+  "result": {
+    "id": "randywinterclassic26:lightspeed_charm"
+  }
+}

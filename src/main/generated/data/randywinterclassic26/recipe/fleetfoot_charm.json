@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "randywinterclassic26:swift_charm",
+    "R": "minecraft:redstone_block",
+    "S": "minecraft:sugar"
+  },
+  "pattern": [
+    "RSR",
+    "SCS",
+    "RSR"
+  ],
+  "result": {
+    "id": "randywinterclassic26:fleetfoot_charm"
+  }
+}

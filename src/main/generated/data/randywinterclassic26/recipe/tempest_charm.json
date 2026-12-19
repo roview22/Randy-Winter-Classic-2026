@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:breeze_rod",
+    "C": "randywinterclassic26:fleetfoot_charm",
+    "L": "#minecraft:lightning_rods"
+  },
+  "pattern": [
+    "LBL",
+    "BCB",
+    "LBL"
+  ],
+  "result": {
+    "id": "randywinterclassic26:tempest_charm"
+  }
+}

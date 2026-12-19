@@ -30,6 +30,12 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.GROWTH_TOTEM, Items.BONE_MEAL, ModelTemplates.FLAT_ITEM);
 		// Lily of the valley: a traditional good-luck charm. Its vanilla texture lives under block/.
 		itemModelGenerators.generateFlatItem(ModItems.LUCK_TOTEM, Identifier.withDefaultNamespace("block/lily_of_the_valley"), ModelTemplates.FLAT_ITEM);
+		// Speedster charms: lightning bolts in their rarity color (textures/item/*_charm.png).
+		itemModelGenerators.generateFlatItem(ModItems.SWIFT_CHARM, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.FLEETFOOT_CHARM, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.TEMPEST_CHARM, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.THUNDERSTRIDE_CHARM, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.LIGHTSPEED_CHARM, ModelTemplates.FLAT_ITEM);
 		// Sunflower: a symbol of good fortune. Its vanilla item texture is block/sunflower_front.
 		itemModelGenerators.generateFlatItem(ModItems.SUPER_LUCK_TOTEM, Identifier.withDefaultNamespace("block/sunflower_front"), ModelTemplates.FLAT_ITEM);
 	}
