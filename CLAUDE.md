@@ -131,7 +131,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Homing | Epic | Arrows/tridents curve to targets | ProjectilePowers, AbstractArrowMixin |
 | Explosive Arrow | Epic | Full-draw bow / crossbow shots explode (no block damage by default) | ProjectilePowers, AbstractArrowMixin |
 | Phoenix | Legendary | Cheats death (before a held Totem of Undying): full health, 8 s Strength and Speed, 8-block burst (6 hearts, fire, knockback); 5 min recharge | PhoenixPower, Cooldowns, LivingEntityMixin, ClientPacketListenerMixin |
-| Heartbeam | Legendary | Key **R**: charge, then a 64-block chest beam; 28 hearts before armor (some ignores it), through up to 2 blocks; 15 s cooldown | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
+| One Shot | Legendary | Key **R**: charge, then a half-second 64-block chest beam that kills in one hit (Phoenix and Totem of Undying still save; a Viltrumite loses 70 hearts) and erases a 3x3 tunnel of everything breakable, with contents, no drops; 60 s cooldown. Internal names are still `heartbeam` | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
 | The Rival | Legendary | Speedster: hold Sprint through 3 gears to 70 b/s, up walls and over water/lava; **H** Flashtime (6 s, 24 blocks, 30 s cooldown); hold **J** to phase through walls (3 s); quick healing, no fall damage or hunger, normal health | RivalPower, RivalClient, ServerLevelMixin, ClientLevelMixin, PlayerPhaseMixin |
 | Icarus' | Legendary | Creative-style flight with no time limit; wings fail above y=200 (just over the clouds), then real fall damage; they mend after 30 s on the ground | IcarusPower, PlayerFallMixin, IcarusWingsLayer |
 | Shrimp | Mythic | Viltrumite at full power: punches 40, 100 hearts, ignores 90% of damage (not Legendaries or other Viltrumites), fast healing, fireproof, no hunger or air. Superman flight: hover; hold Sprint through 3 gears to hypersonic (100 b/s), tunnelling through **natural blocks only** (tag `viltrumite_smashable`). **G** slam, **V** grab/throw, hold attack (empty hand) for a charged punch | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ViltrumiteMoves, ClientViltrumiteFlight, ViltrumiteClient, SupermanPose |
@@ -141,7 +141,8 @@ Tuning numbers are `public static final` constants at the top of each power clas
 **Command:** `/charms unlockall [players]` (needs the `/give` permission level) fills the collection and all notches,
 for testing.
 
-**Gamerules:** `randywinterclassic26:viltrumite_griefing` (default true: Shrimp flight and impacts break
+**Gamerules:** `randywinterclassic26:one_shot_griefing` (default true: the beam destroys blocks and objects),
+`randywinterclassic26:viltrumite_griefing` (default true: Shrimp flight and impacts break
 terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 
 **Shrimp Fragments** (`ShrimpFragmentItem`; head, shell, legs, tail): crafting ingredients, treasure items.
@@ -211,7 +212,7 @@ entrypoint, in src/client).
 - `charms/CharmsClient` registers the screen, the **K** keybind, and the Charms button on the survival
   inventory (moves with the recipe book). `charms/CharmRecipesClient` holds the synced recipes.
 - `render/CharmLayer` (chest render), `render/DroppedCharmEffects`, `beam/HeartbeamClient` (key **R**,
-  particles drawn locally, `FIRST_PERSON_GAP` keeps them out of your own face), `hud/CooldownHud` (bottom-right timers for worn Phoenix and Heartbeam),
+  particles drawn locally, `FIRST_PERSON_GAP` keeps them out of your own face), `hud/CooldownHud` (bottom-right timers for worn Phoenix and One Shot),
   `flight/*`, and `mixin/*` (`randywinterclassic26.client.mixins.json`; `AbstractContainerScreenAccessor`
   exposes leftPos/topPos).
 - `datagen/`: `ModRecipeProvider` (charm recipes via `this.charm(item)` → `CharmRecipeBuilder`, with
@@ -240,7 +241,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
   new classes there).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 90 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile
+  - There are 90 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot
     and Treasure classes.
   - Look for "All N required tests passed" or "failed at" in the output.
 - **`TestSupport`** helpers:
@@ -251,7 +252,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   - Also `unequipAll`, `remove(player)` (always call it at the end), `floor`, and `abs`.
 - **Test environments** (`src/gametest/resources/data/randywinterclassic26-test/test_environment/`):
   `isolated` (for tests whose projectiles could hit a neighbouring test), `keep_inventory`, `arrow_griefing`,
-  and `alone_<test name>` (a batch of one, for Heartbeam and Phoenix tests: their range reaches neighbouring tests).
+  and `alone_<test name>` (a batch of one, for One Shot and Phoenix tests: their range reaches neighbouring tests).
   Structure `long_range` (9×6×24 stone floor) for homing tests.
 - **Client gametest** `test/client/CharmsClientTest`, run with `./gradlew runClientGameTest`. It is not part of
   build. It opens a window and runs a session:

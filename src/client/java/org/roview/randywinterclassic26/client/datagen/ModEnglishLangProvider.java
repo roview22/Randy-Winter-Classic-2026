@@ -53,8 +53,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 
 		builder.add(ModItems.PHOENIX_CHARM, "Phoenix Charm");
 		builder.add("item.randywinterclassic26.phoenix_charm.desc", "From the ashes, again and again.");
-		builder.add(ModItems.HEARTBEAM_CHARM, "Heartbeam Charm");
-		builder.add("item.randywinterclassic26.heartbeam_charm.desc", "A furnace in your chest, aimed outward.");
+		builder.add(ModItems.HEARTBEAM_CHARM, "One Shot");
+		builder.add("item.randywinterclassic26.heartbeam_charm.desc", "You only need one.");
 		builder.add(ModItems.BASIC_MAP_CHARM, "Basic Map Charm");
 		builder.add("item.randywinterclassic26.basic_map_charm.desc", "Never quite lost.");
 		builder.add(ModItems.MAP_CHARM, "Map Charm");
@@ -158,9 +158,11 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.rebirth", "\u2668 Cheat death, like a Totem of Undying that isn't used up");
 		builder.add("tooltip.randywinterclassic26.perk.rebirth_burst", "\u2604 Rebirth at full health: a blast burns and throws back everything near");
 		builder.add("tooltip.randywinterclassic26.perk.rebirth.hint", "8s of Strength and Speed after. Recharges in 5 minutes.");
-		builder.add("tooltip.randywinterclassic26.perk.heartbeam", "\u2600 Fire a searing red beam from your chest");
-		builder.add("tooltip.randywinterclassic26.perk.heartbeam.hint", "Press R. Pierces thin walls and some armor. 15s cooldown; slows you while firing.");
-		builder.add("key.randywinterclassic26.heartbeam", "Fire Heartbeam");
+		builder.add("tooltip.randywinterclassic26.perk.heartbeam", "\u2600 Fire a beam that destroys everything in its path");
+		builder.add("tooltip.randywinterclassic26.perk.heartbeam.hint", "Press R. One hit kills. Carves a 3x3 tunnel; only bedrock-like blocks stop it. 60s cooldown.");
+		builder.add("death.attack.randywinterclassic26.one_shot", "%1$s was one shot by %2$s");
+		builder.add("gamerule.randywinterclassic26.one_shot_griefing", "One Shot destroys blocks");
+		builder.add("key.randywinterclassic26.heartbeam", "Fire One Shot");
 		builder.add("tooltip.randywinterclassic26.perk.double_jump", "\\u21c8 Jump again in mid-air");
 		builder.add("tooltip.randywinterclassic26.perk.double_jump.hint", "Restarts your fall. With an elytra, press a third time to glide.");
 		builder.add("tooltip.randywinterclassic26.perk.snowstorm", "\u2744 Snowballs deal damage, slow and freeze");

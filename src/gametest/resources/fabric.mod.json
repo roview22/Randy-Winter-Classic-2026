@@ -14,6 +14,7 @@
 			"org.roview.randywinterclassic26.test.MiningAndLootTests",
 			"org.roview.randywinterclassic26.test.MovementTests",
 			"org.roview.randywinterclassic26.test.ProjectileTests",
+      "org.roview.randywinterclassic26.test.OneShotTests",
 			"org.roview.randywinterclassic26.test.CommonCharmTests",
 			"org.roview.randywinterclassic26.test.TreasureTests",
 			"org.roview.randywinterclassic26.test.EdgeCaseTests",

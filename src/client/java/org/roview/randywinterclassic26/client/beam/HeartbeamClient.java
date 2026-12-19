@@ -1,8 +1,10 @@
 package org.roview.randywinterclassic26.client.beam;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -34,10 +36,12 @@ public final class HeartbeamClient {
 	 * Seen from your own eyes the chest is right under the camera: particles there fill the screen.
 	 * In first person, your own beam starts this far out and the charge gathers this far ahead.
 	 */
-	private static final double FIRST_PERSON_GAP = 1.5;
+	private static final double FIRST_PERSON_GAP = 3.0;
 
 	/** Ticks since each beaming entity started. */
 	private static final Map<Integer, Integer> BEAMS = new HashMap<>();
+	/** Beaming entities whose beam destroys blocks. */
+	private static final Set<Integer> DESTROYING = new HashSet<>();
 	private static KeyMapping fireKey;
 
 	private HeartbeamClient() {
@@ -46,7 +50,14 @@ public final class HeartbeamClient {
 	public static void init() {
 		fireKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.heartbeam",
 				InputConstants.Type.KEYBOARD, InputConstants.KEY_R, KeyMapping.Category.GAMEPLAY));
-		ClientPlayNetworking.registerGlobalReceiver(BeamPayload.TYPE, (payload, context) -> BEAMS.put(payload.entityId(), 0));
+		ClientPlayNetworking.registerGlobalReceiver(BeamPayload.TYPE, (payload, context) -> {
+			BEAMS.put(payload.entityId(), 0);
+			if (payload.destroys()) {
+				DESTROYING.add(payload.entityId());
+			} else {
+				DESTROYING.remove(payload.entityId());
+			}
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(HeartbeamClient::tick);
 	}
 
@@ -85,7 +96,7 @@ public final class HeartbeamClient {
 				}
 				continue;
 			}
-			Vec3 to = HeartbeamPower.end(player, from, 1.0F);
+			Vec3 to = HeartbeamPower.end(player, from, 1.0F, DESTROYING.contains(beam.getKey()));
 			Vec3 delta = to.subtract(from);
 			double length = delta.length();
 			Vec3 step = delta.normalize().scale(STEP);
@@ -97,8 +108,8 @@ public final class HeartbeamClient {
 				}
 				level.addParticle(CORE, true, false, point.x, point.y, point.z, 0, 0, 0);
 				if (random.nextInt(3) == 0) {
-					level.addParticle(GLOW, true, false, point.x + random.nextGaussian() * 0.15, point.y + random.nextGaussian() * 0.15,
-							point.z + random.nextGaussian() * 0.15, 0, 0, 0);
+					level.addParticle(GLOW, true, false, point.x + random.nextGaussian() * 0.2, point.y + random.nextGaussian() * 0.2,
+							point.z + random.nextGaussian() * 0.2, 0, 0, 0);
 				}
 			}
 			// Impact flare.

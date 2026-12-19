@@ -1,7 +1,31 @@
 package org.roview.randywinterclassic26.power;
 
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
+
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.Container;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Interaction;
+import net.minecraft.world.entity.Marker;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleCategory;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -26,33 +50,47 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.charm.Charm;
+import org.roview.randywinterclassic26.charm.RarityItem;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.network.BeamPayload;
 import org.roview.randywinterclassic26.network.FireBeamPayload;
 
 /**
- * Heartbeam Charm: press the beam key to charge, then fire a red beam from the chest along your view. Everything
- * in its path (through a thin wall) takes damage and is pushed away. The wearer is slowed while it runs.
- * Clients draw the beam themselves from a BeamPayload (HeartbeamClient), so no per-tick particle packets.
+ * One Shot (item id heartbeam_charm, its old name): press the beam key to charge, then fire a red beam from the chest
+ * along your view. It kills what it touches and carves a 3x3 tunnel; only unbreakable blocks stop it. Damage goes
+ * through the normal death checks, so Phoenix and a held Totem of Undying still save. The wearer is slowed while it
+ * runs. Clients draw the beam themselves from a BeamPayload (HeartbeamClient), so no per-tick particle packets.
  */
 public final class HeartbeamPower {
 	public static final int CHARGE_TICKS = 10;
-	public static final int FIRE_TICKS = 40;
+	public static final int FIRE_TICKS = 10;
 	public static final double RANGE = 64.0;
-	/** Beam thickness used for hitting entities. */
-	public static final double RADIUS = 0.45;
-	private static final int PULSE_INTERVAL = 5;
-	/** The beam passes through this many solid blocks (a thin wall) and stops at the next. */
+	/** How close to the beam's centre line an entity has to be. */
+	public static final double RADIUS = 1.0;
+	/** The tunnel reaches this many blocks out from the beam's centre block: 1 is 3x3. */
+	private static final int TUNNEL = 1;
+	/** With griefing off the beam passes through this many solid blocks (a thin wall) and stops at the next. */
 	public static final int PIERCED_BLOCKS = 2;
-	/** Each of the 8 pulses: normal damage, plus some that ignores armor. 56 (28 hearts) in all. */
-	public static final float PULSE_DAMAGE = 5.0F;
-	public static final float PULSE_PIERCING_DAMAGE = 2.0F;
-	public static final int COOLDOWN_TICKS = 15 * 20;
+	/** Enough to kill anything. */
+	public static final float DAMAGE = 1_000_000.0F;
+	/** A Viltrumite survives one shot, barely: 70 of their 100 hearts. */
+	public static final float VILTRUMITE_DAMAGE = 140.0F;
+	public static final int COOLDOWN_TICKS = 60 * 20;
+	public static final ResourceKey<DamageType> DAMAGE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, RandyWinterClassic26.id("one_shot"));
+	public static final GameRule<Boolean> GRIEFING = GameRuleBuilder.forBoolean(true)
+			.category(GameRuleCategory.PLAYER)
+			.buildAndRegister(RandyWinterClassic26.id("one_shot_griefing"));
 	private static final AttributeModifier SLOW = new AttributeModifier(RandyWinterClassic26.id("heartbeam_slow"), -0.6,
 			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
-	/** Ticks since the beam started, per player; absent when idle. */
-	private static final Map<ServerPlayer, Integer> ACTIVE = new WeakHashMap<>();
+	/** A beam in progress. Each entity is struck once per shot, so whatever saves it isn't immediately overrun. */
+	private static final class Shot {
+		int ticks;
+		final Set<UUID> struck = new HashSet<>();
+	}
+
+	/** The running beam per player; absent when idle. */
+	private static final Map<ServerPlayer, Shot> ACTIVE = new WeakHashMap<>();
 
 	private HeartbeamPower() {
 	}
@@ -63,9 +101,9 @@ public final class HeartbeamPower {
 		ServerPlayNetworking.registerGlobalReceiver(FireBeamPayload.TYPE, (payload, context) -> fire(context.player()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				Integer ticks = ACTIVE.get(player);
-				if (ticks != null) {
-					tick(player, ticks);
+				Shot shot = ACTIVE.get(player);
+				if (shot != null) {
+					tick(player, shot);
 				}
 			}
 		});
@@ -77,14 +115,27 @@ public final class HeartbeamPower {
 		return player.getPosition(partialTicks).add(0, player.getBbHeight() * 0.62, 0).add(look.scale(0.45));
 	}
 
-	/** Beam end: RANGE blocks along the view, or the first solid block past the {@link #PIERCED_BLOCKS} it goes through. */
-	public static Vec3 end(Player player, Vec3 origin, float partialTicks) {
+	/** Whether this player's beam destroys things. */
+	public static boolean destroys(ServerPlayer player) {
+		return player.level().getGameRules().get(GRIEFING) && player.mayBuild();
+	}
+
+	/**
+	 * Beam end: RANGE blocks along the view, or the first block that stops it. A destroying beam is only stopped by
+	 * unbreakable blocks; otherwise it stops at the first solid block past the {@link #PIERCED_BLOCKS} it goes through.
+	 */
+	public static Vec3 end(Player player, Vec3 origin, float partialTicks, boolean destroys) {
 		Vec3 target = origin.add(player.getViewVector(partialTicks).scale(RANGE));
 		int[] passed = {0};
 		return BlockGetter.traverseBlocks(origin, target, player, (context, pos) -> {
-			VoxelShape shape = context.level().getBlockState(pos).getCollisionShape(context.level(), pos, CollisionContext.of(context));
+			BlockState state = context.level().getBlockState(pos);
+			VoxelShape shape = state.getCollisionShape(context.level(), pos, CollisionContext.of(context));
 			BlockHitResult hit = shape.clip(origin, target, pos);
-			return hit != null && ++passed[0] > PIERCED_BLOCKS ? hit.getLocation() : null;
+			if (hit == null) {
+				return null;
+			}
+			boolean stops = destroys ? state.getDestroySpeed(context.level(), pos) < 0 : ++passed[0] > PIERCED_BLOCKS;
+			return stops ? hit.getLocation() : null;
 		}, context -> target);
 	}
 
@@ -94,13 +145,13 @@ public final class HeartbeamPower {
 				|| Cooldowns.remainingTicks(player, Cooldowns.HEARTBEAM) > 0) {
 			return false;
 		}
-		ACTIVE.put(player, 0);
+		ACTIVE.put(player, new Shot());
 		Cooldowns.start(player, ModItems.HEARTBEAM_CHARM, Cooldowns.HEARTBEAM, COOLDOWN_TICKS);
 		AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null) {
 			speed.addOrUpdateTransientModifier(SLOW);
 		}
-		BeamPayload payload = new BeamPayload(player.getId());
+		BeamPayload payload = new BeamPayload(player.getId(), destroys(player));
 		ServerPlayNetworking.send(player, payload);
 		for (ServerPlayer watcher : PlayerLookup.tracking(player)) {
 			if (watcher != player) {
@@ -111,39 +162,89 @@ public final class HeartbeamPower {
 		return true;
 	}
 
-	private static void tick(ServerPlayer player, int ticks) {
+	private static void tick(ServerPlayer player, Shot shot) {
 		ServerLevel level = player.level();
+		int ticks = shot.ticks++;
 		boolean done = ticks >= CHARGE_TICKS + FIRE_TICKS || !player.isAlive() || !Charm.isWearing(player, ModItems.HEARTBEAM_CHARM);
 		if (done) {
 			stop(player);
 			return;
 		}
-		ACTIVE.put(player, ticks + 1);
 		if (ticks == CHARGE_TICKS) {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.2F, 1.5F);
 		}
-		if (ticks < CHARGE_TICKS || (ticks - CHARGE_TICKS) % PULSE_INTERVAL != 0) {
+		if (ticks < CHARGE_TICKS) {
 			return;
 		}
 
+		boolean destroys = destroys(player);
 		Vec3 from = origin(player, 1.0F);
-		Vec3 to = end(player, from, 1.0F);
+		Vec3 to = end(player, from, 1.0F, destroys);
+		if (destroys) {
+			carve(level, player, from, to);
+		}
 		Vec3 direction = to.subtract(from).normalize();
 		AABB sweep = new AABB(from, to).inflate(RADIUS);
-		for (Entity entity : level.getEntities(player, sweep, e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator())) {
-			if (entity.getBoundingBox().inflate(RADIUS).clip(from, to).isEmpty()) {
+		for (Entity entity : level.getEntities(player, sweep, e -> e.isAlive() && !e.isSpectator())) {
+			AABB box = entity.getBoundingBox().inflate(RADIUS);
+			if (!box.contains(from) && box.clip(from, to).isEmpty()) {
 				continue;
 			}
-			LivingEntity living = (LivingEntity) entity;
-			// Every pulse lands: without this, vanilla's damage cooldown swallows every other one.
-			living.damageCooldownTime = 0;
-			boolean hit = ViltrumitePower.legendary(() -> living.hurtServer(level, player.damageSources().playerAttack(player), PULSE_DAMAGE));
-			living.damageCooldownTime = 0;
-			hit |= ViltrumitePower.legendary(() -> living.hurtServer(level, player.damageSources().indirectMagic(player, player), PULSE_PIERCING_DAMAGE));
-			if (hit) {
-				entity.push(direction.x * 0.6, 0.1 + direction.y * 0.3, direction.z * 0.6);
-				// Players move client-side; make sure the push reaches them.
-				entity.syncVelocity = true;
+			if (entity instanceof LivingEntity living && !(entity instanceof ArmorStand)) {
+				if (shot.struck.add(living.getUUID())) {
+					strike(level, player, living, direction);
+				}
+			} else if (destroys && isMatter(player, entity) && level.mayInteract(player, entity.blockPosition())) {
+				// Storage minecarts and chest boats are erased with their contents, like storage blocks.
+				if (entity instanceof Container container) {
+					container.clearContent();
+				}
+				entity.discard();
+			}
+		}
+	}
+
+	private static void strike(ServerLevel level, ServerPlayer player, LivingEntity living, Vec3 direction) {
+		float damage = living instanceof Player target && ViltrumiteFlight.isViltrumite(target) ? VILTRUMITE_DAMAGE : DAMAGE;
+		DamageSource source = level.damageSources().source(DAMAGE_TYPE, player);
+		living.damageCooldownTime = 0;
+		if (ViltrumitePower.legendary(() -> living.hurtServer(level, source, damage))) {
+			living.push(direction.x * 0.6, 0.1 + direction.y * 0.3, direction.z * 0.6);
+			// Players move client-side; make sure the push reaches them.
+			living.syncVelocity = true;
+		}
+	}
+
+	/** Non-living things the beam erases. Map markers aren't matter, and dropped treasures can't be destroyed. */
+	private static boolean isMatter(ServerPlayer player, Entity entity) {
+		return !(entity instanceof Marker || entity instanceof Display || entity instanceof Interaction
+				|| entity instanceof EnderDragonPart || entity == player.getRootVehicle()
+				|| (entity instanceof ItemEntity item && item.getItem().getItem() instanceof RarityItem));
+	}
+
+	/** Erases every breakable block and fluid around the beam's line. Nothing drops. */
+	private static void carve(ServerLevel level, ServerPlayer player, Vec3 from, Vec3 to) {
+		Vec3 delta = to.subtract(from);
+		Direction.Axis along = Direction.getApproximateNearest(delta).getAxis();
+		Set<BlockPos> tunnel = new LinkedHashSet<>();
+		int steps = (int) Math.ceil(delta.length() * 2);
+		for (int i = 0; i <= steps; i++) {
+			BlockPos centre = BlockPos.containing(from.add(delta.scale((double) i / steps)));
+			for (int a = -TUNNEL; a <= TUNNEL; a++) {
+				for (int b = -TUNNEL; b <= TUNNEL; b++) {
+					tunnel.add(switch (along) {
+						case X -> centre.offset(0, a, b);
+						case Y -> centre.offset(a, 0, b);
+						case Z -> centre.offset(a, b, 0);
+					});
+				}
+			}
+		}
+		for (BlockPos pos : tunnel) {
+			BlockState state = level.getBlockState(pos);
+			if (!state.isAir() && state.getDestroySpeed(level, pos) >= 0 && level.mayInteract(player, pos)) {
+				level.setBlock(pos, Blocks.AIR.defaultBlockState(),
+						Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS);
 			}
 		}
 	}

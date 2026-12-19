@@ -161,10 +161,10 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.getInput().pressKey(InputConstants.KEY_R);
 			context.waitTicks(5);
 			context.takeScreenshot("08a_heartbeam_charging");
-			context.waitTicks(15);
+			context.waitTicks(9);
 			context.takeScreenshot("08b_heartbeam_first_person");
 			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-			context.waitTicks(10);
+			context.waitTicks(2);
 			context.takeScreenshot("08c_heartbeam_third_person");
 			boolean cooling = world.getServer().computeOnServer(server ->
 					player(server).getCooldowns().isOnCooldown(new ItemStack(ModItems.HEARTBEAM_CHARM)));
