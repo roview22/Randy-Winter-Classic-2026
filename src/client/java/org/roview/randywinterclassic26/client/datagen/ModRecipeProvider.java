@@ -242,6 +242,16 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('B', Items.BEACON)
 						.save(this.output);
 
+				// Wings Charm (Uncommon): feathers, slime balls, an iron ingot.
+				this.charm(ModItems.WINGS_CHARM)
+						.pattern("FSF")
+						.pattern("SIS")
+						.pattern("FSF")
+						.define('F', Items.FEATHER)
+						.define('S', Items.SLIME_BALL)
+						.define('I', Items.IRON_INGOT)
+						.save(this.output);
+
 				// Snowstorm Charm (Uncommon): powder snow bucket, snow blocks, packed ice.
 				this.charm(ModItems.SNOWSTORM_CHARM)
 						.pattern("ISI")

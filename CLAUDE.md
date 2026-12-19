@@ -92,7 +92,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 - **Flight:** survival flight is **revoked** each tick for any survival player who isn't wearing the Shrimp Charm
   (`ViltrumitePower`). Any future flight power must be added to that check, or it will be cancelled.
 
-## The charms (37, in menu order: `ModItems.CHARMS`)
+## The charms (38, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal | GrowthPower |
@@ -114,6 +114,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Basic / – / Super Strength | Unc / Rare / Epic | Damage, knockback, sweeping (attributes) | ModItems |
 | Basic / – / Super Resistance | Unc / Rare / Epic | −15/25/40% damage after armor; Super is fireproof | ResistancePower, LivingEntityMixin, EntityMixin |
 | Basic / – / Super Health | Unc / Rare / Epic | +4/8/12 hearts; Rare/Epic regenerate | HealthPower |
+| Wings | Uncommon | Double jump: one extra jump in mid-air that restarts the fall; the next press opens an elytra | DoubleJumpPower, LocalPlayerMixin (client) |
 | Snowstorm | Uncommon | Snowballs damage, slow, freeze | ProjectilePowers, SnowballMixin, ThrowableBallProjectileMixin |
 | Homing | Epic | Arrows/tridents curve to targets | ProjectilePowers, AbstractArrowMixin |
 | Explosive Arrow | Epic | Full-draw bow / crossbow shots explode (no block damage by default) | ProjectilePowers, AbstractArrowMixin |
@@ -178,11 +179,11 @@ entrypoint, in src/client).
 - `power/*`: one class per power (see the table). `CharmTools` builds the "virtual tool" that block drops are
   computed with, so charms add Silk Touch or Fortune without touching the real tool.
 - `mixin/*` (registered in `randywinterclassic26.mixins.json`) and `network/*` payloads (`BeamPayload`,
-  `FireBeamPayload`, `HomePayload`, `ImpactPayload`, `SmashBlocksPayload`, `OpenCharmsPayload`,
+  `FireBeamPayload`, `DoubleJumpPayload`, `HomePayload`, `ImpactPayload`, `SmashBlocksPayload`, `OpenCharmsPayload`,
   `CharmRecipesPayload`).
 
 **src/client**
-- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/37"
+- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/38"
   label y=53, collection grid y=64 with 9 columns):
   - Unowned charms are greyed out, equipped ones get a gold frame, and hovered charms get a white highlight.
   - The tooltip ends with an action line: click to craft, missing ingredients, needs X, click to equip, click to
@@ -222,7 +223,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
   new classes there).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 58 tests, in Notch, Crafting, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Projectile
+  - There are 61 tests, in Notch, Crafting, DoubleJump, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Projectile
     and Treasure classes.
   - Look for "All N required tests passed" or "failed at" in the output.
 - **`TestSupport`** helpers:
@@ -239,7 +240,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   - inventory button; K opens the menu; unlock a notch by clicking its pip; click to equip; craft Basic Speed by
     clicking it with ingredients;
   - hover for the recipe preview; full loadout; Homeward HUD; third-person chest render; Heartbeam (charging, first
-    person, third person); dropped-charm effects.
+    person, third person); Wings double jump; dropped-charm effects.
   - Screenshots go to `build/run/clientGameTest/screenshots/`. **A later `runGameTest` or `build` wipes them**, so
     copy them out first. Look at them: they've caught real bugs. Zoom in with ImageMagick (`magick`) when
     details are small.

@@ -9,6 +9,7 @@
 		"ClientPacketListenerMixin",
 		"ItemEntityRendererMixin",
 		"LivingEntityRendererAccessor",
+		"LocalPlayerMixin",
 		"PlayerTravelMixin"
 	],
 	"injectors": {

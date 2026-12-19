@@ -8,6 +8,7 @@ import java.util.List;
 
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -160,6 +161,31 @@ public class CharmsClientTest implements FabricClientGameTest {
 			// Let the beam end and its particles fade.
 			context.waitTicks(100);
 
+			// 6b. Wings: jump, then press jump again in mid-air to rise a second time.
+			onServer(world, player -> equip(player));
+			context.waitTicks(10);
+			double singleJump = jumpHeight(context, false);
+			context.waitTicks(20);
+			onServer(world, player -> equip(player, ModItems.WINGS_CHARM));
+			context.waitTicks(10);
+			double doubleJump = jumpHeight(context, true);
+			check(singleJump < 1.5, "one jump without Wings (rose " + singleJump + ")");
+			check(doubleJump > singleJump + 0.7, "Wings jumped again in mid-air (rose " + doubleJump + ", one jump " + singleJump + ")");
+			context.waitTicks(20);
+
+			// With an elytra on: the first press in the air is the double jump, the next one opens the elytra.
+			onServer(world, player -> player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA)));
+			context.waitTicks(10);
+			tapJump(context);
+			context.waitTicks(3);
+			tapJump(context);
+			check(!context.computeOnClient(client -> client.player.isFallFlying()), "the double jump came before the elytra");
+			tapJump(context);
+			check(context.computeOnClient(client -> client.player.isFallFlying()), "the next press opened the elytra");
+			context.waitTicks(60);
+			onServer(world, player -> player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY));
+			context.waitTicks(5);
+
 			// 7. A dropped charm: glow and particles on the ground.
 			onServer(world, player -> {
 				ItemEntity drop = new ItemEntity(player.level(), player.getX() + 2.5, player.getY() + 0.5, player.getZ(),
@@ -170,6 +196,29 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			context.takeScreenshot("09_dropped_charm");
 		}
+	}
+
+	/** Jump (and optionally press jump again near the top); the most the player rose, in blocks. */
+	private static double jumpHeight(ClientGameTestContext context, boolean again) {
+		double start = context.computeOnClient(client -> client.player.getY());
+		double highest = start;
+		for (int tick = 0; tick < 25; tick++) {
+			if (tick == 0 || again && tick == 6) {
+				context.getInput().holdKey(options -> options.keyJump);
+			} else if (tick == 2 || tick == 8) {
+				context.getInput().releaseKey(options -> options.keyJump);
+			}
+			context.waitTick();
+			highest = Math.max(highest, context.computeOnClient(client -> client.player.getY()));
+		}
+		return highest - start;
+	}
+
+	private static void tapJump(ClientGameTestContext context) {
+		context.getInput().holdKey(options -> options.keyJump);
+		context.waitTicks(2);
+		context.getInput().releaseKey(options -> options.keyJump);
+		context.waitTick();
 	}
 
 	/** Window coordinates of a charm's slot in the open Charms screen's collection grid. */

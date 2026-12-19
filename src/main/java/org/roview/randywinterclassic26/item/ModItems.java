@@ -160,6 +160,10 @@ public final class ModItems {
 	public static final Item GROWTH_CHARM = charm("growth_charm", CharmRarity.COMMON, new Stats("growth_charm"),
 			List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint"));
 
+	/** Uncommon: one extra jump in mid-air, which restarts the fall (DoubleJumpPower). */
+	public static final Item WINGS_CHARM = charm("wings_charm", CharmRarity.UNCOMMON, new Stats("wings_charm"),
+			List.of("tooltip.randywinterclassic26.perk.double_jump", "tooltip.randywinterclassic26.perk.double_jump.hint"));
+
 	// Projectile charms (ProjectilePowers)
 	public static final Item SNOWSTORM_CHARM = charm("snowstorm_charm", CharmRarity.UNCOMMON, new Stats("snowstorm_charm"),
 			List.of("tooltip.randywinterclassic26.perk.snowstorm"));
@@ -189,7 +193,7 @@ public final class ModItems {
 			BASIC_MINING_CHARM, MINING_CHARM, SUPER_MINING_CHARM, BASIC_LUCK_CHARM, LUCK_CHARM, SUPER_LUCK_CHARM,
 			BASIC_SPEED_CHARM, SPEED_CHARM, SUPER_SPEED_CHARM, BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
 			BASIC_RESISTANCE_CHARM, RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, HEALTH_CHARM, SUPER_HEALTH_CHARM,
-			SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, SHRIMP_CHARM)
+			WINGS_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, SHRIMP_CHARM)
 			.stream().map(CharmItem.class::cast).toList();
 
 	private ModItems() {

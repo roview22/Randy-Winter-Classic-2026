@@ -61,6 +61,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("item.randywinterclassic26.phoenix_charm.desc", "From the ashes, again and again.");
 		builder.add(ModItems.HEARTBEAM_CHARM, "Heartbeam Charm");
 		builder.add("item.randywinterclassic26.heartbeam_charm.desc", "A furnace in your chest, aimed outward.");
+		builder.add(ModItems.WINGS_CHARM, "Wings Charm");
+		builder.add("item.randywinterclassic26.wings_charm.desc", "The air holds you, just once.");
 		builder.add(ModItems.SNOWSTORM_CHARM, "Snowstorm Charm");
 		builder.add("item.randywinterclassic26.snowstorm_charm.desc", "Winter, by the handful.");
 		builder.add(ModItems.HOMING_CHARM, "Homing Charm");
@@ -129,6 +131,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.heartbeam", "\u2600 Fire a searing red beam from your chest");
 		builder.add("tooltip.randywinterclassic26.perk.heartbeam.hint", "Press R (rebindable). 2 seconds of fire, 30 second cooldown; you're slowed while it fires.");
 		builder.add("key.randywinterclassic26.heartbeam", "Fire Heartbeam");
+		builder.add("tooltip.randywinterclassic26.perk.double_jump", "\\u21c8 Jump again in mid-air");
+		builder.add("tooltip.randywinterclassic26.perk.double_jump.hint", "Restarts your fall. With an elytra, press a third time to glide.");
 		builder.add("tooltip.randywinterclassic26.perk.snowstorm", "\u2744 Snowballs deal damage, slow and freeze");
 		builder.add("tooltip.randywinterclassic26.perk.homing", "\u27b6 Arrows and tridents curve toward targets");
 		builder.add("tooltip.randywinterclassic26.perk.homing.hint", "Locks onto players and hostile mobs ahead of the shot.");
