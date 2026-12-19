@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -13,6 +14,7 @@ import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.Cooldowns;
+import org.roview.randywinterclassic26.power.IcarusPower;
 
 /**
  * Bottom-right corner: the icon of each worn charm that has a cooldown, with the time left beside it, or
@@ -21,6 +23,7 @@ import org.roview.randywinterclassic26.power.Cooldowns;
 public final class CooldownHud {
 	private static final int RECHARGING = 0xFFFFFFFF;
 	private static final int READY = 0xFF55FF55;
+	private static final int LOW = 0xFFFF5555;
 
 	private CooldownHud() {
 	}
@@ -36,7 +39,8 @@ public final class CooldownHud {
 		}
 		int y = graphics.guiHeight() - 20;
 		y = row(graphics, player, ModItems.HEARTBEAM_CHARM, Cooldowns.HEARTBEAM, "hud.randywinterclassic26.ready_key", y);
-		row(graphics, player, ModItems.PHOENIX_CHARM, Cooldowns.PHOENIX, "hud.randywinterclassic26.ready", y);
+		y = row(graphics, player, ModItems.PHOENIX_CHARM, Cooldowns.PHOENIX, "hud.randywinterclassic26.ready", y);
+		flight(graphics, player, y);
 	}
 
 	/** Draws one charm's row at {@code y} if it's worn; returns where the next row goes. */
@@ -44,15 +48,34 @@ public final class CooldownHud {
 		if (!Charm.isWearing(player, charm)) {
 			return y;
 		}
+		int ticks = Cooldowns.remainingTicks(player, cooldown);
+		draw(graphics, charm, ticks > 0 ? time(ticks) : I18n.get(readyKey), ticks > 0 ? RECHARGING : READY, y);
+		return y - 18;
+	}
+
+	/** Icarus' Charm: flight time left, or how far the broken wings have mended. */
+	private static void flight(GuiGraphicsExtractor graphics, LocalPlayer player, int y) {
+		if (!Charm.isWearing(player, ModItems.ICARUS_CHARM)) {
+			return;
+		}
+		int used = IcarusPower.used(player);
+		int left = IcarusPower.FLIGHT_TICKS - used;
+		if (IcarusPower.state(player) != IcarusPower.WHOLE) {
+			draw(graphics, ModItems.ICARUS_CHARM, I18n.get("hud.randywinterclassic26.mending", left * 100 / IcarusPower.FLIGHT_TICKS), LOW, y);
+		} else if (used == 0) {
+			draw(graphics, ModItems.ICARUS_CHARM, I18n.get("hud.randywinterclassic26.ready"), READY, y);
+		} else {
+			draw(graphics, ModItems.ICARUS_CHARM, time(left), left <= 20 * 20 ? LOW : RECHARGING, y);
+		}
+	}
+
+	private static void draw(GuiGraphicsExtractor graphics, Item charm, String text, int color, int y) {
 		Minecraft minecraft = Minecraft.getInstance();
 		int x = graphics.guiWidth() - 20;
 		ItemStack icon = new ItemStack(charm);
 		graphics.item(icon, x, y);
 		graphics.itemDecorations(minecraft.font, icon, x, y);
-		int ticks = Cooldowns.remainingTicks(player, cooldown);
-		String text = ticks > 0 ? time(ticks) : net.minecraft.client.resources.language.I18n.get(readyKey);
-		graphics.text(minecraft.font, text, x - 4 - minecraft.font.width(text), y + 4, ticks > 0 ? RECHARGING : READY, true);
-		return y - 18;
+		graphics.text(minecraft.font, text, x - 4 - minecraft.font.width(text), y + 4, color, true);
 	}
 
 	private static String time(int ticks) {

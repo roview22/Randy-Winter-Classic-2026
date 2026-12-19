@@ -22,6 +22,7 @@ public class ModModelProvider extends FabricModelProvider {
 	@Override
 	public void generateItemModels(ItemModelGenerators itemModelGenerators) {
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_CHARM, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.ICARUS_CHARM, ModelTemplates.FLAT_ITEM);
 		// Phoenix Charm: the vanilla fire charge texture.
 		itemModelGenerators.generateFlatItem(ModItems.PHOENIX_CHARM, Items.FIRE_CHARGE, ModelTemplates.FLAT_ITEM);
 		// Heartbeam Charm: a glowing red core (textures/item/heartbeam_charm.png).

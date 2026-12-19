@@ -139,6 +139,15 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.regen", "\u2764 Regenerate half a heart every 4 seconds");
 		builder.add("tooltip.randywinterclassic26.perk.super_regen", "\u2764 Regenerate half a heart every 1.5 seconds");
 		builder.add("hud.randywinterclassic26.ready", "Ready");
+		builder.add("hud.randywinterclassic26.mending", "Mending %s%%");
+		builder.add(ModItems.ICARUS_CHARM, "Icarus' Charm");
+		builder.add("item.randywinterclassic26.icarus_charm.desc", "Don't fly too close to the sun.");
+		builder.add("tooltip.randywinterclassic26.perk.icarus", "\u2600 Fly freely on wings of feather and wax");
+		builder.add("tooltip.randywinterclassic26.perk.icarus_fail", "\u2604 They fail after 2 minutes, or above the build limit");
+		builder.add("tooltip.randywinterclassic26.perk.icarus.hint", "Double-tap jump. Refills on the ground (4 min); after a failure, only fully mended wings fly.");
+		builder.add("gui.randywinterclassic26.icarus_high", "Too close to the sun!");
+		builder.add("gui.randywinterclassic26.icarus_low", "Your wax is softening: 20 seconds left");
+		builder.add("gui.randywinterclassic26.icarus_failed", "Your wings melt!");
 		builder.add("hud.randywinterclassic26.ready_key", "Ready [R]");
 		builder.add("tooltip.randywinterclassic26.perk.rebirth", "\u2668 Cheat death, like a Totem of Undying that isn't used up");
 		builder.add("tooltip.randywinterclassic26.perk.rebirth_burst", "\u2604 Rebirth at full health: a blast burns and throws back everything near");

@@ -13,6 +13,7 @@ import org.roview.randywinterclassic26.power.Cooldowns;
 import org.roview.randywinterclassic26.power.DoubleJumpPower;
 import org.roview.randywinterclassic26.power.HealthPower;
 import org.roview.randywinterclassic26.power.HeartbeamPower;
+import org.roview.randywinterclassic26.power.IcarusPower;
 import org.roview.randywinterclassic26.power.MapPower;
 import org.roview.randywinterclassic26.power.ProjectilePowers;
 import org.roview.randywinterclassic26.power.SpeedsterPower;
@@ -44,6 +45,7 @@ public class RandyWinterClassic26 implements ModInitializer {
 		ProjectilePowers.init();
 		CommonPowers.init();
 		DoubleJumpPower.init();
+		IcarusPower.init();
 		MapPower.init();
 	}
 

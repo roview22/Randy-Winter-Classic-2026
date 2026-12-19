@@ -233,6 +233,18 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.save(this.output);
 
 				// Heartbeam Charm (Legendary): beacon, End Crystals, redstone blocks.
+				// Icarus' Charm (Legendary): feathers, honeycomb wax, phantom membranes and a Nether Star.
+				this.charm(ModItems.ICARUS_CHARM)
+						.pattern("FHF")
+						.pattern("PSP")
+						.pattern("FHF")
+						.define('F', Items.FEATHER)
+						.define('H', Items.HONEYCOMB)
+						.define('P', Items.PHANTOM_MEMBRANE)
+						.define('S', Items.NETHER_STAR)
+						.requires(ModItems.WINGS_CHARM)
+						.save(this.output);
+
 				this.charm(ModItems.HEARTBEAM_CHARM)
 						.pattern("RCR")
 						.pattern("CBC")

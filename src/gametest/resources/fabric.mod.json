@@ -19,7 +19,8 @@
 			"org.roview.randywinterclassic26.test.EdgeCaseTests",
 			"org.roview.randywinterclassic26.test.CraftingTests",
 			"org.roview.randywinterclassic26.test.DoubleJumpTests",
-			"org.roview.randywinterclassic26.test.MapTests"
+			"org.roview.randywinterclassic26.test.MapTests",
+			"org.roview.randywinterclassic26.test.IcarusTests"
 		],
 		"fabric-client-gametest": [
 			"org.roview.randywinterclassic26.test.client.CharmsClientTest"

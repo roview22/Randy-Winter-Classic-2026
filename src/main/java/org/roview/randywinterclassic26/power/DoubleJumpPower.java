@@ -28,7 +28,8 @@ public final class DoubleJumpPower {
 	/** Whether {@code player} is somewhere a mid-air jump makes sense (not whether it's been used up). */
 	public static boolean canDoubleJump(Player player) {
 		return Charm.isWearing(player, ModItems.WINGS_CHARM) && player.isAlive() && !player.onGround() && !isGrounded(player)
-				&& !player.isFallFlying();
+				&& !player.isFallFlying()
+				&& IcarusPower.state(player) != IcarusPower.FALLING;
 	}
 
 	/** Standing on, swimming in, holding or riding something (or flying): the extra jump comes back. */
@@ -42,7 +43,8 @@ public final class DoubleJumpPower {
 	 * player is can trail the client's, and refusing then would turn a saved fall into a death.
 	 */
 	public static void onDoubleJump(ServerPlayer player) {
-		if (!Charm.isWearing(player, ModItems.WINGS_CHARM) || !player.isAlive() || player.isSpectator() || player.isPassenger()) {
+		if (!Charm.isWearing(player, ModItems.WINGS_CHARM) || !player.isAlive() || player.isSpectator() || player.isPassenger()
+				|| IcarusPower.state(player) == IcarusPower.FALLING) {
 			return;
 		}
 		player.resetFallDistance();

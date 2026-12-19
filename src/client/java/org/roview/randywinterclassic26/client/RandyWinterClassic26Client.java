@@ -7,6 +7,7 @@ import org.roview.randywinterclassic26.client.flight.SupermanPose;
 import org.roview.randywinterclassic26.client.hud.CooldownHud;
 import org.roview.randywinterclassic26.client.render.DroppedCharmEffects;
 import org.roview.randywinterclassic26.client.render.CharmLayer;
+import org.roview.randywinterclassic26.client.render.IcarusWingsLayer;
 import org.roview.randywinterclassic26.client.charms.CharmsClient;
 import org.roview.randywinterclassic26.client.zoom.ZoomClient;
 
@@ -15,6 +16,7 @@ public class RandyWinterClassic26Client implements ClientModInitializer {
 	public void onInitializeClient() {
 		SupermanPose.init();
 		CharmLayer.register();
+		IcarusWingsLayer.register();
 		DroppedCharmEffects.init();
 		CharmsClient.init();
 		HeartbeamClient.init();

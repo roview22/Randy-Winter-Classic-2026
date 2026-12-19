@@ -28,7 +28,7 @@ public final class ViltrumitePower {
 			}
 
 			Abilities abilities = player.getAbilities();
-			if (ViltrumiteFlight.isViltrumite(player)) {
+			if (ViltrumiteFlight.isViltrumite(player) || IcarusPower.canFly(player)) {
 				if (!abilities.mayfly || abilities.getFlyingSpeed() != DEFAULT_FLYING_SPEED) {
 					abilities.mayfly = true;
 					abilities.setFlyingSpeed(DEFAULT_FLYING_SPEED);

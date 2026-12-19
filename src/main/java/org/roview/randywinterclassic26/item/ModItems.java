@@ -194,6 +194,11 @@ public final class ModItems {
 	public static final Item HEARTBEAM_CHARM = charm("heartbeam_charm", CharmRarity.LEGENDARY, new Stats("heartbeam_charm"),
 			List.of("tooltip.randywinterclassic26.perk.heartbeam", "tooltip.randywinterclassic26.perk.heartbeam.hint"));
 
+	/** Creative-style flight on borrowed wings: they fail after too long or above the build limit (IcarusPower). */
+	public static final Item ICARUS_CHARM = charm("icarus_charm", CharmRarity.LEGENDARY, new Stats("icarus_charm"),
+			List.of("tooltip.randywinterclassic26.perk.icarus", "tooltip.randywinterclassic26.perk.icarus_fail",
+					"tooltip.randywinterclassic26.perk.icarus.hint"));
+
 	// The Shrimp Charm's four pieces (crafting ingredients).
 	public static final Item SHRIMP_FRAGMENT_HEAD = fragment("shrimp_fragment_head", 1);
 	public static final Item SHRIMP_FRAGMENT_SHELL = fragment("shrimp_fragment_shell", 2);
@@ -207,7 +212,7 @@ public final class ModItems {
 			BASIC_SPEED_CHARM, SPEED_CHARM, SUPER_SPEED_CHARM, BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
 			BASIC_RESISTANCE_CHARM, RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, HEALTH_CHARM, SUPER_HEALTH_CHARM,
 			BASIC_MAP_CHARM, MAP_CHARM, SUPER_MAP_CHARM,
-			SHROUD_CHARM, WINGS_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, SHRIMP_CHARM)
+			SHROUD_CHARM, WINGS_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, ICARUS_CHARM, SHRIMP_CHARM)
 			.stream().map(CharmItem.class::cast).toList();
 
 	private ModItems() {

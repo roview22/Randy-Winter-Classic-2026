@@ -101,9 +101,10 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
   - Normal tier: mid-game items.
   - Super tier: boss or treasure items (Nether Star, Heart of the Sea, Heavy Core, Totem of Undying).
 - **Flight:** survival flight is **revoked** each tick for any survival player who isn't wearing the Shrimp Charm
-  (`ViltrumitePower`). Any future flight power must be added to that check, or it will be cancelled.
+  (`ViltrumitePower`) or a working Icarus' Charm (`IcarusPower.canFly`). Any future flight power must be added to that
+  check, or it will be cancelled.
 
-## The charms (41, in menu order: `ModItems.CHARMS`)
+## The charms (42, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal | GrowthPower |
@@ -132,6 +133,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Explosive Arrow | Epic | Full-draw bow / crossbow shots explode (no block damage by default) | ProjectilePowers, AbstractArrowMixin |
 | Phoenix | Legendary | Cheats death (before a held Totem of Undying): full health, 8 s Strength and Speed, 8-block burst (6 hearts, fire, knockback); 5 min recharge | PhoenixPower, Cooldowns, LivingEntityMixin, ClientPacketListenerMixin |
 | Heartbeam | Legendary | Key **R**: charge, then a 64-block chest beam; 28 hearts before armor (some ignores it), through up to 2 blocks; 15 s cooldown | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
+| Icarus' | Legendary | Creative-style flight for 2 min; wings fail after that or above the build limit, then real fall damage; refills on the ground (4 min), and after a failure only when full | IcarusPower, PlayerFallMixin, IcarusWingsLayer |
 | Shrimp | Mythic | Viltrumite: big stats + jet flight, smashing, ramming, impacts | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ClientViltrumiteFlight, SupermanPose |
 
 Tuning numbers are `public static final` constants at the top of each power class. Keep them easy to find and change.
@@ -195,7 +197,7 @@ entrypoint, in src/client).
   `CharmRecipesPayload`).
 
 **src/client**
-- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/41"
+- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/42"
   label y=53, collection grid y=64 with 9 columns):
   - Unowned charms are greyed out, equipped ones get a gold frame, and hovered charms get a white highlight.
   - The tooltip ends with an action line: click to craft, missing ingredients, needs X, click to equip, click to
@@ -235,7 +237,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
   new classes there).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 69 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Projectile
+  - There are 76 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Projectile
     and Treasure classes.
   - Look for "All N required tests passed" or "failed at" in the output.
 - **`TestSupport`** helpers:

@@ -15,6 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import org.roview.randywinterclassic26.client.flight.SupermanPose;
 import org.roview.randywinterclassic26.client.render.CharmLayer;
+import org.roview.randywinterclassic26.client.render.IcarusWingsLayer;
+import org.roview.randywinterclassic26.item.ModItems;
+import org.roview.randywinterclassic26.power.IcarusPower;
 import org.roview.randywinterclassic26.charm.Charm;
 
 @Mixin(AvatarRenderer.class)
@@ -38,6 +41,11 @@ abstract class AvatarRendererMixin {
 			((LivingEntityRendererAccessor) this).randywinterclassic26$getItemModelResolver()
 					.updateForLiving(charm, charmStack, ItemDisplayContext.FIXED, entity);
 		}
+
+		boolean wingsWorn = entity instanceof Player player && Charm.isWearing(player, ModItems.ICARUS_CHARM);
+		data.setData(IcarusWingsLayer.WINGS, wingsWorn
+				? new IcarusWingsLayer.Wings(!entity.onGround() && !entity.isInWater(), IcarusPower.state((Player) entity) != IcarusPower.WHOLE)
+				: null);
 
 		// Fast-flying Viltrumites render body-first along their look direction, like elytra flight (visual only).
 		if (entity instanceof Player player) {
