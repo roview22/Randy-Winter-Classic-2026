@@ -25,7 +25,7 @@ abstract class AvatarRendererMixin {
 	private void randywinterclassic26$extractViltrumiteState(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		FabricRenderState data = (FabricRenderState) state;
 		ItemStackRenderState emblem = data.getData(EmblemLayer.EMBLEM);
-		ItemStack emblemStack = entity instanceof Player player ? Emblem.get(player) : ItemStack.EMPTY;
+		ItemStack emblemStack = entity instanceof Player player ? Emblem.displayed(player) : ItemStack.EMPTY;
 		if (emblemStack.isEmpty()) {
 			if (emblem != null) {
 				emblem.clear();

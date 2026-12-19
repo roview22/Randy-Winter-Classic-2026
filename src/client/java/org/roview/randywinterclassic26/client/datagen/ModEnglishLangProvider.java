@@ -57,8 +57,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add(ModItems.GROWTH_TOTEM, "Growth Totem");
 		builder.add("item.randywinterclassic26.growth_totem.desc", "Nature answers your touch.");
 
-		builder.add("tooltip.randywinterclassic26.emblem_rarity", "\u2726 %s Emblem \u2726");
-		builder.add("tooltip.randywinterclassic26.when_worn", "When worn as Emblem:");
+		builder.add("tooltip.randywinterclassic26.emblem_rarity", "\u2726 %s Totem \u2726");
+		builder.add("tooltip.randywinterclassic26.when_worn", "When equipped:");
 		builder.add("tooltip.randywinterclassic26.perk.flight", "\u2708 Viltrumite flight");
 		builder.add("tooltip.randywinterclassic26.perk.flight.hint", "Double-jump to fly. Sprint for afterburner, back to brake.");
 		builder.add("tooltip.randywinterclassic26.perk.mining", "\u26cf Mine any block very quickly");
@@ -89,7 +89,13 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("rarity.randywinterclassic26.epic", "Epic");
 		builder.add("rarity.randywinterclassic26.legendary", "Legendary");
 		builder.add("rarity.randywinterclassic26.mythic", "Mythic");
-		builder.add("slot.randywinterclassic26.emblem", "Emblem");
+		builder.add("slot.randywinterclassic26.emblem", "Totem");
+		builder.add("container.randywinterclassic26.totems", "Totems");
+		builder.add("gui.randywinterclassic26.notches", "Notches: %s/%s");
+		builder.add("gui.randywinterclassic26.open_totems", "Totems (K)");
+		builder.add("key.randywinterclassic26.totems", "Open Totems");
+		builder.add("tooltip.randywinterclassic26.notch_cost", "Costs %s notches");
+		builder.add("tooltip.randywinterclassic26.notch_cost.one", "Costs %s notch");
 		builder.add("gamerule.randywinterclassic26.viltrumite_griefing", "Viltrumite terrain damage");
 		builder.add("gamerule.randywinterclassic26.viltrumite_griefing.description", "Whether flying Viltrumites smash through blocks and leave craters on impact");
 	}

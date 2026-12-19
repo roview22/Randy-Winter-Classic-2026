@@ -53,6 +53,9 @@ public class EmblemItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack itemStack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag tooltipFlag) {
 		builder.accept(this.rarity.label());
+		int notches = this.rarity.notches();
+		builder.accept(Component.translatable(notches == 1 ? "tooltip.randywinterclassic26.notch_cost.one" : "tooltip.randywinterclassic26.notch_cost", notches)
+				.withStyle(ChatFormatting.GRAY));
 		builder.accept(Component.translatable(this.getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 		builder.accept(CommonComponents.EMPTY);
 		builder.accept(Component.translatable("tooltip.randywinterclassic26.when_worn").withStyle(ChatFormatting.GRAY));

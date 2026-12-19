@@ -4,9 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AbstractClientPlayerMixin",
+		"AbstractContainerScreenAccessor",
 		"AvatarRendererMixin",
-		"CreativeModeInventoryScreenMixin",
-		"InventoryScreenMixin",
 		"ItemEntityRendererMixin",
 		"LivingEntityRendererAccessor",
 		"PlayerTravelMixin"

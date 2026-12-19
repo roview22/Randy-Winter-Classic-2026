@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
@@ -38,10 +37,9 @@ public final class SpeedsterPower {
 
 	/** 0 if no speed totem is worn, else 1 (Basic), 2 (Speed Totem) or 3 (Super). */
 	public static int tier(Player player) {
-		Item worn = Emblem.get(player).getItem();
-		if (worn == ModItems.BASIC_SPEED_TOTEM) return 1;
-		if (worn == ModItems.SPEED_TOTEM) return 2;
-		if (worn == ModItems.SUPER_SPEED_TOTEM) return 3;
+		if (Emblem.isWearing(player, ModItems.SUPER_SPEED_TOTEM)) return 3;
+		if (Emblem.isWearing(player, ModItems.SPEED_TOTEM)) return 2;
+		if (Emblem.isWearing(player, ModItems.BASIC_SPEED_TOTEM)) return 1;
 		return 0;
 	}
 

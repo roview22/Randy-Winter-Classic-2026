@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import org.roview.randywinterclassic26.emblem.Emblem;
 
-/** The emblem drops on death like the rest of the inventory (unless keepInventory is on). */
+/** Worn totems drop on death like the rest of the inventory (unless keepInventory is on). */
 @Mixin(Player.class)
 abstract class PlayerDropEquipmentMixin {
 	@Inject(method = "dropEquipment", at = @At("TAIL"))
@@ -21,14 +21,16 @@ abstract class PlayerDropEquipmentMixin {
 		if (level.getGameRules().get(GameRules.KEEP_INVENTORY)) {
 			return;
 		}
-		ItemStack emblem = Emblem.get(player);
-		if (emblem.isEmpty()) {
-			return;
-		}
-		Emblem.set(player, ItemStack.EMPTY);
-		ItemEntity drop = player.createItemStackToDrop(emblem, true, false);
-		if (drop != null) {
-			level.addFreshEntity(drop);
+		for (int i = 0; i < Emblem.SLOTS; i++) {
+			ItemStack totem = Emblem.get(player, i);
+			if (totem.isEmpty()) {
+				continue;
+			}
+			Emblem.set(player, i, ItemStack.EMPTY);
+			ItemEntity drop = player.createItemStackToDrop(totem, true, false);
+			if (drop != null) {
+				level.addFreshEntity(drop);
+			}
 		}
 	}
 }

@@ -2,27 +2,25 @@ package org.roview.randywinterclassic26.emblem;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
 
+/** One of the nine totem slots. A totem only fits if the notch budget and the one-per-family rule allow it. */
 public class EmblemSlot extends Slot {
-	/** Index in InventoryMenu: vanilla ends at the offhand slot (45), so ours is appended after it. */
-	public static final int MENU_INDEX = 46;
-	/** Survival inventory position: directly above the offhand slot (77, 62). */
-	public static final int X = 77;
-	public static final int Y = 44;
 	public static final Identifier EMPTY_ICON = RandyWinterClassic26.id("container/slot/emblem");
 
-	public EmblemSlot(Player owner) {
-		super(new EmblemContainer(owner), 0, X, Y, Slot.Section.EQUIPMENT);
+	private final EmblemContainer totems;
+
+	public EmblemSlot(EmblemContainer totems, int index, int x, int y) {
+		super(totems, index, x, y, Slot.Section.CONTAINER);
+		this.totems = totems;
 	}
 
 	@Override
 	public boolean mayPlace(ItemStack itemStack) {
-		return Emblem.isEmblem(itemStack);
+		return Emblem.canEquip(this.totems.owner(), this.getContainerSlot(), itemStack);
 	}
 
 	@Override

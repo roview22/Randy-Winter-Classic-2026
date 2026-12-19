@@ -5,6 +5,7 @@ import net.fabricmc.api.ClientModInitializer;
 import org.roview.randywinterclassic26.client.flight.SupermanPose;
 import org.roview.randywinterclassic26.client.render.DroppedEmblemEffects;
 import org.roview.randywinterclassic26.client.render.EmblemLayer;
+import org.roview.randywinterclassic26.client.totems.TotemsClient;
 
 public class RandyWinterClassic26Client implements ClientModInitializer {
 	@Override
@@ -12,5 +13,6 @@ public class RandyWinterClassic26Client implements ClientModInitializer {
 		SupermanPose.init();
 		EmblemLayer.register();
 		DroppedEmblemEffects.init();
+		TotemsClient.init();
 	}
 }

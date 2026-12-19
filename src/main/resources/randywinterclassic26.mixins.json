@@ -5,12 +5,10 @@
 	"mixins": [
 		"EnchantmentHelperMixin",
 		"EntityMixin",
-		"InventoryMenuMixin",
 		"ItemEntityMixin",
 		"LivingEntityMixin",
 		"PlayerDropEquipmentMixin",
 		"PlayerMiningMixin",
-		"ServerGamePacketListenerImplMixin",
 		"ServerPlayerGameModeMixin"
 	],
 	"injectors": {
