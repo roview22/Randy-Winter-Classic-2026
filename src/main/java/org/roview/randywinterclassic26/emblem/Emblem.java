@@ -128,6 +128,11 @@ public final class Emblem {
 		return stack.getItem() instanceof EmblemItem;
 	}
 
+	/** Totems and Shrimp Fragments: protected when dropped (never despawn, indestructible, rescued from the void). */
+	public static boolean isTreasure(ItemStack stack) {
+		return stack.getItem() instanceof RarityItem;
+	}
+
 	public static boolean isWearing(Player player, Item item) {
 		for (int i = 0; i < SLOTS; i++) {
 			if (get(player, i).is(item)) {

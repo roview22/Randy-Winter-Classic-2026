@@ -17,14 +17,14 @@ abstract class ItemEntityMixin {
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void randywinterclassic26$neverDespawn(CallbackInfo ci) {
 		ItemEntity self = (ItemEntity) (Object) this;
-		if (Emblem.isEmblem(self.getItem())) {
+		if (Emblem.isTreasure(self.getItem())) {
 			self.setUnlimitedLifetime();
 		}
 	}
 
 	@Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
 	private void randywinterclassic26$indestructible(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
-		if (Emblem.isEmblem(((ItemEntity) (Object) this).getItem())) {
+		if (Emblem.isTreasure(((ItemEntity) (Object) this).getItem())) {
 			cir.setReturnValue(false);
 		}
 	}

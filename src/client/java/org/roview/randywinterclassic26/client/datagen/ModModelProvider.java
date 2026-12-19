@@ -22,6 +22,11 @@ public class ModModelProvider extends FabricModelProvider {
 	@Override
 	public void generateItemModels(ItemModelGenerators itemModelGenerators) {
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_TOTEM, ModelTemplates.FLAT_ITEM);
+		// Fragments: the Shrimp Totem art cut into four pieces (textures/item/shrimp_fragment_*.png).
+		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_HEAD, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_SHELL, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_LEGS, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_TAIL, ModelTemplates.FLAT_ITEM);
 		// Mining: stone, iron, netherite pickaxe.
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_MINING_TOTEM, Items.STONE_PICKAXE, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.MINING_TOTEM, Items.IRON_PICKAXE, ModelTemplates.FLAT_ITEM);

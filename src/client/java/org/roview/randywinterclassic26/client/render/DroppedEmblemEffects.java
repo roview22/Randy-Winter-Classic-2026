@@ -11,7 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 
-import org.roview.randywinterclassic26.emblem.EmblemItem;
+import org.roview.randywinterclassic26.emblem.RarityItem;
 import org.roview.randywinterclassic26.emblem.EmblemRarity;
 
 /** Particle aura around dropped emblems, in their rarity color. Stronger rarities sparkle more. */
@@ -36,7 +36,7 @@ public final class DroppedEmblemEffects {
 		}
 		RandomSource random = level.getRandom();
 		for (Entity entity : level.entitiesForRendering()) {
-			if (!(entity instanceof ItemEntity item) || !(item.getItem().getItem() instanceof EmblemItem emblem)) {
+			if (!(entity instanceof ItemEntity item) || !(item.getItem().getItem() instanceof RarityItem emblem)) {
 				continue;
 			}
 			EmblemRarity rarity = emblem.rarity();

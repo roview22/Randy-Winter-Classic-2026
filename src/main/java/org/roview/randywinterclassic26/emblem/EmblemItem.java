@@ -17,7 +17,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
  * An item that only does anything while worn in the emblem slot.
  * Its attribute bonuses are deliberately NOT the vanilla attribute component, so holding it gives nothing.
  */
-public class EmblemItem extends Item {
+public class EmblemItem extends Item implements RarityItem {
 	private final EmblemRarity rarity;
 	private final ItemAttributeModifiers wornModifiers;
 	/** Translation keys of extra powers to list in the tooltip (e.g. flight); keys ending in ".hint" are usage hints. */
@@ -30,6 +30,7 @@ public class EmblemItem extends Item {
 		this.perks = perks;
 	}
 
+	@Override
 	public EmblemRarity rarity() {
 		return this.rarity;
 	}

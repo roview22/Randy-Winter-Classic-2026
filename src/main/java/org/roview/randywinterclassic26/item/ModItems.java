@@ -129,6 +129,12 @@ public final class ModItems {
 	public static final Item GROWTH_TOTEM = emblem("growth_totem", EmblemRarity.UNCOMMON, new Stats("growth_totem"),
 			List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint"));
 
+	// The Shrimp Totem's four pieces (crafting ingredients).
+	public static final Item SHRIMP_FRAGMENT_HEAD = fragment("shrimp_fragment_head", 1);
+	public static final Item SHRIMP_FRAGMENT_SHELL = fragment("shrimp_fragment_shell", 2);
+	public static final Item SHRIMP_FRAGMENT_LEGS = fragment("shrimp_fragment_legs", 3);
+	public static final Item SHRIMP_FRAGMENT_TAIL = fragment("shrimp_fragment_tail", 4);
+
 	private ModItems() {
 	}
 
@@ -151,6 +157,10 @@ public final class ModItems {
 				.add(Attributes.STEP_HEIGHT, modifier("step", 0.5, AttributeModifier.Operation.ADD_VALUE), slot)
 				.add(Attributes.OXYGEN_BONUS, modifier("lungs", 3.0, AttributeModifier.Operation.ADD_VALUE), slot)
 				.build();
+	}
+
+	private static Item fragment(String name, int number) {
+		return register(key(name), properties -> new ShrimpFragmentItem(properties, number), new Item.Properties());
 	}
 
 	private static Item emblem(String name, EmblemRarity rarity, Stats stats, List<String> perks) {
@@ -193,6 +203,10 @@ public final class ModItems {
 	public static void init() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
 			output.accept(SHRIMP_TOTEM);
+			output.accept(SHRIMP_FRAGMENT_HEAD);
+			output.accept(SHRIMP_FRAGMENT_SHELL);
+			output.accept(SHRIMP_FRAGMENT_LEGS);
+			output.accept(SHRIMP_FRAGMENT_TAIL);
 			for (Item item : List.of(BASIC_MINING_TOTEM, MINING_TOTEM, SUPER_MINING_TOTEM, BASIC_LUCK_TOTEM, LUCK_TOTEM, SUPER_LUCK_TOTEM,
 					BASIC_SPEED_TOTEM, SPEED_TOTEM, SUPER_SPEED_TOTEM, BASIC_STRENGTH_TOTEM, STRENGTH_TOTEM, SUPER_STRENGTH_TOTEM,
 					BASIC_RESISTANCE_TOTEM, RESISTANCE_TOTEM, SUPER_RESISTANCE_TOTEM,

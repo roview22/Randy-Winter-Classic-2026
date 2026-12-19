@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import org.roview.randywinterclassic26.client.render.DroppedEmblemEffects;
-import org.roview.randywinterclassic26.emblem.EmblemItem;
+import org.roview.randywinterclassic26.emblem.RarityItem;
 
 /** Dropped emblems render bigger, hover higher, and glow (full brightness). The shadow stays on the ground. */
 @Mixin(ItemEntityRenderer.class)
@@ -23,7 +23,7 @@ abstract class ItemEntityRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;F)V",
 			at = @At("TAIL"))
 	private void randywinterclassic26$extractEmblem(ItemEntity entity, ItemEntityRenderState state, float partialTicks, CallbackInfo ci) {
-		boolean emblem = entity.getItem().getItem() instanceof EmblemItem;
+		boolean emblem = entity.getItem().getItem() instanceof RarityItem;
 		((FabricRenderState) state).setData(DroppedEmblemEffects.IS_EMBLEM, emblem);
 		if (emblem) {
 			state.lightCoords = LightCoordsUtil.FULL_BRIGHT;

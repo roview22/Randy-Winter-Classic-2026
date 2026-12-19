@@ -21,7 +21,7 @@ import org.roview.randywinterclassic26.power.ResistancePower;
 abstract class EntityMixin {
 	@Inject(method = "onBelowWorld", at = @At("HEAD"), cancellable = true)
 	private void randywinterclassic26$rescueEmblemFromVoid(CallbackInfo ci) {
-		if (!((Object) this instanceof ItemEntity item) || !Emblem.isEmblem(item.getItem()) || !(item.level() instanceof ServerLevel level)) {
+		if (!((Object) this instanceof ItemEntity item) || !Emblem.isTreasure(item.getItem()) || !(item.level() instanceof ServerLevel level)) {
 			return;
 		}
 		int x = item.getBlockX();

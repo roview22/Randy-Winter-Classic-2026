@@ -57,6 +57,14 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add(ModItems.GROWTH_TOTEM, "Growth Totem");
 		builder.add("item.randywinterclassic26.growth_totem.desc", "Nature answers your touch.");
 
+		builder.add(ModItems.SHRIMP_FRAGMENT_HEAD, "Shrimp Fragment: Head");
+		builder.add(ModItems.SHRIMP_FRAGMENT_SHELL, "Shrimp Fragment: Shell");
+		builder.add(ModItems.SHRIMP_FRAGMENT_LEGS, "Shrimp Fragment: Legs");
+		builder.add(ModItems.SHRIMP_FRAGMENT_TAIL, "Shrimp Fragment: Tail");
+		builder.add("tooltip.randywinterclassic26.fragment_rarity", "\u2726 %s Fragment \u2726");
+		builder.add("tooltip.randywinterclassic26.fragment_number", "Piece %s of 4");
+		builder.add("tooltip.randywinterclassic26.fragment_hint", "Unite all four with the five Legendary Totems to forge The Shrimp Totem.");
+
 		builder.add("tooltip.randywinterclassic26.emblem_rarity", "\u2726 %s Totem \u2726");
 		builder.add("tooltip.randywinterclassic26.when_worn", "When equipped:");
 		builder.add("tooltip.randywinterclassic26.perk.flight", "\u2708 Viltrumite flight");
