@@ -154,6 +154,11 @@ public final class ModItems {
 	public static final Item WINGS_CHARM = charm("wings_charm", CharmRarity.UNCOMMON, new Stats("wings_charm"),
 			List.of("tooltip.randywinterclassic26.perk.double_jump", "tooltip.randywinterclassic26.perk.double_jump.hint"));
 
+	/** Rare: three mid-air jumps. Upgrades the Double Jump Charm (wings_charm), and only one of the two is worn. */
+	public static final Item DOUBLE_DOUBLE_JUMP_CHARM = charm("double_double_jump_charm", CharmRarity.RARE,
+			new Stats("double_double_jump_charm"),
+			List.of("tooltip.randywinterclassic26.perk.double_double_jump", "tooltip.randywinterclassic26.perk.double_double_jump.hint"));
+
 	// Maps (MapPower): Xaero's minimap, then its world map, then waypoints, radar and cave maps
 	public static final Item BASIC_MAP_CHARM = charm("basic_map_charm", CharmRarity.UNCOMMON, new Stats("basic_map_charm"),
 			List.of("tooltip.randywinterclassic26.perk.minimap"));
@@ -202,7 +207,7 @@ public final class ModItems {
 			BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
 			BASIC_RESISTANCE_CHARM, RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, HEALTH_CHARM, SUPER_HEALTH_CHARM,
 			BASIC_MAP_CHARM, MAP_CHARM, SUPER_MAP_CHARM,
-			SHROUD_CHARM, WINGS_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, SHRIMP_CHARM)
+			SHROUD_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, SHRIMP_CHARM)
 			.stream().map(CharmItem.class::cast).toList();
 
 	private ModItems() {

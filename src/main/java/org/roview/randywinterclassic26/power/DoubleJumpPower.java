@@ -13,11 +13,23 @@ import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.network.DoubleJumpPayload;
 
 /**
- * Wings Charm: one extra jump in mid-air, which restarts the fall. Movement is client-authoritative, so the client
- * does the jump and counts it (LocalPlayerMixin); the server is told so it can forgive the fall so far.
+ * Double Jump Charm (item id wings_charm, its old name): one extra jump in mid-air. Double Double Jump: three. Each
+ * restarts the fall. Movement is client-authoritative, so the client does the jumps and counts them
+ * (LocalPlayerMixin); the server is told so it can forgive the fall so far.
  */
 public final class DoubleJumpPower {
+	public static final int DOUBLE_JUMPS = 1;
+	public static final int DOUBLE_DOUBLE_JUMPS = 3;
+
 	private DoubleJumpPower() {
+	}
+
+	/** Mid-air jumps the worn charm gives before landing again. */
+	public static int extraJumps(Player player) {
+		if (Charm.isWearing(player, ModItems.DOUBLE_DOUBLE_JUMP_CHARM)) {
+			return DOUBLE_DOUBLE_JUMPS;
+		}
+		return Charm.isWearing(player, ModItems.WINGS_CHARM) ? DOUBLE_JUMPS : 0;
 	}
 
 	public static void init() {
@@ -27,7 +39,7 @@ public final class DoubleJumpPower {
 
 	/** Whether {@code player} is somewhere a mid-air jump makes sense (not whether it's been used up). */
 	public static boolean canDoubleJump(Player player) {
-		return Charm.isWearing(player, ModItems.WINGS_CHARM) && player.isAlive() && !player.onGround() && !isGrounded(player)
+		return extraJumps(player) > 0 && player.isAlive() && !player.onGround() && !isGrounded(player)
 				&& !player.isFallFlying()
 				&& IcarusPower.state(player) != IcarusPower.FALLING;
 	}
@@ -43,7 +55,7 @@ public final class DoubleJumpPower {
 	 * player is can trail the client's, and refusing then would turn a saved fall into a death.
 	 */
 	public static void onDoubleJump(ServerPlayer player) {
-		if (!Charm.isWearing(player, ModItems.WINGS_CHARM) || !player.isAlive() || player.isSpectator() || player.isPassenger()
+		if (extraJumps(player) == 0 || !player.isAlive() || player.isSpectator() || player.isPassenger()
 				|| IcarusPower.state(player) == IcarusPower.FALLING) {
 			return;
 		}

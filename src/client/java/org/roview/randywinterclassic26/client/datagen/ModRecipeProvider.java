@@ -287,7 +287,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('I', Items.IRON_INGOT)
 						.save(this.output);
 
-				// Wings Charm (Uncommon): feathers, slime balls, an iron ingot.
+				// Double Jump Charm (Uncommon): feathers, slime balls, an iron ingot.
 				this.charm(ModItems.WINGS_CHARM)
 						.pattern("FSF")
 						.pattern("SIS")
@@ -295,6 +295,17 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('F', Items.FEATHER)
 						.define('S', Items.SLIME_BALL)
 						.define('I', Items.IRON_INGOT)
+						.save(this.output);
+
+				// Double Double Jump Charm (Rare): breeze rods, slime balls, feathers; requires Double Jump.
+				this.charm(ModItems.DOUBLE_DOUBLE_JUMP_CHARM)
+						.pattern("FBF")
+						.pattern("SBS")
+						.pattern("FBF")
+						.define('F', Items.FEATHER)
+						.define('B', Items.BREEZE_ROD)
+						.define('S', Items.SLIME_BALL)
+						.requires(ModItems.WINGS_CHARM)
 						.save(this.output);
 
 				// Snowstorm Charm (Uncommon): powder snow bucket, snow blocks, packed ice.

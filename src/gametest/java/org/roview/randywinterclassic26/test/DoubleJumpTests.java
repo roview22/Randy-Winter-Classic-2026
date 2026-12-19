@@ -6,10 +6,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
+import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.DoubleJumpPower;
 
-/** The Wings Charm, server side. The jump itself is client-side: see CharmsClientTest. */
+/** The jump charms, server side. The jumps themselves are client-side: see CharmsClientTest. */
 public class DoubleJumpTests {
 	/** Fall {@code before} blocks, send a double jump, fall {@code after} more and land. Returns the health lost. */
 	private static float fallDamage(GameTestHelper helper, double before, double after, boolean wings) {
@@ -75,6 +76,28 @@ public class DoubleJumpTests {
 		TestSupport.equip(player, ModItems.WINGS_CHARM);
 		player.kill(helper.getLevel());
 		helper.assertTrue(!DoubleJumpPower.canDoubleJump(player), "no double jump when dead");
+		TestSupport.remove(player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void doubleDoubleJumpGivesThreeAndReplacesDoubleJump(GameTestHelper helper) {
+		TestSupport.floor(helper);
+		ServerPlayer player = TestSupport.player(helper, net.minecraft.world.level.GameType.SURVIVAL, new Vec3(1.5, 3, 1.5));
+		player.setOnGround(false);
+		helper.assertValueEqual(DoubleJumpPower.extraJumps(player), 0, "jumps without a charm (control)");
+		TestSupport.equip(player, ModItems.WINGS_CHARM);
+		helper.assertValueEqual(DoubleJumpPower.extraJumps(player), 1, "Double Jump");
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.DOUBLE_DOUBLE_JUMP_CHARM), Charm.EquipResult.NOT_OWNED, "not owned yet");
+		Charm.learn(player, ModItems.DOUBLE_DOUBLE_JUMP_CHARM);
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.DOUBLE_DOUBLE_JUMP_CHARM), Charm.EquipResult.SAME_FAMILY, "both at once");
+		TestSupport.unequipAll(player);
+		TestSupport.equip(player, ModItems.DOUBLE_DOUBLE_JUMP_CHARM);
+		helper.assertValueEqual(DoubleJumpPower.extraJumps(player), 3, "Double Double Jump");
+		helper.assertTrue(DoubleJumpPower.canDoubleJump(player), "can't jump in mid-air");
+		player.fallDistance = 20.0;
+		DoubleJumpPower.onDoubleJump(player);
+		helper.assertValueEqual(player.fallDistance, 0.0, "fall distance after a jump");
 		TestSupport.remove(player);
 		helper.succeed();
 	}

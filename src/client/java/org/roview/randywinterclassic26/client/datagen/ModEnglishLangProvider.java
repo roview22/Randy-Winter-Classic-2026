@@ -68,8 +68,12 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.waypoints", "\u2691 Waypoints and cave maps");
 		builder.add("tooltip.randywinterclassic26.perk.radar", "\u25ce Radar shows mobs and players");
 		builder.add("tooltip.randywinterclassic26.perk.shroud", "\u25cc Hidden from radar and the locator bar");
-		builder.add(ModItems.WINGS_CHARM, "Wings Charm");
+		builder.add(ModItems.WINGS_CHARM, "Double Jump Charm");
 		builder.add("item.randywinterclassic26.wings_charm.desc", "The air holds you, just once.");
+		builder.add(ModItems.DOUBLE_DOUBLE_JUMP_CHARM, "Double Double Jump Charm");
+		builder.add("item.randywinterclassic26.double_double_jump_charm.desc", "Twice the double. Don't check the math.");
+		builder.add("tooltip.randywinterclassic26.perk.double_double_jump", "\u21c8 Jump three more times in mid-air");
+		builder.add("tooltip.randywinterclassic26.perk.double_double_jump.hint", "Each restarts your fall. With an elytra, the next press glides.");
 		builder.add(ModItems.SNOWSTORM_CHARM, "Snowstorm Charm");
 		builder.add("item.randywinterclassic26.snowstorm_charm.desc", "Winter, by the handful.");
 		builder.add(ModItems.HOMING_CHARM, "Homing Charm");

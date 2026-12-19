@@ -104,7 +104,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
   (`ViltrumitePower`) or a working Icarus' Charm (`IcarusPower.canFly`). Any future flight power must be added to that
   check, or it will be cancelled.
 
-## The charms (40, in menu order: `ModItems.CHARMS`)
+## The charms (41, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal | GrowthPower |
@@ -126,7 +126,8 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Basic / – / Super Health | Unc / Rare / Epic | +4/8/12 hearts; Rare/Epic regenerate | HealthPower |
 | Basic / – / Super Map | Unc / Rare / Epic | Xaero's minimap; Rare adds the world map; Epic adds waypoints, cave maps and radar (mobs and players) | MapPower, EffectsInInventoryMixin (client) |
 | Shroud | Rare | Hidden from other players' radar and locator bar | ModItems (attribute), XaeroRadarMixin (client) |
-| Wings | Uncommon | Double jump: one extra jump in mid-air that restarts the fall; the next press opens an elytra | DoubleJumpPower, LocalPlayerMixin (client) |
+| Double Jump | Uncommon | One extra jump in mid-air that restarts the fall; the next press opens an elytra. Internal id is still `wings_charm` | DoubleJumpPower, LocalPlayerMixin (client) |
+| Double Double Jump | Rare | Three extra jumps; requires Double Jump, and only one of the two is worn (special-cased in `Charm.family`) | DoubleJumpPower |
 | Snowstorm | Uncommon | Snowballs damage, slow, freeze | ProjectilePowers, SnowballMixin, ThrowableBallProjectileMixin |
 | Homing | Epic | Arrows/tridents curve to targets | ProjectilePowers, AbstractArrowMixin |
 | Explosive Arrow | Epic | Full-draw bow / crossbow shots explode (no block damage by default) | ProjectilePowers, AbstractArrowMixin |
@@ -201,7 +202,7 @@ entrypoint, in src/client).
   `CharmRecipesPayload`).
 
 **src/client**
-- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/40"
+- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/41"
   label y=53, collection grid y=64 with 9 columns):
   - Unowned charms are greyed out, equipped ones get a gold frame, and hovered charms get a white highlight.
   - The tooltip ends with an action line: click to craft, missing ingredients, needs X, click to equip, click to
@@ -241,7 +242,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
   new classes there).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 90 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot
+  - There are 91 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot
     and Treasure classes.
   - Look for "All N required tests passed" or "failed at" in the output.
 - **`TestSupport`** helpers:
@@ -259,7 +260,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   - inventory button; K opens the menu; unlock a notch by clicking its pip; click to equip; craft Basic Strength by
     clicking it with ingredients;
   - hover for the recipe preview; full loadout; cooldown HUD; third-person chest render; Heartbeam (charging, first
-    person, third person); Wings double jump; map charms (locked, minimap, world map) and the radar Shroud check; zoom and scroll; The Rival's running, Flashtime and phasing; Icarus flight; Viltrumite gears, tunnelling and slam; dropped-charm effects.
+    person, third person); double and double double jumps; map charms (locked, minimap, world map) and the radar Shroud check; zoom and scroll; The Rival's running, Flashtime and phasing; Icarus flight; Viltrumite gears, tunnelling and slam; dropped-charm effects.
   - Screenshots go to `build/run/clientGameTest/screenshots/`. **A later `runGameTest` or `build` wipes them**, so
     copy them out first. Look at them: they've caught real bugs. Zoom in with ImageMagick (`magick`) when
     details are small.

@@ -282,6 +282,10 @@ public final class Charm {
 	/** "mining_charm" for the Basic, normal and Super Mining Charms: only one per family can be equipped. */
 	public static String family(Item item) {
 		String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+		// The jump charms are a family too, though their ids don't show it.
+		if (path.equals("double_double_jump_charm")) {
+			return "wings_charm";
+		}
 		if (path.startsWith("basic_")) {
 			return path.substring("basic_".length());
 		}

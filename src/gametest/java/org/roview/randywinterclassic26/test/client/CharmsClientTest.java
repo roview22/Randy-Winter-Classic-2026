@@ -176,14 +176,21 @@ public class CharmsClientTest implements FabricClientGameTest {
 			// 6b. Wings: jump, then press jump again in mid-air to rise a second time.
 			onServer(world, player -> equip(player));
 			context.waitTicks(10);
-			double singleJump = jumpHeight(context, false);
+			double singleJump = jumpHeight(context, 0);
 			context.waitTicks(20);
 			onServer(world, player -> equip(player, ModItems.WINGS_CHARM));
 			context.waitTicks(10);
-			double doubleJump = jumpHeight(context, true);
+			double doubleJump = jumpHeight(context, 1);
 			check(singleJump < 1.5, "one jump without Wings (rose " + singleJump + ")");
 			check(doubleJump > singleJump + 0.7, "Wings jumped again in mid-air (rose " + doubleJump + ", one jump " + singleJump + ")");
 			context.waitTicks(20);
+			onServer(world, player -> equip(player, ModItems.DOUBLE_DOUBLE_JUMP_CHARM));
+			context.waitTicks(10);
+			double doubleDouble = jumpHeight(context, 3);
+			check(doubleDouble > doubleJump + 1.4, "Double Double Jump went higher (rose " + doubleDouble + ", double jump " + doubleJump + ")");
+			context.waitTicks(30);
+			onServer(world, player -> equip(player, ModItems.WINGS_CHARM));
+			context.waitTicks(10);
 
 			// With an elytra on: the first press in the air is the double jump, the next one opens the elytra.
 			onServer(world, player -> player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA)));
@@ -389,13 +396,14 @@ public class CharmsClientTest implements FabricClientGameTest {
 	}
 
 	/** Jump (and optionally press jump again near the top); the most the player rose, in blocks. */
-	private static double jumpHeight(ClientGameTestContext context, boolean again) {
+	private static double jumpHeight(ClientGameTestContext context, int extraJumps) {
 		double start = context.computeOnClient(client -> client.player.getY());
 		double highest = start;
-		for (int tick = 0; tick < 25; tick++) {
-			if (tick == 0 || again && tick == 6) {
+		// Press jump on the ground, then again every six ticks.
+		for (int tick = 0; tick < 25 + extraJumps * 6; tick++) {
+			if (tick % 6 == 0 && tick <= extraJumps * 6) {
 				context.getInput().holdKey(options -> options.keyJump);
-			} else if (tick == 2 || tick == 8) {
+			} else if (tick % 6 == 2) {
 				context.getInput().releaseKey(options -> options.keyJump);
 			}
 			context.waitTick();
