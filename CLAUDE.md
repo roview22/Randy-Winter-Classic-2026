@@ -236,8 +236,8 @@ entrypoint, in src/client).
   `ModModelProvider` (flat item models; many charms reuse vanilla textures, e.g. pickaxes, swords, chestplates,
   flowers), and `ModEnglishLangProvider` (all text: item names, tooltips, perks, GUI strings, keybinds).
 
-**Resources:** custom textures in `src/main/resources/assets/randywinterclassic26/textures/` (item: shrimp,
-fragments, health tiers, rival, heartbeam, magnet; gui sprites: `charms_button(_highlighted)`,
+**Resources:** custom textures in `src/main/resources/assets/randywinterclassic26/textures/` (item: every charm and
+fragment has its own 16x16 art, `item/<id>.png`, never a vanilla texture; gui sprites: `charms_button(_highlighted)`,
 `container/slot/charm`). Generated output goes to `src/main/generated` and is committed. If a provider stops
 producing a file, delete `src/main/generated` before `runDatagen` so stale files don't linger.
 
@@ -245,7 +245,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
 1. Register it in `ModItems` (rarity, Stats, perk keys).
 2. Add it to `ModItems.CHARMS` in the right place (the collection grid is 9 per row).
 3. Write the power code and mixins if needed.
-4. Add a model in ModModelProvider, a name and perk text in ModEnglishLangProvider, and a recipe in
+4. Draw its icon (16x16, dark outline; families share a motif, Super tiers sparkle), add a model in ModModelProvider, a name and perk text in ModEnglishLangProvider, and a recipe in
    ModRecipeProvider.
 5. Run `runDatagen`.
 6. Add gametests.
