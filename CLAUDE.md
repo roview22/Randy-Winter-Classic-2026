@@ -128,8 +128,8 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Basic / – / Super Map | Unc / Rare / Epic | Xaero's minimap; Rare adds the world map; Epic adds waypoints, cave maps and radar (mobs and players) | MapPower, EffectsInInventoryMixin (client) |
 | Shroud | Rare | Hidden from other players' radar and locator bar | ModItems (attribute), XaeroRadarMixin (client) |
 | Keepsake | Rare | Dying keeps inventory and experience, as with keepInventory; no limit | KeepsakeMixin, KeepsakeRespawnMixin |
-| Reach | Rare | +3 block and attack reach | ModItems |
-| Tiny / Giant | Rare | 1/8 size (+speed, half health and damage) / 5x size (+health, damage, reach, step; slower). One or the other; never grows into blocks | SizePower |
+| Reach | Epic | Triple block and attack reach | ModItems |
+| Tiny / Giant | Rare | 1/8 size (+speed, half health and damage) / the Giant mob's size (speed and reach scale with it; +health, damage, step). One or the other; never grows into blocks | SizePower |
 | Double Jump | Uncommon | One extra jump in mid-air that restarts the fall; the next press opens an elytra. Internal id is still `wings_charm` | DoubleJumpPower, LocalPlayerMixin (client) |
 | Double Double Jump | Rare | Three extra jumps; requires Double Jump, and only one of the two is worn (special-cased in `Charm.family`) | DoubleJumpPower |
 | Snowstorm | Uncommon | Snowballs damage, slow, freeze | ProjectilePowers, SnowballMixin, ThrowableBallProjectileMixin |
@@ -138,7 +138,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Phoenix | Legendary | Cheats death (before a held Totem of Undying): full health, 8 s Strength and Speed, 8-block burst (6 hearts, fire, knockback); 5 min recharge | PhoenixPower, Cooldowns, LivingEntityMixin, ClientPacketListenerMixin |
 | One Shot | Legendary | Key **R**: charge, then a half-second 64-block chest beam that kills in one hit (Phoenix and Totem of Undying still save; a Viltrumite loses 70 hearts) and erases a 3x3 tunnel of everything breakable, with contents, no drops; 60 s cooldown. Internal names are still `heartbeam` | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
 | The Rival | Legendary | Speedster: hold Sprint through 3 gears to 70 b/s, up walls and over water/lava; **H** Flashtime (6 s, 24 blocks, 30 s cooldown); hold **J** to phase through walls (3 s); quick healing, no fall damage or hunger, normal health | RivalPower, RivalClient, ServerLevelMixin, ClientLevelMixin, PlayerPhaseMixin |
-| Enderman | Legendary | Key **N**: teleport to the block you look at, up to 128; 3 s cooldown; never through a ceiling | EndermanPower, Cooldowns, EndermanAndGuide (client) |
+| Enderman | Legendary | Key **N**: teleport to the block you look at, up to 128; 0.5 s cooldown; never through a ceiling | EndermanPower, Cooldowns, EndermanAndGuide (client) |
 | Icarus' | Legendary | Creative-style flight with no time limit; wings fail above y=200 (just over the clouds), then real fall damage; they mend after 30 s on the ground | IcarusPower, PlayerFallMixin, IcarusWingsLayer |
 | Shrimp | Mythic | Viltrumite at full power: punches 40, 100 hearts, ignores 90% of damage (not Legendaries or other Viltrumites), fast healing, fireproof, no hunger or air. Superman flight: hover; hold Sprint through 3 gears to hypersonic (100 b/s), tunnelling through **anything breakable**, as One Shot does (not fluids; chest contents spill). **G** slam, **V** grab/throw, hold attack (empty hand) for a charged punch | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ViltrumiteMoves, ClientViltrumiteFlight, ViltrumiteClient, SupermanPose |
 

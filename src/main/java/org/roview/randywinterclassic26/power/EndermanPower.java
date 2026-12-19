@@ -26,7 +26,7 @@ import org.roview.randywinterclassic26.network.TeleportPayload;
  */
 public final class EndermanPower {
 	public static final double RANGE = 128.0;
-	public static final int COOLDOWN_TICKS = 3 * 20;
+	public static final int COOLDOWN_TICKS = 10;
 
 	private EndermanPower() {
 	}

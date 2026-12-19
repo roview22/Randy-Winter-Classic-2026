@@ -1,5 +1,5 @@
 {
-  "parent": "randywinterclassic26:charms/root",
+  "parent": "randywinterclassic26:charms/reach_charm",
   "criteria": {
     "obtained": {
       "trigger": "minecraft:impossible"

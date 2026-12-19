@@ -13,6 +13,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.HitResult;
 
+import org.roview.randywinterclassic26.client.CharmKeys;
 import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.network.ViltrumiteMovePayload;
 import org.roview.randywinterclassic26.power.ViltrumiteFlight;
@@ -40,7 +41,7 @@ public final class ViltrumiteClient {
 	}
 
 	private static KeyMapping key(String name, int code) {
-		return KeyMappingHelper.registerKeyMapping(new KeyMapping(name, InputConstants.Type.KEYBOARD, code, KeyMapping.Category.GAMEPLAY));
+		return KeyMappingHelper.registerKeyMapping(new KeyMapping(name, InputConstants.Type.KEYBOARD, code, CharmKeys.CATEGORY));
 	}
 
 	/** Under the crosshair, clear of a Viltrumite's ten rows of hearts: the punch charge, or else the speed gear. */

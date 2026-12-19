@@ -3,14 +3,14 @@
   "result": "randywinterclassic26:reach_charm",
   "shape": {
     "key": {
-      "E": "minecraft:ender_pearl",
-      "P": "minecraft:piston",
-      "S": "minecraft:stick"
+      "E": "minecraft:ender_eye",
+      "H": "minecraft:heart_of_the_sea",
+      "S": "minecraft:sticky_piston"
     },
     "pattern": [
-      "SPS",
-      "PEP",
-      "SPS"
+      "SES",
+      "EHE",
+      "SES"
     ]
   }
 }

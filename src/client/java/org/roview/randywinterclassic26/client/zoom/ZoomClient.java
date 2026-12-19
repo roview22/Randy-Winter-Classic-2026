@@ -7,6 +7,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 
+import org.roview.randywinterclassic26.client.CharmKeys;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
@@ -29,7 +30,7 @@ public final class ZoomClient {
 
 	public static void init() {
 		zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.zoom",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_C, KeyMapping.Category.GAMEPLAY));
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CharmKeys.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(ZoomClient::tick);
 	}
 

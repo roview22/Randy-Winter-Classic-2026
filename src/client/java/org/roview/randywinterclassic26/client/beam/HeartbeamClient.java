@@ -21,6 +21,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
+import org.roview.randywinterclassic26.client.CharmKeys;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.network.BeamPayload;
@@ -49,7 +50,7 @@ public final class HeartbeamClient {
 
 	public static void init() {
 		fireKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.heartbeam",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_R, KeyMapping.Category.GAMEPLAY));
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_R, CharmKeys.CATEGORY));
 		ClientPlayNetworking.registerGlobalReceiver(BeamPayload.TYPE, (payload, context) -> {
 			BEAMS.put(payload.entityId(), 0);
 			if (payload.destroys()) {

@@ -107,12 +107,17 @@ public final class ClientViltrumiteFlight {
 			speed = 0;
 		}
 
-		velocity = smashThrough(player, velocity, speed);
+		velocity = smashThrough(player, velocity, speed, gear > 0 ? wanted : Vec3.ZERO, gear);
 
 		Vec3 before = player.position();
 		player.setDeltaMovement(velocity);
 		player.move(MoverType.SELF, velocity);
 		Vec3 moved = player.position().subtract(before);
+
+		if (gear > 0) {
+			// Vanilla ends flight on touching the ground, which would stop a tunnel short.
+			player.setOnGround(false);
+		}
 
 		boolean hardHit = player.verticalCollision || (player.horizontalCollision && !player.minorHorizontalCollision);
 		double lost = velocity.subtract(moved).length();
@@ -143,25 +148,32 @@ public final class ClientViltrumiteFlight {
 
 	/**
 	 * Removes (locally, predicted) and reports the blocks in this tick's path, slowing down per block by its hardness.
-	 * Unbreakable blocks are left alone so the player slams into them.
+	 * Unbreakable blocks are left alone so the player slams into them. While sprinting ({@code thrust} is where the
+	 * player is pushing) nothing breakable stops them: the path is cleared and they keep at least the smashing speed,
+	 * even starting from rest against a wall.
 	 */
-	private static Vec3 smashThrough(LocalPlayer player, Vec3 velocity, double speed) {
-		if (speed < ViltrumiteFlight.SMASH_MIN_SPEED) {
+	private static Vec3 smashThrough(LocalPlayer player, Vec3 velocity, double speed, Vec3 thrust, int gear) {
+		boolean powered = thrust.lengthSqr() > 1.0E-4;
+		if (!powered && speed < ViltrumiteFlight.SMASH_MIN_SPEED) {
 			return velocity;
 		}
+		Vec3 path = powered && speed < ViltrumiteFlight.SMASH_MIN_SPEED
+				? thrust.normalize().scale(ViltrumiteFlight.SMASH_MIN_SPEED) : velocity;
+		double pathSpeed = path.length();
 
 		Level level = player.level();
-		double padding = speed >= ViltrumiteFlight.SONIC_BOOM_SPEED ? ViltrumiteFlight.TUNNEL_PADDING : 0.05;
+		double padding = gear >= 2 || pathSpeed >= ViltrumiteFlight.SONIC_BOOM_SPEED ? ViltrumiteFlight.TUNNEL_PADDING : 0.05;
 		List<BlockPos> smashed = new ArrayList<>();
 		Set<BlockPos> seen = new HashSet<>();
-		double remaining = speed;
+		double remaining = pathSpeed;
 
 		// Walk the body along the path in half-block steps, so a fast diagonal doesn't clear a huge box.
-		int steps = Mth.ceil(speed * 2);
+		int steps = Mth.ceil(pathSpeed * 2);
 		for (int step = 1; step <= steps; step++) {
-			AABB body = player.getBoundingBox().move(velocity.scale((double) step / steps)).inflate(padding);
+			AABB body = player.getBoundingBox().move(path.scale((double) step / steps)).inflate(padding);
 			for (BlockPos pos : BlockPos.betweenClosed(body)) {
-				if (smashed.size() >= ViltrumiteFlight.MAX_SMASH_PER_TICK || remaining < ViltrumiteFlight.SMASH_MIN_SPEED || !seen.add(pos.immutable())) {
+				if (smashed.size() >= ViltrumiteFlight.MAX_SMASH_PER_TICK
+						|| (!powered && remaining < ViltrumiteFlight.SMASH_MIN_SPEED) || !seen.add(pos.immutable())) {
 					continue;
 				}
 				BlockState state = level.getBlockState(pos);
@@ -179,6 +191,7 @@ public final class ClientViltrumiteFlight {
 			return velocity;
 		}
 		ClientPlayNetworking.send(new SmashBlocksPayload(smashed));
-		return velocity.scale(Math.max(remaining, 0) / speed);
+		double kept = Math.max(remaining, powered ? ViltrumiteFlight.SMASH_MIN_SPEED : 0);
+		return path.scale(kept / pathSpeed);
 	}
 }

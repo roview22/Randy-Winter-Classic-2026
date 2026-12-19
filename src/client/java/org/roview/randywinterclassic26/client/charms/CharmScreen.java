@@ -14,6 +14,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -42,6 +43,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	private static final Identifier EMPTY_SLOT = RandyWinterClassic26.id("container/slot/charm");
 	private static final int PANEL = 0xFFC6C6C6;
 	private static final int COLUMNS = 9;
+	private static final int TOOLTIP_WIDTH = 190;
 	private static final int EQUIPPED_Y = 18;
 	private static final int PIP_Y = 40;
 	private static final int PIP_WIDTH = 16;
@@ -190,7 +192,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			lines.add(ShrimpFragments.has(this.player, fragment)
 					? Component.translatable("gui.randywinterclassic26.fragment.owned").withStyle(ChatFormatting.GREEN)
 					: Component.translatable("gui.randywinterclassic26.fragment.obtained_from", boss(fragment)).withStyle(ChatFormatting.RED));
-			graphics.setTooltipForNextFrame(this.font, lines, Optional.empty(), (int) mouseX, (int) mouseY);
+			graphics.setTooltipForNextFrame(this.font, this.wrap(lines), (int) mouseX, (int) mouseY);
 			return;
 		}
 		Item hovered = this.charmAt(mouseX, mouseY);
@@ -200,8 +202,20 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(this.minecraft, new ItemStack(hovered)));
 		lines.add(Component.empty());
 		lines.add(this.actionLine(hovered));
-		graphics.setTooltipForNextFrame(this.font, lines, Optional.empty(), (int) mouseX, (int) mouseY);
+		graphics.setTooltipForNextFrame(this.font, this.wrap(lines), (int) mouseX, (int) mouseY);
 		this.extractRecipe(graphics, hovered);
+	}
+
+	private List<FormattedCharSequence> wrap(List<Component> lines) {
+		List<FormattedCharSequence> wrapped = new ArrayList<>();
+		for (Component line : lines) {
+			if (line.getString().isEmpty()) {
+				wrapped.add(FormattedCharSequence.EMPTY);
+			} else {
+				wrapped.addAll(this.font.split(line, TOOLTIP_WIDTH));
+			}
+		}
+		return wrapped;
 	}
 
 	private static int fragmentX(int index) {

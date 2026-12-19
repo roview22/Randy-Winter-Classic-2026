@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.network.chat.Component;
 
+import org.roview.randywinterclassic26.client.CharmKeys;
 import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.client.mixin.AbstractContainerScreenAccessor;
 import org.roview.randywinterclassic26.charm.CharmMenu;
@@ -40,7 +41,7 @@ public final class CharmsClient {
 		CharmRecipesClient.init();
 
 		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.charms",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_K, KeyMapping.Category.INVENTORY));
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CharmKeys.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (openKey.consumeClick()) {
 				if (client.player != null && client.gui.screen() == null) {

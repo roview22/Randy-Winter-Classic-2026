@@ -33,7 +33,9 @@ public final class ModItems {
 	public static final ResourceKey<Item> SHRIMP_CHARM_KEY = key("shrimp_charm");
 	public static final Item SHRIMP_CHARM = register(SHRIMP_CHARM_KEY,
 			properties -> new CharmItem(properties, CharmRarity.MYTHIC, viltrumiteAttributes(),
-					List.of("tooltip.randywinterclassic26.perk.flight", "tooltip.randywinterclassic26.perk.flight.hint")),
+					List.of("tooltip.randywinterclassic26.perk.flight", "tooltip.randywinterclassic26.perk.viltrumite_might",
+					"tooltip.randywinterclassic26.perk.viltrumite_tough", "tooltip.randywinterclassic26.perk.flight.hint",
+					"tooltip.randywinterclassic26.perk.moves.hint")),
 			new Item.Properties());
 
 	// Families follow one naming convention: Basic X (Uncommon) -> X (Rare) -> Super X (Epic).
@@ -170,10 +172,10 @@ public final class ModItems {
 	public static final Item ENDERMAN_CHARM = charm("enderman_charm", CharmRarity.LEGENDARY, new Stats("enderman_charm"),
 			List.of("tooltip.randywinterclassic26.perk.enderman", "tooltip.randywinterclassic26.perk.enderman.hint"));
 
-	/** Rare: longer arms, for blocks and attacks. */
-	public static final Item REACH_CHARM = charm("reach_charm", CharmRarity.RARE,
-			new Stats("reach_charm").add(Attributes.BLOCK_INTERACTION_RANGE, "blocks", 3.0, AttributeModifier.Operation.ADD_VALUE)
-					.add(Attributes.ENTITY_INTERACTION_RANGE, "entities", 3.0, AttributeModifier.Operation.ADD_VALUE),
+	/** Epic: triple reach, for blocks and attacks. */
+	public static final Item REACH_CHARM = charm("reach_charm", CharmRarity.EPIC,
+			new Stats("reach_charm").add(Attributes.BLOCK_INTERACTION_RANGE, "blocks", 2.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+					.add(Attributes.ENTITY_INTERACTION_RANGE, "entities", 2.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
 			List.of());
 	/** Rare: an eighth of the size (SizePower). Quick, but fragile and weak. */
 	public static final Item TINY_CHARM = charm("tiny_charm", CharmRarity.RARE,
@@ -181,17 +183,14 @@ public final class ModItems {
 					.add(Attributes.MAX_HEALTH, "health", -10.0, AttributeModifier.Operation.ADD_VALUE)
 					.add(Attributes.ATTACK_DAMAGE, "damage", -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
 			List.of("tooltip.randywinterclassic26.perk.tiny"));
-	/** Rare: five times the size (SizePower). Tough and hard-hitting, but slow. Reach keeps the ground in range. */
+	/** Rare: as big as the Giant mob (SizePower). Tough and hard-hitting. */
 	public static final Item GIANT_CHARM = charm("giant_charm", CharmRarity.RARE,
 			new Stats("giant_charm").add(Attributes.MAX_HEALTH, "health", 20.0, AttributeModifier.Operation.ADD_VALUE)
 					.add(Attributes.ATTACK_DAMAGE, "damage", 6.0, AttributeModifier.Operation.ADD_VALUE)
-					.add(Attributes.BLOCK_INTERACTION_RANGE, "blocks", 8.0, AttributeModifier.Operation.ADD_VALUE)
-					.add(Attributes.ENTITY_INTERACTION_RANGE, "entities", 8.0, AttributeModifier.Operation.ADD_VALUE)
 					.add(Attributes.STEP_HEIGHT, "step", 2.4, AttributeModifier.Operation.ADD_VALUE)
 					.add(Attributes.JUMP_STRENGTH, "jump", 0.2, AttributeModifier.Operation.ADD_VALUE)
-					.add(Attributes.SAFE_FALL_DISTANCE, "fall", 10.0, AttributeModifier.Operation.ADD_VALUE)
-					.add(Attributes.MOVEMENT_SPEED, "speed", -0.2, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
-			List.of("tooltip.randywinterclassic26.perk.giant"));
+					.add(Attributes.SAFE_FALL_DISTANCE, "fall", 10.0, AttributeModifier.Operation.ADD_VALUE),
+			List.of("tooltip.randywinterclassic26.perk.giant", "tooltip.randywinterclassic26.perk.giant_stats"));
 
 	// Maps (MapPower): Xaero's minimap, then its world map, then waypoints, radar and cave maps
 	public static final Item BASIC_MAP_CHARM = charm("basic_map_charm", CharmRarity.UNCOMMON, new Stats("basic_map_charm"),

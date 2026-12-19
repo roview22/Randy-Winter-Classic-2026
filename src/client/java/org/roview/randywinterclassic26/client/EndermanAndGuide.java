@@ -24,7 +24,7 @@ public final class EndermanAndGuide {
 
 	public static void init() {
 		teleportKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.teleport",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_N, KeyMapping.Category.GAMEPLAY));
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_N, CharmKeys.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(EndermanAndGuide::tick);
 	}
 

@@ -1,5 +1,5 @@
 {
-  "parent": "randywinterclassic26:charms/keepsake_charm",
+  "parent": "randywinterclassic26:charms/root",
   "criteria": {
     "obtained": {
       "trigger": "minecraft:impossible"

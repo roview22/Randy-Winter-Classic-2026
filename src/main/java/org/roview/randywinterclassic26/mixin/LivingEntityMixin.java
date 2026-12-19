@@ -6,6 +6,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -23,6 +25,14 @@ abstract class LivingEntityMixin {
 	private void randywinterclassic26$speedsterFluidRunning(FluidState fluid, CallbackInfoReturnable<Boolean> cir) {
 		if ((Object) this instanceof Player player && RivalPower.canRunOn(player, fluid)) {
 			cir.setReturnValue(true);
+		}
+	}
+
+	/** Players have no liquid collision shape at all, so standing on a fluid needs one. */
+	@Inject(method = "getLiquidCollisionShape", at = @At("HEAD"), cancellable = true)
+	private void randywinterclassic26$speedsterSurface(CallbackInfoReturnable<VoxelShape> cir) {
+		if ((Object) this instanceof Player player && player.isSprinting() && !player.isSpectator() && RivalPower.wears(player)) {
+			cir.setReturnValue(Shapes.block());
 		}
 	}
 

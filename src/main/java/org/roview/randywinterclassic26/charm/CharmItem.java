@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import net.minecraft.ChatFormatting;
@@ -29,6 +30,15 @@ public class CharmItem extends Item implements RarityItem {
 	private final CharmRarity rarity;
 	private final ItemAttributeModifiers wornModifiers;
 	/** Translation keys of extra powers to list in the tooltip (e.g. flight); keys ending in ".hint" are usage hints. */
+	private static final int MAX_STAT_LINES = 4;
+	/** Perk line to the key bindings it names; a bare name is one of the mod's. */
+	private static final Map<String, List<String>> PERK_KEYS = Map.of(
+			"flight.hint", List.of("key.sprint"),
+			"moves.hint", List.of("slam", "grab", "key.attack"),
+			"rival.hint", List.of("key.sprint", "flashtime", "phase"),
+			"zoom", List.of("zoom"),
+			"heartbeam.hint", List.of("heartbeam"),
+			"enderman.hint", List.of("teleport"));
 	private final List<String> perks;
 
 	public CharmItem(Properties properties, CharmRarity rarity, ItemAttributeModifiers wornModifiers, List<String> perks) {
@@ -50,6 +60,13 @@ public class CharmItem extends Item implements RarityItem {
 			}
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	/** The keys a perk line mentions, shown as whatever the player has bound. */
+	private static Object[] keys(String perk) {
+		return PERK_KEYS.getOrDefault(perk.substring("tooltip.randywinterclassic26.perk.".length()), List.of()).stream()
+				.map(key -> Component.keybind(key.contains(".") ? key : "key.randywinterclassic26." + key))
+				.toArray();
 	}
 
 	@Override
@@ -82,14 +99,17 @@ public class CharmItem extends Item implements RarityItem {
 		builder.accept(Component.translatable(this.getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 		builder.accept(CommonComponents.EMPTY);
 		builder.accept(Component.translatable("tooltip.randywinterclassic26.when_worn").withStyle(ChatFormatting.GRAY));
-		for (ItemAttributeModifiers.Entry entry : this.wornModifiers.modifiers()) {
-			entry.display().apply(builder, null, entry.attribute(), entry.modifier());
+		// A long stat list runs off the screen; such charms describe themselves in perk lines instead.
+		if (this.wornModifiers.modifiers().size() <= MAX_STAT_LINES) {
+			for (ItemAttributeModifiers.Entry entry : this.wornModifiers.modifiers()) {
+				entry.display().apply(builder, null, entry.attribute(), entry.modifier());
+			}
 		}
 		for (String perk : this.perks) {
 			// Keys ending in ".hint" are usage hints, shown subdued.
 			builder.accept(perk.endsWith(".hint")
-					? Component.translatable(perk).withStyle(ChatFormatting.DARK_GRAY)
-					: Component.translatable(perk).withColor(this.rarity.color()));
+					? Component.translatable(perk, keys(perk)).withStyle(ChatFormatting.DARK_GRAY)
+					: Component.translatable(perk, keys(perk)).withColor(this.rarity.color()));
 		}
 	}
 }

@@ -58,7 +58,7 @@ public class IcarusWingsLayer extends RenderLayer<AvatarRenderState, PlayerModel
 			this.getParentModel().root().translateAndRotate(poseStack);
 			this.getParentModel().body.translateAndRotate(poseStack);
 			poseStack.scale(side, 1.0F, 1.0F);
-			poseStack.translate(1.0F / 16.0F, -4.0F / 16.0F, 3.2F / 16.0F);
+			poseStack.translate(1.0F / 16.0F, -9.0F / 16.0F, 3.2F / 16.0F);
 			poseStack.rotateDegrees(Axis.YP, -sweep);
 			submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TEXTURE), (pose, buffer) -> {
 				vertex(buffer, pose, 0.0F, HEIGHT, 0.0F, 1.0F, color, lightCoords);

@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -64,9 +65,6 @@ public final class ViltrumiteMoves {
 
 	private static final Map<UUID, Hold> HELD = new HashMap<>();
 	private static final Map<LivingEntity, Flight> THROWN = new HashMap<>();
-	private static final Map<UUID, Long> PUNCH_READY = new HashMap<>();
-	private static final Map<UUID, Long> GRAB_READY = new HashMap<>();
-	private static final Map<UUID, Long> SLAM_READY = new HashMap<>();
 
 	private ViltrumiteMoves() {
 	}
@@ -132,12 +130,13 @@ public final class ViltrumiteMoves {
 		return ViltrumiteFlight.isViltrumite(player) && player.isAlive() && !player.isSpectator();
 	}
 
-	private static boolean ready(Map<UUID, Long> readyAt, ServerPlayer player) {
-		return player.level().getGameTime() >= readyAt.getOrDefault(player.getUUID(), 0L);
+	private static boolean ready(AttachmentType<Long> move, ServerPlayer player) {
+		return Cooldowns.remainingTicks(player, move) == 0;
 	}
 
-	private static void cooldown(Map<UUID, Long> readyAt, ServerPlayer player, int ticks) {
-		readyAt.put(player.getUUID(), player.level().getGameTime() + ticks);
+	// Not Cooldowns.start: these shouldn't grey out the charm's icon.
+	private static void cooldown(AttachmentType<Long> move, ServerPlayer player, int ticks) {
+		player.setAttached(move, player.level().getGameTime() + ticks);
 	}
 
 	/** The nearest creature along the player's view within {@code reach}, not behind a block. */
@@ -161,14 +160,14 @@ public final class ViltrumiteMoves {
 
 	/** A fully charged punch: huge damage, and the target flies, through walls if they are natural. */
 	public static boolean punch(ServerPlayer player) {
-		if (!able(player) || !ready(PUNCH_READY, player)) {
+		if (!able(player) || !ready(Cooldowns.PUNCH, player)) {
 			return false;
 		}
 		LivingEntity victim = target(player, PUNCH_REACH);
 		if (victim == null) {
 			return false;
 		}
-		cooldown(PUNCH_READY, player, PUNCH_COOLDOWN);
+		cooldown(Cooldowns.PUNCH, player, PUNCH_COOLDOWN);
 		ServerLevel level = player.level();
 		if (!victim.hurtServer(level, player.damageSources().playerAttack(player), PUNCH_DAMAGE)) {
 			return false;
@@ -192,10 +191,10 @@ public final class ViltrumiteMoves {
 				launch(player, hold.victim, player.getViewVector(1.0F).scale(THROW_SPEED));
 				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.5F, 0.6F);
 			}
-			cooldown(GRAB_READY, player, GRAB_COOLDOWN);
+			cooldown(Cooldowns.GRAB, player, GRAB_COOLDOWN);
 			return true;
 		}
-		if (!ready(GRAB_READY, player)) {
+		if (!ready(Cooldowns.GRAB, player)) {
 			return false;
 		}
 		LivingEntity victim = target(player, GRAB_REACH);
@@ -214,7 +213,7 @@ public final class ViltrumiteMoves {
 		LivingEntity victim = hold.victim;
 		if (!able(player) || !victim.isAlive() || victim.isRemoved() || victim.level() != player.level() || ++hold.ticks > MAX_HOLD_TICKS) {
 			HELD.remove(player.getUUID());
-			cooldown(GRAB_READY, player, GRAB_COOLDOWN);
+			cooldown(Cooldowns.GRAB, player, GRAB_COOLDOWN);
 			return;
 		}
 		ServerLevel level = player.level();
@@ -333,10 +332,10 @@ public final class ViltrumiteMoves {
 
 	/** The end of a slam dive: a crater, and everything around is hurt and thrown. */
 	public static boolean slam(ServerPlayer player) {
-		if (!able(player) || !ready(SLAM_READY, player)) {
+		if (!able(player) || !ready(Cooldowns.SLAM, player)) {
 			return false;
 		}
-		cooldown(SLAM_READY, player, SLAM_COOLDOWN);
+		cooldown(Cooldowns.SLAM, player, SLAM_COOLDOWN);
 		ServerLevel level = player.level();
 		Vec3 at = player.position();
 		// Hurt first: afterwards the explosion's brief damage immunity would swallow the hit.

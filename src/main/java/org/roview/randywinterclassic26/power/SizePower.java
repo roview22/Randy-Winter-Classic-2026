@@ -19,7 +19,10 @@ import org.roview.randywinterclassic26.item.ModItems;
  */
 public final class SizePower {
 	public static final double TINY_SCALE = 0.125;
-	public static final double GIANT_SCALE = 5.0;
+	public static final double GIANT_SCALE = 12.0 / 1.8; // as tall as the Giant mob
+	/** A grown player moves and reaches this many times further too (nothing else scales). */
+	private static final java.util.List<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>> GROWS = java.util.List.of(
+			Attributes.MOVEMENT_SPEED, Attributes.BLOCK_INTERACTION_RANGE, Attributes.ENTITY_INTERACTION_RANGE);
 	private static final net.minecraft.resources.Identifier MODIFIER = RandyWinterClassic26.id("charm_size");
 
 	private SizePower() {
@@ -51,6 +54,17 @@ public final class SizePower {
 			scale.removeModifier(MODIFIER);
 		} else {
 			scale.addOrUpdateTransientModifier(new AttributeModifier(MODIFIER, wanted - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		}
+		for (var attribute : GROWS) {
+			AttributeInstance instance = player.getAttribute(attribute);
+			if (instance == null) {
+				continue;
+			}
+			if (wanted > 1.0) {
+				instance.addOrUpdateTransientModifier(new AttributeModifier(MODIFIER, wanted - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			} else {
+				instance.removeModifier(MODIFIER);
+			}
 		}
 	}
 

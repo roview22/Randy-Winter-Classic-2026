@@ -1,6 +1,10 @@
 package org.roview.randywinterclassic26.test.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -356,6 +360,51 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.waitTicks(30);
 			check(context.computeOnClient(client -> client.player.getY()) < beforeSlam - 10, "the slam didn't dive");
 			context.takeScreenshot("20_slam_crater");
+
+			// A mountain: flying into it from a standstill goes all the way through.
+			onServer(world, player -> {
+				equip(player, ModItems.SHRIMP_CHARM);
+				ServerLevel level = player.level();
+				for (BlockPos pos : BlockPos.betweenClosed(392, -60, 405, 408, -40, 445)) {
+					level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
+				player.teleportTo(400.5, -52, 403.5);
+				player.getAbilities().flying = true;
+				player.onUpdateAbilities();
+			});
+			context.getInput().lookAt(0.0F, 0.0F);
+			context.waitTicks(40);
+			context.getInput().holdKey(options -> options.keySprint);
+			context.waitTicks(80);
+			context.getInput().releaseKey(options -> options.keySprint);
+			context.waitTicks(10);
+			double through = context.computeOnClient(client -> client.player.getZ());
+			context.takeScreenshot("19b_mountain");
+			check(through > 446, "stopped inside the mountain at z=" + through);
+
+			// The Rival runs from a bank straight out over a lake.
+			onServer(world, player -> {
+				player.getAbilities().flying = false;
+				player.onUpdateAbilities();
+				equip(player, ModItems.RIVAL_CHARM);
+				ServerLevel level = player.level();
+				for (BlockPos pos : BlockPos.betweenClosed(492, -61, 410, 508, -61, 480)) {
+					level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
+				player.teleportTo(500.5, -60, 402.5);
+			});
+			context.getInput().lookAt(0.0F, 0.0F);
+			context.waitTicks(30);
+			context.getInput().holdKey(options -> options.keySprint);
+			context.getInput().holdKey(options -> options.keyUp);
+			context.waitTicks(30);
+			double wetY = context.computeOnClient(client -> client.player.getY());
+			double wetZ = context.computeOnClient(client -> client.player.getZ());
+			context.takeScreenshot("19c_water_run");
+			context.getInput().releaseKey(options -> options.keyUp);
+			context.getInput().releaseKey(options -> options.keySprint);
+			check(wetZ > 415 && wetY > -60.2, "didn't run on water: y=" + wetY + " z=" + wetZ);
+			context.waitTicks(20);
 
 			// 6g-pre. Remembrance's trail, then Enderman: look at the ground ahead and press N.
 			onServer(world, player -> {

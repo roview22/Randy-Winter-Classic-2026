@@ -337,12 +337,12 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 
 				// Reach, Tiny and Giant (Rare).
 				this.charm(ModItems.REACH_CHARM)
-						.pattern("SPS")
-						.pattern("PEP")
-						.pattern("SPS")
-						.define('S', Items.STICK)
-						.define('P', Items.PISTON)
-						.define('E', Items.ENDER_PEARL)
+						.pattern("SES")
+						.pattern("EHE")
+						.pattern("SES")
+						.define('S', Items.STICKY_PISTON)
+						.define('E', Items.ENDER_EYE)
+						.define('H', Items.HEART_OF_THE_SEA)
 						.save(this.output);
 
 				this.charm(ModItems.TINY_CHARM)

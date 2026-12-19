@@ -31,8 +31,8 @@ public class SizeTests {
 		double entities = player.entityInteractionRange();
 		TestSupport.equip(player, ModItems.REACH_CHARM);
 		helper.runAfterDelay(3, () -> {
-			helper.assertValueEqual(player.blockInteractionRange(), blocks + 3, "block reach");
-			helper.assertValueEqual(player.entityInteractionRange(), entities + 3, "attack reach");
+			helper.assertValueEqual(player.blockInteractionRange(), blocks * 3, "block reach");
+			helper.assertValueEqual(player.entityInteractionRange(), entities * 3, "attack reach");
 			done(helper, player);
 		});
 	}
@@ -58,25 +58,31 @@ public class SizeTests {
 		});
 	}
 
-	@GameTest(maxTicks = 40, skyAccess = true)
+	@GameTest(environment = "randywinterclassic26-test:alone_giant_survives_respawn", maxTicks = 40, skyAccess = true)
 	public void giantIsBigAndSurvivesRespawn(GameTestHelper helper) {
 		ServerPlayer player = player(helper);
 		double height = player.getBbHeight();
 		TestSupport.equip(player, ModItems.GIANT_CHARM);
 		helper.runAfterDelay(4, () -> {
 			player.refreshDimensions();
-			helper.assertTrue(Math.abs(player.getBbHeight() - height * 5) < 0.01, "height " + player.getBbHeight());
+			helper.assertTrue(Math.abs(player.getBbHeight() - height * 12.0 / 1.8) < 0.01, "height " + player.getBbHeight());
 			helper.assertValueEqual(player.getMaxHealth(), 40.0F, "max health");
+			double grown = 12.0 / 1.8;
+			helper.assertTrue(Math.abs(player.blockInteractionRange() - 4.5 * grown) < 0.01, "block reach " + player.blockInteractionRange());
+			helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.1 * grown) < 0.001, "speed");
 			player.kill(helper.getLevel());
 			ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+			// Respawning is at the world spawn, which may be cramped: back to the open floor.
+			Vec3 open = helper.absoluteVec(new Vec3(3.5, 1, 3.5));
+			again.teleportTo(open.x, open.y, open.z);
 			helper.runAfterDelay(4, () -> {
-				helper.assertValueEqual(again.getAttributeValue(Attributes.SCALE), 5.0, "scale after respawn, in the open");
+				helper.assertValueEqual(again.getAttributeValue(Attributes.SCALE), 12.0 / 1.8, "scale after respawn, in the open");
 				done(helper, again);
 			});
 		});
 	}
 
-	@GameTest(maxTicks = 60, skyAccess = true)
+	@GameTest(environment = "randywinterclassic26-test:alone_giant_waits_for_room", maxTicks = 60, skyAccess = true)
 	public void giantWaitsForRoom(GameTestHelper helper) {
 		ServerPlayer player = player(helper);
 		helper.setBlock(3, 4, 3, Blocks.STONE);
@@ -85,7 +91,7 @@ public class SizeTests {
 			helper.assertValueEqual(player.getAttributeValue(Attributes.SCALE), 1.0, "scale under a ceiling");
 			helper.setBlock(3, 4, 3, Blocks.AIR);
 			helper.runAfterDelay(4, () -> {
-				helper.assertValueEqual(player.getAttributeValue(Attributes.SCALE), 5.0, "scale once clear");
+				helper.assertValueEqual(player.getAttributeValue(Attributes.SCALE), 12.0 / 1.8, "scale once clear");
 				done(helper, player);
 			});
 		});

@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -39,21 +39,46 @@ public final class CooldownHud {
 			return;
 		}
 		int y = graphics.guiHeight() - 20;
-		y = row(graphics, player, ModItems.HEARTBEAM_CHARM, Cooldowns.HEARTBEAM, "hud.randywinterclassic26.ready_key", y);
-		y = row(graphics, player, ModItems.PHOENIX_CHARM, Cooldowns.PHOENIX, "hud.randywinterclassic26.ready", y);
-		y = row(graphics, player, ModItems.RIVAL_CHARM, Cooldowns.FLASHTIME, "hud.randywinterclassic26.flashtime_ready", y);
+		y = row(graphics, player, ModItems.HEARTBEAM_CHARM, Cooldowns.HEARTBEAM, "hud.randywinterclassic26.ready_key", "key.randywinterclassic26.heartbeam", y);
+		y = row(graphics, player, ModItems.PHOENIX_CHARM, Cooldowns.PHOENIX, "hud.randywinterclassic26.ready", null, y);
+		y = row(graphics, player, ModItems.RIVAL_CHARM, Cooldowns.FLASHTIME, "hud.randywinterclassic26.flashtime_ready", "key.randywinterclassic26.flashtime", y);
 		y = phase(graphics, player, y);
-		y = row(graphics, player, ModItems.ENDERMAN_CHARM, Cooldowns.ENDERMAN, "hud.randywinterclassic26.teleport_ready", y);
+		y = row(graphics, player, ModItems.ENDERMAN_CHARM, Cooldowns.ENDERMAN, "hud.randywinterclassic26.teleport_ready", "key.randywinterclassic26.teleport", y);
+		y = viltrumite(graphics, player, y);
 		flight(graphics, player, y);
 	}
 
+	/** The Viltrumite's moves, each with its key. */
+	private static int viltrumite(GuiGraphicsExtractor graphics, LocalPlayer player, int y) {
+		if (!Charm.isWearing(player, ModItems.SHRIMP_CHARM)) {
+			return y;
+		}
+		y = move(graphics, player, Cooldowns.SLAM, "hud.randywinterclassic26.slam", "key.randywinterclassic26.slam", y);
+		y = move(graphics, player, Cooldowns.GRAB, "hud.randywinterclassic26.grab", "key.randywinterclassic26.grab", y);
+		y = move(graphics, player, Cooldowns.PUNCH, "hud.randywinterclassic26.punch", "key.attack", y);
+		draw(graphics, ModItems.SHRIMP_CHARM, Component.translatable("hud.randywinterclassic26.fly",
+				Component.keybind("key.jump"), Component.keybind("key.sprint")), RECHARGING, y);
+		return y - 18;
+	}
+
+	private static int move(GuiGraphicsExtractor graphics, LocalPlayer player, AttachmentType<Long> cooldown, String name, String key, int y) {
+		int ticks = Cooldowns.remainingTicks(player, cooldown);
+		Component text = Component.translatable(name, Component.keybind(key));
+		if (ticks > 0) {
+			text = Component.translatable("hud.randywinterclassic26.recharging", text, time(ticks));
+		}
+		draw(graphics, ModItems.SHRIMP_CHARM, text, ticks > 0 ? RECHARGING : READY, y);
+		return y - 18;
+	}
+
 	/** Draws one charm's row at {@code y} if it's worn; returns where the next row goes. */
-	private static int row(GuiGraphicsExtractor graphics, LocalPlayer player, Item charm, AttachmentType<Long> cooldown, String readyKey, int y) {
+	private static int row(GuiGraphicsExtractor graphics, LocalPlayer player, Item charm, AttachmentType<Long> cooldown, String readyKey, String key, int y) {
 		if (!Charm.isWearing(player, charm)) {
 			return y;
 		}
 		int ticks = Cooldowns.remainingTicks(player, cooldown);
-		draw(graphics, charm, ticks > 0 ? time(ticks) : I18n.get(readyKey), ticks > 0 ? RECHARGING : READY, y);
+		draw(graphics, charm, ticks > 0 ? Component.literal(time(ticks))
+				: key == null ? Component.translatable(readyKey) : Component.translatable(readyKey, Component.keybind(key)), ticks > 0 ? RECHARGING : READY, y);
 		return y - 18;
 	}
 
@@ -63,7 +88,7 @@ public final class CooldownHud {
 			return y;
 		}
 		int left = 100 - player.getAttachedOrElse(RivalPower.PHASE_USED, 0) * 100 / RivalPower.PHASE_TICKS;
-		draw(graphics, ModItems.RIVAL_CHARM, I18n.get("hud.randywinterclassic26.phase", Math.max(left, 0)), left < 30 ? LOW : RECHARGING, y);
+		draw(graphics, ModItems.RIVAL_CHARM, Component.translatable("hud.randywinterclassic26.phase", Math.max(left, 0), Component.keybind("key.randywinterclassic26.phase")), left < 30 ? LOW : RECHARGING, y);
 		return y - 18;
 	}
 
@@ -73,14 +98,14 @@ public final class CooldownHud {
 			return;
 		}
 		switch (IcarusPower.state(player)) {
-			case IcarusPower.FALLING -> draw(graphics, ModItems.ICARUS_CHARM, I18n.get("hud.randywinterclassic26.broken"), LOW, y);
+			case IcarusPower.FALLING -> draw(graphics, ModItems.ICARUS_CHARM, Component.translatable("hud.randywinterclassic26.broken"), LOW, y);
 			case IcarusPower.MENDING -> draw(graphics, ModItems.ICARUS_CHARM,
-					I18n.get("hud.randywinterclassic26.mending", time(IcarusPower.mendTicks(player))), LOW, y);
-			default -> draw(graphics, ModItems.ICARUS_CHARM, I18n.get("hud.randywinterclassic26.ready"), READY, y);
+					Component.translatable("hud.randywinterclassic26.mending", time(IcarusPower.mendTicks(player))), LOW, y);
+			default -> draw(graphics, ModItems.ICARUS_CHARM, Component.translatable("hud.randywinterclassic26.ready"), READY, y);
 		}
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, Item charm, String text, int color, int y) {
+	private static void draw(GuiGraphicsExtractor graphics, Item charm, Component text, int color, int y) {
 		Minecraft minecraft = Minecraft.getInstance();
 		int x = graphics.guiWidth() - 20;
 		ItemStack icon = new ItemStack(charm);

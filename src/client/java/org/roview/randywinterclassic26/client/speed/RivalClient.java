@@ -10,12 +10,14 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.Mth;
 
+import org.roview.randywinterclassic26.client.CharmKeys;
 import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.network.RivalPayload;
 import org.roview.randywinterclassic26.power.RivalPower;
@@ -52,7 +54,7 @@ public final class RivalClient {
 	}
 
 	private static KeyMapping key(String name, int code) {
-		return KeyMappingHelper.registerKeyMapping(new KeyMapping(name, InputConstants.Type.KEYBOARD, code, KeyMapping.Category.GAMEPLAY));
+		return KeyMappingHelper.registerKeyMapping(new KeyMapping(name, InputConstants.Type.KEYBOARD, code, CharmKeys.CATEGORY));
 	}
 
 	/** 0 when not running, otherwise the gear (1 to 3). */
@@ -104,7 +106,12 @@ public final class RivalClient {
 		}
 
 		Input keys = player.input.keyPresses;
-		boolean running = keys.sprint() && input.z > 0 && !player.isInWater() && !player.isInLava() && !player.isShiftKeyDown();
+		// Already at speed and running into shallow water from the side: skim up onto the surface.
+		boolean wading = player.isInWater() || player.isInLava();
+		BlockPos feet = player.blockPosition();
+		boolean surface = wading && runTicks > 0 && !player.level().getFluidState(feet).isEmpty()
+				&& player.level().getFluidState(feet.above()).isEmpty();
+		boolean running = keys.sprint() && input.z > 0 && (!wading || surface) && !player.isShiftKeyDown();
 		Vec3 velocity = player.getDeltaMovement();
 		if (!running) {
 			if (runTicks > 0) {
@@ -121,7 +128,9 @@ public final class RivalClient {
 		runSpeed = Mth.lerp(RESPONSE, runSpeed, GEAR_SPEEDS[gear() - 1]);
 		player.setSprinting(true);
 		double vertical = (velocity.y - 0.08) * 0.98;
-		if (climbing) {
+		if (surface) {
+			vertical = feet.getY() + 1.001 - player.getY();
+		} else if (climbing) {
 			vertical = Math.min(runSpeed, CLIMB_SPEED);
 		} else if (keys.jump() && player.onGround()) {
 			vertical = JUMP_SPEED;

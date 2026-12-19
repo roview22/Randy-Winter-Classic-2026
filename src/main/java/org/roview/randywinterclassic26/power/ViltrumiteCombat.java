@@ -152,7 +152,8 @@ public final class ViltrumiteCombat {
 		FlightState state = state(player);
 		ServerLevel level = player.level();
 		boolean allowed = ViltrumiteFlight.isFlying(player)
-				&& Math.max(state.speed, state.recentPeak) >= ViltrumiteFlight.SMASH_MIN_SPEED * 0.6
+				// Sprinting counts too: someone starting against a wall isn't moving yet.
+				&& (player.getLastClientInput().sprint() || Math.max(state.speed, state.recentPeak) >= ViltrumiteFlight.SMASH_MIN_SPEED * 0.6)
 				&& level.getGameRules().get(GRIEFING);
 		Vec3 center = player.getBoundingBox().getCenter();
 
