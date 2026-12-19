@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.power.ResistancePower;
 
-/** An charm dropped into the void is rescued onto solid ground instead of being deleted; fireproof charm. */
+/** A charm or Shrimp Fragment dropped into the void is rescued onto solid ground instead of being deleted; fireproof charm. */
 @Mixin(Entity.class)
 abstract class EntityMixin {
 	@Inject(method = "onBelowWorld", at = @At("HEAD"), cancellable = true)

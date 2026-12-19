@@ -13,7 +13,7 @@ import org.roview.randywinterclassic26.item.ModItems;
  * level V (Basic), X (Luck Charm) or XX (Super) (vanilla max is III).
  * Applies to everything vanilla Fortune affects: ores, crops, gravel, leaves, glowstone, melons, nether wart...
  * Blocks that drop themselves (logs, dirt) are not multiplied, so placing and re-breaking can't duplicate items.
- * Hook: ServerPlayerGameModeMixin. The +Luck stat (better fishing) is an charm attribute in ModItems.
+ * Hook: ServerPlayerGameModeMixin. The +Luck stat (better fishing) is a charm attribute in ModItems.
  */
 public final class LuckPower {
 	/** Fortune and Looting level of the Basic Luck Charm (vanilla max is III). */
