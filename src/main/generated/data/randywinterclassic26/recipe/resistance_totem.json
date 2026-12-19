@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "D": "minecraft:diamond_chestplate",
+    "S": "minecraft:armadillo_scute",
+    "T": "randywinterclassic26:basic_resistance_totem"
+  },
+  "pattern": [
+    "SDS",
+    "STS",
+    "SSS"
+  ],
+  "result": {
+    "id": "randywinterclassic26:resistance_totem"
+  }
+}

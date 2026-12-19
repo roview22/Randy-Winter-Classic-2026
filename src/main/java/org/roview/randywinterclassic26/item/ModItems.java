@@ -104,6 +104,16 @@ public final class ModItems {
 					.add(Attributes.SWEEPING_DAMAGE_RATIO, "sweeping", 0.5, ADD_VALUE),
 			List.of());
 
+	// Resistance (ResistancePower): less damage taken, extra hearts; Super is fireproof
+	public static final Item BASIC_RESISTANCE_TOTEM = emblem("basic_resistance_totem", EmblemRarity.UNCOMMON, new Stats("basic_resistance_totem"),
+			List.of("tooltip.randywinterclassic26.perk.basic_resistance"));
+	public static final Item RESISTANCE_TOTEM = emblem("resistance_totem", EmblemRarity.RARE,
+			new Stats("resistance_totem").add(Attributes.MAX_HEALTH, "health", 4.0, ADD_VALUE),
+			List.of("tooltip.randywinterclassic26.perk.resistance"));
+	public static final Item SUPER_RESISTANCE_TOTEM = emblem("super_resistance_totem", EmblemRarity.EPIC,
+			new Stats("super_resistance_totem").add(Attributes.MAX_HEALTH, "health", 8.0, ADD_VALUE),
+			List.of("tooltip.randywinterclassic26.perk.super_resistance", "tooltip.randywinterclassic26.perk.fireproof"));
+
 	/** Uncommon emblem: right-click with an empty hand for infinite bone meal (GrowthPower). */
 	public static final Item GROWTH_TOTEM = emblem("growth_totem", EmblemRarity.UNCOMMON, new Stats("growth_totem"),
 			List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint"));
@@ -173,7 +183,8 @@ public final class ModItems {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
 			output.accept(SHRIMP_TOTEM);
 			for (Item item : List.of(BASIC_MINING_TOTEM, MINING_TOTEM, SUPER_MINING_TOTEM, BASIC_LUCK_TOTEM, LUCK_TOTEM, SUPER_LUCK_TOTEM,
-					BASIC_SPEED_TOTEM, SPEED_TOTEM, SUPER_SPEED_TOTEM, BASIC_STRENGTH_TOTEM, STRENGTH_TOTEM, SUPER_STRENGTH_TOTEM, GROWTH_TOTEM)) {
+					BASIC_SPEED_TOTEM, SPEED_TOTEM, SUPER_SPEED_TOTEM, BASIC_STRENGTH_TOTEM, STRENGTH_TOTEM, SUPER_STRENGTH_TOTEM,
+					BASIC_RESISTANCE_TOTEM, RESISTANCE_TOTEM, SUPER_RESISTANCE_TOTEM, GROWTH_TOTEM)) {
 				output.accept(item);
 			}
 		});

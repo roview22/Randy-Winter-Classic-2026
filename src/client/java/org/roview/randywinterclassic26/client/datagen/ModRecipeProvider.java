@@ -159,6 +159,38 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(ModItems.BASIC_STRENGTH_TOTEM), this.has(ModItems.BASIC_STRENGTH_TOTEM))
 						.save(this.output);
 
+				// Basic Resistance Totem: iron chestplate, iron blocks, obsidian.
+				this.shaped(RecipeCategory.MISC, ModItems.BASIC_RESISTANCE_TOTEM)
+						.pattern("OIO")
+						.pattern("ICI")
+						.pattern("OIO")
+						.define('O', Items.OBSIDIAN)
+						.define('I', Items.IRON_BLOCK)
+						.define('C', Items.IRON_CHESTPLATE)
+						.unlockedBy(getHasName(Items.IRON_CHESTPLATE), this.has(Items.IRON_CHESTPLATE))
+						.save(this.output);
+
+				// Resistance Totem: Basic Resistance Totem, diamond chestplate, armadillo scutes.
+				this.shaped(RecipeCategory.MISC, ModItems.RESISTANCE_TOTEM)
+						.pattern("SDS")
+						.pattern("STS")
+						.pattern("SSS")
+						.define('S', Items.ARMADILLO_SCUTE)
+						.define('D', Items.DIAMOND_CHESTPLATE)
+						.define('T', ModItems.BASIC_RESISTANCE_TOTEM)
+						.unlockedBy(getHasName(ModItems.BASIC_RESISTANCE_TOTEM), this.has(ModItems.BASIC_RESISTANCE_TOTEM))
+						.save(this.output);
+
+				// Super Resistance Totem: Resistance Totem, Totem of Undying, shulker shells.
+				this.shaped(RecipeCategory.MISC, ModItems.SUPER_RESISTANCE_TOTEM)
+						.pattern("SUS")
+						.pattern("STS")
+						.define('S', Items.SHULKER_SHELL)
+						.define('U', Items.TOTEM_OF_UNDYING)
+						.define('T', ModItems.RESISTANCE_TOTEM)
+						.unlockedBy(getHasName(ModItems.RESISTANCE_TOTEM), this.has(ModItems.RESISTANCE_TOTEM))
+						.save(this.output);
+
 				// Super Strength Totem: Strength Totem, Heavy Core, netherite ingots.
 				this.shaped(RecipeCategory.MISC, ModItems.SUPER_STRENGTH_TOTEM)
 						.pattern("NHN")

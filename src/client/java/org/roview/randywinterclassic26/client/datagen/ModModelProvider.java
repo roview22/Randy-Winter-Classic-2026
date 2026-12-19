@@ -38,6 +38,10 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_STRENGTH_TOTEM, Items.IRON_SWORD, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.STRENGTH_TOTEM, Items.DIAMOND_SWORD, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SUPER_STRENGTH_TOTEM, Items.NETHERITE_SWORD, ModelTemplates.FLAT_ITEM);
+		// Resistance: iron, diamond, netherite chestplate.
+		itemModelGenerators.generateFlatItem(ModItems.BASIC_RESISTANCE_TOTEM, Items.IRON_CHESTPLATE, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.RESISTANCE_TOTEM, Items.DIAMOND_CHESTPLATE, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.SUPER_RESISTANCE_TOTEM, Items.NETHERITE_CHESTPLATE, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.GROWTH_TOTEM, Items.BONE_MEAL, ModelTemplates.FLAT_ITEM);
 	}
 }

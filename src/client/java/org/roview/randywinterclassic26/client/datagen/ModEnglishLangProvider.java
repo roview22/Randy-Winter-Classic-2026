@@ -42,6 +42,12 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("item.randywinterclassic26.strength_totem.desc", "Every blow lands heavy.");
 		builder.add(ModItems.SUPER_STRENGTH_TOTEM, "Super Strength Totem");
 		builder.add("item.randywinterclassic26.super_strength_totem.desc", "Send them flying.");
+		builder.add(ModItems.BASIC_RESISTANCE_TOTEM, "Basic Resistance Totem");
+		builder.add("item.randywinterclassic26.basic_resistance_totem.desc", "Shrug it off.");
+		builder.add(ModItems.RESISTANCE_TOTEM, "Resistance Totem");
+		builder.add("item.randywinterclassic26.resistance_totem.desc", "Built to last.");
+		builder.add(ModItems.SUPER_RESISTANCE_TOTEM, "Super Resistance Totem");
+		builder.add("item.randywinterclassic26.super_resistance_totem.desc", "Fire, steel and stone, all the same to you.");
 		builder.add(ModItems.GROWTH_TOTEM, "Growth Totem");
 		builder.add("item.randywinterclassic26.growth_totem.desc", "Nature answers your touch.");
 
@@ -63,6 +69,10 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.lava_run", "\u224b Sprint across water and lava");
 		builder.add("tooltip.randywinterclassic26.perk.trail", "\u26a1 Leaves a lightning trail");
 		builder.add("tooltip.randywinterclassic26.perk.fluid_run.hint", "Only on still surfaces. Stop sprinting and you sink.");
+		builder.add("tooltip.randywinterclassic26.perk.basic_resistance", "\u26e8 Take 15% less damage");
+		builder.add("tooltip.randywinterclassic26.perk.resistance", "\u26e8 Take 25% less damage");
+		builder.add("tooltip.randywinterclassic26.perk.super_resistance", "\u26e8 Take 40% less damage");
+		builder.add("tooltip.randywinterclassic26.perk.fireproof", "\u2668 Immune to fire and lava");
 		builder.add("tooltip.randywinterclassic26.perk.insta_mine", "\u26cf Insta-mine every block");
 		builder.add("tooltip.randywinterclassic26.perk.fortune.hint", "Works with any tool or weapon, even your bare hand.");
 		builder.add("rarity.randywinterclassic26.common", "Common");
