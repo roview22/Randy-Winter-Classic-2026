@@ -1,14 +1,16 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "C": "minecraft:cod",
-    "R": "minecraft:fishing_rod",
-    "S": "minecraft:string"
-  },
-  "pattern": [
-    "SCS",
-    "CRC",
-    "SCS"
-  ],
-  "result": "randywinterclassic26:angler_charm"
+  "result": "randywinterclassic26:angler_charm",
+  "shape": {
+    "key": {
+      "C": "minecraft:cod",
+      "R": "minecraft:fishing_rod",
+      "S": "minecraft:string"
+    },
+    "pattern": [
+      "SCS",
+      "CRC",
+      "SCS"
+    ]
+  }
 }

@@ -1,0 +1,266 @@
+{
+  "parent": "randywinterclassic26:charms/shrimp_charm",
+  "criteria": {
+    "angler_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "basic_health_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "basic_luck_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "basic_map_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "basic_mining_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "basic_resistance_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "basic_strength_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "double_double_jump_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "explosive_arrow_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "feather_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "gill_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "growth_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "health_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "heartbeam_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "hearth_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "homing_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "icarus_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "lantern_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "luck_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "magnet_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "map_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "mining_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "night_eye_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "phoenix_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "quiver_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "resistance_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "rival_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "shrimp_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "shroud_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "snowstorm_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "sprinter_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "strength_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "super_health_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "super_luck_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "super_map_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "super_mining_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "super_resistance_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "super_strength_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "wings_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "wisdom_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "zoom_charm": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.randywinterclassic26.all.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "randywinterclassic26:shrimp_charm"
+    },
+    "title": {
+      "translate": "advancements.randywinterclassic26.all.title"
+    }
+  },
+  "requirements": [
+    [
+      "growth_charm"
+    ],
+    [
+      "quiver_charm"
+    ],
+    [
+      "magnet_charm"
+    ],
+    [
+      "night_eye_charm"
+    ],
+    [
+      "feather_charm"
+    ],
+    [
+      "gill_charm"
+    ],
+    [
+      "hearth_charm"
+    ],
+    [
+      "lantern_charm"
+    ],
+    [
+      "wisdom_charm"
+    ],
+    [
+      "angler_charm"
+    ],
+    [
+      "sprinter_charm"
+    ],
+    [
+      "zoom_charm"
+    ],
+    [
+      "basic_mining_charm"
+    ],
+    [
+      "mining_charm"
+    ],
+    [
+      "super_mining_charm"
+    ],
+    [
+      "basic_luck_charm"
+    ],
+    [
+      "luck_charm"
+    ],
+    [
+      "super_luck_charm"
+    ],
+    [
+      "basic_strength_charm"
+    ],
+    [
+      "strength_charm"
+    ],
+    [
+      "super_strength_charm"
+    ],
+    [
+      "basic_resistance_charm"
+    ],
+    [
+      "resistance_charm"
+    ],
+    [
+      "super_resistance_charm"
+    ],
+    [
+      "basic_health_charm"
+    ],
+    [
+      "health_charm"
+    ],
+    [
+      "super_health_charm"
+    ],
+    [
+      "basic_map_charm"
+    ],
+    [
+      "map_charm"
+    ],
+    [
+      "super_map_charm"
+    ],
+    [
+      "shroud_charm"
+    ],
+    [
+      "wings_charm"
+    ],
+    [
+      "double_double_jump_charm"
+    ],
+    [
+      "snowstorm_charm"
+    ],
+    [
+      "homing_charm"
+    ],
+    [
+      "explosive_arrow_charm"
+    ],
+    [
+      "phoenix_charm"
+    ],
+    [
+      "heartbeam_charm"
+    ],
+    [
+      "rival_charm"
+    ],
+    [
+      "icarus_charm"
+    ],
+    [
+      "shrimp_charm"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

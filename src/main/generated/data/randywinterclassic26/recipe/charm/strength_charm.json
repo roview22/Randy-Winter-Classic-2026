@@ -1,15 +1,17 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "D": "minecraft:diamond_sword",
-    "R": "minecraft:blaze_rod"
-  },
-  "pattern": [
-    "RDR",
-    "R R"
-  ],
   "requires": [
     "randywinterclassic26:basic_strength_charm"
   ],
-  "result": "randywinterclassic26:strength_charm"
+  "result": "randywinterclassic26:strength_charm",
+  "shape": {
+    "key": {
+      "D": "minecraft:diamond_sword",
+      "R": "minecraft:blaze_rod"
+    },
+    "pattern": [
+      "RDR",
+      "R R"
+    ]
+  }
 }

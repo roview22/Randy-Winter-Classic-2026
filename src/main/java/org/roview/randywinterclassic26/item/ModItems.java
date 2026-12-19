@@ -194,7 +194,7 @@ public final class ModItems {
 			List.of("tooltip.randywinterclassic26.perk.icarus", "tooltip.randywinterclassic26.perk.icarus_fail",
 					"tooltip.randywinterclassic26.perk.icarus.hint"));
 
-	// The Shrimp Charm's four pieces (crafting ingredients).
+	// The Shrimp Charm's four pieces. Never items in play (ShrimpFragments): these exist for names and icons.
 	public static final Item SHRIMP_FRAGMENT_HEAD = fragment("shrimp_fragment_head", 1);
 	public static final Item SHRIMP_FRAGMENT_SHELL = fragment("shrimp_fragment_shell", 2);
 	public static final Item SHRIMP_FRAGMENT_LEGS = fragment("shrimp_fragment_legs", 3);
@@ -282,10 +282,6 @@ public final class ModItems {
 			for (Item item : CHARMS) {
 				output.accept(item);
 			}
-			output.accept(SHRIMP_FRAGMENT_HEAD);
-			output.accept(SHRIMP_FRAGMENT_SHELL);
-			output.accept(SHRIMP_FRAGMENT_LEGS);
-			output.accept(SHRIMP_FRAGMENT_TAIL);
 		});
 	}
 }

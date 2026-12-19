@@ -89,6 +89,8 @@ public final class Charm {
 
 	public static void init() {
 		CharmMenu.init();
+		CharmAdvancements.init();
+		ShrimpFragments.init();
 		PayloadTypeRegistry.serverboundPlay().register(OpenCharmsPayload.TYPE, OpenCharmsPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(OpenCharmsPayload.TYPE, (payload, context) -> openMenu(context.player()));
 		ServerTickEvents.END_SERVER_TICK.register(Charm::tick);
@@ -130,7 +132,15 @@ public final class Charm {
 		List<Item> collection = new ArrayList<>(collection(player));
 		collection.add(charm);
 		player.setAttached(COLLECTION, List.copyOf(collection));
+		if (player instanceof ServerPlayer serverPlayer) {
+			CharmAdvancements.charm(serverPlayer, charm);
+		}
 		return true;
+	}
+
+	/** Whether a recipe's requirement is met: a charm in the collection, or a Shrimp Fragment obtained. */
+	public static boolean has(Player player, Item requirement) {
+		return owns(player, requirement) || ShrimpFragments.has(player, requirement);
 	}
 
 	/** Remove a charm from the collection (and unequip it). For admins and tests. */

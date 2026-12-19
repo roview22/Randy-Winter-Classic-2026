@@ -1,0 +1,31 @@
+{
+  "parent": "randywinterclassic26:charms/shrimp_fragment",
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.randywinterclassic26.charm",
+      "with": [
+        {
+          "translate": "item.randywinterclassic26.shrimp_charm"
+        }
+      ]
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "randywinterclassic26:shrimp_charm"
+    },
+    "title": {
+      "translate": "item.randywinterclassic26.shrimp_charm"
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

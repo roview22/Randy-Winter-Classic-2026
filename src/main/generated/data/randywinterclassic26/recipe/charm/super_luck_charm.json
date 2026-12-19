@@ -1,15 +1,17 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "G": "minecraft:gold_block",
-    "H": "minecraft:heart_of_the_sea"
-  },
-  "pattern": [
-    "GHG",
-    "G G"
-  ],
   "requires": [
     "randywinterclassic26:luck_charm"
   ],
-  "result": "randywinterclassic26:super_luck_charm"
+  "result": "randywinterclassic26:super_luck_charm",
+  "shape": {
+    "key": {
+      "G": "minecraft:gold_block",
+      "H": "minecraft:heart_of_the_sea"
+    },
+    "pattern": [
+      "GHG",
+      "G G"
+    ]
+  }
 }

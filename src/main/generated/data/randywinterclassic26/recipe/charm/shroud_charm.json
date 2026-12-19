@@ -1,14 +1,16 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "I": "minecraft:glow_ink_sac",
-    "P": "minecraft:phantom_membrane",
-    "W": "minecraft:black_wool"
-  },
-  "pattern": [
-    "WPW",
-    "IWI",
-    "WPW"
-  ],
-  "result": "randywinterclassic26:shroud_charm"
+  "result": "randywinterclassic26:shroud_charm",
+  "shape": {
+    "key": {
+      "I": "minecraft:glow_ink_sac",
+      "P": "minecraft:phantom_membrane",
+      "W": "minecraft:black_wool"
+    },
+    "pattern": [
+      "WPW",
+      "IWI",
+      "WPW"
+    ]
+  }
 }

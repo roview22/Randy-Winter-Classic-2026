@@ -1,16 +1,18 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "D": "minecraft:diamond_chestplate",
-    "S": "minecraft:armadillo_scute"
-  },
-  "pattern": [
-    "SDS",
-    "S S",
-    "SSS"
-  ],
   "requires": [
     "randywinterclassic26:basic_resistance_charm"
   ],
-  "result": "randywinterclassic26:resistance_charm"
+  "result": "randywinterclassic26:resistance_charm",
+  "shape": {
+    "key": {
+      "D": "minecraft:diamond_chestplate",
+      "S": "minecraft:armadillo_scute"
+    },
+    "pattern": [
+      "SDS",
+      "S S",
+      "SSS"
+    ]
+  }
 }

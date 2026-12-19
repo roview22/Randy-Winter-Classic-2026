@@ -1,14 +1,16 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "E": "minecraft:emerald",
-    "G": "minecraft:gold_block",
-    "R": "minecraft:rabbit_foot"
-  },
-  "pattern": [
-    "ERE",
-    "RGR",
-    "ERE"
-  ],
-  "result": "randywinterclassic26:basic_luck_charm"
+  "result": "randywinterclassic26:basic_luck_charm",
+  "shape": {
+    "key": {
+      "E": "minecraft:emerald",
+      "G": "minecraft:gold_block",
+      "R": "minecraft:rabbit_foot"
+    },
+    "pattern": [
+      "ERE",
+      "RGR",
+      "ERE"
+    ]
+  }
 }

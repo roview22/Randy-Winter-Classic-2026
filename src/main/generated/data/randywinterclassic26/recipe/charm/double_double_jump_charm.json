@@ -1,17 +1,19 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "B": "minecraft:breeze_rod",
-    "F": "minecraft:feather",
-    "S": "minecraft:slime_ball"
-  },
-  "pattern": [
-    "FBF",
-    "SBS",
-    "FBF"
-  ],
   "requires": [
     "randywinterclassic26:wings_charm"
   ],
-  "result": "randywinterclassic26:double_double_jump_charm"
+  "result": "randywinterclassic26:double_double_jump_charm",
+  "shape": {
+    "key": {
+      "B": "minecraft:breeze_rod",
+      "F": "minecraft:feather",
+      "S": "minecraft:slime_ball"
+    },
+    "pattern": [
+      "FBF",
+      "SBS",
+      "FBF"
+    ]
+  }
 }

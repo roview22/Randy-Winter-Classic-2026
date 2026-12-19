@@ -1,14 +1,16 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "B": "minecraft:bread",
-    "C": "minecraft:campfire",
-    "H": "minecraft:hay_block"
-  },
-  "pattern": [
-    "HBH",
-    "BCB",
-    "HBH"
-  ],
-  "result": "randywinterclassic26:hearth_charm"
+  "result": "randywinterclassic26:hearth_charm",
+  "shape": {
+    "key": {
+      "B": "minecraft:bread",
+      "C": "minecraft:campfire",
+      "H": "minecraft:hay_block"
+    },
+    "pattern": [
+      "HBH",
+      "BCB",
+      "HBH"
+    ]
+  }
 }

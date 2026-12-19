@@ -1,0 +1,31 @@
+{
+  "parent": "randywinterclassic26:charms/hearth_charm",
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.randywinterclassic26.charm",
+      "with": [
+        {
+          "translate": "item.randywinterclassic26.lantern_charm"
+        }
+      ]
+    },
+    "icon": {
+      "id": "randywinterclassic26:lantern_charm"
+    },
+    "title": {
+      "translate": "item.randywinterclassic26.lantern_charm"
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

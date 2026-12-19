@@ -1,13 +1,15 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "F": "minecraft:feather",
-    "L": "minecraft:leather"
-  },
-  "pattern": [
-    "FFF",
-    "FLF",
-    "FFF"
-  ],
-  "result": "randywinterclassic26:feather_charm"
+  "result": "randywinterclassic26:feather_charm",
+  "shape": {
+    "key": {
+      "F": "minecraft:feather",
+      "L": "minecraft:leather"
+    },
+    "pattern": [
+      "FFF",
+      "FLF",
+      "FFF"
+    ]
+  }
 }

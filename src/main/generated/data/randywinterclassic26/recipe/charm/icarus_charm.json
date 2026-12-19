@@ -1,18 +1,20 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "F": "minecraft:feather",
-    "H": "minecraft:honeycomb",
-    "P": "minecraft:phantom_membrane",
-    "S": "minecraft:nether_star"
-  },
-  "pattern": [
-    "FHF",
-    "PSP",
-    "FHF"
-  ],
   "requires": [
     "randywinterclassic26:wings_charm"
   ],
-  "result": "randywinterclassic26:icarus_charm"
+  "result": "randywinterclassic26:icarus_charm",
+  "shape": {
+    "key": {
+      "F": "minecraft:feather",
+      "H": "minecraft:honeycomb",
+      "P": "minecraft:phantom_membrane",
+      "S": "minecraft:nether_star"
+    },
+    "pattern": [
+      "FHF",
+      "PSP",
+      "FHF"
+    ]
+  }
 }

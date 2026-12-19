@@ -1,15 +1,17 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "A": "minecraft:golden_apple",
-    "T": "minecraft:ghast_tear"
-  },
-  "pattern": [
-    "TAT",
-    "T T"
-  ],
   "requires": [
     "randywinterclassic26:basic_health_charm"
   ],
-  "result": "randywinterclassic26:health_charm"
+  "result": "randywinterclassic26:health_charm",
+  "shape": {
+    "key": {
+      "A": "minecraft:golden_apple",
+      "T": "minecraft:ghast_tear"
+    },
+    "pattern": [
+      "TAT",
+      "T T"
+    ]
+  }
 }

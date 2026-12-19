@@ -1,14 +1,16 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "A": "minecraft:spectral_arrow",
-    "E": "minecraft:ender_eye",
-    "L": "minecraft:lodestone"
-  },
-  "pattern": [
-    "EAE",
-    "ALA",
-    "EAE"
-  ],
-  "result": "randywinterclassic26:homing_charm"
+  "result": "randywinterclassic26:homing_charm",
+  "shape": {
+    "key": {
+      "A": "minecraft:spectral_arrow",
+      "E": "minecraft:ender_eye",
+      "L": "minecraft:lodestone"
+    },
+    "pattern": [
+      "EAE",
+      "ALA",
+      "EAE"
+    ]
+  }
 }

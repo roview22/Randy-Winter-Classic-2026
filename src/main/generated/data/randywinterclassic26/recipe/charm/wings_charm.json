@@ -1,14 +1,16 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "F": "minecraft:feather",
-    "I": "minecraft:iron_ingot",
-    "S": "minecraft:slime_ball"
-  },
-  "pattern": [
-    "FSF",
-    "SIS",
-    "FSF"
-  ],
-  "result": "randywinterclassic26:wings_charm"
+  "result": "randywinterclassic26:wings_charm",
+  "shape": {
+    "key": {
+      "F": "minecraft:feather",
+      "I": "minecraft:iron_ingot",
+      "S": "minecraft:slime_ball"
+    },
+    "pattern": [
+      "FSF",
+      "SIS",
+      "FSF"
+    ]
+  }
 }

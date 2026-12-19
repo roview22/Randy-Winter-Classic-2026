@@ -20,12 +20,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import org.jspecify.annotations.Nullable;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.charm.CharmItem;
 import org.roview.randywinterclassic26.charm.CharmMenu;
+import org.roview.randywinterclassic26.charm.ShrimpFragments;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.recipe.CharmRecipe;
 
@@ -47,11 +49,14 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	private static final int COLLECTION_LABEL_Y = 53;
 	private static final int COLLECTION_Y = 64;
 	private static final int ROWS = (ModItems.CHARMS.size() + COLUMNS - 1) / COLUMNS;
+	/** Below the collection: the label on the left, the four Shrimp Fragments in the last four columns. */
+	private static final int FRAGMENT_Y = COLLECTION_Y + ROWS * 18 + 4;
+	private static final int FRAGMENT_ROW = 22;
 
 	private final Player player;
 
 	public CharmScreen(CharmMenu menu, Inventory inventory, Component title) {
-		super(menu, inventory, title, 176, COLLECTION_Y - 1 + ROWS * 18 + 7);
+		super(menu, inventory, title, 176, COLLECTION_Y - 1 + ROWS * 18 + FRAGMENT_ROW + 7);
 		this.player = inventory.player;
 	}
 
@@ -75,7 +80,10 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		graphics.fill(x + 7, y + 35, x + 169, y + COLLECTION_Y - 1, PANEL);
 		// Collection rows and the bottom edge.
 		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y + COLLECTION_Y - 1, 0.0F, 17.0F, this.imageWidth, ROWS * 18, 256, 256);
-		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y + COLLECTION_Y - 1 + ROWS * 18, 0.0F, 215.0F, this.imageWidth, 7, 256, 256);
+		int below = y + COLLECTION_Y - 1 + ROWS * 18;
+		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, below, 0.0F, 17.0F, this.imageWidth, FRAGMENT_ROW, 256, 256);
+		graphics.fill(x + 7, below, x + 169, below + FRAGMENT_ROW, PANEL);
+		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, below + FRAGMENT_ROW, 0.0F, 215.0F, this.imageWidth, 7, 256, 256);
 		// Cover collection slots past the last charm.
 		for (int i = ModItems.CHARMS.size(); i < ROWS * COLUMNS; i++) {
 			graphics.fill(x + slotX(i) - 1, y + collectionY(i) - 1, x + slotX(i) + 17, y + collectionY(i) + 17, PANEL);
@@ -95,6 +103,12 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			graphics.item(new ItemStack(ModItems.CHARMS.get(i)), x + slotX(i), y + collectionY(i));
 		}
 
+		for (int i = 0; i < ShrimpFragments.ALL.size(); i++) {
+			int sx = x + fragmentX(i);
+			graphics.fill(sx - 1, y + FRAGMENT_Y - 1, sx + 17, y + FRAGMENT_Y + 17, 0xFF8B8B8B);
+			graphics.item(new ItemStack(ShrimpFragments.ALL.get(i)), sx, y + FRAGMENT_Y);
+		}
+
 		// Over the icons: dim charms not crafted yet, mark equipped ones, highlight the hovered one.
 		graphics.nextStratum();
 		double mouseX = this.mouseX();
@@ -111,6 +125,11 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 				graphics.fill(sx - 1, sy + 16, sx + 17, sy + 17, 0xFFFFD34A);
 				graphics.fill(sx - 1, sy, sx, sy + 16, 0xFFFFD34A);
 				graphics.fill(sx + 16, sy, sx + 17, sy + 16, 0xFFFFD34A);
+			}
+		}
+		for (int i = 0; i < ShrimpFragments.ALL.size(); i++) {
+			if (!ShrimpFragments.has(this.player, ShrimpFragments.ALL.get(i))) {
+				graphics.fill(x + fragmentX(i), y + FRAGMENT_Y, x + fragmentX(i) + 16, y + FRAGMENT_Y + 16, 0xC08B8B8B);
 			}
 		}
 		Item hovered = this.charmAt(mouseX, mouseY);
@@ -164,6 +183,16 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 					Optional.empty(), (int) mouseX, (int) mouseY);
 			return;
 		}
+		Item fragment = this.fragmentAt(mouseX, mouseY);
+		if (fragment != null) {
+			List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(this.minecraft, new ItemStack(fragment)));
+			lines.add(Component.empty());
+			lines.add(ShrimpFragments.has(this.player, fragment)
+					? Component.translatable("gui.randywinterclassic26.fragment.owned").withStyle(ChatFormatting.GREEN)
+					: Component.translatable("gui.randywinterclassic26.fragment.obtained_from", boss(fragment)).withStyle(ChatFormatting.RED));
+			graphics.setTooltipForNextFrame(this.font, lines, Optional.empty(), (int) mouseX, (int) mouseY);
+			return;
+		}
 		Item hovered = this.charmAt(mouseX, mouseY);
 		if (hovered == null) {
 			return;
@@ -173,6 +202,26 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		lines.add(this.actionLine(hovered));
 		graphics.setTooltipForNextFrame(this.font, lines, Optional.empty(), (int) mouseX, (int) mouseY);
 		this.extractRecipe(graphics, hovered);
+	}
+
+	private static int fragmentX(int index) {
+		return slotX(COLUMNS - ShrimpFragments.ALL.size() + index);
+	}
+
+	private @Nullable Item fragmentAt(double mouseX, double mouseY) {
+		for (int i = 0; i < ShrimpFragments.ALL.size(); i++) {
+			int sx = this.leftPos + fragmentX(i);
+			int sy = this.topPos + FRAGMENT_Y;
+			if (mouseX >= sx - 1 && mouseX < sx + 17 && mouseY >= sy - 1 && mouseY < sy + 17) {
+				return ShrimpFragments.ALL.get(i);
+			}
+		}
+		return null;
+	}
+
+	private static Component boss(Item fragment) {
+		return ShrimpFragments.BOSSES.entrySet().stream().filter(entry -> entry.getValue() == fragment)
+				.map(entry -> entry.getKey().getDescription()).findFirst().orElse(Component.empty());
 	}
 
 	private Component actionLine(Item charm) {
@@ -205,11 +254,13 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		int py = this.topPos;
 		int width = 78;
 		List<Component> notes = new ArrayList<>();
+		// A long list of requirements (the Shrimp Charm) is shown as icons, green when had, or it won't fit.
+		List<Item> icons = recipe != null && recipe.requires().size() > 2 ? recipe.requires() : List.of();
 		if (recipe == null) {
 			notes.add(Component.translatable("gui.randywinterclassic26.recipe.none").withStyle(ChatFormatting.GRAY));
 		} else {
-			for (Item required : recipe.requires()) {
-				boolean have = Charm.owns(this.player, required);
+			for (Item required : icons.isEmpty() ? recipe.requires() : List.<Item>of()) {
+				boolean have = Charm.has(this.player, required);
 				notes.add(Component.translatable(have ? "gui.randywinterclassic26.recipe.have" : "gui.randywinterclassic26.recipe.need",
 						required.getName(new ItemStack(required))).withStyle(have ? ChatFormatting.DARK_GREEN : ChatFormatting.DARK_RED));
 			}
@@ -218,20 +269,21 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		for (Component note : notes) {
 			wrapped.addAll(this.font.split(note, width - 8));
 		}
-		int gridHeight = recipe == null ? 0 : 3 * 18 + 4;
-		int height = 16 + gridHeight + wrapped.size() * 10 + 4;
+		ShapedRecipePattern shape = recipe == null ? null : recipe.shape().orElse(null);
+		int gridHeight = shape == null ? 0 : 3 * 18 + 4;
+		int height = 16 + gridHeight + wrapped.size() * 10 + (icons.size() + 3) / 4 * 18 + 4;
 		graphics.fill(px, py, px + width, py + height, 0xFF373737);
 		graphics.fill(px + 1, py + 1, px + width - 1, py + height - 1, PANEL);
 		graphics.text(this.font, Component.translatable("gui.randywinterclassic26.recipe.title"), px + 5, py + 5, 0xFF404040, false);
 		int ty = py + 16;
-		if (recipe != null) {
+		if (shape != null) {
 			int gx = px + (width - 54) / 2;
-			int pw = recipe.pattern().width();
-			int ph = recipe.pattern().height();
+			int pw = shape.width();
+			int ph = shape.height();
 			// Centre smaller patterns in the 3x3 grid, as a crafting table would accept them anywhere.
 			int ox = (3 - pw) / 2;
 			int oy = (3 - ph) / 2;
-			List<Optional<Ingredient>> ingredients = recipe.pattern().ingredients();
+			List<Optional<Ingredient>> ingredients = shape.ingredients();
 			// Cells whose item isn't in the inventory get a red background (unless the charm is already owned).
 			boolean owned = Charm.owns(this.player, charm);
 			int[] found = recipe.findIngredients(this.player.getInventory().getNonEquipmentItems());
@@ -256,6 +308,13 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 				}
 			}
 			ty += gridHeight;
+		}
+		for (int i = 0; i < icons.size(); i++) {
+			int ix = px + 3 + (i % 4) * 18;
+			int iy = ty + (i / 4) * 18;
+			graphics.fill(ix, iy, ix + 18, iy + 18, 0xFF8B8B8B);
+			graphics.fill(ix + 1, iy + 1, ix + 17, iy + 17, Charm.has(this.player, icons.get(i)) ? 0xFF3A7A3A : 0xFF8B3A3A);
+			graphics.item(new ItemStack(icons.get(i)), ix + 1, iy + 1);
 		}
 		for (net.minecraft.util.FormattedCharSequence line : wrapped) {
 			graphics.text(this.font, line, px + 5, ty, 0xFFFFFFFF, false);
@@ -351,5 +410,6 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		Component collection = Component.translatable("gui.randywinterclassic26.collection",
 				Charm.collection(this.player).size(), ModItems.CHARMS.size());
 		graphics.text(this.font, collection, 8, COLLECTION_LABEL_Y, 0xFF404040, false);
+		graphics.text(this.font, Component.translatable("gui.randywinterclassic26.fragments"), 8, FRAGMENT_Y + 4, 0xFF404040, false);
 	}
 }

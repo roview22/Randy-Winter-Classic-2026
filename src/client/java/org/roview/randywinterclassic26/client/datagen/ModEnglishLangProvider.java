@@ -104,13 +104,24 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("item.randywinterclassic26.angler_charm.desc", "The fish come to you.");
 		builder.add(ModItems.SPRINTER_CHARM, "Sprinter Charm");
 		builder.add("item.randywinterclassic26.sprinter_charm.desc", "Run all day.");
+		builder.add("advancements.randywinterclassic26.root.title", "Charms");
+		builder.add("advancements.randywinterclassic26.root.description", "Collect them all");
+		builder.add("advancements.randywinterclassic26.charm", "Add %s to your collection");
+		builder.add("advancements.randywinterclassic26.fragment.title", "A Piece of the Shrimp");
+		builder.add("advancements.randywinterclassic26.fragment.description", "Obtain a Shrimp Fragment");
+		builder.add("advancements.randywinterclassic26.all.title", "Gotta Charm 'Em All");
+		builder.add("advancements.randywinterclassic26.all.description", "Collect every charm");
+		builder.add("gui.randywinterclassic26.fragments", "Shrimp Fragments");
+		builder.add("gui.randywinterclassic26.fragment.obtained_from", "Damage %s and see it die");
+		builder.add("gui.randywinterclassic26.fragment.owned", "Obtained");
+		builder.add("gui.randywinterclassic26.fragment_obtained", "You obtained %s!");
 		builder.add(ModItems.SHRIMP_FRAGMENT_HEAD, "Shrimp Fragment: Head");
 		builder.add(ModItems.SHRIMP_FRAGMENT_SHELL, "Shrimp Fragment: Shell");
 		builder.add(ModItems.SHRIMP_FRAGMENT_LEGS, "Shrimp Fragment: Legs");
 		builder.add(ModItems.SHRIMP_FRAGMENT_TAIL, "Shrimp Fragment: Tail");
 		builder.add("tooltip.randywinterclassic26.fragment_rarity", "\u2726 %s Fragment \u2726");
 		builder.add("tooltip.randywinterclassic26.fragment_number", "Piece %s of 4");
-		builder.add("tooltip.randywinterclassic26.fragment_hint", "Unite all four with the five Legendary Charms to forge The Shrimp Charm.");
+		builder.add("tooltip.randywinterclassic26.fragment_hint", "Needed for The Shrimp Charm.");
 
 		builder.add("tooltip.randywinterclassic26.charm_rarity", "\u2726 %s Charm \u2726");
 		builder.add("tooltip.randywinterclassic26.when_worn", "When equipped:");

@@ -1,6 +1,7 @@
 package org.roview.randywinterclassic26.test;
 
 import org.roview.randywinterclassic26.charm.CharmRarity;
+import org.roview.randywinterclassic26.charm.ShrimpFragments;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -118,10 +119,12 @@ public class CraftingTests {
 		for (CharmRecipe recipe : CharmRecipe.all(helper.getLevel().getServer())) {
 			ServerPlayer player = TestSupport.survivalPlayer(helper);
 			for (Item required : recipe.requires()) {
-				Charm.learn(player, required);
+				if (!Charm.learn(player, required)) {
+					ShrimpFragments.grant(player, required);
+				}
 			}
-			recipe.pattern().ingredients().forEach(cell -> cell.ifPresent(ingredient ->
-					player.getInventory().add(new ItemStack(ingredient.items().findFirst().orElseThrow()))));
+			recipe.shape().ifPresent(shape -> shape.ingredients().forEach(cell -> cell.ifPresent(ingredient ->
+					player.getInventory().add(new ItemStack(ingredient.items().findFirst().orElseThrow())))));
 			helper.assertTrue(recipe.craft(player), "crafted " + recipe.result());
 			helper.assertTrue(player.getInventory().getNonEquipmentItems().stream().allMatch(ItemStack::isEmpty), "all used for " + recipe.result());
 			TestSupport.remove(player);
@@ -148,12 +151,7 @@ public class CraftingTests {
 	@GameTest
 	public void shrimpCharmTakesFragmentsAndEveryLegendary(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		player.getInventory().add(new ItemStack(ModItems.SHRIMP_FRAGMENT_HEAD));
-		player.getInventory().add(new ItemStack(ModItems.SHRIMP_FRAGMENT_SHELL));
-		player.getInventory().add(new ItemStack(ModItems.SHRIMP_FRAGMENT_LEGS));
-		helper.assertFalse(click(player, ModItems.SHRIMP_CHARM), "three fragments aren't enough");
-		player.getInventory().add(new ItemStack(ModItems.SHRIMP_FRAGMENT_TAIL));
-		helper.assertFalse(click(player, ModItems.SHRIMP_CHARM), "fragments alone aren't enough");
+		ShrimpFragments.ALL.subList(0, 3).forEach(fragment -> ShrimpFragments.grant(player, fragment));
 		List<Item> legendaries = List.of(ModItems.PHOENIX_CHARM, ModItems.HEARTBEAM_CHARM, ModItems.RIVAL_CHARM, ModItems.ICARUS_CHARM);
 		helper.assertValueEqual(ModItems.CHARMS.stream().filter(charm -> charm.rarity() == CharmRarity.LEGENDARY).count(),
 				(long) legendaries.size(), "Legendary charms");
@@ -163,10 +161,12 @@ public class CraftingTests {
 			helper.assertFalse(click(player, ModItems.SHRIMP_CHARM), "crafted without " + missing);
 		}
 		legendaries.forEach(charm -> Charm.learn(player, charm));
+		helper.assertFalse(click(player, ModItems.SHRIMP_CHARM), "three fragments aren't enough");
+		ShrimpFragments.grant(player, ModItems.SHRIMP_FRAGMENT_TAIL);
 		helper.assertTrue(click(player, ModItems.SHRIMP_CHARM), "fragments and Legendaries craft it");
 		helper.assertTrue(legendaries.stream().allMatch(charm -> Charm.owns(player, charm)), "the Legendaries are kept");
 		helper.assertTrue(Charm.owns(player, ModItems.SHRIMP_CHARM), "Shrimp Charm in the collection");
-		helper.assertTrue(player.getInventory().getNonEquipmentItems().stream().allMatch(ItemStack::isEmpty), "all four fragments used");
+		helper.assertValueEqual(ShrimpFragments.of(player).size(), 4, "fragments are kept");
 		TestSupport.remove(player);
 		helper.succeed();
 	}

@@ -1,17 +1,19 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "E": "minecraft:echo_shard",
-    "G": "minecraft:gold_block",
-    "R": "minecraft:recovery_compass"
-  },
-  "pattern": [
-    "GEG",
-    "ERE",
-    "GEG"
-  ],
   "requires": [
     "randywinterclassic26:map_charm"
   ],
-  "result": "randywinterclassic26:super_map_charm"
+  "result": "randywinterclassic26:super_map_charm",
+  "shape": {
+    "key": {
+      "E": "minecraft:echo_shard",
+      "G": "minecraft:gold_block",
+      "R": "minecraft:recovery_compass"
+    },
+    "pattern": [
+      "GEG",
+      "ERE",
+      "GEG"
+    ]
+  }
 }

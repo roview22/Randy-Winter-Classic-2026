@@ -1,14 +1,16 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "K": "minecraft:kelp",
-    "P": "minecraft:pufferfish",
-    "S": "minecraft:prismarine_shard"
-  },
-  "pattern": [
-    "SKS",
-    "KPK",
-    "SKS"
-  ],
-  "result": "randywinterclassic26:gill_charm"
+  "result": "randywinterclassic26:gill_charm",
+  "shape": {
+    "key": {
+      "K": "minecraft:kelp",
+      "P": "minecraft:pufferfish",
+      "S": "minecraft:prismarine_shard"
+    },
+    "pattern": [
+      "SKS",
+      "KPK",
+      "SKS"
+    ]
+  }
 }

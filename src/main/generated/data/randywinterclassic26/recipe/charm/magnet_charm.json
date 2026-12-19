@@ -1,14 +1,16 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "C": "minecraft:compass",
-    "I": "minecraft:iron_ingot",
-    "R": "minecraft:redstone"
-  },
-  "pattern": [
-    "RIR",
-    "ICI",
-    "RIR"
-  ],
-  "result": "randywinterclassic26:magnet_charm"
+  "result": "randywinterclassic26:magnet_charm",
+  "shape": {
+    "key": {
+      "C": "minecraft:compass",
+      "I": "minecraft:iron_ingot",
+      "R": "minecraft:redstone"
+    },
+    "pattern": [
+      "RIR",
+      "ICI",
+      "RIR"
+    ]
+  }
 }

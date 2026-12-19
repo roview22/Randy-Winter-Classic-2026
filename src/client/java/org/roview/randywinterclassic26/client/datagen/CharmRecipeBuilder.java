@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -47,7 +48,7 @@ final class CharmRecipeBuilder {
 		return this;
 	}
 
-	/** A charm the player must already have (not used up, not in the grid). */
+	/** A charm or Shrimp Fragment the player must already have (not used up, not in the grid). */
 	CharmRecipeBuilder requires(Item charm) {
 		this.requires.add(charm);
 		return this;
@@ -57,6 +58,6 @@ final class CharmRecipeBuilder {
 		Identifier id = BuiltInRegistries.ITEM.getKey(this.result);
 		ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> recipeKey =
 				ResourceKey.create(Registries.RECIPE, id.withPrefix("charm/"));
-		output.accept(recipeKey, new CharmRecipe(ShapedRecipePattern.of(this.key, this.pattern), this.result, List.copyOf(this.requires)), null);
+		output.accept(recipeKey, new CharmRecipe(this.pattern.isEmpty() ? Optional.empty() : Optional.of(ShapedRecipePattern.of(this.key, this.pattern)), this.result, List.copyOf(this.requires)), null);
 	}
 }

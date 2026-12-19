@@ -1,16 +1,10 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "H": "randywinterclassic26:shrimp_fragment_head",
-    "L": "randywinterclassic26:shrimp_fragment_legs",
-    "S": "randywinterclassic26:shrimp_fragment_shell",
-    "T": "randywinterclassic26:shrimp_fragment_tail"
-  },
-  "pattern": [
-    "HS",
-    "LT"
-  ],
   "requires": [
+    "randywinterclassic26:shrimp_fragment_head",
+    "randywinterclassic26:shrimp_fragment_shell",
+    "randywinterclassic26:shrimp_fragment_legs",
+    "randywinterclassic26:shrimp_fragment_tail",
     "randywinterclassic26:phoenix_charm",
     "randywinterclassic26:heartbeam_charm",
     "randywinterclassic26:rival_charm",

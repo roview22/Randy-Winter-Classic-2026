@@ -137,6 +137,18 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.waitTicks(2);
 			context.takeScreenshot("05_charms_menu_full");
 			context.setScreen(() -> null);
+			// A new Shrimp Fragment fills the screen, then shows in the menu.
+			onServer(world, player -> org.roview.randywinterclassic26.charm.ShrimpFragments.grant(player, ModItems.SHRIMP_FRAGMENT_HEAD));
+			context.waitTicks(15);
+			context.takeScreenshot("05b_fragment_animation");
+			context.waitTicks(50);
+			context.getInput().pressKey(InputConstants.KEY_K);
+			context.waitForScreen(CharmScreen.class);
+			double[] shrimpSlot = collectionSlot(context, ModItems.SHRIMP_CHARM);
+			context.getInput().setCursorPos(shrimpSlot[0], shrimpSlot[1]);
+			context.waitTicks(2);
+			context.takeScreenshot("05c_shrimp_requirements");
+			context.setScreen(() -> null);
 
 			// 5. Third person to see the charm worn on the player.
 			onServer(world, player -> equip(player, ModItems.LANTERN_CHARM));

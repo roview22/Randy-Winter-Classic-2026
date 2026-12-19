@@ -1,15 +1,17 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "C": "minecraft:copper_ingot",
-    "M": "minecraft:map",
-    "P": "minecraft:paper",
-    "X": "minecraft:compass"
-  },
-  "pattern": [
-    "PCP",
-    "CXC",
-    "PMP"
-  ],
-  "result": "randywinterclassic26:basic_map_charm"
+  "result": "randywinterclassic26:basic_map_charm",
+  "shape": {
+    "key": {
+      "C": "minecraft:copper_ingot",
+      "M": "minecraft:map",
+      "P": "minecraft:paper",
+      "X": "minecraft:compass"
+    },
+    "pattern": [
+      "PCP",
+      "CXC",
+      "PMP"
+    ]
+  }
 }

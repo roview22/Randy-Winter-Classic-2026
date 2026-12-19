@@ -1,15 +1,17 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "H": "minecraft:heavy_core",
-    "N": "minecraft:netherite_ingot"
-  },
-  "pattern": [
-    "NHN",
-    "N N"
-  ],
   "requires": [
     "randywinterclassic26:strength_charm"
   ],
-  "result": "randywinterclassic26:super_strength_charm"
+  "result": "randywinterclassic26:super_strength_charm",
+  "shape": {
+    "key": {
+      "H": "minecraft:heavy_core",
+      "N": "minecraft:netherite_ingot"
+    },
+    "pattern": [
+      "NHN",
+      "N N"
+    ]
+  }
 }

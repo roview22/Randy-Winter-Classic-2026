@@ -146,12 +146,16 @@ for testing.
 `randywinterclassic26:viltrumite_griefing` (default true: Shrimp flight and impacts break
 terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 
-**Shrimp Fragments** (`ShrimpFragmentItem`; head, shell, legs, tail): crafting ingredients, treasure items.
-**The Shrimp Charm recipe is one of each fragment** (2×2: head, shell / legs, tail) **plus every Legendary charm in
-the collection** (the recipe provider adds all `LEGENDARY` charms, so new ones are picked up by datagen).
+**Shrimp Fragments** (`charm/ShrimpFragments`): head, shell, legs, tail. **Never items in play**; each is a permanent
+per-player unlock (the registered items only supply names and icons), shown at the bottom of the Charms menu. Everyone
+who damaged a boss gets its fragment when it dies, once per player: Ender Dragon = head, Wither = shell, Warden =
+legs, Elder Guardian = tail. Offline damagers get theirs on return. **The Shrimp Charm recipe has no items:** all four
+fragments plus every Legendary charm (datagen adds new Legendaries).
+
+**Advancements** (`CharmAdvancements`, datagen `ModAdvancementProvider`): one per charm, one for a first fragment, one
+for every charm. Criteria are `impossible`; code awards them on learn, on fragment grant and on join.
 
 ## Open items (on hold until the user decides)
-- **Fragment source:** where Shrimp Fragments come from is undecided, so they're only in creative and `/give`.
 - **Legendaries:** more Legendary charms are planned. Notes disagree on whether 3 or 4 remain; ask the user.
   The Shrimp Charm requires all of them.
 - **Rejected alternative:** a Dragon Egg Shrimp recipe was once suggested, so only one could exist on the server.
@@ -242,7 +246,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
   new classes there).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 91 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot
+  - There are 95 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot, Boss
     and Treasure classes.
   - Look for "All N required tests passed" or "failed at" in the output.
 - **`TestSupport`** helpers:

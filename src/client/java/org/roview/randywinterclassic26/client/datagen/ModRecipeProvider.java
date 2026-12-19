@@ -15,6 +15,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 
 import org.roview.randywinterclassic26.charm.CharmRarity;
+import org.roview.randywinterclassic26.charm.ShrimpFragments;
 import org.roview.randywinterclassic26.item.ModItems;
 
 public class ModRecipeProvider extends FabricRecipeProvider {
@@ -37,17 +38,11 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 				// shape is what the menu's recipe preview shows.
 				// Families: Basic (Uncommon) = early game; normal (Rare) = mid-game items and the Basic charm in your
 				// collection; Super (Epic) = boss or treasure loot and the normal charm. The lower tier isn't used up.
-				// Shrimp Charm (Mythic): one of each Shrimp Fragment, and every Legendary charm in the collection.
+				// Shrimp Charm (Mythic): no items. All four Shrimp Fragments and every Legendary charm.
 				CharmRecipeBuilder shrimp = this.charm(ModItems.SHRIMP_CHARM);
+				ShrimpFragments.ALL.forEach(shrimp::requires);
 				ModItems.CHARMS.stream().filter(charm -> charm.rarity() == CharmRarity.LEGENDARY).forEach(shrimp::requires);
-				shrimp
-						.pattern("HS")
-						.pattern("LT")
-						.define('H', ModItems.SHRIMP_FRAGMENT_HEAD)
-						.define('S', ModItems.SHRIMP_FRAGMENT_SHELL)
-						.define('L', ModItems.SHRIMP_FRAGMENT_LEGS)
-						.define('T', ModItems.SHRIMP_FRAGMENT_TAIL)
-						.save(this.output);
+				shrimp.save(this.output);
 
 
 				// Growth Charm (Common): bone block, saplings (any kind), moss.

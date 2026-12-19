@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
 
+import org.roview.randywinterclassic26.client.datagen.ModAdvancementProvider;
 import org.roview.randywinterclassic26.client.datagen.ModDamageTagProvider;
 import org.roview.randywinterclassic26.client.datagen.ModDamageTypeProvider;
 import org.roview.randywinterclassic26.client.datagen.ModEnglishLangProvider;
@@ -20,6 +21,7 @@ public class RandyWinterClassic26DataGenerator implements DataGeneratorEntrypoin
 		pack.addProvider(ModRecipeProvider::new);
 		pack.addProvider(ModDamageTypeProvider::new);
 		pack.addProvider(ModDamageTagProvider::new);
+		pack.addProvider(ModAdvancementProvider::new);
 	}
 
 	@Override

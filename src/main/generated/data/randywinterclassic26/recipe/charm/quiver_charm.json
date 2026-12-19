@@ -1,14 +1,16 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "A": "minecraft:arrow",
-    "B": "minecraft:bow",
-    "S": "minecraft:string"
-  },
-  "pattern": [
-    "SAS",
-    "ABA",
-    "SAS"
-  ],
-  "result": "randywinterclassic26:quiver_charm"
+  "result": "randywinterclassic26:quiver_charm",
+  "shape": {
+    "key": {
+      "A": "minecraft:arrow",
+      "B": "minecraft:bow",
+      "S": "minecraft:string"
+    },
+    "pattern": [
+      "SAS",
+      "ABA",
+      "SAS"
+    ]
+  }
 }

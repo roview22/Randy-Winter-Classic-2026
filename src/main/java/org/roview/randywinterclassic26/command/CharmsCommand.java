@@ -13,10 +13,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import org.roview.randywinterclassic26.charm.Charm;
+import org.roview.randywinterclassic26.charm.ShrimpFragments;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
- * {@code /charms unlockall [players]}: every charm in the collection and all nine notches, for trying things out.
+ * {@code /charms unlockall [players]}: every charm and Shrimp Fragment, and all nine notches, for trying things out.
  * Needs the same permission as /give (operators, or a world with cheats on).
  */
 public final class CharmsCommand {
@@ -36,6 +37,7 @@ public final class CharmsCommand {
 		for (ServerPlayer player : players) {
 			player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
 			ModItems.CHARMS.forEach(charm -> Charm.learn(player, charm));
+			ShrimpFragments.ALL.forEach(fragment -> ShrimpFragments.grant(player, fragment));
 			source.sendSuccess(() -> Component.translatable("commands.randywinterclassic26.unlocked", player.getDisplayName()), true);
 		}
 		return players.size();

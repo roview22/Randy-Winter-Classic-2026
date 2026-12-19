@@ -1,0 +1,31 @@
+{
+  "parent": "randywinterclassic26:charms/basic_map_charm",
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.randywinterclassic26.charm",
+      "with": [
+        {
+          "translate": "item.randywinterclassic26.wings_charm"
+        }
+      ]
+    },
+    "icon": {
+      "id": "randywinterclassic26:wings_charm"
+    },
+    "title": {
+      "translate": "item.randywinterclassic26.wings_charm"
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

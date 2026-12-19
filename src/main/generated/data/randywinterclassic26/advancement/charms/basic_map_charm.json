@@ -1,0 +1,31 @@
+{
+  "parent": "randywinterclassic26:charms/basic_health_charm",
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.randywinterclassic26.charm",
+      "with": [
+        {
+          "translate": "item.randywinterclassic26.basic_map_charm"
+        }
+      ]
+    },
+    "icon": {
+      "id": "randywinterclassic26:basic_map_charm"
+    },
+    "title": {
+      "translate": "item.randywinterclassic26.basic_map_charm"
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

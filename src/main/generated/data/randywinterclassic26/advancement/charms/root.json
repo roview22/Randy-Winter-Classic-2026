@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "description": {
+      "translate": "advancements.randywinterclassic26.root.description"
+    },
+    "icon": {
+      "id": "randywinterclassic26:shrimp_charm"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.randywinterclassic26.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

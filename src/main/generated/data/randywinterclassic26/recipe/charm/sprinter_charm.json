@@ -1,13 +1,15 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "B": "minecraft:leather_boots",
-    "S": "minecraft:sugar"
-  },
-  "pattern": [
-    "SSS",
-    "SBS",
-    "SSS"
-  ],
-  "result": "randywinterclassic26:sprinter_charm"
+  "result": "randywinterclassic26:sprinter_charm",
+  "shape": {
+    "key": {
+      "B": "minecraft:leather_boots",
+      "S": "minecraft:sugar"
+    },
+    "pattern": [
+      "SSS",
+      "SBS",
+      "SSS"
+    ]
+  }
 }

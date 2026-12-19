@@ -1,0 +1,26 @@
+{
+  "parent": "randywinterclassic26:charms/root",
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.randywinterclassic26.fragment.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "randywinterclassic26:shrimp_fragment_head"
+    },
+    "title": {
+      "translate": "advancements.randywinterclassic26.fragment.title"
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

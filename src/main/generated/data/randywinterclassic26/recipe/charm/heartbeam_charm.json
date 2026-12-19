@@ -1,14 +1,16 @@
 {
   "type": "randywinterclassic26:charm",
-  "key": {
-    "B": "minecraft:beacon",
-    "C": "minecraft:end_crystal",
-    "R": "minecraft:redstone_block"
-  },
-  "pattern": [
-    "RCR",
-    "CBC",
-    "RCR"
-  ],
-  "result": "randywinterclassic26:heartbeam_charm"
+  "result": "randywinterclassic26:heartbeam_charm",
+  "shape": {
+    "key": {
+      "B": "minecraft:beacon",
+      "C": "minecraft:end_crystal",
+      "R": "minecraft:redstone_block"
+    },
+    "pattern": [
+      "RCR",
+      "CBC",
+      "RCR"
+    ]
+  }
 }
