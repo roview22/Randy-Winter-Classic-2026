@@ -345,7 +345,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 			double highest = context.computeOnClient(client -> client.player.getY());
 			context.getInput().releaseKey(options -> options.keyUp);
 			context.getInput().releaseKey(options -> options.keySprint);
-			check(highest - ground > 4 || context.computeOnClient(client -> client.player.getZ()) > 0, "didn't run up the wall: " + (highest - ground));
+			check(highest - ground > 4, "didn't run up the wall: " + (highest - ground));
 			context.waitTicks(20);
 			context.getInput().pressKey(InputConstants.KEY_H);
 			context.waitTicks(5);
