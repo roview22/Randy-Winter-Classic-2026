@@ -33,8 +33,8 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
   every server gametest (see Testing), so a passing build means the tests pass.
 - Don't run `./gradlew runClient`: the user tests in-game themselves. `./gradlew runClientGameTest` is allowed
   (the user approved it on 2026-12-18). It opens a real game window, plays a scripted session and saves screenshots.
-- Commit after each working feature, on `main`. End every commit message with:
-  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
+- Commit after each working feature, on `main`. End every commit message with a `Co-Authored-By:` line naming
+  the Claude model that wrote it, e.g. `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 - Commit messages are descriptive: the subject says what changed for players, and the body explains the design
   and lists the tests. See `git log` for the style.
 - Keep the user's personal details (name, email) out of anything sent to outside services.
@@ -54,8 +54,8 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
   `javap -p -cp <dir> <class>` to read signatures.
 
 ## Terminology
-- They are **Charms**. Never say "Totem" or "Emblem" for mod items. These are old names, renamed in commit
-  971327c. Vanilla's **Totem of Undying** keeps its name, and so do vanilla method names like
+- They are **Charms**. Never say "Totem" or "Emblem" for mod items (old names).
+  Vanilla's **Totem of Undying** keeps its name, and so do vanilla method names like
   `checkTotemDeathProtection`.
 - Charm families are named **Basic X** (Uncommon) → **X** (Rare) → **Super X** (Epic). New families must follow
   this pattern. `Charm.family()` derives the family from the item id by stripping `basic_`/`super_`, so the ids
