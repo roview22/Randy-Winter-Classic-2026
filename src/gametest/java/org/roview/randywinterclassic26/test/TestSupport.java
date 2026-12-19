@@ -79,8 +79,9 @@ final class TestSupport {
 		}
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
 		new EmbeddedChannel(connection);
-		server.getPlayerList().placeNewPlayer(connection, player, cookie);
+		// Before joining, as vanilla does it: the mod may change abilities when a player joins.
 		mode.updatePlayerAbilities(player.getAbilities());
+		server.getPlayerList().placeNewPlayer(connection, player, cookie);
 		// Fake clients never send "loaded"; without it the player is invulnerable.
 		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		return player;

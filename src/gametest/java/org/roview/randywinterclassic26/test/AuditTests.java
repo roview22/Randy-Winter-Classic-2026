@@ -266,4 +266,25 @@ public class AuditTests {
 			helper.succeed();
 		});
 	}
+
+	@GameTest(maxTicks = 40, skyAccess = true)
+	public void relogInMidAirKeepsYouFlying(GameTestHelper helper) {
+		TestSupport.floor(helper);
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		ServerPlayer walker = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(4.5, 1, 4.5));
+		TestSupport.equip(player, ModItems.ICARUS_CHARM);
+		TestSupport.equip(walker, ModItems.ICARUS_CHARM);
+		helper.runAfterDelay(3, () -> {
+			player.getAbilities().flying = true;
+			helper.runAfterDelay(2, () -> {
+				ServerPlayer again = TestSupport.rejoin(helper, player);
+				ServerPlayer onFoot = TestSupport.rejoin(helper, walker);
+				helper.assertTrue(again.getAbilities().flying, "dropped out of the sky on relog");
+				helper.assertTrue(!onFoot.getAbilities().flying, "took off on relog without having been flying");
+				TestSupport.remove(again);
+				TestSupport.remove(onFoot);
+				helper.succeed();
+			});
+		});
+	}
 }

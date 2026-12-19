@@ -3,12 +3,19 @@ package org.roview.randywinterclassic26.power;
 import net.minecraft.world.entity.Entity;
 import java.util.function.Supplier;
 
+import com.mojang.serialization.Codec;
+
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.Abilities;
+
+import org.roview.randywinterclassic26.RandyWinterClassic26;
 
 /**
  * Grants flight to whoever wears the Shrimp Charm, and takes it away when they stop.
@@ -23,6 +30,10 @@ public final class ViltrumitePower {
 	/** Healing: this much health (2 = one heart) every {@link #HEAL_INTERVAL} ticks. */
 	public static final float HEAL_AMOUNT = 2.0F;
 	public static final int HEAL_INTERVAL = 10;
+
+	/** Saved while a survival player is in the air on a charm's flight: vanilla grounds survival players on login. */
+	private static final AttachmentType<Boolean> FLYING = AttachmentRegistry.create(RandyWinterClassic26.id("charm_flying"),
+			builder -> builder.persistent(Codec.BOOL));
 
 	private static boolean legendaryStrike;
 
@@ -69,6 +80,13 @@ public final class ViltrumitePower {
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(ViltrumitePower::tick);
+		ServerPlayerEvents.JOIN.register(player -> {
+			if (player.hasAttached(FLYING) && mayFly(player)) {
+				player.getAbilities().mayfly = true;
+				player.getAbilities().flying = true;
+				player.onUpdateAbilities();
+			}
+		});
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -80,7 +98,7 @@ public final class ViltrumitePower {
 			}
 
 			Abilities abilities = player.getAbilities();
-			if (ViltrumiteFlight.isViltrumite(player) || IcarusPower.canFly(player)) {
+			if (mayFly(player)) {
 				if (!abilities.mayfly || abilities.getFlyingSpeed() != DEFAULT_FLYING_SPEED) {
 					abilities.mayfly = true;
 					abilities.setFlyingSpeed(DEFAULT_FLYING_SPEED);
@@ -93,6 +111,16 @@ public final class ViltrumitePower {
 				abilities.setFlyingSpeed(DEFAULT_FLYING_SPEED);
 				player.onUpdateAbilities();
 			}
+			boolean flying = abilities.flying && player.isAlive();
+			if (flying && !player.hasAttached(FLYING)) {
+				player.setAttached(FLYING, true);
+			} else if (!flying) {
+				player.removeAttached(FLYING);
+			}
 		}
+	}
+
+	private static boolean mayFly(ServerPlayer player) {
+		return ViltrumiteFlight.isViltrumite(player) || IcarusPower.canFly(player);
 	}
 }
