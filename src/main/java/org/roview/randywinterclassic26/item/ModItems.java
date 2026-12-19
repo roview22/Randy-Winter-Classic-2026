@@ -125,6 +125,37 @@ public final class ModItems {
 			new Stats("super_health_totem").add(Attributes.MAX_HEALTH, "health", 24.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.super_regen"));
 
+	// Common totems (1 notch): small conveniences that never decide a fight (CommonPowers).
+	public static final Item QUIVER_TOTEM = emblem("quiver_totem", EmblemRarity.COMMON, new Stats("quiver_totem"),
+			List.of("tooltip.randywinterclassic26.perk.quiver"));
+	public static final Item MAGNET_TOTEM = emblem("magnet_totem", EmblemRarity.COMMON, new Stats("magnet_totem"),
+			List.of("tooltip.randywinterclassic26.perk.magnet"));
+	public static final Item NIGHT_EYE_TOTEM = emblem("night_eye_totem", EmblemRarity.COMMON, new Stats("night_eye_totem"),
+			List.of("tooltip.randywinterclassic26.perk.night_eye"));
+	public static final Item FEATHER_TOTEM = emblem("feather_totem", EmblemRarity.COMMON,
+			new Stats("feather_totem").add(Attributes.FALL_DAMAGE_MULTIPLIER, "fall", -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+			List.of());
+	public static final Item GILL_TOTEM = emblem("gill_totem", EmblemRarity.COMMON,
+			new Stats("gill_totem")
+					.add(Attributes.OXYGEN_BONUS, "oxygen", 2.0, ADD_VALUE)
+					.add(Attributes.SUBMERGED_MINING_SPEED, "submerged_mining", 0.8, ADD_VALUE),
+			List.of());
+	public static final Item HEARTH_TOTEM = emblem("hearth_totem", EmblemRarity.COMMON, new Stats("hearth_totem"),
+			List.of("tooltip.randywinterclassic26.perk.hearth"));
+	public static final Item LANTERN_TOTEM = emblem("lantern_totem", EmblemRarity.COMMON, new Stats("lantern_totem"),
+			List.of("tooltip.randywinterclassic26.perk.lantern"));
+	public static final Item WISDOM_TOTEM = emblem("wisdom_totem", EmblemRarity.COMMON, new Stats("wisdom_totem"),
+			List.of("tooltip.randywinterclassic26.perk.wisdom"));
+	public static final Item ANGLER_TOTEM = emblem("angler_totem", EmblemRarity.COMMON,
+			new Stats("angler_totem").add(Attributes.LUCK, "luck", 1.0, ADD_VALUE),
+			List.of("tooltip.randywinterclassic26.perk.angler"));
+	public static final Item HOMEWARD_TOTEM = emblem("homeward_totem", EmblemRarity.COMMON, new Stats("homeward_totem"),
+			List.of("tooltip.randywinterclassic26.perk.homeward"));
+	public static final Item TRADER_TOTEM = emblem("trader_totem", EmblemRarity.COMMON, new Stats("trader_totem"),
+			List.of("tooltip.randywinterclassic26.perk.trader"));
+	public static final Item SPRINTER_TOTEM = emblem("sprinter_totem", EmblemRarity.COMMON, new Stats("sprinter_totem"),
+			List.of("tooltip.randywinterclassic26.perk.sprinter"));
+
 	/** Common emblem (1 notch): right-click with an empty hand for infinite bone meal (GrowthPower). */
 	public static final Item GROWTH_TOTEM = emblem("growth_totem", EmblemRarity.COMMON, new Stats("growth_totem"),
 			List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint"));
@@ -232,7 +263,9 @@ public final class ModItems {
 			for (Item item : List.of(BASIC_MINING_TOTEM, MINING_TOTEM, SUPER_MINING_TOTEM, BASIC_LUCK_TOTEM, LUCK_TOTEM, SUPER_LUCK_TOTEM,
 					BASIC_SPEED_TOTEM, SPEED_TOTEM, SUPER_SPEED_TOTEM, BASIC_STRENGTH_TOTEM, STRENGTH_TOTEM, SUPER_STRENGTH_TOTEM,
 					BASIC_RESISTANCE_TOTEM, RESISTANCE_TOTEM, SUPER_RESISTANCE_TOTEM,
-					BASIC_HEALTH_TOTEM, HEALTH_TOTEM, SUPER_HEALTH_TOTEM, GROWTH_TOTEM)) {
+					BASIC_HEALTH_TOTEM, HEALTH_TOTEM, SUPER_HEALTH_TOTEM, GROWTH_TOTEM,
+					QUIVER_TOTEM, MAGNET_TOTEM, NIGHT_EYE_TOTEM, FEATHER_TOTEM, GILL_TOTEM, HEARTH_TOTEM, LANTERN_TOTEM, WISDOM_TOTEM,
+					ANGLER_TOTEM, HOMEWARD_TOTEM, TRADER_TOTEM, SPRINTER_TOTEM)) {
 				output.accept(item);
 			}
 		});

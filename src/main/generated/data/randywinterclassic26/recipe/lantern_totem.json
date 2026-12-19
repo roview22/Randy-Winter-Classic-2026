@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "D": "minecraft:glowstone_dust",
+    "L": "minecraft:lantern",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    "DTD",
+    "TLT",
+    "DTD"
+  ],
+  "result": {
+    "id": "randywinterclassic26:lantern_totem"
+  }
+}

@@ -6,13 +6,17 @@
 		"AbstractArrowMixin",
 		"EnchantmentHelperMixin",
 		"EntityMixin",
+		"FishingRodItemMixin",
 		"ItemEntityMixin",
 		"LivingEntityMixin",
+		"PlayerCommonTotemsMixin",
 		"PlayerDropEquipmentMixin",
 		"PlayerMiningMixin",
+		"ProjectileWeaponItemMixin",
 		"ServerPlayerGameModeMixin",
 		"SnowballMixin",
-		"ThrowableBallProjectileMixin"
+		"ThrowableBallProjectileMixin",
+		"VillagerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

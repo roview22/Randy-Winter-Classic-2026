@@ -7,6 +7,7 @@ import net.minecraft.resources.Identifier;
 import org.roview.randywinterclassic26.emblem.Emblem;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.GrowthPower;
+import org.roview.randywinterclassic26.power.CommonPowers;
 import org.roview.randywinterclassic26.power.HealthPower;
 import org.roview.randywinterclassic26.power.HeartbeamPower;
 import org.roview.randywinterclassic26.power.PhoenixPower;
@@ -37,6 +38,7 @@ public class RandyWinterClassic26 implements ModInitializer {
 		PhoenixPower.init();
 		HeartbeamPower.init();
 		ProjectilePowers.init();
+		CommonPowers.init();
 	}
 
 	public static Identifier id(String path) {

@@ -277,6 +277,134 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.unlockedBy(getHasName(Items.TNT), this.has(Items.TNT))
 						.save(this.output);
 
+				// Quiver Totem (Common): bow, arrows, string.
+				this.shaped(RecipeCategory.MISC, ModItems.QUIVER_TOTEM)
+						.pattern("SAS")
+						.pattern("ABA")
+						.pattern("SAS")
+						.define('S', Items.STRING)
+						.define('A', Items.ARROW)
+						.define('B', Items.BOW)
+						.unlockedBy(getHasName(Items.BOW), this.has(Items.BOW))
+						.save(this.output);
+
+				// Magnet Totem (Common): compass, iron ingots, redstone.
+				this.shaped(RecipeCategory.MISC, ModItems.MAGNET_TOTEM)
+						.pattern("RIR")
+						.pattern("ICI")
+						.pattern("RIR")
+						.define('R', Items.REDSTONE)
+						.define('I', Items.IRON_INGOT)
+						.define('C', Items.COMPASS)
+						.unlockedBy(getHasName(Items.COMPASS), this.has(Items.COMPASS))
+						.save(this.output);
+
+				// Night Eye Totem (Common): golden carrot, glow ink sacs, glowstone dust.
+				this.shaped(RecipeCategory.MISC, ModItems.NIGHT_EYE_TOTEM)
+						.pattern("DGD")
+						.pattern("GCG")
+						.pattern("DGD")
+						.define('D', Items.GLOWSTONE_DUST)
+						.define('G', Items.GLOW_INK_SAC)
+						.define('C', Items.GOLDEN_CARROT)
+						.unlockedBy(getHasName(Items.GOLDEN_CARROT), this.has(Items.GOLDEN_CARROT))
+						.save(this.output);
+
+				// Feather Totem (Common): leather, feathers.
+				this.shaped(RecipeCategory.MISC, ModItems.FEATHER_TOTEM)
+						.pattern("FFF")
+						.pattern("FLF")
+						.pattern("FFF")
+						.define('F', Items.FEATHER)
+						.define('L', Items.LEATHER)
+						.unlockedBy(getHasName(Items.FEATHER), this.has(Items.FEATHER))
+						.save(this.output);
+
+				// Gill Totem (Common): pufferfish, kelp, prismarine shards.
+				this.shaped(RecipeCategory.MISC, ModItems.GILL_TOTEM)
+						.pattern("SKS")
+						.pattern("KPK")
+						.pattern("SKS")
+						.define('S', Items.PRISMARINE_SHARD)
+						.define('K', Items.KELP)
+						.define('P', Items.PUFFERFISH)
+						.unlockedBy(getHasName(Items.PUFFERFISH), this.has(Items.PUFFERFISH))
+						.save(this.output);
+
+				// Hearth Totem (Common): campfire, bread, hay bales.
+				this.shaped(RecipeCategory.MISC, ModItems.HEARTH_TOTEM)
+						.pattern("HBH")
+						.pattern("BCB")
+						.pattern("HBH")
+						.define('H', Items.HAY_BLOCK)
+						.define('B', Items.BREAD)
+						.define('C', Items.CAMPFIRE)
+						.unlockedBy(getHasName(Items.CAMPFIRE), this.has(Items.CAMPFIRE))
+						.save(this.output);
+
+				// Lantern Totem (Common): lantern, torches, glowstone dust.
+				this.shaped(RecipeCategory.MISC, ModItems.LANTERN_TOTEM)
+						.pattern("DTD")
+						.pattern("TLT")
+						.pattern("DTD")
+						.define('D', Items.GLOWSTONE_DUST)
+						.define('T', Items.TORCH)
+						.define('L', Items.LANTERN)
+						.unlockedBy(getHasName(Items.LANTERN), this.has(Items.LANTERN))
+						.save(this.output);
+
+				// Wisdom Totem (Common): book, lapis, bottles o' enchanting.
+				this.shaped(RecipeCategory.MISC, ModItems.WISDOM_TOTEM)
+						.pattern("LXL")
+						.pattern("XBX")
+						.pattern("LXL")
+						.define('L', Items.LAPIS_LAZULI)
+						.define('X', Items.EXPERIENCE_BOTTLE)
+						.define('B', Items.BOOK)
+						.unlockedBy(getHasName(Items.EXPERIENCE_BOTTLE), this.has(Items.EXPERIENCE_BOTTLE))
+						.save(this.output);
+
+				// Angler Totem (Common): fishing rod, cod, string.
+				this.shaped(RecipeCategory.MISC, ModItems.ANGLER_TOTEM)
+						.pattern("SCS")
+						.pattern("CRC")
+						.pattern("SCS")
+						.define('S', Items.STRING)
+						.define('C', Items.COD)
+						.define('R', Items.FISHING_ROD)
+						.unlockedBy(getHasName(Items.FISHING_ROD), this.has(Items.FISHING_ROD))
+						.save(this.output);
+
+				// Homeward Totem (Common): a bed (any colour) over a compass.
+				this.shaped(RecipeCategory.MISC, ModItems.HOMEWARD_TOTEM)
+						.pattern("B")
+						.pattern("C")
+						.define('B', ItemTags.BEDS)
+						.define('C', Items.COMPASS)
+						.unlockedBy(getHasName(Items.COMPASS), this.has(Items.COMPASS))
+						.save(this.output);
+
+				// Trader Totem (Common): bell, emeralds, gold ingots.
+				this.shaped(RecipeCategory.MISC, ModItems.TRADER_TOTEM)
+						.pattern("EGE")
+						.pattern("GBG")
+						.pattern("EGE")
+						.define('E', Items.EMERALD)
+						.define('G', Items.GOLD_INGOT)
+						.define('B', Items.BELL)
+						.unlockedBy(getHasName(Items.BELL), this.has(Items.BELL))
+						.save(this.output);
+
+				// Sprinter Totem (Common): leather boots, sugar.
+				this.shaped(RecipeCategory.MISC, ModItems.SPRINTER_TOTEM)
+						.pattern("SSS")
+						.pattern("SBS")
+						.pattern("SSS")
+						.define('S', Items.SUGAR)
+						.define('B', Items.LEATHER_BOOTS)
+						.unlockedBy(getHasName(Items.LEATHER_BOOTS), this.has(Items.LEATHER_BOOTS))
+						.save(this.output);
+
 				// Super Strength Totem: Strength Totem, Heavy Core, netherite ingots.
 				this.shaped(RecipeCategory.MISC, ModItems.SUPER_STRENGTH_TOTEM)
 						.pattern("NHN")

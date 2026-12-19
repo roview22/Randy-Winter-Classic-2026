@@ -30,6 +30,19 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.SNOWSTORM_TOTEM, Items.SNOWBALL, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.HOMING_TOTEM, Items.SPECTRAL_ARROW, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.EXPLOSIVE_ARROW_TOTEM, Items.FIREWORK_ROCKET, ModelTemplates.FLAT_ITEM);
+		// Common totems: vanilla textures, except the magnet (textures/item/magnet_totem.png).
+		itemModelGenerators.generateFlatItem(ModItems.QUIVER_TOTEM, Items.ARROW, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.MAGNET_TOTEM, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.NIGHT_EYE_TOTEM, Items.GOLDEN_CARROT, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.FEATHER_TOTEM, Items.FEATHER, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.GILL_TOTEM, Items.PUFFERFISH, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.HEARTH_TOTEM, Items.BREAD, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.LANTERN_TOTEM, Items.LANTERN, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.WISDOM_TOTEM, Items.EXPERIENCE_BOTTLE, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.ANGLER_TOTEM, Items.FISHING_ROD, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.HOMEWARD_TOTEM, Identifier.withDefaultNamespace("item/compass_16"), ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.TRADER_TOTEM, Items.EMERALD, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.SPRINTER_TOTEM, Items.SUGAR, ModelTemplates.FLAT_ITEM);
 		// Fragments: the Shrimp Totem art cut into four pieces (textures/item/shrimp_fragment_*.png).
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_HEAD, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_SHELL, ModelTemplates.FLAT_ITEM);

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "#minecraft:beds",
+    "C": "minecraft:compass"
+  },
+  "pattern": [
+    "B",
+    "C"
+  ],
+  "result": {
+    "id": "randywinterclassic26:homeward_totem"
+  }
+}
