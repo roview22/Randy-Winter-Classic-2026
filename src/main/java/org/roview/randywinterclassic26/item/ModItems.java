@@ -125,8 +125,8 @@ public final class ModItems {
 			new Stats("super_health_totem").add(Attributes.MAX_HEALTH, "health", 24.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.super_regen"));
 
-	/** Uncommon emblem: right-click with an empty hand for infinite bone meal (GrowthPower). */
-	public static final Item GROWTH_TOTEM = emblem("growth_totem", EmblemRarity.UNCOMMON, new Stats("growth_totem"),
+	/** Common emblem (1 notch): right-click with an empty hand for infinite bone meal (GrowthPower). */
+	public static final Item GROWTH_TOTEM = emblem("growth_totem", EmblemRarity.COMMON, new Stats("growth_totem"),
 			List.of("tooltip.randywinterclassic26.perk.growth", "tooltip.randywinterclassic26.perk.growth.hint"));
 
 	// Legendary totems (standalone, one of a kind; all five are needed for The Shrimp Totem)

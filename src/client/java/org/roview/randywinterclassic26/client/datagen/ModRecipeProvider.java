@@ -31,7 +31,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 				// Super (Epic) = normal + boss or treasure loot. Each tier consumes the one below.
 				// The Shrimp Totem (Mythic) has no recipe yet.
 
-				// Growth Totem (Uncommon): bone block, saplings (any kind), moss.
+				// Growth Totem (Common): bone block, saplings (any kind), moss.
 				this.shaped(RecipeCategory.MISC, ModItems.GROWTH_TOTEM)
 						.pattern("MSM")
 						.pattern("SBS")
