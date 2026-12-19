@@ -8,6 +8,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import com.mojang.serialization.Codec;
+import org.jspecify.annotations.Nullable;
+
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -16,6 +19,9 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,23 +29,36 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.network.OpenTotemsPayload;
 
 /**
- * Totem equipping, Hollow Knight charm style: nine totem slots share a budget of nine notches, and each totem
- * costs notches by rarity (EmblemRarity.notches). Only one totem per family (Basic/normal/Super X) can be worn.
+ * Totem equipping, Hollow Knight charm style: nine totem slots share a notch budget, and each totem costs notches
+ * by rarity. Players start with one notch and unlock up to nine by spending items (UNLOCK_COSTS) (EmblemRarity.notches). Only one totem per family (Basic/normal/Super X) can be worn.
  * Stored as a player attachment: saved, kept on death with keepInventory, and synced to every client that can see
  * the player (the chest render shows the rarest worn totem).
  */
 public final class Emblem {
 	public static final int SLOTS = 9;
+	/** Most notches a player can unlock. Everyone starts with 1. */
 	public static final int NOTCHES = 9;
+	public static final int STARTING_NOTCHES = 1;
+	/** Item consumed to unlock notch 2, 3, ... 9 (index 0 = the second notch). */
+	public static final List<Item> UNLOCK_COSTS = List.of(Items.DIAMOND, Items.NAUTILUS_SHELL, Items.SNIFFER_EGG, Items.BREEZE_ROD,
+			Items.TOTEM_OF_UNDYING, Items.GOAT_HORN, Items.ECHO_SHARD, Items.ENCHANTED_GOLDEN_APPLE);
+
+	/** Notches unlocked so far. Kept forever (including through death). */
+	public static final AttachmentType<Integer> UNLOCKED_NOTCHES = AttachmentRegistry.create(RandyWinterClassic26.id("notches"), builder -> builder
+			.persistent(Codec.INT)
+			.copyOnDeath()
+			.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
 	public static final AttachmentType<List<ItemStack>> TOTEMS = AttachmentRegistry.create(RandyWinterClassic26.id("totems"), builder -> builder
 			.persistent(ItemStack.OPTIONAL_CODEC.listOf())
@@ -132,6 +151,40 @@ public final class Emblem {
 
 	// ---- Notches
 
+	public static int capacity(Player player) {
+		return Math.clamp(player.getAttachedOrElse(UNLOCKED_NOTCHES, STARTING_NOTCHES), STARTING_NOTCHES, NOTCHES);
+	}
+
+	/** The item needed to unlock the next notch, or null when all nine are unlocked. */
+	public static @Nullable Item nextUnlockCost(Player player) {
+		int capacity = capacity(player);
+		return capacity < NOTCHES ? UNLOCK_COSTS.get(capacity - STARTING_NOTCHES) : null;
+	}
+
+	/** Spend one of the next cost item (free in creative) to unlock a notch. Server side. */
+	public static boolean tryUnlockNotch(ServerPlayer player) {
+		Item cost = nextUnlockCost(player);
+		if (cost == null) {
+			return false;
+		}
+		if (!player.hasInfiniteMaterials()) {
+			Inventory inventory = player.getInventory();
+			int slot = -1;
+			for (int i = 0; i < inventory.getContainerSize() && slot < 0; i++) {
+				if (inventory.getItem(i).is(cost)) {
+					slot = i;
+				}
+			}
+			if (slot < 0) {
+				return false;
+			}
+			inventory.removeItem(slot, 1);
+		}
+		player.setAttached(UNLOCKED_NOTCHES, capacity(player) + 1);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.4F);
+		return true;
+	}
+
 	public static int cost(ItemStack stack) {
 		return stack.getItem() instanceof EmblemItem emblem ? emblem.rarity().notches() : 0;
 	}
@@ -158,7 +211,7 @@ public final class Emblem {
 
 	/** Whether {@code stack} may go into {@code slot}, replacing whatever is there now. */
 	public static boolean canEquip(Player player, int slot, ItemStack stack) {
-		if (!isEmblem(stack) || cost(stack) + usedNotches(player, slot) > NOTCHES) {
+		if (!isEmblem(stack) || cost(stack) + usedNotches(player, slot) > capacity(player)) {
 			return false;
 		}
 		String family = family(stack.getItem());
@@ -176,6 +229,7 @@ public final class Emblem {
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			migrateLegacySlot(player);
+			enforceCapacity(player);
 
 			Set<EmblemItem> current = new HashSet<>();
 			for (ItemStack stack : worn(player)) {
@@ -201,6 +255,23 @@ public final class Emblem {
 		}
 	}
 
+	/** Totems over the notch budget (e.g. equipped before notches had to be unlocked) go back to the inventory. */
+	private static void enforceCapacity(ServerPlayer player) {
+		for (int i = SLOTS - 1; i >= 0 && usedNotches(player, -1) > capacity(player); i--) {
+			ItemStack stack = get(player, i);
+			if (!stack.isEmpty()) {
+				set(player, i, ItemStack.EMPTY);
+				giveOrDrop(player, stack);
+			}
+		}
+	}
+
+	private static void giveOrDrop(ServerPlayer player, ItemStack stack) {
+		if (!player.getInventory().add(stack)) {
+			player.drop(stack, false, Prediction.SERVER_ONLY);
+		}
+	}
+
 	private static void migrateLegacySlot(ServerPlayer player) {
 		ItemStack legacy = player.removeAttached(LEGACY_SLOT);
 		if (legacy == null || legacy.isEmpty()) {
@@ -212,9 +283,7 @@ public final class Emblem {
 				return;
 			}
 		}
-		if (!player.getInventory().add(legacy)) {
-			player.drop(legacy, false, Prediction.SERVER_ONLY);
-		}
+		giveOrDrop(player, legacy);
 	}
 
 	private static void applyModifiers(ServerPlayer player, EmblemItem emblem, boolean add) {
