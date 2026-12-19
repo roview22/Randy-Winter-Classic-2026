@@ -43,6 +43,7 @@ public final class CooldownHud {
 		y = row(graphics, player, ModItems.PHOENIX_CHARM, Cooldowns.PHOENIX, "hud.randywinterclassic26.ready", y);
 		y = row(graphics, player, ModItems.RIVAL_CHARM, Cooldowns.FLASHTIME, "hud.randywinterclassic26.flashtime_ready", y);
 		y = phase(graphics, player, y);
+		y = row(graphics, player, ModItems.ENDERMAN_CHARM, Cooldowns.ENDERMAN, "hud.randywinterclassic26.teleport_ready", y);
 		flight(graphics, player, y);
 	}
 

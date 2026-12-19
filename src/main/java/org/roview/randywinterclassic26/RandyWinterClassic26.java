@@ -50,6 +50,7 @@ public class RandyWinterClassic26 implements ModInitializer {
 		CommonPowers.init();
 		DoubleJumpPower.init();
 		IcarusPower.init();
+		org.roview.randywinterclassic26.power.EndermanPower.init();
 		MapPower.init();
 	}
 

@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:enderman_charm",
+  "shape": {
+    "key": {
+      "D": "minecraft:dragon_breath",
+      "P": "minecraft:ender_pearl",
+      "S": "minecraft:nether_star"
+    },
+    "pattern": [
+      "PDP",
+      "DSD",
+      "PDP"
+    ]
+  }
+}

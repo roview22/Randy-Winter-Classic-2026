@@ -163,6 +163,13 @@ public final class ModItems {
 	public static final Item KEEPSAKE_CHARM = charm("keepsake_charm", CharmRarity.RARE, new Stats("keepsake_charm"),
 			List.of("tooltip.randywinterclassic26.perk.keepsake"));
 
+	/** Common: a trail to where you last died (DeathGuidePower). */
+	public static final Item REMEMBRANCE_CHARM = charm("remembrance_charm", CharmRarity.COMMON, new Stats("remembrance_charm"),
+			List.of("tooltip.randywinterclassic26.perk.remembrance"));
+	/** Legendary: teleport to the block you look at (EndermanPower). */
+	public static final Item ENDERMAN_CHARM = charm("enderman_charm", CharmRarity.LEGENDARY, new Stats("enderman_charm"),
+			List.of("tooltip.randywinterclassic26.perk.enderman", "tooltip.randywinterclassic26.perk.enderman.hint"));
+
 	// Maps (MapPower): Xaero's minimap, then its world map, then waypoints, radar and cave maps
 	public static final Item BASIC_MAP_CHARM = charm("basic_map_charm", CharmRarity.UNCOMMON, new Stats("basic_map_charm"),
 			List.of("tooltip.randywinterclassic26.perk.minimap"));
@@ -206,12 +213,12 @@ public final class ModItems {
 
 	/** Every charm, in the order the Charms menu lists them: Common first, the families, then the rarest. */
 	public static final List<CharmItem> CHARMS = List.of(GROWTH_CHARM, QUIVER_CHARM, MAGNET_CHARM, NIGHT_EYE_CHARM, FEATHER_CHARM,
-			GILL_CHARM, HEARTH_CHARM, LANTERN_CHARM, WISDOM_CHARM, ANGLER_CHARM, SPRINTER_CHARM, ZOOM_CHARM,
+			GILL_CHARM, HEARTH_CHARM, LANTERN_CHARM, WISDOM_CHARM, ANGLER_CHARM, SPRINTER_CHARM, ZOOM_CHARM, REMEMBRANCE_CHARM,
 			BASIC_MINING_CHARM, MINING_CHARM, SUPER_MINING_CHARM, BASIC_LUCK_CHARM, LUCK_CHARM, SUPER_LUCK_CHARM,
 			BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
 			BASIC_RESISTANCE_CHARM, RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, HEALTH_CHARM, SUPER_HEALTH_CHARM,
 			BASIC_MAP_CHARM, MAP_CHARM, SUPER_MAP_CHARM,
-			SHROUD_CHARM, KEEPSAKE_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, SHRIMP_CHARM)
+			SHROUD_CHARM, KEEPSAKE_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, ENDERMAN_CHARM, SHRIMP_CHARM)
 			.stream().map(CharmItem.class::cast).toList();
 
 	private ModItems() {

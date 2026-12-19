@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:remembrance_charm",
+  "shape": {
+    "key": {
+      "B": "minecraft:bone",
+      "C": "minecraft:compass",
+      "I": "minecraft:iron_ingot"
+    },
+    "pattern": [
+      "IBI",
+      "BCB",
+      "IBI"
+    ]
+  }
+}

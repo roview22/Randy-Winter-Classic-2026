@@ -152,7 +152,7 @@ public class CraftingTests {
 	public void shrimpCharmTakesFragmentsAndEveryLegendary(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		ShrimpFragments.ALL.subList(0, 3).forEach(fragment -> ShrimpFragments.grant(player, fragment));
-		List<Item> legendaries = List.of(ModItems.PHOENIX_CHARM, ModItems.HEARTBEAM_CHARM, ModItems.RIVAL_CHARM, ModItems.ICARUS_CHARM);
+		List<Item> legendaries = List.of(ModItems.PHOENIX_CHARM, ModItems.HEARTBEAM_CHARM, ModItems.RIVAL_CHARM, ModItems.ICARUS_CHARM, ModItems.ENDERMAN_CHARM);
 		helper.assertValueEqual(ModItems.CHARMS.stream().filter(charm -> charm.rarity() == CharmRarity.LEGENDARY).count(),
 				(long) legendaries.size(), "Legendary charms");
 		for (Item missing : legendaries) {

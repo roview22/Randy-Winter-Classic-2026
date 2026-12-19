@@ -1,0 +1,31 @@
+{
+  "parent": "randywinterclassic26:charms/icarus_charm",
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.randywinterclassic26.charm",
+      "with": [
+        {
+          "translate": "item.randywinterclassic26.enderman_charm"
+        }
+      ]
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "randywinterclassic26:enderman_charm"
+    },
+    "title": {
+      "translate": "item.randywinterclassic26.enderman_charm"
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

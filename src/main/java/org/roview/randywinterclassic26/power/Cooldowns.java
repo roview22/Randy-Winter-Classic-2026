@@ -24,6 +24,7 @@ public final class Cooldowns {
 	public static final AttachmentType<Long> HEARTBEAM = create("heartbeam_ready_at");
 
 	public static final AttachmentType<Long> FLASHTIME = create("flashtime_ready_at");
+	public static final AttachmentType<Long> ENDERMAN = create("enderman_ready_at");
 
 	private Cooldowns() {
 	}

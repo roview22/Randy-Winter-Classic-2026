@@ -315,6 +315,26 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('E', Items.ENDER_CHEST)
 						.save(this.output);
 
+				// Remembrance Charm (Common): a compass, bones and iron.
+				this.charm(ModItems.REMEMBRANCE_CHARM)
+						.pattern("IBI")
+						.pattern("BCB")
+						.pattern("IBI")
+						.define('I', Items.IRON_INGOT)
+						.define('B', Items.BONE)
+						.define('C', Items.COMPASS)
+						.save(this.output);
+
+				// Enderman (Legendary): ender pearls, dragon's breath and a Nether Star.
+				this.charm(ModItems.ENDERMAN_CHARM)
+						.pattern("PDP")
+						.pattern("DSD")
+						.pattern("PDP")
+						.define('P', Items.ENDER_PEARL)
+						.define('D', Items.DRAGON_BREATH)
+						.define('S', Items.NETHER_STAR)
+						.save(this.output);
+
 				// Snowstorm Charm (Uncommon): powder snow bucket, snow blocks, packed ice.
 				this.charm(ModItems.SNOWSTORM_CHARM)
 						.pattern("ISI")

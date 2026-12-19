@@ -25,6 +25,9 @@
     "double_double_jump_charm": {
       "trigger": "minecraft:impossible"
     },
+    "enderman_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "explosive_arrow_charm": {
       "trigger": "minecraft:impossible"
     },
@@ -77,6 +80,9 @@
       "trigger": "minecraft:impossible"
     },
     "quiver_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "remembrance_charm": {
       "trigger": "minecraft:impossible"
     },
     "resistance_charm": {
@@ -178,6 +184,9 @@
       "zoom_charm"
     ],
     [
+      "remembrance_charm"
+    ],
+    [
       "basic_mining_charm"
     ],
     [
@@ -263,6 +272,9 @@
     ],
     [
       "icarus_charm"
+    ],
+    [
+      "enderman_charm"
     ],
     [
       "shrimp_charm"

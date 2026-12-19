@@ -357,6 +357,25 @@ public class CharmsClientTest implements FabricClientGameTest {
 			check(context.computeOnClient(client -> client.player.getY()) < beforeSlam - 10, "the slam didn't dive");
 			context.takeScreenshot("20_slam_crater");
 
+			// 6g-pre. Remembrance's trail, then Enderman: look at the ground ahead and press N.
+			onServer(world, player -> {
+				equip(player, ModItems.REMEMBRANCE_CHARM);
+				player.teleportTo(150.5, -60, 150.5);
+			});
+			context.waitTicks(20);
+			context.runOnClient(client -> client.player.setLastDeathLocation(java.util.Optional.of(
+					net.minecraft.core.GlobalPos.of(client.level.dimension(), client.player.blockPosition().offset(0, 0, 60)))));
+			context.getInput().lookAt(0.0F, 10.0F);
+			context.waitTicks(20);
+			context.takeScreenshot("20b_death_trail");
+			onServer(world, player -> equip(player, ModItems.ENDERMAN_CHARM));
+			context.getInput().lookAt(0.0F, 8.0F);
+			context.waitTicks(10);
+			double beforeTeleport = context.computeOnClient(client -> client.player.getZ());
+			context.getInput().pressKey(InputConstants.KEY_N);
+			context.waitTicks(10);
+			check(context.computeOnClient(client -> client.player.getZ()) > beforeTeleport + 5, "N didn't teleport");
+
 			// 6g. The Rival: gears on the ground, then up a wall, Flashtime, and phasing through a wall.
 			onServer(world, player -> {
 				equip(player, ModItems.RIVAL_CHARM);

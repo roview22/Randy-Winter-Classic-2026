@@ -70,6 +70,16 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.shroud", "\u25cc Hidden from radar and the locator bar");
 		builder.add(ModItems.WINGS_CHARM, "Double Jump Charm");
 		builder.add("item.randywinterclassic26.wings_charm.desc", "The air holds you, just once.");
+		builder.add(ModItems.REMEMBRANCE_CHARM, "Remembrance Charm");
+		builder.add("item.randywinterclassic26.remembrance_charm.desc", "You remember exactly where it happened.");
+		builder.add("tooltip.randywinterclassic26.perk.remembrance", "\u2620 A trail leads you to where you last died");
+		builder.add(ModItems.ENDERMAN_CHARM, "Enderman");
+		builder.add("item.randywinterclassic26.enderman_charm.desc", "Here, then there.");
+		builder.add("tooltip.randywinterclassic26.perk.enderman", "\u2726 Teleport to any block you can see");
+		builder.add("tooltip.randywinterclassic26.perk.enderman.hint", "Press N. Up to 128 blocks; 3s cooldown.");
+		builder.add("key.randywinterclassic26.teleport", "Enderman Teleport");
+		builder.add("hud.randywinterclassic26.teleport_ready", "Teleport [N]");
+		builder.add("gui.randywinterclassic26.teleport_nowhere", "Nowhere to teleport there");
 		builder.add(ModItems.KEEPSAKE_CHARM, "Keepsake Charm");
 		builder.add("item.randywinterclassic26.keepsake_charm.desc", "What's yours stays yours.");
 		builder.add("tooltip.randywinterclassic26.perk.keepsake", "\u2691 Keep your items and experience when you die");
