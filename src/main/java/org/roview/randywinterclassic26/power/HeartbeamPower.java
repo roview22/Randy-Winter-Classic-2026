@@ -137,9 +137,9 @@ public final class HeartbeamPower {
 			LivingEntity living = (LivingEntity) entity;
 			// Every pulse lands: without this, vanilla's damage cooldown swallows every other one.
 			living.damageCooldownTime = 0;
-			boolean hit = living.hurtServer(level, player.damageSources().playerAttack(player), PULSE_DAMAGE);
+			boolean hit = ViltrumitePower.legendary(() -> living.hurtServer(level, player.damageSources().playerAttack(player), PULSE_DAMAGE));
 			living.damageCooldownTime = 0;
-			hit |= living.hurtServer(level, player.damageSources().indirectMagic(player, player), PULSE_PIERCING_DAMAGE);
+			hit |= ViltrumitePower.legendary(() -> living.hurtServer(level, player.damageSources().indirectMagic(player, player), PULSE_PIERCING_DAMAGE));
 			if (hit) {
 				entity.push(direction.x * 0.6, 0.1 + direction.y * 0.3, direction.z * 0.6);
 				// Players move client-side; make sure the push reaches them.

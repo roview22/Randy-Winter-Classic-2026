@@ -1,10 +1,14 @@
 package org.roview.randywinterclassic26.power;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
+import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
@@ -14,39 +18,39 @@ import org.roview.randywinterclassic26.item.ModItems;
  */
 public final class ViltrumiteFlight {
 	// --- Movement ---
-	/** Thrust per tick while holding forward. Terminal speed is roughly accel / (1 - drag). */
-	public static final double CRUISE_ACCEL = 0.05;
-	/** Thrust per tick while sprinting (afterburner). */
-	public static final double BOOST_ACCEL = 0.11;
-	public static final double STRAFE_ACCEL = 0.035;
-	public static final double VERTICAL_ACCEL = 0.06;
-	/** Velocity kept per tick while thrusting / coasting. */
-	public static final double THRUST_DRAG = 0.965;
-	public static final double COAST_DRAG = 0.93;
-	/** Velocity kept per tick while holding back (air brake). */
-	public static final double BRAKE_DRAG = 0.8;
-	/** Fraction of sideways velocity kept per tick while thrusting; the rest is turned toward the nose. */
-	public static final double TURN_GRIP = 0.82;
-	/** How much of the sideways velocity removed by turning is converted into forward speed. */
-	public static final double TURN_EFFICIENCY = 0.6;
-	public static final double MAX_SPEED = 3.2;
+	/** Top speed of each sprint gear: cruise, supersonic, hypersonic (24, 56 and 100 blocks a second). */
+	public static final double[] GEAR_SPEEDS = {1.2, 2.8, 5.0};
+	/** Ticks of holding sprint before shifting up into gear 2 and gear 3. */
+	public static final int SUPERSONIC_AFTER = 30;
+	public static final int HYPERSONIC_AFTER = 70;
+	/** Drifting speed without sprint. */
+	public static final double HOVER_SPEED = 0.55;
+	/** Share of the gap to the wanted velocity closed each tick: speeding up and turning / stopping. */
+	public static final double THRUST_RESPONSE = 0.16;
+	public static final double HOVER_RESPONSE = 0.35;
+	public static final double MAX_SPEED = 5.0;
+	/** The ground slam's dive. */
+	public static final double SLAM_SPEED = 4.5;
 
 	// --- Smashing through blocks ---
 	public static final double SMASH_MIN_SPEED = 1.0;
-	/** Speed lost per block smashed: base + hardness * factor (stone ~0.025, obsidian ~0.5). */
-	public static final double SMASH_COST_BASE = 0.01;
-	public static final double SMASH_COST_PER_HARDNESS = 0.01;
-	/** A dive steeper than this (downward share of velocity) slams into the ground instead of tunnelling. */
-	public static final double DIVE_STEEPNESS = 0.8;
-	public static final int MAX_SMASH_PER_TICK = 64;
+	/** Speed lost per block smashed: base + hardness * factor. */
+	public static final double SMASH_COST_BASE = 0.002;
+	public static final double SMASH_COST_PER_HARDNESS = 0.002;
+	/** How much wider than the body the tunnel is from supersonic up. */
+	public static final double TUNNEL_PADDING = 0.6;
+	public static final int MAX_SMASH_PER_TICK = 256;
+	/** Natural terrain (datagen: ModBlockTagProvider). Anything else, such as what players build with, stops them. */
+	public static final TagKey<Block> SMASHABLE = TagKey.create(Registries.BLOCK, RandyWinterClassic26.id("viltrumite_smashable"));
 
 	// --- Impacts and ramming ---
 	/** Minimum velocity lost in a collision to cause a shockwave. */
 	public static final double IMPACT_MIN_SPEED = 0.9;
 	public static final double RAM_MIN_SPEED = 0.8;
-	public static final double RAM_DAMAGE_PER_SPEED = 6.0;
-	public static final double SONIC_BOOM_SPEED = 2.5;
-	public static final double TRAIL_SPEED = 1.0;
+	public static final double RAM_DAMAGE_PER_SPEED = 10.0;
+	public static final double SONIC_BOOM_SPEED = 2.0;
+	public static final double HYPER_BOOM_SPEED = 4.0;
+	public static final double TRAIL_SPEED = 0.9;
 
 	private ViltrumiteFlight() {
 	}
@@ -60,9 +64,8 @@ public final class ViltrumiteFlight {
 		return player.getAbilities().flying && !player.isSpectator() && !player.isPassenger() && isViltrumite(player);
 	}
 
-	/** Bedrock, barriers, portals and other unbreakable blocks stop a Viltrumite. */
 	public static boolean canSmash(BlockState state, BlockGetter level, BlockPos pos) {
-		return !state.isAir() && state.getDestroySpeed(level, pos) >= 0.0F;
+		return !state.isAir() && state.is(SMASHABLE) && state.getDestroySpeed(level, pos) >= 0.0F;
 	}
 
 	public static double smashCost(BlockState state, BlockGetter level, BlockPos pos) {

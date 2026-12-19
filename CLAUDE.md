@@ -134,9 +134,12 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 | Phoenix | Legendary | Cheats death (before a held Totem of Undying): full health, 8 s Strength and Speed, 8-block burst (6 hearts, fire, knockback); 5 min recharge | PhoenixPower, Cooldowns, LivingEntityMixin, ClientPacketListenerMixin |
 | Heartbeam | Legendary | Key **R**: charge, then a 64-block chest beam; 28 hearts before armor (some ignores it), through up to 2 blocks; 15 s cooldown | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
 | Icarus' | Legendary | Creative-style flight for 2 min; wings fail after that or above the build limit, then real fall damage; refills on the ground (4 min), and after a failure only when full | IcarusPower, PlayerFallMixin, IcarusWingsLayer |
-| Shrimp | Mythic | Viltrumite: big stats + jet flight, smashing, ramming, impacts | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ClientViltrumiteFlight, SupermanPose |
+| Shrimp | Mythic | Viltrumite at full power: punches 40, 100 hearts, ignores 90% of damage (not Legendaries or other Viltrumites), fast healing, fireproof, no hunger or air. Superman flight: hover; hold Sprint through 3 gears to hypersonic (100 b/s), tunnelling through **natural blocks only** (tag `viltrumite_smashable`). **G** slam, **V** grab/throw, hold attack (empty hand) for a charged punch | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ViltrumiteMoves, ClientViltrumiteFlight, ViltrumiteClient, SupermanPose |
 
 Tuning numbers are `public static final` constants at the top of each power class. Keep them easy to find and change.
+
+**Command:** `/charms unlockall [players]` (needs the `/give` permission level) fills the collection and all notches,
+for testing.
 
 **Gamerules:** `randywinterclassic26:viltrumite_griefing` (default true: Shrimp flight and impacts break
 terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
@@ -192,7 +195,7 @@ entrypoint, in src/client).
   `<charm>_<name>`). The Shrimp Charm's stats are in `viltrumiteAttributes()`.
 - `power/*`: one class per power (see the table). `CharmTools` builds the "virtual tool" that block drops are
   computed with, so charms add Silk Touch or Fortune without touching the real tool.
-- `mixin/*` (registered in `randywinterclassic26.mixins.json`) and `network/*` payloads (`BeamPayload`,
+- `mixin/*` (registered in `randywinterclassic26.mixins.json`) and `command/CharmsCommand`, `network/*` payloads (`ViltrumiteMovePayload`, `BeamPayload`,
   `FireBeamPayload`, `DoubleJumpPayload`, `ImpactPayload`, `SmashBlocksPayload`, `OpenCharmsPayload`,
   `CharmRecipesPayload`).
 
@@ -237,7 +240,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
   new classes there).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 76 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Projectile
+  - There are 87 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Projectile
     and Treasure classes.
   - Look for "All N required tests passed" or "failed at" in the output.
 - **`TestSupport`** helpers:
@@ -255,7 +258,7 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
   - inventory button; K opens the menu; unlock a notch by clicking its pip; click to equip; craft Basic Speed by
     clicking it with ingredients;
   - hover for the recipe preview; full loadout; cooldown HUD; third-person chest render; Heartbeam (charging, first
-    person, third person); Wings double jump; map charms (locked, minimap, world map) and the radar Shroud check; zoom and scroll; dropped-charm effects.
+    person, third person); Wings double jump; map charms (locked, minimap, world map) and the radar Shroud check; zoom and scroll; Icarus flight; Viltrumite gears, tunnelling and slam; dropped-charm effects.
   - Screenshots go to `build/run/clientGameTest/screenshots/`. **A later `runGameTest` or `build` wipes them**, so
     copy them out first. Look at them: they've caught real bugs. Zoom in with ImageMagick (`magick`) when
     details are small.

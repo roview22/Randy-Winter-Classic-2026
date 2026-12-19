@@ -1,7 +1,9 @@
 package org.roview.randywinterclassic26.client.flight;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.player.LocalPlayer;
@@ -20,19 +22,37 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import org.roview.randywinterclassic26.network.ImpactPayload;
 import org.roview.randywinterclassic26.network.SmashBlocksPayload;
+import org.roview.randywinterclassic26.network.ViltrumiteMovePayload;
 import org.roview.randywinterclassic26.power.ViltrumiteFlight;
 
 /**
- * Jet-style flight for the local player. Movement is client-authoritative in Minecraft, so the physics live here;
+ * Superman-style flight for the local player. Movement is client-authoritative in Minecraft, so the physics live here;
  * the server validates smash/impact reports in ViltrumiteCombat.
  *
- * Controls (while flying, toggled by double-tapping jump as usual):
- * W thrust toward where you look, Sprint afterburner, S air brake, A/D strafe, Space/Shift up/down.
+ * Controls (flying is toggled by double-tapping jump as usual): hover in place; WASD drifts, Space/Shift up/down.
+ * Hold Sprint to fly where you look, faster the longer it's held (cruise, supersonic, hypersonic).
+ * The slam key dives straight down (ViltrumiteClient).
  */
 public final class ClientViltrumiteFlight {
+	private static final int SLAM_TIMEOUT = 100;
 	private static int impactCooldown;
+	private static int sprintTicks;
+	private static int gear;
+	/** Ticks spent in a slam dive; 0 when not slamming. */
+	private static int slam;
 
 	private ClientViltrumiteFlight() {
+	}
+
+	/** 0 when not sprint-flying, otherwise the gear (1 to 3). */
+	public static int gear() {
+		return gear;
+	}
+
+	public static void startSlam(LocalPlayer player) {
+		if (slam == 0 && !player.onGround() && !player.isInWater() && ViltrumiteFlight.isViltrumite(player)) {
+			slam = 1;
+		}
 	}
 
 	/** @return true if this replaced vanilla travel. */
@@ -40,7 +60,15 @@ public final class ClientViltrumiteFlight {
 		if (impactCooldown > 0) {
 			impactCooldown--;
 		}
+		if (!ViltrumiteFlight.isViltrumite(player) || player.isSpectator() || player.isPassenger()) {
+			slam = 0;
+		}
+		if (slam > 0) {
+			return dive(player);
+		}
 		if (!ViltrumiteFlight.isFlying(player)) {
+			sprintTicks = 0;
+			gear = 0;
 			return false;
 		}
 
@@ -50,41 +78,31 @@ public final class ClientViltrumiteFlight {
 
 		// LocalPlayer.aiStep already added the vanilla creative up/down push; undo it, we do our own.
 		Vec3 velocity = player.getDeltaMovement().subtract(0, vertical * abilities.getFlyingSpeed() * 3.0F, 0);
-		Vec3 look = player.getLookAngle();
-		double forward = input.z;
-		double strafe = input.x;
 
-		if (forward > 0) {
-			// Jet steering: sideways momentum bleeds off and is partly redirected along the nose.
-			double along = velocity.dot(look);
-			Vec3 parallel = look.scale(along);
-			Vec3 sideways = velocity.subtract(parallel);
-			Vec3 keptSideways = sideways.scale(ViltrumiteFlight.TURN_GRIP);
-			double redirected = sideways.length() * (1 - ViltrumiteFlight.TURN_GRIP) * ViltrumiteFlight.TURN_EFFICIENCY;
-			velocity = parallel.add(look.scale(redirected)).add(keptSideways);
+		sprintTicks = keys.sprint() ? sprintTicks + 1 : 0;
+		int newGear = sprintTicks == 0 ? 0
+				: sprintTicks > ViltrumiteFlight.HYPERSONIC_AFTER ? 3
+				: sprintTicks > ViltrumiteFlight.SUPERSONIC_AFTER ? 2 : 1;
+		gear = newGear;
 
-			double accel = player.isSprinting() ? ViltrumiteFlight.BOOST_ACCEL : ViltrumiteFlight.CRUISE_ACCEL;
-			velocity = velocity.add(look.scale(accel)).scale(ViltrumiteFlight.THRUST_DRAG);
-		} else if (forward < 0) {
-			velocity = velocity.scale(ViltrumiteFlight.BRAKE_DRAG);
+		Vec3 wanted;
+		if (gear > 0) {
+			wanted = player.getLookAngle().scale(ViltrumiteFlight.GEAR_SPEEDS[gear - 1]);
 		} else {
-			velocity = velocity.scale(ViltrumiteFlight.COAST_DRAG);
-		}
-
-		if (strafe != 0) {
 			float yaw = player.getYRot() * Mth.DEG_TO_RAD;
-			velocity = velocity.add(strafe * Mth.cos(yaw) * ViltrumiteFlight.STRAFE_ACCEL, 0, strafe * Mth.sin(yaw) * ViltrumiteFlight.STRAFE_ACCEL);
+			Vec3 drift = new Vec3(input.x * Mth.cos(yaw) - input.z * Mth.sin(yaw), 0, input.z * Mth.cos(yaw) + input.x * Mth.sin(yaw));
+			wanted = drift.lengthSqr() > 1.0E-4 ? drift.normalize().scale(ViltrumiteFlight.HOVER_SPEED) : Vec3.ZERO;
 		}
-		if (vertical != 0) {
-			velocity = velocity.add(0, vertical * ViltrumiteFlight.VERTICAL_ACCEL, 0);
-		}
+		wanted = wanted.add(0, vertical * ViltrumiteFlight.HOVER_SPEED, 0);
+		double response = gear > 0 ? ViltrumiteFlight.THRUST_RESPONSE : ViltrumiteFlight.HOVER_RESPONSE;
+		velocity = velocity.lerp(wanted, response);
 
 		double speed = velocity.length();
 		if (speed > ViltrumiteFlight.MAX_SPEED) {
 			velocity = velocity.scale(ViltrumiteFlight.MAX_SPEED / speed);
 			speed = ViltrumiteFlight.MAX_SPEED;
 		}
-		if (speed < 1.0E-4) {
+		if (speed < 0.01) {
 			velocity = Vec3.ZERO;
 			speed = 0;
 		}
@@ -100,7 +118,25 @@ public final class ClientViltrumiteFlight {
 		double lost = velocity.subtract(moved).length();
 		if (hardHit && lost >= ViltrumiteFlight.IMPACT_MIN_SPEED && impactCooldown == 0) {
 			impactCooldown = 10;
+			sprintTicks = 0;
 			ClientPlayNetworking.send(new ImpactPayload((float) lost));
+		}
+		return true;
+	}
+
+	/** The slam: straight down until something stops us. */
+	private static boolean dive(LocalPlayer player) {
+		Vec3 velocity = new Vec3(0, -ViltrumiteFlight.SLAM_SPEED, 0);
+		player.setDeltaMovement(velocity);
+		player.move(MoverType.SELF, velocity);
+		if (player.verticalCollision || player.onGround() || player.isInWater()) {
+			slam = 0;
+			sprintTicks = 0;
+			impactCooldown = 10;
+			player.setDeltaMovement(Vec3.ZERO);
+			ClientPlayNetworking.send(new ViltrumiteMovePayload(ViltrumiteMovePayload.SLAM));
+		} else if (++slam > SLAM_TIMEOUT) {
+			slam = 0;
 		}
 		return true;
 	}
@@ -110,31 +146,33 @@ public final class ClientViltrumiteFlight {
 	 * Unbreakable blocks are left alone so the player slams into them.
 	 */
 	private static Vec3 smashThrough(LocalPlayer player, Vec3 velocity, double speed) {
-		if (speed < ViltrumiteFlight.SMASH_MIN_SPEED || velocity.y < -ViltrumiteFlight.DIVE_STEEPNESS * speed) {
+		if (speed < ViltrumiteFlight.SMASH_MIN_SPEED) {
 			return velocity;
 		}
 
 		Level level = player.level();
-		AABB path = player.getBoundingBox().expandTowards(velocity).inflate(0.05);
+		double padding = speed >= ViltrumiteFlight.SONIC_BOOM_SPEED ? ViltrumiteFlight.TUNNEL_PADDING : 0.05;
 		List<BlockPos> smashed = new ArrayList<>();
+		Set<BlockPos> seen = new HashSet<>();
 		double remaining = speed;
 
-		for (BlockPos pos : BlockPos.betweenClosed(path)) {
-			if (smashed.size() >= ViltrumiteFlight.MAX_SMASH_PER_TICK || remaining < ViltrumiteFlight.SMASH_MIN_SPEED * 0.5) {
-				break;
+		// Walk the body along the path in half-block steps, so a fast diagonal doesn't clear a huge box.
+		int steps = Mth.ceil(speed * 2);
+		for (int step = 1; step <= steps; step++) {
+			AABB body = player.getBoundingBox().move(velocity.scale((double) step / steps)).inflate(padding);
+			for (BlockPos pos : BlockPos.betweenClosed(body)) {
+				if (smashed.size() >= ViltrumiteFlight.MAX_SMASH_PER_TICK || remaining < ViltrumiteFlight.SMASH_MIN_SPEED || !seen.add(pos.immutable())) {
+					continue;
+				}
+				BlockState state = level.getBlockState(pos);
+				if (!ViltrumiteFlight.canSmash(state, level, pos)) {
+					continue;
+				}
+				remaining -= ViltrumiteFlight.smashCost(state, level, pos);
+				BlockPos immutable = pos.immutable();
+				smashed.add(immutable);
+				level.setBlock(immutable, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
 			}
-			BlockState state = level.getBlockState(pos);
-			if (state.isAir() || !ViltrumiteFlight.canSmash(state, level, pos)) {
-				continue;
-			}
-			VoxelShape shape = state.getCollisionShape(level, pos);
-			if (shape.isEmpty() || !shape.bounds().move(pos).intersects(path)) {
-				continue;
-			}
-			remaining -= ViltrumiteFlight.smashCost(state, level, pos);
-			BlockPos immutable = pos.immutable();
-			smashed.add(immutable);
-			level.setBlock(immutable, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
 		}
 
 		if (smashed.isEmpty()) {

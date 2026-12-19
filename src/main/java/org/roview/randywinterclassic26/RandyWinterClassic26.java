@@ -5,6 +5,7 @@ import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 
 import org.roview.randywinterclassic26.charm.Charm;
+import org.roview.randywinterclassic26.command.CharmsCommand;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.recipe.CharmRecipe;
 import org.roview.randywinterclassic26.power.GrowthPower;
@@ -18,6 +19,7 @@ import org.roview.randywinterclassic26.power.MapPower;
 import org.roview.randywinterclassic26.power.ProjectilePowers;
 import org.roview.randywinterclassic26.power.SpeedsterPower;
 import org.roview.randywinterclassic26.power.ViltrumiteCombat;
+import org.roview.randywinterclassic26.power.ViltrumiteMoves;
 import org.roview.randywinterclassic26.power.ViltrumitePower;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +40,8 @@ public class RandyWinterClassic26 implements ModInitializer {
 		ViltrumitePower.init();
 		GrowthPower.init();
 		ViltrumiteCombat.init();
+		ViltrumiteMoves.init();
+		CharmsCommand.init();
 		SpeedsterPower.init();
 		HealthPower.init();
 		Cooldowns.init();

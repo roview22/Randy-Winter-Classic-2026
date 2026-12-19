@@ -28,6 +28,6 @@ public final class ResistancePower {
 
 	/** Immune to fire and lava damage, and never shown burning. */
 	public static boolean isFireproof(Player player) {
-		return Charm.isWearing(player, ModItems.SUPER_RESISTANCE_CHARM);
+		return Charm.isWearing(player, ModItems.SUPER_RESISTANCE_CHARM) || ViltrumiteFlight.isViltrumite(player);
 	}
 }

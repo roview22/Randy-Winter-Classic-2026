@@ -116,8 +116,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 
 		builder.add("tooltip.randywinterclassic26.charm_rarity", "\u2726 %s Charm \u2726");
 		builder.add("tooltip.randywinterclassic26.when_worn", "When equipped:");
-		builder.add("tooltip.randywinterclassic26.perk.flight", "\u2708 Viltrumite flight");
-		builder.add("tooltip.randywinterclassic26.perk.flight.hint", "Double-jump to fly. Sprint for afterburner, back to brake.");
+		builder.add("tooltip.randywinterclassic26.perk.flight", "\u2708 Viltrumite: fly, smash through the land, shrug off almost anything");
+		builder.add("tooltip.randywinterclassic26.perk.flight.hint", "Hold Sprint to fly, longer for more speed. G slam, V grab and throw, hold attack to charge a punch.");
 		builder.add("tooltip.randywinterclassic26.perk.mining", "\u26cf Mine any block very quickly");
 		builder.add("tooltip.randywinterclassic26.perk.silk_touch", "\u2727 Silk Touch on everything you mine");
 		builder.add("tooltip.randywinterclassic26.perk.growth", "\u2618 Infinite bone meal");
@@ -139,6 +139,11 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.regen", "\u2764 Regenerate half a heart every 4 seconds");
 		builder.add("tooltip.randywinterclassic26.perk.super_regen", "\u2764 Regenerate half a heart every 1.5 seconds");
 		builder.add("hud.randywinterclassic26.ready", "Ready");
+		builder.add("commands.randywinterclassic26.unlocked", "Unlocked every charm and notch for %s");
+		builder.add("hud.randywinterclassic26.supersonic", "SUPERSONIC");
+		builder.add("hud.randywinterclassic26.hypersonic", "HYPERSONIC");
+		builder.add("key.randywinterclassic26.slam", "Ground Slam (Viltrumite)");
+		builder.add("key.randywinterclassic26.grab", "Grab / Throw (Viltrumite)");
 		builder.add("hud.randywinterclassic26.mending", "Mending %s%%");
 		builder.add(ModItems.ICARUS_CHARM, "Icarus' Charm");
 		builder.add("item.randywinterclassic26.icarus_charm.desc", "Don't fly too close to the sun.");

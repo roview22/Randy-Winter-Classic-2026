@@ -1,0 +1,352 @@
+package org.roview.randywinterclassic26.power;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.UUID;
+
+import org.jspecify.annotations.Nullable;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.entity.Relative;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import org.roview.randywinterclassic26.network.ViltrumiteMovePayload;
+
+/**
+ * The Viltrumite's three moves: a charged punch, grab-carry-throw, and the ground slam. All server side; the client
+ * only says which was used (ViltrumiteClient). Terrain damage follows the same rules as flying: natural blocks only,
+ * and none with the viltrumite_griefing gamerule off.
+ */
+public final class ViltrumiteMoves {
+	public static final float PUNCH_DAMAGE = 60.0F;
+	public static final double PUNCH_LAUNCH = 4.0;
+	public static final double PUNCH_REACH = 6.0;
+	private static final int PUNCH_COOLDOWN = 30;
+
+	public static final double GRAB_REACH = 5.0;
+	public static final double THROW_SPEED = 3.5;
+	/** A victim is let go after this long. */
+	public static final int MAX_HOLD_TICKS = 20 * 8;
+	private static final int GRAB_COOLDOWN = 20 * 3;
+	/** Damage per half second to a victim dragged through blocks. */
+	private static final float DRAG_DAMAGE = 8.0F;
+
+	/** Damage per block/tick of speed when a thrown or punched victim hits something. */
+	public static final float CRASH_DAMAGE_PER_SPEED = 8.0F;
+
+	public static final float SLAM_DAMAGE = 40.0F;
+	public static final double SLAM_RADIUS = 10.0;
+	private static final float SLAM_CRATER = 7.0F;
+	private static final int SLAM_COOLDOWN = 20 * 5;
+
+	private static final Map<UUID, Hold> HELD = new HashMap<>();
+	private static final Map<LivingEntity, Flight> THROWN = new HashMap<>();
+	private static final Map<UUID, Long> PUNCH_READY = new HashMap<>();
+	private static final Map<UUID, Long> GRAB_READY = new HashMap<>();
+	private static final Map<UUID, Long> SLAM_READY = new HashMap<>();
+
+	private ViltrumiteMoves() {
+	}
+
+	private static final class Hold {
+		final LivingEntity victim;
+		int ticks;
+
+		Hold(LivingEntity victim) {
+			this.victim = victim;
+		}
+	}
+
+	private static final class Flight {
+		final ServerPlayer thrower;
+		Vec3 velocity;
+		int ticks;
+
+		Flight(ServerPlayer thrower, Vec3 velocity) {
+			this.thrower = thrower;
+			this.velocity = velocity;
+		}
+	}
+
+	public static void init() {
+		PayloadTypeRegistry.serverboundPlay().register(ViltrumiteMovePayload.TYPE, ViltrumiteMovePayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ViltrumiteMovePayload.TYPE, (payload, context) -> {
+			switch (payload.move()) {
+				case ViltrumiteMovePayload.PUNCH -> punch(context.player());
+				case ViltrumiteMovePayload.GRAB -> grab(context.player());
+				case ViltrumiteMovePayload.SLAM -> slam(context.player());
+				default -> {
+				}
+			}
+		});
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				Hold hold = HELD.get(player.getUUID());
+				if (hold != null) {
+					carry(player, hold);
+				}
+			}
+			for (Iterator<Map.Entry<LivingEntity, Flight>> it = THROWN.entrySet().iterator(); it.hasNext(); ) {
+				Map.Entry<LivingEntity, Flight> entry = it.next();
+				if (!fly(entry.getKey(), entry.getValue())) {
+					it.remove();
+				}
+			}
+		});
+	}
+
+	public static boolean isHeldBy(Entity entity, ServerPlayer holder) {
+		Hold hold = HELD.get(holder.getUUID());
+		return hold != null && hold.victim == entity;
+	}
+
+	public static @Nullable LivingEntity held(ServerPlayer holder) {
+		Hold hold = HELD.get(holder.getUUID());
+		return hold == null ? null : hold.victim;
+	}
+
+	private static boolean able(ServerPlayer player) {
+		return ViltrumiteFlight.isViltrumite(player) && player.isAlive() && !player.isSpectator();
+	}
+
+	private static boolean ready(Map<UUID, Long> readyAt, ServerPlayer player) {
+		return player.level().getGameTime() >= readyAt.getOrDefault(player.getUUID(), 0L);
+	}
+
+	private static void cooldown(Map<UUID, Long> readyAt, ServerPlayer player, int ticks) {
+		readyAt.put(player.getUUID(), player.level().getGameTime() + ticks);
+	}
+
+	/** The nearest creature along the player's view within {@code reach}, not behind a block. */
+	private static @Nullable LivingEntity target(ServerPlayer player, double reach) {
+		Vec3 from = player.getEyePosition();
+		Vec3 to = from.add(player.getViewVector(1.0F).scale(reach));
+		HitResult wall = player.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+		double nearest = wall.getType() == HitResult.Type.MISS ? reach * reach : from.distanceToSqr(wall.getLocation());
+		LivingEntity found = null;
+		for (Entity entity : player.level().getEntities(player, new AABB(from, to).inflate(1.0),
+				e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator())) {
+			AABB box = entity.getBoundingBox().inflate(0.4);
+			double distance = box.contains(from) ? 0.0 : box.clip(from, to).map(from::distanceToSqr).orElse(Double.MAX_VALUE);
+			if (distance < nearest) {
+				nearest = distance;
+				found = (LivingEntity) entity;
+			}
+		}
+		return found;
+	}
+
+	/** A fully charged punch: huge damage, and the target flies, through walls if they are natural. */
+	public static boolean punch(ServerPlayer player) {
+		if (!able(player) || !ready(PUNCH_READY, player)) {
+			return false;
+		}
+		LivingEntity victim = target(player, PUNCH_REACH);
+		if (victim == null) {
+			return false;
+		}
+		cooldown(PUNCH_READY, player, PUNCH_COOLDOWN);
+		ServerLevel level = player.level();
+		if (!victim.hurtServer(level, player.damageSources().playerAttack(player), PUNCH_DAMAGE)) {
+			return false;
+		}
+		level.sendParticles(ParticleTypes.SONIC_BOOM, victim.getX(), victim.getY(0.5), victim.getZ(), 1, 0, 0, 0, 0);
+		level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 2.0F, 0.7F);
+		if (victim.isAlive()) {
+			launch(player, victim, player.getViewVector(1.0F).scale(PUNCH_LAUNCH).add(0, 0.25, 0));
+		}
+		return true;
+	}
+
+	/** Grab what's in front; or, already holding something, throw it. */
+	public static boolean grab(ServerPlayer player) {
+		if (!able(player)) {
+			return false;
+		}
+		Hold hold = HELD.remove(player.getUUID());
+		if (hold != null) {
+			if (hold.victim.isAlive() && hold.victim.level() == player.level()) {
+				launch(player, hold.victim, player.getViewVector(1.0F).scale(THROW_SPEED));
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.5F, 0.6F);
+			}
+			cooldown(GRAB_READY, player, GRAB_COOLDOWN);
+			return true;
+		}
+		if (!ready(GRAB_READY, player)) {
+			return false;
+		}
+		LivingEntity victim = target(player, GRAB_REACH);
+		if (victim == null || victim.getType() == EntityTypes.ENDER_DRAGON || victim.isPassenger()
+				|| (victim instanceof ServerPlayer other && (other.isCreative() || HELD.containsKey(other.getUUID())))
+				|| HELD.values().stream().anyMatch(h -> h.victim == victim)) {
+			return false;
+		}
+		THROWN.remove(victim);
+		HELD.put(player.getUUID(), new Hold(victim));
+		player.level().playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.5F, 0.8F);
+		return true;
+	}
+
+	private static void carry(ServerPlayer player, Hold hold) {
+		LivingEntity victim = hold.victim;
+		if (!able(player) || !victim.isAlive() || victim.isRemoved() || victim.level() != player.level() || ++hold.ticks > MAX_HOLD_TICKS) {
+			HELD.remove(player.getUUID());
+			cooldown(GRAB_READY, player, GRAB_COOLDOWN);
+			return;
+		}
+		ServerLevel level = player.level();
+		Vec3 look = player.getViewVector(1.0F);
+		Vec3 spot = player.getEyePosition().add(look.scale(1.6)).subtract(0, victim.getBbHeight() * 0.6, 0);
+		AABB there = victim.getDimensions(victim.getPose()).makeBoundingBox(spot);
+		if (!level.noCollision(victim, there)) {
+			// Dragged through the terrain: the victim does the digging, and it hurts.
+			smash(player, level, there);
+			if (hold.ticks % 10 == 0) {
+				victim.hurtServer(level, player.damageSources().playerAttack(player), DRAG_DAMAGE);
+			}
+			if (!level.noCollision(victim, there)) {
+				spot = player.position();
+			}
+		}
+		move(victim, spot);
+	}
+
+	private static void move(LivingEntity victim, Vec3 to) {
+		victim.resetFallDistance();
+		victim.setDeltaMovement(Vec3.ZERO);
+		if (victim instanceof ServerPlayer player) {
+			// Keep their own view direction.
+			player.connection.teleport(new PositionMoveRotation(to, Vec3.ZERO, 0.0F, 0.0F), Relative.ROTATION);
+		} else {
+			victim.teleportTo(to.x, to.y, to.z);
+		}
+	}
+
+	private static void launch(ServerPlayer thrower, LivingEntity victim, Vec3 velocity) {
+		Flight flight = new Flight(thrower, velocity);
+		THROWN.put(victim, flight);
+		if (!victim.level().noCollision(victim, victim.getBoundingBox().move(velocity))) {
+			smash(thrower, thrower.level(), victim.getBoundingBox().expandTowards(velocity));
+		}
+		victim.setDeltaMovement(velocity);
+		// Players move client-side; make sure the launch reaches them.
+		victim.syncVelocity = true;
+	}
+
+	/** One tick of a thrown victim's path, predicted: clear it, or crash. Returns false once the flight is over. */
+	private static boolean fly(LivingEntity victim, Flight flight) {
+		if (!victim.isAlive() || victim.isRemoved() || victim.level() != flight.thrower.level()) {
+			return false;
+		}
+		ServerLevel level = flight.thrower.level();
+		double speed = flight.velocity.length();
+		if (speed < 0.8 || ++flight.ticks > 40) {
+			return false;
+		}
+		AABB next = victim.getBoundingBox().move(flight.velocity);
+		smash(flight.thrower, level, victim.getBoundingBox().expandTowards(flight.velocity));
+		level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY(0.5), victim.getZ(), 4, 0.2, 0.2, 0.2, 0.01);
+		if (!level.noCollision(victim, next)) {
+			// Or the punch that launched them would still be shielding them from the crash.
+			victim.damageCooldownTime = 0;
+			victim.hurtServer(level, flight.thrower.damageSources().playerAttack(flight.thrower), (float) speed * CRASH_DAMAGE_PER_SPEED);
+			crater(flight.thrower, victim.position(), (float) Math.min(speed, 3.0));
+			return false;
+		}
+		flight.velocity = flight.velocity.scale(0.92).subtract(0, 0.08, 0);
+		return true;
+	}
+
+	/** Break the natural blocks in a box. */
+	private static void smash(ServerPlayer player, ServerLevel level, AABB box) {
+		if (!level.getGameRules().get(ViltrumiteCombat.GRIEFING)) {
+			return;
+		}
+		int broken = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(box)) {
+			BlockState state = level.getBlockState(pos);
+			if (ViltrumiteFlight.canSmash(state, level, pos) && level.mayInteract(player, pos)) {
+				if (broken++ % 8 == 0) {
+					level.destroyBlock(pos, false, player);
+				} else {
+					level.setBlock(pos, state.getFluidState().createLegacyBlock(), Block.UPDATE_ALL);
+				}
+			}
+		}
+	}
+
+	/** An explosion that only tears up natural terrain and leaves the Viltrumite alone. */
+	static void crater(ServerPlayer player, Vec3 at, float power) {
+		ServerLevel level = player.level();
+		Level.ExplosionInteraction terrain = level.getGameRules().get(ViltrumiteCombat.GRIEFING)
+				? Level.ExplosionInteraction.BLOCK
+				: Level.ExplosionInteraction.NONE;
+		ExplosionDamageCalculator calculator = new ExplosionDamageCalculator() {
+			@Override
+			public boolean shouldBlockExplode(Explosion explosion, BlockGetter getter, BlockPos pos, BlockState state, float strength) {
+				return state.is(ViltrumiteFlight.SMASHABLE);
+			}
+
+			@Override
+			public boolean shouldDamageEntity(Explosion explosion, Entity entity) {
+				return entity != player && super.shouldDamageEntity(explosion, entity);
+			}
+
+			@Override
+			public float getKnockbackMultiplier(Entity entity) {
+				return entity == player ? 0.0F : super.getKnockbackMultiplier(entity);
+			}
+		};
+		level.explode(player, null, calculator, at.x, at.y, at.z, power, false, terrain);
+	}
+
+	/** The end of a slam dive: a crater, and everything around is hurt and thrown. */
+	public static boolean slam(ServerPlayer player) {
+		if (!able(player) || !ready(SLAM_READY, player)) {
+			return false;
+		}
+		cooldown(SLAM_READY, player, SLAM_COOLDOWN);
+		ServerLevel level = player.level();
+		Vec3 at = player.position();
+		// Hurt first: afterwards the explosion's brief damage immunity would swallow the hit.
+		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SLAM_RADIUS),
+				e -> e != player && e.isAlive() && !e.isSpectator())) {
+			double distance = target.position().distanceTo(at);
+			if (distance > SLAM_RADIUS) {
+				continue;
+			}
+			// Full damage up close, half at the edge.
+			float damage = SLAM_DAMAGE * (float) (1.0 - 0.5 * distance / SLAM_RADIUS);
+			target.hurtServer(level, player.damageSources().playerAttack(player), damage);
+			Vec3 away = target.position().subtract(at).multiply(1, 0, 1).normalize();
+			target.push(away.x * 1.5, 0.9, away.z * 1.5);
+			target.syncVelocity = true;
+		}
+		crater(player, at, SLAM_CRATER);
+		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 3, 2.0, 0.2, 2.0, 0);
+		level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.2, at.z, 150, 4.0, 0.3, 4.0, 0.1);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 4.0F, 0.5F);
+		return true;
+	}
+}

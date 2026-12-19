@@ -66,7 +66,7 @@ public final class PhoenixPower {
 			if (target instanceof OwnableEntity pet && pet.getOwner() == player) {
 				continue;
 			}
-			target.hurtServer(level, player.damageSources().playerAttack(player), BURST_DAMAGE);
+			ViltrumitePower.legendary(() -> target.hurtServer(level, player.damageSources().playerAttack(player), BURST_DAMAGE));
 			target.igniteForTicks(BURST_FIRE_TICKS);
 			Vec3 away = target.position().subtract(player.position()).multiply(1, 0, 1).normalize();
 			target.push(away.x * 1.2, 0.45, away.z * 1.2);

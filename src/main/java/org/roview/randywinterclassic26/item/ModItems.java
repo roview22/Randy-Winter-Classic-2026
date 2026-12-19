@@ -222,20 +222,21 @@ public final class ModItems {
 		// The slot group is ignored: charm bonuses only apply while equipped (Charm.tick applies them).
 		EquipmentSlotGroup slot = EquipmentSlotGroup.ANY;
 		return ItemAttributeModifiers.builder()
-				// Super strength
-				.add(Attributes.ATTACK_DAMAGE, modifier("strength", 8.0, AttributeModifier.Operation.ADD_VALUE), slot)
-				.add(Attributes.ATTACK_KNOCKBACK, modifier("knockback", 2.0, AttributeModifier.Operation.ADD_VALUE), slot)
-				.add(Attributes.BLOCK_BREAK_SPEED, modifier("mining", 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), slot)
-				// Near-invulnerable body
-				.add(Attributes.MAX_HEALTH, modifier("health", 20.0, AttributeModifier.Operation.ADD_VALUE), slot)
+				// Strength: a punch is 40 damage, which kills anyone without armor
+				.add(Attributes.ATTACK_DAMAGE, modifier("strength", 39.0, AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.ATTACK_KNOCKBACK, modifier("knockback", 5.0, AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.BLOCK_BREAK_SPEED, modifier("mining", 6.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), slot)
+				// Body: 100 hearts (ViltrumitePower also cuts damage and heals)
+				.add(Attributes.MAX_HEALTH, modifier("health", 180.0, AttributeModifier.Operation.ADD_VALUE), slot)
 				.add(Attributes.ARMOR, modifier("armor", 10.0, AttributeModifier.Operation.ADD_VALUE), slot)
-				.add(Attributes.ARMOR_TOUGHNESS, modifier("toughness", 6.0, AttributeModifier.Operation.ADD_VALUE), slot)
-				.add(Attributes.KNOCKBACK_RESISTANCE, modifier("knockback_resistance", 0.8, AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.ARMOR_TOUGHNESS, modifier("toughness", 8.0, AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.KNOCKBACK_RESISTANCE, modifier("knockback_resistance", 1.0, AttributeModifier.Operation.ADD_VALUE), slot)
 				.add(Attributes.FALL_DAMAGE_MULTIPLIER, modifier("no_fall_damage", -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), slot)
-				// Super speed
-				.add(Attributes.MOVEMENT_SPEED, modifier("speed", 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), slot)
+				// Speed
+				.add(Attributes.MOVEMENT_SPEED, modifier("speed", 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), slot)
 				.add(Attributes.STEP_HEIGHT, modifier("step", 0.5, AttributeModifier.Operation.ADD_VALUE), slot)
-				.add(Attributes.OXYGEN_BONUS, modifier("lungs", 3.0, AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.JUMP_STRENGTH, modifier("jump", 0.3, AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.OXYGEN_BONUS, modifier("lungs", 30.0, AttributeModifier.Operation.ADD_VALUE), slot)
 				.build();
 	}
 

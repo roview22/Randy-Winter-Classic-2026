@@ -14,6 +14,21 @@ import org.roview.randywinterclassic26.item.ModItems;
 
 /** Notch budget, unlocking, the one-per-family rule and the Charms menu buttons. */
 public class NotchTests {
+	@GameTest(maxTicks = 20)
+	public void unlockAllCommandNeedsPermission(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		var server = helper.getLevel().getServer();
+		server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "charms unlockall");
+		helper.assertValueEqual(Charm.collection(player).size(), 0, "collection without permission (control)");
+		server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "charms unlockall " + player.getScoreboardName());
+		// Every fake player shares a name, so look at whoever the command reached.
+		ServerPlayer reached = server.getPlayerList().getPlayerByName(player.getScoreboardName());
+		helper.assertValueEqual(Charm.collection(reached).size(), ModItems.CHARMS.size(), "charms unlocked");
+		helper.assertValueEqual(Charm.capacity(reached), Charm.NOTCHES, "notches unlocked");
+		TestSupport.remove(player);
+		helper.succeed();
+	}
+
 	@GameTest
 	public void startsWithOneNotch(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);

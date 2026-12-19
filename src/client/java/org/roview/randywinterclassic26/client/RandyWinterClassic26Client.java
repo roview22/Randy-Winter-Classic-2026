@@ -4,6 +4,7 @@ import net.fabricmc.api.ClientModInitializer;
 
 import org.roview.randywinterclassic26.client.beam.HeartbeamClient;
 import org.roview.randywinterclassic26.client.flight.SupermanPose;
+import org.roview.randywinterclassic26.client.flight.ViltrumiteClient;
 import org.roview.randywinterclassic26.client.hud.CooldownHud;
 import org.roview.randywinterclassic26.client.render.DroppedCharmEffects;
 import org.roview.randywinterclassic26.client.render.CharmLayer;
@@ -15,6 +16,7 @@ public class RandyWinterClassic26Client implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		SupermanPose.init();
+		ViltrumiteClient.init();
 		CharmLayer.register();
 		IcarusWingsLayer.register();
 		DroppedCharmEffects.init();

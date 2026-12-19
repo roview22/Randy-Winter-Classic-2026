@@ -19,9 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.ExplosionDamageCalculator;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
@@ -42,7 +40,7 @@ public final class ViltrumiteCombat {
 			.category(GameRuleCategory.PLAYER)
 			.buildAndRegister(RandyWinterClassic26.id("viltrumite_griefing"));
 
-	private static final double SMASH_REACH = 7.0;
+	private static final double SMASH_REACH = 12.0;
 	private static final int IMPACT_COOLDOWN = 10;
 	private static final int RAM_COOLDOWN = 10;
 
@@ -57,7 +55,7 @@ public final class ViltrumiteCombat {
 		/** Highest observed speed over the last few ticks; tolerates uneven packet timing. */
 		double recentPeak;
 		int peakAge;
-		boolean boomArmed = true;
+		int boom;
 		int impactCooldown;
 		int smashBudget;
 		final Map<Integer, Integer> ramCooldowns = new HashMap<>();
@@ -100,7 +98,7 @@ public final class ViltrumiteCombat {
 			state.ramCooldowns.replaceAll((id, ticks) -> ticks - 1);
 
 			if (!ViltrumiteFlight.isFlying(player)) {
-				state.boomArmed = true;
+				state.boom = 0;
 				continue;
 			}
 
@@ -110,13 +108,15 @@ public final class ViltrumiteCombat {
 				level.sendParticles(ParticleTypes.CLOUD, behind.x, behind.y, behind.z, 3, 0.15, 0.15, 0.15, 0.01);
 			}
 
-			if (state.boomArmed && state.speed >= ViltrumiteFlight.SONIC_BOOM_SPEED) {
-				state.boomArmed = false;
+			// One boom on breaking into supersonic, another for hypersonic.
+			int gear = state.speed >= ViltrumiteFlight.HYPER_BOOM_SPEED ? 2 : state.speed >= ViltrumiteFlight.SONIC_BOOM_SPEED ? 1 : 0;
+			if (gear > state.boom) {
+				state.boom = gear;
 				level.sendParticles(ParticleTypes.SONIC_BOOM, pos.x, pos.y + 1, pos.z, 1, 0, 0, 0, 0);
-				level.sendParticles(ParticleTypes.EXPLOSION, pos.x, pos.y + 1, pos.z, 2, 0.5, 0.5, 0.5, 0);
-				level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 3.0F, 1.3F);
+				level.sendParticles(ParticleTypes.EXPLOSION, pos.x, pos.y + 1, pos.z, 2 + gear * 4, gear, gear, gear, 0);
+				level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 3.0F + gear * 2, 1.5F - gear * 0.4F);
 			} else if (state.speed < ViltrumiteFlight.SONIC_BOOM_SPEED * 0.7) {
-				state.boomArmed = true;
+				state.boom = 0;
 			}
 
 			if (state.speed >= ViltrumiteFlight.RAM_MIN_SPEED) {
@@ -130,7 +130,7 @@ public final class ViltrumiteCombat {
 		AABB path = player.getBoundingBox().expandTowards(motion.reverse()).inflate(0.5);
 		Vec3 direction = motion.normalize();
 		for (Entity entity : level.getEntities(player, path, e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator())) {
-			if (state.ramCooldowns.containsKey(entity.getId())) {
+			if (state.ramCooldowns.containsKey(entity.getId()) || ViltrumiteMoves.isHeldBy(entity, player)) {
 				continue;
 			}
 			state.ramCooldowns.put(entity.getId(), RAM_COOLDOWN);
@@ -156,6 +156,7 @@ public final class ViltrumiteCombat {
 				&& level.getGameRules().get(GRIEFING);
 		Vec3 center = player.getBoundingBox().getCenter();
 
+		int broken = 0;
 		for (BlockPos pos : payload.positions()) {
 			BlockState blockState = level.getBlockState(pos);
 			if (blockState.isAir()) {
@@ -169,7 +170,12 @@ public final class ViltrumiteCombat {
 			if (ok) {
 				state.smashBudget--;
 				// Pulverized: no drops, so flying through mountains doesn't flood the server with items.
-				level.destroyBlock(pos, false, player);
+				// Break effects for a few of them only: hundreds a tick would bury every nearby client.
+				if (broken++ % 12 == 0) {
+					level.destroyBlock(pos, false, player);
+				} else {
+					level.setBlock(pos, blockState.getFluidState().createLegacyBlock(), Block.UPDATE_ALL);
+				}
 			} else {
 				// The client already removed it locally; put it back.
 				player.connection.send(new ClientboundBlockUpdatePacket(pos, blockState));
@@ -190,23 +196,9 @@ public final class ViltrumiteCombat {
 		state.impactCooldown = IMPACT_COOLDOWN;
 
 		ServerLevel level = player.level();
-		float power = (float) Math.clamp((speed - 0.6) * 1.6, 1.0, 4.5);
-		Level.ExplosionInteraction terrain = level.getGameRules().get(GRIEFING)
-				? Level.ExplosionInteraction.BLOCK
-				: Level.ExplosionInteraction.NONE;
-		ExplosionDamageCalculator sparePlayer = new ExplosionDamageCalculator() {
-			@Override
-			public boolean shouldDamageEntity(Explosion explosion, Entity entity) {
-				return entity != player && super.shouldDamageEntity(explosion, entity);
-			}
-
-			@Override
-			public float getKnockbackMultiplier(Entity entity) {
-				return entity == player ? 0.0F : super.getKnockbackMultiplier(entity);
-			}
-		};
+		float power = (float) Math.clamp((speed - 0.6) * 1.6, 1.0, 6.0);
+		ViltrumiteMoves.crater(player, player.position(), power);
 		Vec3 pos = player.position();
-		level.explode(player, null, sparePlayer, pos.x, pos.y, pos.z, power, false, terrain);
 		level.sendParticles(ParticleTypes.POOF, pos.x, pos.y + 0.2, pos.z, 40, power * 0.6, 0.2, power * 0.6, 0.05);
 	}
 }

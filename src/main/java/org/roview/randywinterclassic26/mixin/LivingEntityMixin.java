@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.roview.randywinterclassic26.power.PhoenixPower;
 import org.roview.randywinterclassic26.power.ResistancePower;
 import org.roview.randywinterclassic26.power.SpeedsterPower;
+import org.roview.randywinterclassic26.power.ViltrumitePower;
 
 /** Speed charms: sprint across water (and lava, with the Super Speed Charm). Resistance charms: less damage. */
 @Mixin(LivingEntity.class)
@@ -39,7 +40,7 @@ abstract class LivingEntityMixin {
 		if (!((Object) this instanceof Player player) || source.is(DamageTypeTags.BYPASSES_EFFECTS) || source.is(DamageTypeTags.BYPASSES_RESISTANCE)) {
 			return;
 		}
-		float reduction = ResistancePower.reduction(player);
+		float reduction = Math.max(ResistancePower.reduction(player), ViltrumitePower.reduction(player, source));
 		if (reduction > 0.0F) {
 			cir.setReturnValue(cir.getReturnValueF() * (1.0F - reduction));
 		}

@@ -268,6 +268,48 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 
+			// 6f. Viltrumite flight: hover, three gears of sprint, stopping, tunnelling and the slam.
+			onServer(world, player -> {
+				equip(player, ModItems.SHRIMP_CHARM);
+				player.teleportTo(player.getX(), player.getY() + 1, player.getZ());
+			});
+			context.waitTicks(20);
+			tapJump(context);
+			context.getInput().holdKey(options -> options.keyJump);
+			context.waitTicks(30);
+			context.getInput().releaseKey(options -> options.keyJump);
+			context.waitTicks(20);
+			check(context.computeOnClient(client -> client.player.getAbilities().flying), "Viltrumite didn't take off");
+			check(speed(context) < 0.05, "doesn't hover still: " + speed(context));
+			context.runOnClient(client -> client.player.setXRot(-8.0F));
+			context.getInput().holdKey(options -> options.keySprint);
+			context.waitTicks(20);
+			check(Math.abs(speed(context) - 1.2) < 0.15, "gear 1 speed " + speed(context));
+			context.waitTicks(35);
+			check(Math.abs(speed(context) - 2.8) < 0.3, "gear 2 speed " + speed(context));
+			context.waitTicks(45);
+			check(speed(context) > 4.5, "gear 3 speed " + speed(context));
+			context.takeScreenshot("18_hypersonic");
+			context.getInput().releaseKey(options -> options.keySprint);
+			context.waitTicks(20);
+			check(speed(context) < 0.1, "didn't stop: " + speed(context));
+			// Straight down through the ground.
+			double height = context.computeOnClient(client -> client.player.getY());
+			context.runOnClient(client -> client.player.setXRot(60.0F));
+			context.getInput().holdKey(options -> options.keySprint);
+			context.waitTicks((int) Math.min(60, 10 + (height + 60) / 1.0));
+			context.getInput().releaseKey(options -> options.keySprint);
+			context.takeScreenshot("19_tunnelled");
+			// From high up, slam (it works flying or falling).
+			onServer(world, player -> player.teleportTo(player.getX() + 30, 40, player.getZ()));
+			context.waitTicks(10);
+			double beforeSlam = context.computeOnClient(client -> client.player.getY());
+			context.runOnClient(client -> client.player.setXRot(50.0F));
+			context.getInput().pressKey(InputConstants.KEY_G);
+			context.waitTicks(30);
+			check(context.computeOnClient(client -> client.player.getY()) < beforeSlam - 10, "the slam didn't dive");
+			context.takeScreenshot("20_slam_crater");
+
 			// 7. A dropped charm: glow and particles on the ground.
 			onServer(world, player -> {
 				ItemEntity drop = new ItemEntity(player.level(), player.getX() + 2.5, player.getY() + 0.5, player.getZ(),
@@ -309,6 +351,10 @@ public class CharmsClientTest implements FabricClientGameTest {
 		} catch (ReflectiveOperationException e) {
 			throw new AssertionError("Xaero's radar changed", e);
 		}
+	}
+
+	private static double speed(ClientGameTestContext context) {
+		return context.computeOnClient(client -> client.player.getDeltaMovement().length());
 	}
 
 	private static float fov(ClientGameTestContext context) {

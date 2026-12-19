@@ -17,8 +17,8 @@ abstract class AbstractClientPlayerMixin {
 		AbstractClientPlayer self = (AbstractClientPlayer) (Object) this;
 		if (ViltrumiteFlight.isFlying(self)) {
 			float speedShare = (float) Math.min(self.getDeltaMovement().length() / ViltrumiteFlight.MAX_SPEED, 1.0);
-			cir.setReturnValue(cir.getReturnValueF() * (1.0F + speedShare * 0.3F));
-		} else if (SpeedsterPower.tier(self) > 0) {
+			cir.setReturnValue(Math.min(cir.getReturnValueF(), 1.0F) * (1.0F + speedShare * 0.4F));
+		} else if (SpeedsterPower.tier(self) > 0 || ViltrumiteFlight.isViltrumite(self)) {
 			// Vanilla widens FOV with the speed attribute; at speedster speeds that becomes a fisheye tunnel. Cap it.
 			cir.setReturnValue(Math.min(cir.getReturnValueF(), 1.0F + 0.25F * effectScale));
 		}
