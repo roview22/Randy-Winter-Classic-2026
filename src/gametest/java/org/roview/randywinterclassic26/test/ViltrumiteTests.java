@@ -85,14 +85,15 @@ public class ViltrumiteTests {
 		});
 	}
 
-	@GameTest(environment = "randywinterclassic26-test:alone_viltrumite_only_natural_terrain_breaks", maxTicks = 20)
-	public void onlyNaturalTerrainBreaks(GameTestHelper helper) {
-		Block[] natural = {Blocks.STONE, Blocks.DIRT, Blocks.DEEPSLATE, Blocks.NETHERRACK, Blocks.OAK_LOG, Blocks.END_STONE};
-		Block[] built = {Blocks.OAK_PLANKS, Blocks.COBBLESTONE, Blocks.STONE_BRICKS, Blocks.OBSIDIAN, Blocks.BEDROCK, Blocks.GLASS, Blocks.CHEST};
-		for (Block block : natural) {
+	@GameTest(environment = "randywinterclassic26-test:alone_viltrumite_breaks_what_one_shot_breaks", maxTicks = 20)
+	public void breaksWhatOneShotBreaks(GameTestHelper helper) {
+		Block[] breakable = {Blocks.STONE, Blocks.DIRT, Blocks.OAK_PLANKS, Blocks.STONE_BRICKS, Blocks.OBSIDIAN, Blocks.GLASS, Blocks.CHEST,
+				Blocks.REINFORCED_DEEPSLATE};
+		Block[] spared = {Blocks.BEDROCK, Blocks.BARRIER, Blocks.END_PORTAL_FRAME, Blocks.WATER, Blocks.LAVA, Blocks.AIR};
+		for (Block block : breakable) {
 			helper.assertTrue(ViltrumiteFlight.canSmash(block.defaultBlockState(), helper.getLevel(), BlockPos.ZERO), "can't smash " + block);
 		}
-		for (Block block : built) {
+		for (Block block : spared) {
 			helper.assertFalse(ViltrumiteFlight.canSmash(block.defaultBlockState(), helper.getLevel(), BlockPos.ZERO), "can smash " + block);
 		}
 		helper.succeed();
@@ -133,18 +134,18 @@ public class ViltrumiteTests {
 		});
 	}
 
-	@GameTest(environment = "randywinterclassic26-test:alone_viltrumite_plank_walls_stop_a_punched_victim", maxTicks = 60)
-	public void plankWallsStopAPunchedVictim(GameTestHelper helper) {
+	@GameTest(environment = "randywinterclassic26-test:alone_viltrumite_bedrock_stops_a_punched_victim", maxTicks = 60)
+	public void bedrockStopsAPunchedVictim(GameTestHelper helper) {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(1.5, 1, 3.5));
 		TestSupport.face(player, -90.0F);
-		Husk husk = victim(helper, Blocks.OAK_PLANKS);
+		Husk husk = victim(helper, Blocks.BEDROCK);
 		TestSupport.equip(player, ModItems.SHRIMP_CHARM);
 		helper.runAfterDelay(3, () -> {
 			ViltrumiteMoves.punch(player);
 			helper.runAfterDelay(10, () -> {
 				helper.assertTrue(husk.getX() < helper.absoluteVec(new Vec3(5.0, 1, 3.5)).x, "went through planks");
-				helper.assertBlockPresent(Blocks.OAK_PLANKS, new BlockPos(5, 2, 3));
+				helper.assertBlockPresent(Blocks.BEDROCK, new BlockPos(5, 2, 3));
 				helper.assertTrue(husk.getHealth() < 440.0F, "no crash damage, health " + husk.getHealth());
 				TestSupport.remove(player);
 				helper.succeed();
@@ -183,13 +184,15 @@ public class ViltrumiteTests {
 		TestSupport.face(player, -90.0F);
 		Husk husk = victim(helper, null);
 		husk.setNoAi(true);
-		helper.setBlock(1, 1, 5, Blocks.OAK_PLANKS);
+		helper.setBlock(1, 1, 5, Blocks.OBSIDIAN);
+		helper.setBlock(2, 1, 5, Blocks.BEDROCK);
 		TestSupport.equip(player, ModItems.SHRIMP_CHARM);
 		helper.runAfterDelay(3, () -> {
 			helper.assertTrue(ViltrumiteMoves.slam(player), "slam");
 			helper.assertFalse(ViltrumiteMoves.slam(player), "no cooldown");
 			helper.assertTrue(husk.getHealth() < 470.0F, "slam damage, health " + husk.getHealth());
-			helper.assertBlockPresent(Blocks.OAK_PLANKS, new BlockPos(1, 1, 5));
+			helper.assertBlockPresent(Blocks.AIR, new BlockPos(1, 1, 5));
+				helper.assertBlockPresent(Blocks.BEDROCK, new BlockPos(2, 1, 5));
 			helper.assertBlockPresent(Blocks.AIR, new BlockPos(1, 0, 3));
 			TestSupport.remove(player);
 			helper.succeed();

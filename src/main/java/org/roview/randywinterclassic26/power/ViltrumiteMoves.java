@@ -1,5 +1,6 @@
 package org.roview.randywinterclassic26.power;
 
+import java.util.Optional;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -278,7 +280,7 @@ public final class ViltrumiteMoves {
 		return true;
 	}
 
-	/** Break the natural blocks in a box. */
+	/** Break the breakable blocks in a box. */
 	private static void smash(ServerPlayer player, ServerLevel level, AABB box) {
 		if (!level.getGameRules().get(ViltrumiteCombat.GRIEFING)) {
 			return;
@@ -296,7 +298,7 @@ public final class ViltrumiteMoves {
 		}
 	}
 
-	/** An explosion that only tears up natural terrain and leaves the Viltrumite alone. */
+	/** An explosion that tears up anything breakable and leaves the Viltrumite alone. */
 	static void crater(ServerPlayer player, Vec3 at, float power) {
 		ServerLevel level = player.level();
 		Level.ExplosionInteraction terrain = level.getGameRules().get(ViltrumiteCombat.GRIEFING)
@@ -305,7 +307,15 @@ public final class ViltrumiteMoves {
 		ExplosionDamageCalculator calculator = new ExplosionDamageCalculator() {
 			@Override
 			public boolean shouldBlockExplode(Explosion explosion, BlockGetter getter, BlockPos pos, BlockState state, float strength) {
-				return state.is(ViltrumiteFlight.SMASHABLE);
+				return ViltrumiteFlight.canSmash(state, getter, pos);
+			}
+
+			@Override
+			public Optional<Float> getBlockExplosionResistance(Explosion explosion, BlockGetter getter, BlockPos pos, BlockState state,
+					FluidState fluid) {
+				// No tougher than stone, or the blast would spare obsidian and the like.
+				Optional<Float> resistance = super.getBlockExplosionResistance(explosion, getter, pos, state, fluid);
+				return ViltrumiteFlight.canSmash(state, getter, pos) ? resistance.map(value -> Math.min(value, 6.0F)) : resistance;
 			}
 
 			@Override

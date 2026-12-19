@@ -1,14 +1,11 @@
 package org.roview.randywinterclassic26.power;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
-import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
@@ -40,8 +37,8 @@ public final class ViltrumiteFlight {
 	/** How much wider than the body the tunnel is from supersonic up. */
 	public static final double TUNNEL_PADDING = 0.6;
 	public static final int MAX_SMASH_PER_TICK = 256;
-	/** Natural terrain (datagen: ModBlockTagProvider). Anything else, such as what players build with, stops them. */
-	public static final TagKey<Block> SMASHABLE = TagKey.create(Registries.BLOCK, RandyWinterClassic26.id("viltrumite_smashable"));
+	/** Hardness beyond this doesn't slow them further, so obsidian doesn't stop them dead. */
+	public static final float MAX_SMASH_HARDNESS = 5.0F;
 
 	// --- Impacts and ramming ---
 	/** Minimum velocity lost in a collision to cause a shockwave. */
@@ -65,10 +62,11 @@ public final class ViltrumiteFlight {
 	}
 
 	public static boolean canSmash(BlockState state, BlockGetter level, BlockPos pos) {
-		return !state.isAir() && state.is(SMASHABLE) && state.getDestroySpeed(level, pos) >= 0.0F;
+		// Everything One Shot erases, except that fluids are left alone: flight passes through them anyway.
+		return !state.isAir() && !(state.getBlock() instanceof LiquidBlock) && state.getDestroySpeed(level, pos) >= 0.0F;
 	}
 
 	public static double smashCost(BlockState state, BlockGetter level, BlockPos pos) {
-		return SMASH_COST_BASE + state.getDestroySpeed(level, pos) * SMASH_COST_PER_HARDNESS;
+		return SMASH_COST_BASE + Math.min(state.getDestroySpeed(level, pos), MAX_SMASH_HARDNESS) * SMASH_COST_PER_HARDNESS;
 	}
 }
