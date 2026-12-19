@@ -8,21 +8,24 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.item.ModItems;
+import org.roview.randywinterclassic26.recipe.CharmRecipe;
 
 /**
  * The Charms menu: the equipped charms, the notch meter and the whole collection. It has no item slots
- * (charms aren't items); the screen sends button clicks and the server checks and applies them.
+ * (charms aren't items); the screen sends button clicks and the server checks and applies them. Clicking a charm
+ * you own equips or takes it off; clicking one you don't own crafts it from the items in your inventory.
  */
 public class CharmMenu extends AbstractContainerMenu {
 	public static final MenuType<CharmMenu> TYPE = Registry.register(BuiltInRegistries.MENU, RandyWinterClassic26.id("charms"),
 			new MenuType<>(CharmMenu::new, FeatureFlags.VANILLA_SET));
 	/** Button 0: unlock the next notch. */
 	public static final int UNLOCK_BUTTON = 0;
-	/** Button TOGGLE_BUTTON + i: equip or take off ModItems.CHARMS.get(i). */
+	/** Button TOGGLE_BUTTON + i: craft, equip or take off ModItems.CHARMS.get(i). */
 	public static final int TOGGLE_BUTTON = 100;
 
 	public CharmMenu(int containerId, Inventory inventory) {
@@ -46,7 +49,14 @@ public class CharmMenu extends AbstractContainerMenu {
 			return Charm.tryUnlockNotch(serverPlayer);
 		}
 		int index = buttonId - TOGGLE_BUTTON;
-		return index >= 0 && index < ModItems.CHARMS.size() && Charm.toggle(serverPlayer, ModItems.CHARMS.get(index));
+		if (index < 0 || index >= ModItems.CHARMS.size()) {
+			return false;
+		}
+		Item charm = ModItems.CHARMS.get(index);
+		if (!Charm.owns(serverPlayer, charm)) {
+			return CharmRecipe.forCharm(serverPlayer.level().getServer(), charm).map(recipe -> recipe.craft(serverPlayer)).orElse(false);
+		}
+		return Charm.toggle(serverPlayer, charm);
 	}
 
 	@Override

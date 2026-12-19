@@ -19,7 +19,6 @@ import net.minecraft.network.chat.Component;
 import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.client.mixin.AbstractContainerScreenAccessor;
 import org.roview.randywinterclassic26.charm.CharmMenu;
-import org.roview.randywinterclassic26.charm.CharmWorkstationMenu;
 import org.roview.randywinterclassic26.network.OpenCharmsPayload;
 
 /** Charms screen registration, its keybind (K) and the button on the survival inventory. */
@@ -38,8 +37,6 @@ public final class CharmsClient {
 	@SuppressWarnings("unchecked")
 	public static void init() {
 		MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, CharmMenu.TYPE, CharmScreen::new);
-		MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, CharmWorkstationMenu.TYPE,
-				CharmWorkstationScreen::new);
 		CharmRecipesClient.init();
 
 		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.charms",

@@ -17,8 +17,6 @@ import net.minecraft.world.level.GameType;
 
 import org.roview.randywinterclassic26.client.mixin.AbstractContainerScreenAccessor;
 import org.roview.randywinterclassic26.client.charms.CharmScreen;
-import org.roview.randywinterclassic26.client.charms.CharmWorkstationScreen;
-import org.roview.randywinterclassic26.charm.CharmWorkstationMenu;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
@@ -89,6 +87,26 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.waitTicks(2);
 			context.takeScreenshot("04b_clicked_to_equip");
 
+			// 3b'. Click Basic Speed (not owned) with its ingredients in the inventory: crafts it into the collection.
+			onServer(world, player -> {
+				player.getInventory().add(new ItemStack(Items.SUGAR, 4));
+				player.getInventory().add(new ItemStack(Items.FEATHER, 4));
+				player.getInventory().add(new ItemStack(Items.REDSTONE_BLOCK));
+			});
+			world.getConnection().waitForClientboundPackets();
+			double[] basicSpeed = collectionSlot(context, ModItems.BASIC_SPEED_CHARM);
+			context.getInput().setCursorPos(basicSpeed[0], basicSpeed[1]);
+			context.waitTicks(2);
+			context.takeScreenshot("04b2_craftable_charm");
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			world.getConnection().waitForServerboundPackets();
+			boolean crafted = world.getServer().computeOnServer(server -> Charm.owns(player(server), ModItems.BASIC_SPEED_CHARM)
+					&& player(server).getInventory().countItem(Items.SUGAR) == 0);
+			check(crafted, "clicking an uncrafted charm with its ingredients crafted it");
+			world.getConnection().waitForClientboundPackets();
+			context.waitTicks(2);
+			context.takeScreenshot("04b3_after_craft");
+
 			// 3c. Hover a charm not crafted yet: its recipe shows beside the window.
 			double[] superSpeed = collectionSlot(context, ModItems.SUPER_SPEED_CHARM);
 			context.getInput().setCursorPos(superSpeed[0], superSpeed[1]);
@@ -136,45 +154,6 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
 			// Let the beam end and its particles fade.
 			context.waitTicks(100);
-
-			// 6b. Charm Workstation: Basic Speed ingredients in the grid, then click the result.
-			onServer(world, player -> {
-				net.minecraft.core.BlockPos pos = player.blockPosition().offset(2, 0, 0);
-				player.level().setBlockAndUpdate(pos, org.roview.randywinterclassic26.block.ModBlocks.CHARM_WORKSTATION.defaultBlockState());
-				player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> new CharmWorkstationMenu(id, inventory,
-						net.minecraft.world.inventory.ContainerLevelAccess.create(player.level(), pos)),
-						net.minecraft.network.chat.Component.translatable("container.randywinterclassic26.charm_workstation")));
-				Item s = Items.SUGAR;
-				Item f = Items.FEATHER;
-				Item[] grid = {s, f, s, f, Items.REDSTONE_BLOCK, f, s, f, s};
-				CharmWorkstationMenu menu = (CharmWorkstationMenu) player.containerMenu;
-				for (int i = 0; i < 9; i++) {
-					menu.getSlot(1 + i).set(new ItemStack(grid[i]));
-				}
-				menu.broadcastChanges();
-			});
-			context.waitForScreen(CharmWorkstationScreen.class);
-			world.getConnection().waitForClientboundPackets();
-			context.waitTicks(3);
-			context.takeScreenshot("09a_workstation_ready");
-			double[] result = context.computeOnClient(client -> {
-				AbstractContainerScreenAccessor screen = (AbstractContainerScreenAccessor) client.gui.screen();
-				double scale = client.getWindow().getGuiScale();
-				return new double[] {(screen.randywinterclassic26$getLeftPos() + 124 + 8) * scale, (screen.randywinterclassic26$getTopPos() + 35 + 8) * scale};
-			});
-			context.getInput().setCursorPos(result[0], result[1]);
-			context.waitTicks(2);
-			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-			world.getConnection().waitForServerboundPackets();
-			boolean crafted = world.getServer().computeOnServer(server -> Charm.owns(player(server), ModItems.BASIC_SPEED_CHARM));
-			boolean noItem = world.getServer().computeOnServer(server -> player(server).getInventory().countItem(ModItems.BASIC_SPEED_CHARM) == 0
-					&& player(server).containerMenu.getCarried().isEmpty());
-			check(crafted, "clicking the result crafted the Basic Speed Charm into the collection");
-			check(noItem, "crafting didn't give a charm item");
-			world.getConnection().waitForClientboundPackets();
-			context.waitTicks(3);
-			context.takeScreenshot("09b_workstation_after_craft");
-			context.setScreen(() -> null);
 
 			// 7. A dropped charm: glow and particles on the ground.
 			onServer(world, player -> {

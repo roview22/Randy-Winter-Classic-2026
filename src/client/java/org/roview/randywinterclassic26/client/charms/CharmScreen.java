@@ -177,7 +177,17 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 
 	private Component actionLine(Item charm) {
 		if (!Charm.owns(this.player, charm)) {
-			return Component.translatable("gui.randywinterclassic26.charm.not_crafted").withStyle(ChatFormatting.GRAY);
+			CharmRecipe recipe = CharmRecipesClient.recipeFor(charm);
+			if (recipe == null) {
+				return Component.translatable("gui.randywinterclassic26.recipe.none").withStyle(ChatFormatting.GRAY);
+			}
+			Item missing = recipe.missingCharm(this.player);
+			if (missing != null) {
+				return Component.translatable("gui.randywinterclassic26.recipe.need", missing.getName(new ItemStack(missing))).withStyle(ChatFormatting.RED);
+			}
+			return recipe.canCraft(this.player)
+					? Component.translatable("gui.randywinterclassic26.charm.click_craft").withStyle(ChatFormatting.GREEN)
+					: Component.translatable("gui.randywinterclassic26.charm.missing_items").withStyle(ChatFormatting.RED);
 		}
 		if (Charm.isWearing(this.player, charm)) {
 			return Component.translatable("gui.randywinterclassic26.charm.click_remove").withStyle(ChatFormatting.YELLOW);
@@ -222,15 +232,20 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			int ox = (3 - pw) / 2;
 			int oy = (3 - ph) / 2;
 			List<Optional<Ingredient>> ingredients = recipe.pattern().ingredients();
+			// Cells whose item isn't in the inventory get a red background (unless the charm is already owned).
+			boolean owned = Charm.owns(this.player, charm);
+			int[] found = recipe.findIngredients(this.player.getInventory().getNonEquipmentItems());
 			for (int row = 0; row < 3; row++) {
 				for (int col = 0; col < 3; col++) {
 					int sx = gx + col * 18;
 					int sy = ty + row * 18;
 					graphics.fill(sx, sy, sx + 18, sy + 18, 0xFF8B8B8B);
-					graphics.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xFF555555);
 					int c = col - ox;
 					int r = row - oy;
-					if (c >= 0 && c < pw && r >= 0 && r < ph) {
+					boolean inPattern = c >= 0 && c < pw && r >= 0 && r < ph;
+					boolean missing = inPattern && !owned && found[c + r * pw] == CharmRecipe.MISSING;
+					graphics.fill(sx + 1, sy + 1, sx + 17, sy + 17, missing ? 0xFF8B3A3A : 0xFF555555);
+					if (inPattern) {
 						ingredients.get(c + r * pw).ifPresent(ingredient -> {
 							ItemStack shown = cycle(ingredient);
 							if (!shown.isEmpty()) {

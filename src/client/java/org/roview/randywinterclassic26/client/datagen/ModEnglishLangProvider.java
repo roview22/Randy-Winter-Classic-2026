@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import net.minecraft.core.HolderLookup;
 
-import org.roview.randywinterclassic26.block.ModBlocks;
 import org.roview.randywinterclassic26.item.ModItems;
 
 public class ModEnglishLangProvider extends FabricLanguageProvider {
@@ -159,10 +158,9 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("rarity.randywinterclassic26.mythic", "Mythic");
 		builder.add("slot.randywinterclassic26.charm", "Charm");
 		builder.add("container.randywinterclassic26.charms", "Charms");
-		builder.add(ModBlocks.CHARM_WORKSTATION, "Charm Workstation");
-		builder.add("container.randywinterclassic26.charm_workstation", "Charm Workstation");
 		builder.add("gui.randywinterclassic26.collection", "Collection: %s/%s");
-		builder.add("gui.randywinterclassic26.charm.not_crafted", "Not crafted yet: make it at a Charm Workstation");
+		builder.add("gui.randywinterclassic26.charm.click_craft", "Click to craft (uses the items in your inventory)");
+		builder.add("gui.randywinterclassic26.charm.missing_items", "Missing ingredients (red in the recipe)");
 		builder.add("gui.randywinterclassic26.charm.click_equip", "Click to equip");
 		builder.add("gui.randywinterclassic26.charm.click_remove", "Click to take off");
 		builder.add("gui.randywinterclassic26.equip.not_owned", "Not crafted yet");
@@ -174,10 +172,7 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("gui.randywinterclassic26.recipe.none", "No recipe yet");
 		builder.add("gui.randywinterclassic26.recipe.have", "\u2714 %s");
 		builder.add("gui.randywinterclassic26.recipe.need", "\u2718 Needs %s");
-		builder.add("gui.randywinterclassic26.workstation.ready", "Click the charm to craft it");
-		builder.add("gui.randywinterclassic26.workstation.owned", "You already have this charm");
-		builder.add("gui.randywinterclassic26.workstation.missing", "Needs %s in your collection");
-		builder.add("gui.randywinterclassic26.crafted", "Crafted %s! Equip it in your Charms (K)");
+		builder.add("gui.randywinterclassic26.crafted", "Crafted %s! Click it again to equip it");
 		builder.add("gui.randywinterclassic26.learned", "Added %s to your charm collection");
 		builder.add("gui.randywinterclassic26.already_known", "You already have %s");
 		builder.add("gui.randywinterclassic26.notches", "Notches: %s/%s");

@@ -15,7 +15,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 
-import org.roview.randywinterclassic26.block.ModBlocks;
 import org.roview.randywinterclassic26.item.ModItems;
 
 public class ModRecipeProvider extends FabricRecipeProvider {
@@ -33,17 +32,9 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 
 			@Override
 			public void buildRecipes() {
-				// Charm Workstation: three cobblestone and an iron ingot, in a square.
-				this.shaped(RecipeCategory.DECORATIONS, ModBlocks.CHARM_WORKSTATION)
-						.pattern("CC")
-						.pattern("CI")
-						.define('C', Items.COBBLESTONE)
-						.define('I', Items.IRON_INGOT)
-						.unlockedBy(getHasName(Items.COBBLESTONE), this.has(Items.COBBLESTONE))
-						.save(this.output);
-
-				// Everything below is a Charm Workstation recipe (CharmRecipe). Crafting one adds the charm to the
-				// player's collection; each charm can be crafted once.
+				// Charm recipes (CharmRecipe), crafted by clicking the charm in the Charms menu with the ingredients in
+				// your inventory. Crafting adds the charm to your collection; each charm can be crafted once. The grid
+				// shape is what the menu's recipe preview shows.
 				// Families: Basic (Uncommon) = early game; normal (Rare) = mid-game items and the Basic charm in your
 				// collection; Super (Epic) = boss or treasure loot and the normal charm. The lower tier isn't used up.
 				// The Shrimp Charm (Mythic) has no recipe yet.

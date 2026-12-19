@@ -1,5 +1,4 @@
 // 26.4.1	-999999999-01-01T00:00:00	RandyWinterClassic26/RandyWinterClassic26 recipes
-97d1045e3cba774def783bfd2599094da7893ed4 data/randywinterclassic26/advancement/recipes/decorations/charm_workstation.json
 a65b064dd24be872914c17a1737ec6dd0c25aa76 data/randywinterclassic26/recipe/charm/angler_charm.json
 6cbae9a12f86dba175e36366933fcaf2cd1c78b7 data/randywinterclassic26/recipe/charm/basic_health_charm.json
 9183d021e08115b166a2b79606015dbfcb9637c0 data/randywinterclassic26/recipe/charm/basic_luck_charm.json
@@ -36,4 +35,3 @@ e5166f781b1ca5047978434c0b882edfbd2febf1 data/randywinterclassic26/recipe/charm/
 acf578e6aec6596efb855871c6e46a06df2e3ce8 data/randywinterclassic26/recipe/charm/super_strength_charm.json
 9c865f2578efb80a85410fee83fa7abe763917fa data/randywinterclassic26/recipe/charm/trader_charm.json
 ecdbb88c51b286baf9a9c287ba4c74d762569e51 data/randywinterclassic26/recipe/charm/wisdom_charm.json
-7c99bd903a137149edf52ed2c10b8c1c261fb05f data/randywinterclassic26/recipe/charm_workstation.json

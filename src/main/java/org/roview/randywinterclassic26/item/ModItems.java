@@ -21,7 +21,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
-import org.roview.randywinterclassic26.block.ModBlocks;
 import org.roview.randywinterclassic26.charm.CharmItem;
 import org.roview.randywinterclassic26.charm.CharmRarity;
 
@@ -259,7 +258,6 @@ public final class ModItems {
 	}
 
 	public static void init() {
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> output.accept(ModBlocks.CHARM_WORKSTATION));
 		// Charms are never items in survival; in creative, right-clicking one adds it to your collection.
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
 			for (Item item : CHARMS) {

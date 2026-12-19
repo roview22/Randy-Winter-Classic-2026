@@ -19,7 +19,7 @@ import net.minecraft.world.level.ItemLike;
 
 import org.roview.randywinterclassic26.recipe.CharmRecipe;
 
-/** Builds a Charm Workstation recipe (CharmRecipe), saved as data/<ns>/recipe/charm/<charm>.json. */
+/** Builds a charm recipe (CharmRecipe), saved as data/<ns>/recipe/charm/<charm>.json. */
 final class CharmRecipeBuilder {
 	private final Item result;
 	private final Function<TagKey<Item>, Ingredient> tags;

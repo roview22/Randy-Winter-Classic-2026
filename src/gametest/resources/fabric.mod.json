@@ -14,7 +14,7 @@
 			"org.roview.randywinterclassic26.test.CommonCharmTests",
 			"org.roview.randywinterclassic26.test.TreasureTests",
 			"org.roview.randywinterclassic26.test.EdgeCaseTests",
-			"org.roview.randywinterclassic26.test.WorkstationTests"
+			"org.roview.randywinterclassic26.test.CraftingTests"
 		],
 		"fabric-client-gametest": [
 			"org.roview.randywinterclassic26.test.client.CharmsClientTest"

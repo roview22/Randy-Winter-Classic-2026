@@ -40,7 +40,7 @@ import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.network.OpenCharmsPayload;
 
 /**
- * Charms, Hollow Knight style. Crafting a charm (at the Charm Workstation) adds it to the player's collection for good:
+ * Charms, Hollow Knight style. Crafting a charm (from the Charms menu) adds it to the player's collection for good:
  * charms are never items in the inventory, can't be dropped or traded, and are kept through death.
  * From the collection the player equips charms into a notch budget: each charm costs notches by rarity
  * (CharmRarity.notches), players start with one notch and unlock up to nine by spending items (UNLOCK_COSTS).
