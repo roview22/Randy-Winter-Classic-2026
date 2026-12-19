@@ -1,5 +1,6 @@
 package org.roview.randywinterclassic26.power;
 
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -8,6 +9,7 @@ import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -92,7 +94,8 @@ public final class RivalPower {
 	}
 
 	public static boolean inFlashtime(Player player) {
-		return player.getAttachedOrElse(FLASHTIME_END, 0L) > player.level().getGameTime();
+		// It ends early if the speedster dies or takes the charm off.
+		return player.getAttachedOrElse(FLASHTIME_END, 0L) > player.level().getGameTime() && wears(player) && player.isAlive();
 	}
 
 	/** Whether another player's Flashtime is slowing this. Same answer on client and server. */
@@ -137,6 +140,9 @@ public final class RivalPower {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(RivalPower::tick));
+		// Phasing isn't saved: leaving from inside a wall would log you back in stuck in it.
+		ServerPlayerEvents.LEAVE.register(RivalPower::stopPhasing);
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> server.getPlayerList().getPlayers().forEach(RivalPower::stopPhasing));
 	}
 
 	public static boolean flashtime(ServerPlayer player) {

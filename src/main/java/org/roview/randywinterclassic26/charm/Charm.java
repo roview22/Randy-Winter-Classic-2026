@@ -3,18 +3,21 @@ package org.roview.randywinterclassic26.charm;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
+import java.util.stream.Collectors;
 
 import com.mojang.serialization.Codec;
 import org.jspecify.annotations.Nullable;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -27,6 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -37,6 +41,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
+import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.network.OpenCharmsPayload;
 
 /**
@@ -81,8 +86,8 @@ public final class Charm {
 			.copyOnDeath()
 			.syncWith(ITEM_LIST_STREAM_CODEC, AttachmentSyncPredicate.all()));
 
-	/** Charms whose attribute bonuses are currently applied to each player. Keyed by entity, so respawns start clean. */
-	private static final Map<ServerPlayer, Set<CharmItem>> APPLIED = new WeakHashMap<>();
+	private static final String MODIFIER_SUFFIX = "_charm";
+	private static Set<Holder<Attribute>> charmAttributes;
 
 	private Charm() {
 	}
@@ -94,6 +99,13 @@ public final class Charm {
 		PayloadTypeRegistry.serverboundPlay().register(OpenCharmsPayload.TYPE, OpenCharmsPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(OpenCharmsPayload.TYPE, (payload, context) -> openMenu(context.player()));
 		ServerTickEvents.END_SERVER_TICK.register(Charm::tick);
+		// A player who died comes back without the bonuses: put them on at once, so they respawn at full health.
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			syncModifiers(newPlayer);
+			if (!alive) {
+				newPlayer.setHealth(newPlayer.getMaxHealth());
+			}
+		});
 	}
 
 	public static void openMenu(ServerPlayer player) {
@@ -316,23 +328,7 @@ public final class Charm {
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			enforceLoadout(player);
-
-			Set<CharmItem> current = new HashSet<>(equipped(player));
-			Set<CharmItem> applied = APPLIED.getOrDefault(player, Set.of());
-			if (current.equals(applied)) {
-				continue;
-			}
-			for (CharmItem charm : applied) {
-				if (!current.contains(charm)) {
-					applyModifiers(player, charm, false);
-				}
-			}
-			for (CharmItem charm : current) {
-				if (!applied.contains(charm)) {
-					applyModifiers(player, charm, true);
-				}
-			}
-			APPLIED.put(player, current);
+			syncModifiers(player);
 		}
 	}
 
@@ -360,18 +356,47 @@ public final class Charm {
 		}
 	}
 
-	private static void applyModifiers(ServerPlayer player, CharmItem charm, boolean add) {
-		for (ItemAttributeModifiers.Entry entry : charm.wornModifiers().modifiers()) {
-			AttributeInstance instance = player.getAttribute(entry.attribute());
+	/**
+	 * Makes the player's attributes match the charms they wear. It compares against the attributes themselves rather
+	 * than remembering what was applied: a respawned player is a new object that equals the old one. The modifiers are
+	 * permanent, i.e. saved with the player, so that on relog the maximum health is back before health is loaded.
+	 */
+	private static void syncModifiers(ServerPlayer player) {
+		Map<Identifier, AttributeModifier> wanted = new HashMap<>();
+		Map<Identifier, Holder<Attribute>> attributes = new HashMap<>();
+		for (CharmItem charm : equipped(player)) {
+			for (ItemAttributeModifiers.Entry entry : charm.wornModifiers().modifiers()) {
+				Identifier id = entry.modifier().id().withSuffix(MODIFIER_SUFFIX);
+				wanted.put(id, new AttributeModifier(id, entry.modifier().amount(), entry.modifier().operation()));
+				attributes.put(id, entry.attribute());
+			}
+		}
+		for (Holder<Attribute> attribute : charmAttributes()) {
+			AttributeInstance instance = player.getAttribute(attribute);
 			if (instance == null) {
 				continue;
 			}
-			Identifier id = entry.modifier().id().withSuffix("_charm");
-			if (add) {
-				instance.addOrUpdateTransientModifier(new AttributeModifier(id, entry.modifier().amount(), entry.modifier().operation()));
-			} else {
-				instance.removeModifier(id);
+			for (AttributeModifier modifier : List.copyOf(instance.getModifiers())) {
+				Identifier id = modifier.id();
+				if (id.getNamespace().equals(RandyWinterClassic26.MOD_ID) && id.getPath().endsWith(MODIFIER_SUFFIX) && !wanted.containsKey(id)) {
+					instance.removeModifier(id);
+				}
 			}
 		}
+		wanted.forEach((id, modifier) -> {
+			AttributeInstance instance = player.getAttribute(attributes.get(id));
+			if (instance != null && !modifier.equals(instance.getModifier(id))) {
+				instance.addOrReplacePermanentModifier(modifier);
+			}
+		});
+	}
+
+	/** Every attribute any charm changes. */
+	private static Set<Holder<Attribute>> charmAttributes() {
+		if (charmAttributes == null) {
+			charmAttributes = ModItems.CHARMS.stream().flatMap(charm -> charm.wornModifiers().modifiers().stream())
+					.map(ItemAttributeModifiers.Entry::attribute).collect(Collectors.toSet());
+		}
+		return charmAttributes;
 	}
 }

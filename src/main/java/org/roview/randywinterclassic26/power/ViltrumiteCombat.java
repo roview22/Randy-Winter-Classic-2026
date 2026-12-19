@@ -4,6 +4,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -11,6 +14,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -44,6 +48,10 @@ public final class ViltrumiteCombat {
 	private static final int IMPACT_COOLDOWN = 10;
 	private static final int RAM_COOLDOWN = 10;
 
+	/** {@link #maySmash}, for the client: without it the client would clear blocks the server then puts back. */
+	public static final AttachmentType<Boolean> MAY_SMASH = AttachmentRegistry.create(RandyWinterClassic26.id("may_smash"), builder -> builder
+			.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
+
 	private static final Map<UUID, FlightState> STATES = new HashMap<>();
 
 	private ViltrumiteCombat() {
@@ -74,6 +82,11 @@ public final class ViltrumiteCombat {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> STATES.remove(handler.player.getUUID()));
 	}
 
+	/** Whether this player's flight and moves break terrain: the gamerule is on and they aren't in adventure mode. */
+	public static boolean maySmash(ServerPlayer player) {
+		return player.level().getGameRules().get(GRIEFING) && player.mayBuild();
+	}
+
 	private static FlightState state(ServerPlayer player) {
 		return STATES.computeIfAbsent(player.getUUID(), uuid -> new FlightState(player.position()));
 	}
@@ -96,6 +109,9 @@ public final class ViltrumiteCombat {
 			}
 			state.ramCooldowns.values().removeIf(ticks -> ticks <= 0);
 			state.ramCooldowns.replaceAll((id, ticks) -> ticks - 1);
+			if (ViltrumiteFlight.isViltrumite(player) && player.getAttachedOrElse(MAY_SMASH, true) != maySmash(player)) {
+				player.setAttached(MAY_SMASH, maySmash(player));
+			}
 
 			if (!ViltrumiteFlight.isFlying(player)) {
 				state.boom = 0;
@@ -154,7 +170,7 @@ public final class ViltrumiteCombat {
 		boolean allowed = ViltrumiteFlight.isFlying(player)
 				// Sprinting counts too: someone starting against a wall isn't moving yet.
 				&& (player.getLastClientInput().sprint() || Math.max(state.speed, state.recentPeak) >= ViltrumiteFlight.SMASH_MIN_SPEED * 0.6)
-				&& level.getGameRules().get(GRIEFING);
+				&& maySmash(player);
 		Vec3 center = player.getBoundingBox().getCenter();
 
 		int broken = 0;

@@ -17,9 +17,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -68,7 +70,8 @@ public final class ProjectilePowers {
 	// ---- Homing
 
 	public static void steer(AbstractArrow arrow, boolean inGround) {
-		if (!(arrow.level() instanceof ServerLevel level) || inGround || arrow.tickCount > HOMING_TICKS) {
+		// No physics: a loyalty trident on its way home.
+		if (!(arrow.level() instanceof ServerLevel level) || inGround || arrow.isNoPhysics() || arrow.tickCount > HOMING_TICKS) {
 			return;
 		}
 		Player shooter = shooterWearing(arrow, ModItems.HOMING_CHARM);
@@ -93,7 +96,7 @@ public final class ProjectilePowers {
 			double alignment = heading.dot(toTarget.scale(1.0 / distance));
 			// Prefer targets straight ahead, then nearer ones.
 			double score = alignment - distance / (HOMING_RANGE * 10);
-			if (alignment >= HOMING_CONE && score > bestScore) {
+			if (alignment >= HOMING_CONE && score > bestScore && inSight(level, arrow, target)) {
 				best = target;
 				bestScore = score;
 			}
@@ -105,6 +108,11 @@ public final class ProjectilePowers {
 		Vec3 turned = heading.scale(1 - HOMING_TURN).add(toTarget.scale(HOMING_TURN)).normalize().scale(speed);
 		arrow.setDeltaMovement(turned);
 		arrow.syncVelocity = true;
+	}
+
+	private static boolean inSight(ServerLevel level, AbstractArrow arrow, LivingEntity target) {
+		return level.clip(new ClipContext(arrow.position(), target.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER,
+				ClipContext.Fluid.NONE, arrow)).getType() == HitResult.Type.MISS;
 	}
 
 	private static boolean isHomingTarget(LivingEntity target, Player shooter) {

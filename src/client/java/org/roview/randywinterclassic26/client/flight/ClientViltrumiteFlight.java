@@ -23,6 +23,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.roview.randywinterclassic26.network.ImpactPayload;
 import org.roview.randywinterclassic26.network.SmashBlocksPayload;
 import org.roview.randywinterclassic26.network.ViltrumiteMovePayload;
+import org.roview.randywinterclassic26.power.ViltrumiteCombat;
 import org.roview.randywinterclassic26.power.ViltrumiteFlight;
 
 /**
@@ -40,6 +41,8 @@ public final class ClientViltrumiteFlight {
 	private static int gear;
 	/** Ticks spent in a slam dive; 0 when not slamming. */
 	private static int slam;
+	/** Whose state the fields above are: a respawn or a new world makes a new player, who starts fresh. */
+	private static LocalPlayer owner;
 
 	private ClientViltrumiteFlight() {
 	}
@@ -57,6 +60,11 @@ public final class ClientViltrumiteFlight {
 
 	/** @return true if this replaced vanilla travel. */
 	public static boolean travel(LocalPlayer player, Vec3 input) {
+		if (owner != player) {
+			// Or dying mid-dive would slam again at the respawn point.
+			owner = player;
+			impactCooldown = sprintTicks = gear = slam = 0;
+		}
 		if (impactCooldown > 0) {
 			impactCooldown--;
 		}
@@ -153,6 +161,9 @@ public final class ClientViltrumiteFlight {
 	 * even starting from rest against a wall.
 	 */
 	private static Vec3 smashThrough(LocalPlayer player, Vec3 velocity, double speed, Vec3 thrust, int gear) {
+		if (!player.getAttachedOrElse(ViltrumiteCombat.MAY_SMASH, true)) {
+			return velocity;
+		}
 		boolean powered = thrust.lengthSqr() > 1.0E-4;
 		if (!powered && speed < ViltrumiteFlight.SMASH_MIN_SPEED) {
 			return velocity;

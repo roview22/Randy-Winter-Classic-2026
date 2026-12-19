@@ -1,5 +1,6 @@
 package org.roview.randywinterclassic26.power;
 
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import java.util.Optional;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -100,6 +101,8 @@ public final class ViltrumiteMoves {
 				}
 			}
 		});
+		// Logging out lets go; otherwise the hold would resume, wherever the victim is, on the next login.
+		ServerPlayerEvents.LEAVE.register(player -> HELD.remove(player.getUUID()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				Hold hold = HELD.get(player.getUUID());
@@ -199,7 +202,7 @@ public final class ViltrumiteMoves {
 		}
 		LivingEntity victim = target(player, GRAB_REACH);
 		if (victim == null || victim.getType() == EntityTypes.ENDER_DRAGON || victim.isPassenger()
-				|| (victim instanceof ServerPlayer other && (other.isCreative() || HELD.containsKey(other.getUUID())))
+				|| (victim instanceof ServerPlayer other && (other.isCreative() || !player.canHarmPlayer(other) || HELD.containsKey(other.getUUID())))
 				|| HELD.values().stream().anyMatch(h -> h.victim == victim)) {
 			return false;
 		}
@@ -281,7 +284,7 @@ public final class ViltrumiteMoves {
 
 	/** Break the breakable blocks in a box. */
 	private static void smash(ServerPlayer player, ServerLevel level, AABB box) {
-		if (!level.getGameRules().get(ViltrumiteCombat.GRIEFING)) {
+		if (!ViltrumiteCombat.maySmash(player)) {
 			return;
 		}
 		int broken = 0;
@@ -300,7 +303,7 @@ public final class ViltrumiteMoves {
 	/** An explosion that tears up anything breakable and leaves the Viltrumite alone. */
 	static void crater(ServerPlayer player, Vec3 at, float power) {
 		ServerLevel level = player.level();
-		Level.ExplosionInteraction terrain = level.getGameRules().get(ViltrumiteCombat.GRIEFING)
+		Level.ExplosionInteraction terrain = ViltrumiteCombat.maySmash(player)
 				? Level.ExplosionInteraction.BLOCK
 				: Level.ExplosionInteraction.NONE;
 		ExplosionDamageCalculator calculator = new ExplosionDamageCalculator() {
@@ -319,12 +322,12 @@ public final class ViltrumiteMoves {
 
 			@Override
 			public boolean shouldDamageEntity(Explosion explosion, Entity entity) {
-				return entity != player && super.shouldDamageEntity(explosion, entity);
+				return entity != player && !ViltrumitePower.spared(player, entity) && super.shouldDamageEntity(explosion, entity);
 			}
 
 			@Override
 			public float getKnockbackMultiplier(Entity entity) {
-				return entity == player ? 0.0F : super.getKnockbackMultiplier(entity);
+				return entity == player || ViltrumitePower.spared(player, entity) ? 0.0F : super.getKnockbackMultiplier(entity);
 			}
 		};
 		level.explode(player, null, calculator, at.x, at.y, at.z, power, false, terrain);
@@ -340,7 +343,7 @@ public final class ViltrumiteMoves {
 		Vec3 at = player.position();
 		// Hurt first: afterwards the explosion's brief damage immunity would swallow the hit.
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SLAM_RADIUS),
-				e -> e != player && e.isAlive() && !e.isSpectator())) {
+				e -> e != player && e.isAlive() && !e.isSpectator() && !ViltrumitePower.spared(player, e))) {
 			double distance = target.position().distanceTo(at);
 			if (distance > SLAM_RADIUS) {
 				continue;

@@ -28,7 +28,9 @@
 			"org.roview.randywinterclassic26.test.MapTests",
 			"org.roview.randywinterclassic26.test.IcarusTests",
 			"org.roview.randywinterclassic26.test.ViltrumiteTests",
-			"org.roview.randywinterclassic26.test.RivalTests"
+			"org.roview.randywinterclassic26.test.RivalTests",
+			"org.roview.randywinterclassic26.test.AuditTests",
+			"org.roview.randywinterclassic26.test.SweepTests"
 		],
 		"fabric-client-gametest": [
 			"org.roview.randywinterclassic26.test.client.CharmsClientTest"

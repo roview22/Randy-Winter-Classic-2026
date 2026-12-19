@@ -3,6 +3,14 @@ package org.roview.randywinterclassic26.test;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.DisconnectionDetails;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -39,23 +47,42 @@ final class TestSupport {
 
 	/** A player joined to the server (in the player list) standing at {@code relative}, ready to take damage. */
 	static ServerPlayer player(GameTestHelper helper, GameType mode, Vec3 relative) {
+		ServerPlayer player = join(helper, mode, UUID.randomUUID(), null);
+		Vec3 pos = helper.absoluteVec(relative);
+		player.snapTo(pos.x, pos.y, pos.z, 0.0F, 0.0F);
+		player.setInvulnerableTime(0);
+		return player;
+	}
+
+	/** Log out and back in: the player is saved, removed, and loaded into a new player object, as on a relog. */
+	static ServerPlayer rejoin(GameTestHelper helper, ServerPlayer old) {
+		var registries = helper.getLevel().registryAccess();
+		// Leaving first: the game saves a player after the leave events have run.
+		old.connection.onDisconnect(new DisconnectionDetails(Component.literal("relog")));
+		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+		old.saveWithoutId(output);
+		CompoundTag saved = output.buildResult();
+		return join(helper, old.gameMode(), old.getUUID(), TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
+	}
+
+	private static ServerPlayer join(GameTestHelper helper, GameType mode, UUID id, ValueInput saved) {
 		var server = helper.getLevel().getServer();
-		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-player"), false);
+		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(id, "test-player"), false);
 		ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
 			@Override
 			public GameType gameMode() {
 				return mode;
 			}
 		};
+		if (saved != null) {
+			player.load(saved);
+		}
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
 		new EmbeddedChannel(connection);
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
 		mode.updatePlayerAbilities(player.getAbilities());
 		// Fake clients never send "loaded"; without it the player is invulnerable.
 		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
-		Vec3 pos = helper.absoluteVec(relative);
-		player.snapTo(pos.x, pos.y, pos.z, 0.0F, 0.0F);
-		player.setInvulnerableTime(0);
 		return player;
 	}
 

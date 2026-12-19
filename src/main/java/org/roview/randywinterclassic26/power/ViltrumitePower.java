@@ -1,5 +1,6 @@
 package org.roview.randywinterclassic26.power;
 
+import net.minecraft.world.entity.Entity;
 import java.util.function.Supplier;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -36,6 +37,14 @@ public final class ViltrumitePower {
 		} finally {
 			legendaryStrike = false;
 		}
+	}
+
+	/**
+	 * Whether area powers should leave this alone entirely (no damage, fire or knockback): a player who is creative, or
+	 * whom {@code user} isn't allowed to hurt (PvP off, or a teammate without friendly fire).
+	 */
+	public static boolean spared(ServerPlayer user, Entity entity) {
+		return entity instanceof Player other && (other.isCreative() || !user.canHarmPlayer(other));
 	}
 
 	/** Fraction of this damage a Viltrumite ignores. */

@@ -11,6 +11,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DeathProtection;
 import net.minecraft.world.phys.Vec3;
@@ -61,7 +62,8 @@ public final class PhoenixPower {
 		level.sendParticles(ParticleTypes.LAVA, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.8, 0.8, 0.8, 0.0);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.5F, 0.6F);
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(BURST_RADIUS),
-				target -> target != player && target.isAlive() && !target.isSpectator())) {
+				target -> target != player && target.isAlive() && !target.isSpectator() && !(target instanceof ArmorStand)
+						&& !ViltrumitePower.spared(player, target))) {
 			// Your own pets are spared.
 			if (target instanceof OwnableEntity pet && pet.getOwner() == player) {
 				continue;

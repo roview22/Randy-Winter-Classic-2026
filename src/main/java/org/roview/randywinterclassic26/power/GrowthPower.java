@@ -23,6 +23,8 @@ public final class GrowthPower {
 			if (hand != InteractionHand.MAIN_HAND
 					|| !player.getMainHandItem().isEmpty()
 					|| player.isSpectator()
+					// Adventure mode: the callback skips vanilla's own check.
+					|| !player.mayBuild()
 					|| !Charm.isWearing(player, ModItems.GROWTH_CHARM)) {
 				return InteractionResult.PASS;
 			}
