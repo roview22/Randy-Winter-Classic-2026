@@ -61,7 +61,7 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.invisibility.hint", "Fighting or getting hurt shows you for 3 seconds.");
 		builder.add(ModItems.XRAY_CHARM, "X-Ray Charm");
 		builder.add("item.randywinterclassic26.xray_charm.desc", "Walls hide nothing.");
-		builder.add("tooltip.randywinterclassic26.perk.xray", "\u25c9 See players and animals through walls");
+		builder.add("tooltip.randywinterclassic26.perk.xray", "\u25c9 See players and mobs through walls");
 		builder.add("tooltip.randywinterclassic26.perk.xray.hint", "Within 32 blocks. The Shroud Charm blocks it.");
 		builder.add("tooltip.randywinterclassic26.perk.shroud", "\u25cc Hidden from radar and the locator bar");
 		builder.add(ModItems.WINGS_CHARM, "Double Jump Charm");

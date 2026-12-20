@@ -166,7 +166,7 @@ Adding a charm · Testing · 26.4 API facts
 | Basic / Super Map | Unc / Epic | Xaero's minimap; Super adds the world map, waypoints, cave maps and radar (mobs and players) | MapPower, EffectsInInventoryMixin (client) |
 | Shroud | Rare | Hidden from other players' radar and locator bar | ModItems (attribute), XaeroRadarMixin (client) |
 | Invisibility | Epic | Fully unseen (armor, held items, name; off radar and locator bar; mobs ignore you beyond 2 blocks); attacking or taking damage shows you for 3 s | InvisibilityPower, EntityRenderDispatcherMixin (client), LivingEntityMixin |
-| X-Ray | Epic | Outlines players and animals within 32 blocks through walls, invisible ones too, not Shroud wearers | XrayPower, MinecraftGlowMixin (client) |
+| X-Ray | Epic | Outlines players and all mobs within 32 blocks through walls, invisible ones too, not Shroud wearers | XrayPower, MinecraftGlowMixin (client) |
 | Keepsake | Rare | Dying keeps inventory and experience, as with keepInventory; no limit | KeepsakeMixin, KeepsakeRespawnMixin |
 | Reach | Epic | Triple block and attack reach | ModItems |
 | Tiny | Rare | 1/8 size, +30% speed, −5 hearts, half damage | SizePower, ModItems |

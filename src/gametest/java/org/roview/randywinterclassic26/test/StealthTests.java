@@ -45,7 +45,7 @@ public class StealthTests {
 	}
 
 	@GameTest
-	public void xrayOutlinesPlayersAndAnimals(GameTestHelper helper) {
+	public void xrayOutlinesPlayersAndMobs(GameTestHelper helper) {
 		ServerPlayer viewer = TestSupport.survivalPlayer(helper);
 		ServerPlayer other = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(3.5, 1, 1.5));
 		Entity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, 2, 1, 3);
@@ -54,7 +54,7 @@ public class StealthTests {
 		TestSupport.equip(viewer, ModItems.XRAY_CHARM);
 		helper.assertTrue(XrayPower.outlines(viewer, other), "a player");
 		helper.assertTrue(XrayPower.outlines(viewer, cow), "an animal");
-		helper.assertFalse(XrayPower.outlines(viewer, zombie), "a monster");
+		helper.assertTrue(XrayPower.outlines(viewer, zombie), "a monster");
 		helper.assertFalse(XrayPower.outlines(viewer, viewer), "yourself");
 		TestSupport.equip(other, ModItems.INVISIBILITY_CHARM);
 		helper.assertTrue(XrayPower.outlines(viewer, other), "an invisible player");

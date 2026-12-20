@@ -213,7 +213,7 @@ public final class ModItems {
 	public static final Item INVISIBILITY_CHARM = charm("invisibility_charm", CharmRarity.EPIC,
 			new Stats("invisibility_charm").add(Attributes.WAYPOINT_TRANSMIT_RANGE, "hidden", -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
 			List.of("tooltip.randywinterclassic26.perk.invisibility", "tooltip.randywinterclassic26.perk.invisibility.hint"));
-	/** Epic: outlines nearby players and animals through walls (XrayPower). */
+	/** Epic: outlines nearby players and mobs through walls (XrayPower). */
 	public static final Item XRAY_CHARM = charm("xray_charm", CharmRarity.EPIC, new Stats("xray_charm"),
 			List.of("tooltip.randywinterclassic26.perk.xray", "tooltip.randywinterclassic26.perk.xray.hint"));
 
