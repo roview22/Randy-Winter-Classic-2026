@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.DeathGuidePower;
 import org.roview.randywinterclassic26.power.EndermanPower;
+import org.roview.randywinterclassic26.power.WaypointTeleportPower;
 
 /** The Enderman and Remembrance charms. */
 public class EndermanAndGuideTests {
@@ -41,6 +42,49 @@ public class EndermanAndGuideTests {
 			helper.assertTrue(player.position().distanceTo(top) < 0.01, "landed at " + player.position() + " not " + top);
 			player.snapTo(before.x, before.y, before.z);
 			helper.assertFalse(EndermanPower.teleport(player), "no cooldown");
+			TestSupport.remove(player);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 40)
+	public void teleportsToAWaypointWithMapCharm(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		// The waypoint is inside a stone block: the player is put on the nearest room above it.
+		helper.setBlock(5, 1, 4, Blocks.STONE);
+		BlockPos waypoint = helper.absolutePos(new BlockPos(5, 1, 4));
+		helper.runAfterDelay(3, () -> {
+			helper.assertFalse(WaypointTeleportPower.teleport(player, waypoint), "teleported without any charm (control)");
+			TestSupport.equip(player, ModItems.ENDERMAN_CHARM);
+			helper.assertFalse(WaypointTeleportPower.teleport(player, waypoint), "teleported with only the Enderman Charm");
+			TestSupport.unequipAll(player);
+			TestSupport.equip(player, ModItems.SUPER_MAP_CHARM);
+			helper.assertFalse(WaypointTeleportPower.teleport(player, waypoint), "teleported with only the Super Map Charm");
+			TestSupport.equip(player, ModItems.ENDERMAN_CHARM);
+			Vec3 before = player.position();
+			helper.assertTrue(WaypointTeleportPower.teleport(player, waypoint), "didn't teleport with both charms");
+			Vec3 expected = Vec3.atBottomCenterOf(waypoint.above());
+			helper.assertTrue(player.position().distanceTo(expected) < 0.01, "landed at " + player.position() + " not " + expected);
+			player.snapTo(before.x, before.y, before.z);
+			helper.assertFalse(WaypointTeleportPower.teleport(player, waypoint), "no cooldown");
+			TestSupport.remove(player);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 40)
+	public void waypointTeleportNeedsRoom(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		TestSupport.equip(player, ModItems.ENDERMAN_CHARM, ModItems.SUPER_MAP_CHARM);
+		// Solid rock for the whole search distance above and below.
+		BlockPos waypoint = helper.absolutePos(new BlockPos(5, 1, 4));
+		for (BlockPos pos : BlockPos.betweenClosed(waypoint.offset(0, -WaypointTeleportPower.SEARCH, 0), waypoint.offset(0, WaypointTeleportPower.SEARCH, 0))) {
+			helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+		}
+		helper.runAfterDelay(3, () -> {
+			Vec3 before = player.position();
+			helper.assertFalse(WaypointTeleportPower.teleport(player, waypoint), "teleported into solid rock");
+			helper.assertTrue(player.position().equals(before), "moved anyway");
 			TestSupport.remove(player);
 			helper.succeed();
 		});

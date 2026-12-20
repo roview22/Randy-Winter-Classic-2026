@@ -158,7 +158,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		int[] colors = new int[Charm.NOTCHES];
 		int filled = 0;
 		for (CharmItem charm : Charm.equipped(this.player)) {
-			for (int n = 0; n < charm.rarity().notches() && filled < colors.length; n++) {
+			for (int n = 0; n < charm.notches() && filled < colors.length; n++) {
 				colors[filled++] = 0xFF000000 | charm.rarity().color();
 			}
 		}

@@ -14,6 +14,7 @@ import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.Cooldowns;
+import org.roview.randywinterclassic26.power.WaypointTeleportPower;
 import org.roview.randywinterclassic26.power.IcarusPower;
 import org.roview.randywinterclassic26.power.RivalPower;
 
@@ -44,6 +45,9 @@ public final class CooldownHud {
 		y = row(graphics, player, ModItems.RIVAL_CHARM, Cooldowns.FLASHTIME, "hud.randywinterclassic26.flashtime_ready", "key.randywinterclassic26.flashtime", y);
 		y = phase(graphics, player, y);
 		y = row(graphics, player, ModItems.ENDERMAN_CHARM, Cooldowns.ENDERMAN, "hud.randywinterclassic26.teleport_ready", "key.randywinterclassic26.teleport", y);
+		if (WaypointTeleportPower.mayUse(player)) {
+			y = row(graphics, player, ModItems.ENDERMAN_CHARM, Cooldowns.WAYPOINT_TELEPORT, "hud.randywinterclassic26.waypoint_ready", null, y);
+		}
 		y = viltrumite(graphics, player, y);
 		flight(graphics, player, y);
 	}

@@ -57,7 +57,7 @@ public final class EndermanPower {
 		return true;
 	}
 
-	private static void effects(ServerLevel level, Vec3 at) {
+	static void effects(ServerLevel level, Vec3 at) {
 		level.sendParticles(ParticleTypes.PORTAL, at.x, at.y + 1.0, at.z, 40, 0.3, 0.8, 0.3, 0.2);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
 	}
@@ -88,7 +88,7 @@ public final class EndermanPower {
 		return fits(player, there) ? there : null;
 	}
 
-	private static boolean fits(ServerPlayer player, Vec3 at) {
+	static boolean fits(ServerPlayer player, Vec3 at) {
 		ServerLevel level = player.level();
 		var box = player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(at);
 		return level.getWorldBorder().isWithinBounds(at.x, at.z) && level.noCollision(player, box);

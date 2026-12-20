@@ -152,7 +152,8 @@ public final class ModItems {
 			List.of("tooltip.randywinterclassic26.perk.remembrance"));
 	/** Legendary: teleport to the block you look at (EndermanPower). */
 	public static final Item ENDERMAN_CHARM = charm("enderman_charm", CharmRarity.LEGENDARY, new Stats("enderman_charm"),
-			List.of("tooltip.randywinterclassic26.perk.enderman", "tooltip.randywinterclassic26.perk.enderman.hint"));
+			List.of("tooltip.randywinterclassic26.perk.enderman", "tooltip.randywinterclassic26.perk.enderman.hint",
+					"tooltip.randywinterclassic26.perk.enderman.waypoints.hint"));
 
 	/** Epic: triple reach, for blocks and attacks. */
 	public static final Item REACH_CHARM = charm("reach_charm", CharmRarity.EPIC,
@@ -198,12 +199,14 @@ public final class ModItems {
 	public static final Item SUPER_SATCHEL_CHARM = charm("super_satchel_charm", CharmRarity.EPIC, new Stats("super_satchel_charm"),
 			List.of("tooltip.randywinterclassic26.perk.super_satchel", "tooltip.randywinterclassic26.perk.satchel.hint"));
 
+	/** One less than Epic, so the Super Map Charm fits next to the Enderman Charm (6): 9 notches (WaypointTeleportPower). */
+	public static final int SUPER_MAP_NOTCHES = 3;
 	// Maps (MapPower): Xaero's minimap; Super adds its world map, waypoints, radar and cave maps
 	public static final Item BASIC_MAP_CHARM = charm("basic_map_charm", CharmRarity.UNCOMMON, new Stats("basic_map_charm"),
 			List.of("tooltip.randywinterclassic26.perk.minimap"));
-	public static final Item SUPER_MAP_CHARM = charm("super_map_charm", CharmRarity.EPIC, new Stats("super_map_charm"),
+	public static final Item SUPER_MAP_CHARM = ((CharmItem) charm("super_map_charm", CharmRarity.EPIC, new Stats("super_map_charm"),
 			List.of("tooltip.randywinterclassic26.perk.minimap", "tooltip.randywinterclassic26.perk.world_map",
-					"tooltip.randywinterclassic26.perk.waypoints", "tooltip.randywinterclassic26.perk.radar"));
+					"tooltip.randywinterclassic26.perk.waypoints", "tooltip.randywinterclassic26.perk.radar"))).withNotches(SUPER_MAP_NOTCHES);
 	/** Rare: other players can't see you on their map radar or locator bar. */
 	public static final Item SHROUD_CHARM = charm("shroud_charm", CharmRarity.RARE,
 			new Stats("shroud_charm").add(Attributes.WAYPOINT_TRANSMIT_RANGE, "hidden", -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),

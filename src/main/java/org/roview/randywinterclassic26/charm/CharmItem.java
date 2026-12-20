@@ -41,12 +41,25 @@ public class CharmItem extends Item implements RarityItem {
 			"heartbeam.hint", List.of("heartbeam"),
 			"enderman.hint", List.of("teleport"));
 	private final List<String> perks;
+	private int notches;
 
 	public CharmItem(Properties properties, CharmRarity rarity, ItemAttributeModifiers wornModifiers, List<String> perks) {
 		super(properties.stacksTo(1).fireResistant());
 		this.rarity = rarity;
 		this.wornModifiers = wornModifiers;
 		this.perks = perks;
+		this.notches = rarity.notches();
+	}
+
+	/** Notches it takes up: its rarity's, unless the charm is an exception (see {@link #withNotches}). */
+	public int notches() {
+		return this.notches;
+	}
+
+	/** Makes this charm cost other than its rarity's notches. */
+	public CharmItem withNotches(int notches) {
+		this.notches = notches;
+		return this;
 	}
 
 	@Override
@@ -94,7 +107,7 @@ public class CharmItem extends Item implements RarityItem {
 	@Override
 	public void appendHoverText(ItemStack itemStack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag tooltipFlag) {
 		builder.accept(this.rarity.label());
-		int notches = this.rarity.notches();
+		int notches = this.notches;
 		builder.accept(Component.translatable(notches == 1 ? "tooltip.randywinterclassic26.notch_cost.one" : "tooltip.randywinterclassic26.notch_cost", notches)
 				.withStyle(ChatFormatting.GRAY));
 		builder.accept(Component.translatable(this.getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));

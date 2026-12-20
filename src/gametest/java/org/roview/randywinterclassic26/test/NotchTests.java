@@ -128,6 +128,16 @@ public class NotchTests {
 	}
 
 	@GameTest
+	public void superMapAndEndermanFitTogether(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		TestSupport.equip(player, ModItems.ENDERMAN_CHARM, ModItems.SUPER_MAP_CHARM);
+		helper.assertValueEqual(Charm.usedNotches(player), 9, "notches for Enderman and Super Map");
+		helper.assertValueEqual(Charm.cost(ModItems.SUPER_LUCK_CHARM), 4, "another Epic is unchanged");
+		TestSupport.remove(player);
+		helper.succeed();
+	}
+
+	@GameTest
 	public void nineCommonsFillEverySlot(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		TestSupport.equip(player, ModItems.CHARMS.subList(0, 9).toArray(net.minecraft.world.item.Item[]::new));

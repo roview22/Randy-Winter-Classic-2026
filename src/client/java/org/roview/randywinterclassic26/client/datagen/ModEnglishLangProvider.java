@@ -85,6 +85,11 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("hud.randywinterclassic26.recharging", "%s %s");
 		builder.add("key.randywinterclassic26.teleport", "Enderman Teleport");
 		builder.add("hud.randywinterclassic26.teleport_ready", "Teleport [%s]");
+		builder.add("tooltip.randywinterclassic26.perk.enderman.waypoints.hint", "With the Super Map Charm: Teleport to your Xaero waypoints.");
+		builder.add("hud.randywinterclassic26.waypoint_ready", "Waypoint teleport ready");
+		builder.add("gui.randywinterclassic26.waypoint_recharging", "Waypoint teleport recharging: %s s");
+		builder.add("gui.randywinterclassic26.waypoint_other_dimension", "You can only teleport to waypoints in this dimension.");
+		builder.add("gui.randywinterclassic26.waypoint_no_height", "That waypoint has no height set. Edit it to teleport there.");
 		builder.add("gui.randywinterclassic26.teleport_nowhere", "Nowhere to teleport there");
 		builder.add(ModItems.REACH_CHARM, "Reach Charm");
 		builder.add("item.randywinterclassic26.reach_charm.desc", "Everything is closer than it looks.");

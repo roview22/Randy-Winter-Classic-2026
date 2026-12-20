@@ -295,7 +295,7 @@ public final class Charm {
 	}
 
 	public static int cost(Item item) {
-		return item instanceof CharmItem charm ? charm.rarity().notches() : 0;
+		return item instanceof CharmItem charm ? charm.notches() : 0;
 	}
 
 	public static int usedNotches(Player player) {

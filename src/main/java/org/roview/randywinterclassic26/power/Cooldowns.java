@@ -26,6 +26,9 @@ public final class Cooldowns {
 	public static final AttachmentType<Long> FLASHTIME = create("flashtime_ready_at");
 	public static final AttachmentType<Long> ENDERMAN = create("enderman_ready_at");
 
+	/** Teleporting to a waypoint (WaypointTeleportPower). */
+	public static final AttachmentType<Long> WAYPOINT_TELEPORT = create("waypoint_teleport_ready_at");
+
 	public static final AttachmentType<Long> PUNCH = create("punch_ready_at");
 	public static final AttachmentType<Long> GRAB = create("grab_ready_at");
 	public static final AttachmentType<Long> SLAM = create("slam_ready_at");

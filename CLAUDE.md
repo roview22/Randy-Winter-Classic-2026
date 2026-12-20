@@ -12,9 +12,10 @@ Deploying · Known issues and open items · Design history · Code map · Saved 
 Adding a charm · Testing · 26.4 API facts
 
 ## Status (2026-12-20)
-- 50 charms, all implemented, with recipes, icons, advancements and tests. 139 server gametests passed on the last
+- 50 charms, all implemented, with recipes, icons, advancements and tests. 142 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
-- Latest change (2026-12-20): added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
+- Latest change (2026-12-20): Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
+  added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
   yet seen in game. Also the middle (Rare) tier of the seven families was removed; each is now Basic X →
   Super X. Before that (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
   Legendaries are confirmed as the full set. **The user was told to replace the old jar on the server and every
@@ -118,7 +119,7 @@ Adding a charm · Testing · 26.4 API facts
 - **Equipping:** in the Charms menu, click an owned charm to equip it or take it off. The menu opens with **K**
   only: there is **no inventory button and no charm slot in the inventory** (both removed by the user's wish).
 - **Notches:** at most 9 charms equipped (`Charm.SLOTS`), sharing a budget of up to 9 notches (`Charm.NOTCHES`).
-  - Cost by rarity (`CharmRarity`): Common 1, Uncommon 2, Rare 3, Epic 4, Legendary 6, Mythic 9. The Shrimp
+  - Cost by rarity (`CharmRarity`; `CharmItem.withNotches` overrides it, used for Super Map): Common 1, Uncommon 2, Rare 3, Epic 4, Legendary 6, Mythic 9. The Shrimp
     Charm fills all nine.
   - Players start with 1 notch. Clicking the next pip in the menu unlocks a notch by spending one item, in order:
     diamond, nautilus shell, sniffer egg, breeze rod, Totem of Undying, goat horn, echo shard, Enchanted Golden
@@ -164,7 +165,7 @@ Adding a charm · Testing · 26.4 API facts
 | Basic / Super Strength | Unc / Epic | Damage, knockback, knockback resistance, sweeping (attributes) | ModItems |
 | Basic / Super Resistance | Unc / Epic | −15/40% damage after armor; Super: +4 hearts, fireproof | ResistancePower, LivingEntityMixin, EntityMixin |
 | Basic / Super Health | Unc / Epic | +4/12 hearts; Super regenerates, even when starving | HealthPower |
-| Basic / Super Map | Unc / Epic | Xaero's minimap; Super adds the world map, waypoints, cave maps and radar (mobs and players) | MapPower, EffectsInInventoryMixin (client) |
+| Basic / Super Map | Unc / Epic (Super costs 3 notches, not 4, so it fits with Enderman) | Xaero's minimap; Super adds the world map, waypoints, cave maps and radar (mobs and players) | MapPower, EffectsInInventoryMixin (client) |
 | Shroud | Rare | Hidden from other players' radar and locator bar | ModItems (attribute), XaeroRadarMixin (client) |
 | Invisibility | Epic | Fully unseen (armor, held items, name; off radar and locator bar; mobs ignore you beyond 2 blocks); attacking or taking damage shows you for 3 s | InvisibilityPower, EntityRenderDispatcherMixin (client), LivingEntityMixin |
 | X-Ray | Epic | Outlines players and all mobs within 32 blocks through walls, invisible ones too, not Shroud wearers | XrayPower, MinecraftGlowMixin (client) |
@@ -187,7 +188,7 @@ Adding a charm · Testing · 26.4 API facts
 | One Shot | Legendary | Key **R**: charge, then a half-second 64-block chest beam that kills in one hit (Phoenix and Totem of Undying still save; a Viltrumite loses 70 hearts) and erases a 3x3 tunnel of everything breakable, with contents, no drops. Items and XP orbs already on the ground are spared. 60 s cooldown | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
 | The Rival | Legendary | Speedster: hold Sprint through 3 gears to 70 b/s, up walls and over water/lava; **H** Flashtime; hold **J** to phase through walls; quick healing, no fall damage or hunger, normal health | RivalPower, RivalClient, ServerLevelMixin, ClientLevelMixin, PlayerPhaseMixin |
 | Icarus' | Legendary | Creative-style flight with no time limit; wings fail above y=200 (just over the clouds), then real fall damage; they mend after 30 s on the ground. **Its recipe requires Double Jump** | IcarusPower, PlayerFallMixin, IcarusWingsLayer |
-| Enderman | Legendary | Key **N**: teleport to the block you look at, up to 128; 0.5 s cooldown; never through a ceiling | EndermanPower, Cooldowns, EndermanAndGuide (client) |
+| Enderman | Legendary | Key **N**: teleport to the block you look at, up to 128; 0.5 s cooldown; never through a ceiling. **With the Super Map Charm worn too**, Xaero's Teleport on a waypoint works without operator rights: same dimension, 10 s cooldown | EndermanPower, WaypointTeleportPower, Cooldowns, EndermanAndGuide, WaypointTeleportClient and XaeroWaypointTeleportMixin (client) |
 | Shrimp | Mythic | Viltrumite at full power (see Numbers) | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ViltrumiteMoves, ClientViltrumiteFlight, ViltrumiteClient, SupermanPose |
 
 The menu order is exactly the table order (nine per grid row; the Shrimp Charm is drawn apart).
@@ -321,6 +322,8 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
   Nothing compiles against Xaero; the effects are looked up by name.
 - **Keep Xaero's "everyone tracks everyone" off** (its default) and add no party mods: shared positions bypass the
   radar lock and the Shroud Charm.
+- `XaeroWaypointTeleportMixin` also targets Xaero by name (`WaypointTeleport.teleportToWaypoint`, which both its
+  waypoint screen and world map call) and reads waypoints by reflection; the server trusts the sent coordinates.
 - `XaeroRadarMixin` targets a Xaero class by name. If an update moves it, the client fails to start (on purpose).
 - Xaero's library only finishes loading on a dedicated server or client, so the test mod does it for the headless
   test server (`XaeroTestSetup`).
