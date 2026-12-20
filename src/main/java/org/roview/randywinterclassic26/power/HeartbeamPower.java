@@ -36,6 +36,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -218,8 +219,8 @@ public final class HeartbeamPower {
 	private static boolean isMatter(ServerPlayer player, Entity entity) {
 		return !(entity instanceof Marker || entity instanceof Display || entity instanceof Interaction
 				|| entity instanceof EnderDragonPart || entity == player.getRootVehicle()
-				// Dropped items are spared, or a victim's gear would be gone with them.
-				|| entity instanceof ItemEntity);
+				// Dropped items and experience are spared, or a victim's gear and levels would be gone with them.
+				|| entity instanceof ItemEntity || entity instanceof ExperienceOrb);
 	}
 
 	/** Erases every breakable block and fluid around the beam's line. Nothing drops. */

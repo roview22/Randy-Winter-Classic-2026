@@ -84,8 +84,19 @@ public class OneShotTests {
 		((net.minecraft.world.Container) cart).setItem(0, new ItemStack(Items.EMERALD, 5));
 		ItemEntity treasure = helper.spawnItem(ModItems.SHRIMP_CHARM, new Vec3(6.5, 2, 3.5));
 		ItemEntity dropped = helper.spawnItem(Items.DIAMOND, new Vec3(5.5, 2, 3.5));
+		Entity orb = helper.spawn(EntityTypes.EXPERIENCE_ORB, new Vec3(5.5, 2, 3.5));
+		// Held in place, or it would drift to the shooter and be picked up.
+		Vec3 spot = orb.position();
+		helper.onEachTick(() -> {
+			if (orb.isAlive()) {
+				orb.setPos(spot);
+				orb.setDeltaMovement(Vec3.ZERO);
+			}
+		});
 		helper.assertTrue(HeartbeamPower.fire(player), "beam didn't start");
 		helper.runAfterDelay(AFTER, () -> {
+			helper.assertTrue(orb.isAlive(), "experience was erased");
+			orb.discard();
 			for (int y = 1; y <= 3; y++) {
 				for (int z = 2; z <= 4; z++) {
 					helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, y, z));

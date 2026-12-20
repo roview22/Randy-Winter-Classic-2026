@@ -46,11 +46,13 @@ public class MiningAndLootTests {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		TestSupport.equip(player, ModItems.LUCK_CHARM);
-		breakOres(helper, player);
+		for (int round = 0; round < 4; round++) {
+			breakOres(helper, player);
+		}
 		helper.runAfterDelay(2, () -> {
 			int diamonds = dropped(helper, Items.DIAMOND);
-			// Fortune X averages ~5.5 per ore; without it, five ores give exactly 5.
-			helper.assertTrue(diamonds > 10, "five ores with Fortune X dropped only " + diamonds + " diamonds");
+			// Fortune is random: X averages ~5.6 per ore (III ~2.2), so twenty ores rarely stray near 50.
+			helper.assertTrue(diamonds > 50, "twenty ores with Fortune X dropped only " + diamonds + " diamonds");
 			TestSupport.remove(player);
 			helper.succeed();
 		});

@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Husk;
@@ -175,6 +176,57 @@ public class ViltrumiteTests {
 				helper.succeed();
 			});
 		});
+	}
+
+	/**
+	 * Vanilla disconnects a player who hangs in the air for 80 ticks; a grab can hold one for 160. The test server
+	 * allows flight, so this reports the players as floating itself and runs their connections as a server would.
+	 */
+	@GameTest(environment = "randywinterclassic26-test:alone_viltrumite_grabbed_player_is_not_kicked", maxTicks = 160)
+	public void grabbedPlayerIsNotKicked(GameTestHelper helper) {
+		TestSupport.floor(helper);
+		ServerPlayer player = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(1.5, 1, 3.5));
+		TestSupport.face(player, -90.0F);
+		ServerPlayer victim = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(3.5, 1, 3.5));
+		ServerPlayer control = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(1.5, 1, 6.5));
+		TestSupport.equip(player, ModItems.SHRIMP_CHARM);
+		// Registered out here: adding it from inside a scheduled step can make the framework run that step again.
+		boolean[] hovering = {false};
+		helper.onEachTick(() -> {
+			if (hovering[0]) {
+				hover(victim);
+				hover(control);
+			}
+		});
+		helper.runAfterDelay(3, () -> {
+			helper.assertTrue(ViltrumiteMoves.grab(player), "grab missed");
+			player.setPos(player.getX(), player.getY() + 3, player.getZ());
+			hovering[0] = true;
+			helper.runAfterDelay(120, () -> {
+				helper.assertFalse(control.connection.isAcceptingMessages(), "a floating player wasn't kicked (control)");
+				// A kick also ends the hold, so it is checked first.
+				helper.assertTrue(victim.connection.isAcceptingMessages(), "the grabbed player was kicked");
+				helper.assertTrue(ViltrumiteMoves.held(player) == victim, "not still held");
+				TestSupport.remove(player);
+				TestSupport.remove(victim);
+				TestSupport.remove(control);
+				helper.succeed();
+			});
+		});
+	}
+
+	private static void hover(ServerPlayer player) {
+		if (!player.connection.isAcceptingMessages()) {
+			return;
+		}
+		try {
+			var floating = ServerGamePacketListenerImpl.class.getDeclaredField("clientIsFloating");
+			floating.setAccessible(true);
+			floating.setBoolean(player.connection, true);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+		player.connection.tick();
 	}
 
 	@GameTest(environment = "randywinterclassic26-test:alone_viltrumite_slam_hurts_all_around", maxTicks = 60)

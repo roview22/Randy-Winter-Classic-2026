@@ -12,12 +12,11 @@ Deploying · Known issues and open items · Design history · Code map · Saved 
 Adding a charm · Testing · 26.4 API facts
 
 ## Status (2026-12-19)
-- 55 charms, all implemented, with recipes, icons, advancements and tests. 134 server gametests and the client
+- 55 charms, all implemented, with recipes, icons, advancements and tests. 135 server gametests and the client
   gametest passed on the last code change.
 - The user has built the jar and launched it. A friend of theirs hit "Incompatible mods" from an older Fabric
   Loader (see Deploying). **A full two-player trial on a dedicated server has not been reported.**
-- Waiting on the user: whether to fix the grab/fly-kick problem in code, and whether to replace the placeholder
-  mod metadata (see Known issues).
+- Waiting on the user: whether to replace the placeholder mod metadata (see Known issues).
 - Git: work is on `main`. `origin` is a GitHub repository; `.github/workflows/build.yml` runs `./gradlew build`
   on every push and pull request and uploads `build/libs/`. Push only when the user asks.
 - `README.md` is still the Fabric template text. `LICENSE` is CC0.
@@ -173,7 +172,7 @@ Adding a charm · Testing · 26.4 API facts
 | Homing | Epic | Arrows/tridents curve to targets they can see | ProjectilePowers, AbstractArrowMixin |
 | Explosive Arrow | Epic | Full-draw bow / crossbow shots explode (no block damage by default) | ProjectilePowers, AbstractArrowMixin |
 | Phoenix | Legendary | Cheats death (before a held Totem of Undying): full health, 8 s Strength and Speed, 8-block burst (6 hearts, fire, knockback); 5 min recharge | PhoenixPower, Cooldowns, LivingEntityMixin, ClientPacketListenerMixin |
-| One Shot | Legendary | Key **R**: charge, then a half-second 64-block chest beam that kills in one hit (Phoenix and Totem of Undying still save; a Viltrumite loses 70 hearts) and erases a 3x3 tunnel of everything breakable, with contents, no drops. Items already on the ground are spared. 60 s cooldown | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
+| One Shot | Legendary | Key **R**: charge, then a half-second 64-block chest beam that kills in one hit (Phoenix and Totem of Undying still save; a Viltrumite loses 70 hearts) and erases a 3x3 tunnel of everything breakable, with contents, no drops. Items and XP orbs already on the ground are spared. 60 s cooldown | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
 | The Rival | Legendary | Speedster: hold Sprint through 3 gears to 70 b/s, up walls and over water/lava; **H** Flashtime; hold **J** to phase through walls; quick healing, no fall damage or hunger, normal health | RivalPower, RivalClient, ServerLevelMixin, ClientLevelMixin, PlayerPhaseMixin |
 | Icarus' | Legendary | Creative-style flight with no time limit; wings fail above y=200 (just over the clouds), then real fall damage; they mend after 30 s on the ground. **Its recipe requires Double Jump** | IcarusPower, PlayerFallMixin, IcarusWingsLayer |
 | Enderman | Legendary | Key **N**: teleport to the block you look at, up to 128; 0.5 s cooldown; never through a ceiling | EndermanPower, Cooldowns, EndermanAndGuide (client) |
@@ -327,16 +326,12 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
   In the vanilla launcher, rerun the Fabric installer and pick the new profile; in Prism Launcher, instance →
   Edit → Version → Fabric Loader → Change Version.
 - Server: Java 25, the Fabric server launcher for 26.4.1, `eula=true`, and **`allow-flight=true`** in
-  `server.properties` (see Known issues).
+  `server.properties`. The mod itself no longer needs it (a grab resets the victim's anti-fly counter), but the
+  user was told to set it; it also stops vanilla kicking players who use fly hacks, so either choice is fine.
 - The server's whitelist is **on by default** in 26.4 (`white-list=true`).
 
 ## Known issues and open items
 **Known, not fixed**
-- **Grab can get the victim kicked.** Vanilla disconnects a player floating for about 4 s; a grab holds for up to
-  8 s and moves players with `connection.teleport`, which doesn't reset that counter. Found by reading code, not
-  reproduced. `allow-flight=true` avoids it. A code fix (reset the victim's flying ticks while carried) was offered
-  to the user; no answer yet.
-- One Shot erases XP orbs (dropped items are spared). The user was asked whether orbs should survive; no answer.
 - With the recipe book open and a GUI narrower than 448 px, the satchel panel clips a little. Fine at 1080p.
 - Stale comments, to fix when touching those files: `ModItems` says Phoenix recharges every 10 minutes (it's 5)
   and that the Legendaries are only "planned" to join the Shrimp recipe; `RivalPower` mentions `RivalMovement`
@@ -348,14 +343,14 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
   client-side fix that resets flight state after respawn, for slam.
 
 **Waiting on the user**
-- **Legendaries:** more are planned. There are five now (Phoenix, One Shot, The Rival, Icarus', Enderman). Older
-  notes disagree on how many remain; ask. The Shrimp Charm requires all of them.
 - **Placeholder metadata:** `fabric.mod.json` still has the template description, authors and contact, which
   players see in a mod list. Leave it unless asked.
 
 **Settled**
 - Giant + Reach stacking is fine.
-- Beds and anchors count toward boss fragments; One Shot spares dropped items.
+- **The Legendaries are done** (user, 2026-12-19): five in total (Phoenix, One Shot, The Rival, Icarus', Enderman),
+  no more planned. The Shrimp Charm requires all of them.
+- Beds and anchors count toward boss fragments; One Shot spares dropped items and XP orbs.
 - Rejected: a Dragon Egg Shrimp recipe (so only one could exist on the server).
 
 ## Design history (don't bring these back)
@@ -485,7 +480,7 @@ re-check the charm and cooldown for every client request.
 - **Server gametests** live in `src/gametest`, a separate source set and test mod `randywinterclassic26-test`
   (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - 134 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement,
+  - 135 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement,
     Icarus, Viltrumite, Rival, Projectile, OneShot, Boss, Keepsake, UtilityCharm, Size, EndermanAndGuide,
     Treasure, Audit (relog, respawn, adventure, teams, logging out mid-power) and Sweep (every charm through
     relog/respawn/removal; random-click duplication checks) classes, all named `<Name>Tests`.
@@ -530,7 +525,14 @@ re-check the charm and cooldown for every client request.
   listener that reads them there must register in a later phase, or it works only when mod load order happens to.
 - Survival players are grounded on login (`flying` cleared); see `ViltrumitePower.FLYING`.
 - Saved modifiers must be permanent for max health to be back before health loads on relog.
-- `ServerPlayer.teleportTo` resets the anti-fly counter; `connection.teleport` doesn't.
+- `ServerPlayer.teleportTo` resets the anti-fly counter; `connection.teleport` doesn't (call
+  `connection.resetFlyingTicks()` when holding a player in the air). The gametest server allows flight, so it never
+  sets `clientIsFloating` itself (see `ViltrumiteTests.grabbedPlayerIsNotKicked`).
+- Don't call `helper.onEachTick` from inside a `runAfterDelay` step: the step can run again. Register it at the top
+  of the test and switch it on with a flag.
+- `size_tests_giant_is_big_and_survives_respawn` failed once ("scale after respawn" was 1.0) and passed 18 runs in a
+  row around it. Cause unknown; if it recurs, check `SizePower.fits` at the teleport spot.
+- Gametest areas are walled by barrier blocks, which stop One Shot: things meant to be hit must be inside.
 - Explosions from beds and anchors have no attacker (`DamageTypes.BAD_RESPAWN_POINT`).
 
 **Items and blocks**

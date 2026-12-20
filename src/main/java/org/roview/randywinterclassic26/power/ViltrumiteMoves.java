@@ -242,6 +242,8 @@ public final class ViltrumiteMoves {
 		if (victim instanceof ServerPlayer player) {
 			// Keep their own view direction.
 			player.connection.teleport(new PositionMoveRotation(to, Vec3.ZERO, 0.0F, 0.0F), Relative.ROTATION);
+			// Or vanilla disconnects them for flying after four seconds in the air.
+			player.connection.resetFlyingTicks();
 		} else {
 			victim.teleportTo(to.x, to.y, to.z);
 		}
