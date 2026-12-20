@@ -209,6 +209,14 @@ public final class ModItems {
 			new Stats("shroud_charm").add(Attributes.WAYPOINT_TRANSMIT_RANGE, "hidden", -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
 			List.of("tooltip.randywinterclassic26.perk.shroud"));
 
+	/** Epic: unseen until you fight (InvisibilityPower); also off the locator bar. */
+	public static final Item INVISIBILITY_CHARM = charm("invisibility_charm", CharmRarity.EPIC,
+			new Stats("invisibility_charm").add(Attributes.WAYPOINT_TRANSMIT_RANGE, "hidden", -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+			List.of("tooltip.randywinterclassic26.perk.invisibility", "tooltip.randywinterclassic26.perk.invisibility.hint"));
+	/** Epic: outlines nearby players and animals through walls (XrayPower). */
+	public static final Item XRAY_CHARM = charm("xray_charm", CharmRarity.EPIC, new Stats("xray_charm"),
+			List.of("tooltip.randywinterclassic26.perk.xray", "tooltip.randywinterclassic26.perk.xray.hint"));
+
 	// Projectile charms (ProjectilePowers)
 	public static final Item SNOWSTORM_CHARM = charm("snowstorm_charm", CharmRarity.UNCOMMON, new Stats("snowstorm_charm"),
 			List.of("tooltip.randywinterclassic26.perk.snowstorm"));
@@ -244,7 +252,7 @@ public final class ModItems {
 			BASIC_STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
 			BASIC_RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, SUPER_HEALTH_CHARM,
 			BASIC_MAP_CHARM, SUPER_MAP_CHARM,
-			SHROUD_CHARM, KEEPSAKE_CHARM, REACH_CHARM, TINY_CHARM, GIANT_CHARM, SATIETY_CHARM, TIDE_CHARM, INFINITY_CHARM, VEINMINER_CHARM, ENDER_CHEST_CHARM,
+			SHROUD_CHARM, INVISIBILITY_CHARM, XRAY_CHARM, KEEPSAKE_CHARM, REACH_CHARM, TINY_CHARM, GIANT_CHARM, SATIETY_CHARM, TIDE_CHARM, INFINITY_CHARM, VEINMINER_CHARM, ENDER_CHEST_CHARM,
 			BASIC_SATCHEL_CHARM, SUPER_SATCHEL_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, ENDERMAN_CHARM, SHRIMP_CHARM)
 			.stream().map(CharmItem.class::cast).toList();
 

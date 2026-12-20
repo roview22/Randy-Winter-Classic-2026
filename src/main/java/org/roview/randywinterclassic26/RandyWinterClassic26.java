@@ -15,6 +15,7 @@ import org.roview.randywinterclassic26.power.DoubleJumpPower;
 import org.roview.randywinterclassic26.power.HealthPower;
 import org.roview.randywinterclassic26.power.HeartbeamPower;
 import org.roview.randywinterclassic26.power.IcarusPower;
+import org.roview.randywinterclassic26.power.InvisibilityPower;
 import org.roview.randywinterclassic26.power.MapPower;
 import org.roview.randywinterclassic26.power.ProjectilePowers;
 import org.roview.randywinterclassic26.power.RivalPower;
@@ -59,6 +60,7 @@ public class RandyWinterClassic26 implements ModInitializer {
 		org.roview.randywinterclassic26.power.SizePower.init();
 		org.roview.randywinterclassic26.power.EndermanPower.init();
 		MapPower.init();
+		InvisibilityPower.init();
 	}
 
 	public static Identifier id(String path) {

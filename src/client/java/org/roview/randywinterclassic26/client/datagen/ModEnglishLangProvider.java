@@ -55,6 +55,14 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.world_map", "\u25a6 World map");
 		builder.add("tooltip.randywinterclassic26.perk.waypoints", "\u2691 Waypoints and cave maps");
 		builder.add("tooltip.randywinterclassic26.perk.radar", "\u25ce Radar shows mobs and players");
+		builder.add(ModItems.INVISIBILITY_CHARM, "Invisibility Charm");
+		builder.add("item.randywinterclassic26.invisibility_charm.desc", "Here one moment, gone the next.");
+		builder.add("tooltip.randywinterclassic26.perk.invisibility", "\u25cc Completely unseen, armor and all");
+		builder.add("tooltip.randywinterclassic26.perk.invisibility.hint", "Fighting or getting hurt shows you for 3 seconds.");
+		builder.add(ModItems.XRAY_CHARM, "X-Ray Charm");
+		builder.add("item.randywinterclassic26.xray_charm.desc", "Walls hide nothing.");
+		builder.add("tooltip.randywinterclassic26.perk.xray", "\u25c9 See players and animals through walls");
+		builder.add("tooltip.randywinterclassic26.perk.xray.hint", "Within 32 blocks. The Shroud Charm blocks it.");
 		builder.add("tooltip.randywinterclassic26.perk.shroud", "\u25cc Hidden from radar and the locator bar");
 		builder.add(ModItems.WINGS_CHARM, "Double Jump Charm");
 		builder.add("item.randywinterclassic26.wings_charm.desc", "The air holds you, just once.");

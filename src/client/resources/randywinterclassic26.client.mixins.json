@@ -10,6 +10,8 @@
 		"ClientLevelMixin",
 		"ClientPacketListenerMixin",
 		"EffectsInInventoryMixin",
+		"EntityRenderDispatcherMixin",
+		"MinecraftGlowMixin",
 		"ItemEntityRendererMixin",
 		"LivingEntityRendererAccessor",
 		"LocalPlayerMixin",

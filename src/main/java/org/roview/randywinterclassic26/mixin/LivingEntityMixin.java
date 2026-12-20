@@ -1,24 +1,28 @@
 package org.roview.randywinterclassic26.mixin;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import org.roview.randywinterclassic26.power.InvisibilityPower;
 import org.roview.randywinterclassic26.power.PhoenixPower;
 import org.roview.randywinterclassic26.power.ResistancePower;
 import org.roview.randywinterclassic26.power.RivalPower;
 import org.roview.randywinterclassic26.power.ViltrumitePower;
 
-/** The Rival: sprint across water and lava. Resistance charms: less damage. */
+/** The Rival: sprint across water and lava. Resistance charms: less damage. Invisibility: mobs don't notice. */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
 	@Inject(method = "canStandOnFluid", at = @At("HEAD"), cancellable = true)
@@ -33,6 +37,13 @@ abstract class LivingEntityMixin {
 	private void randywinterclassic26$speedsterSurface(CallbackInfoReturnable<VoxelShape> cir) {
 		if ((Object) this instanceof Player player && player.isSprinting() && !player.isSpectator() && RivalPower.wears(player)) {
 			cir.setReturnValue(Shapes.block());
+		}
+	}
+
+	@Inject(method = "getVisibilityPercent", at = @At("HEAD"), cancellable = true)
+	private void randywinterclassic26$unnoticed(ServerLevel level, @Nullable Entity looker, CallbackInfoReturnable<Double> cir) {
+		if (InvisibilityPower.isHidden((LivingEntity) (Object) this)) {
+			cir.setReturnValue(0.0);
 		}
 	}
 

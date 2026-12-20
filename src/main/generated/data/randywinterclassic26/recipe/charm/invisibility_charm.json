@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:invisibility_charm",
+  "shape": {
+    "key": {
+      "F": "minecraft:fermented_spider_eye",
+      "P": "minecraft:phantom_membrane",
+      "S": "minecraft:nether_star"
+    },
+    "pattern": [
+      "FPF",
+      "PSP",
+      "FPF"
+    ]
+  }
+}

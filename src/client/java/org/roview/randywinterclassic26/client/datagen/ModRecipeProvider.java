@@ -216,6 +216,26 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('I', Items.GLOW_INK_SAC)
 						.save(this.output);
 
+				// Invisibility Charm (Epic): a Nether Star, phantom membranes, fermented spider eyes.
+				this.charm(ModItems.INVISIBILITY_CHARM)
+						.pattern("FPF")
+						.pattern("PSP")
+						.pattern("FPF")
+						.define('F', Items.FERMENTED_SPIDER_EYE)
+						.define('P', Items.PHANTOM_MEMBRANE)
+						.define('S', Items.NETHER_STAR)
+						.save(this.output);
+
+				// X-Ray Charm (Epic): a spyglass, echo shards, spectral arrows.
+				this.charm(ModItems.XRAY_CHARM)
+						.pattern("AEA")
+						.pattern("ESE")
+						.pattern("AEA")
+						.define('A', Items.SPECTRAL_ARROW)
+						.define('E', Items.ECHO_SHARD)
+						.define('S', Items.SPYGLASS)
+						.save(this.output);
+
 				// Zoom Charm (Common): glass, iron.
 				this.charm(ModItems.ZOOM_CHARM)
 						.pattern("GIG")

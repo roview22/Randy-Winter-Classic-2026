@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:xray_charm",
+  "shape": {
+    "key": {
+      "A": "minecraft:spectral_arrow",
+      "E": "minecraft:echo_shard",
+      "S": "minecraft:spyglass"
+    },
+    "pattern": [
+      "AEA",
+      "ESE",
+      "AEA"
+    ]
+  }
+}

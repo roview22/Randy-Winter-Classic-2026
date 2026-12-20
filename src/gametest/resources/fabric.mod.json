@@ -26,6 +26,7 @@
 			"org.roview.randywinterclassic26.test.CraftingTests",
 			"org.roview.randywinterclassic26.test.DoubleJumpTests",
 			"org.roview.randywinterclassic26.test.MapTests",
+			"org.roview.randywinterclassic26.test.StealthTests",
 			"org.roview.randywinterclassic26.test.IcarusTests",
 			"org.roview.randywinterclassic26.test.ViltrumiteTests",
 			"org.roview.randywinterclassic26.test.RivalTests",

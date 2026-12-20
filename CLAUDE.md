@@ -12,9 +12,10 @@ Deploying · Known issues and open items · Design history · Code map · Saved 
 Adding a charm · Testing · 26.4 API facts
 
 ## Status (2026-12-20)
-- 48 charms, all implemented, with recipes, icons, advancements and tests. 136 server gametests passed on the last
+- 50 charms, all implemented, with recipes, icons, advancements and tests. 138 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
-- Latest change (2026-12-20): the middle (Rare) tier of the seven families was removed; each is now Basic X →
+- Latest change (2026-12-20): added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
+  yet seen in game. Also the middle (Rare) tier of the seven families was removed; each is now Basic X →
   Super X. Before that (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
   Legendaries are confirmed as the full set. **The user was told to replace the old jar on the server and every
   client**; it isn't known whether they have.
@@ -141,7 +142,7 @@ Adding a charm · Testing · 26.4 API facts
   - Block-breaking powers respect their gamerule and adventure mode (`mayBuild`).
   - Block drops are never multiplied for blocks that drop themselves (no place-and-rebreak duplication).
 
-## The charms (48, in menu order: `ModItems.CHARMS`)
+## The charms (50, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal (not in adventure mode) | GrowthPower |
@@ -164,6 +165,8 @@ Adding a charm · Testing · 26.4 API facts
 | Basic / Super Health | Unc / Epic | +4/12 hearts; Super regenerates, even when starving | HealthPower |
 | Basic / Super Map | Unc / Epic | Xaero's minimap; Super adds the world map, waypoints, cave maps and radar (mobs and players) | MapPower, EffectsInInventoryMixin (client) |
 | Shroud | Rare | Hidden from other players' radar and locator bar | ModItems (attribute), XaeroRadarMixin (client) |
+| Invisibility | Epic | Fully unseen (armor, held items, name; off radar and locator bar; mobs ignore you beyond 2 blocks); attacking or taking damage shows you for 3 s | InvisibilityPower, EntityRenderDispatcherMixin (client), LivingEntityMixin |
+| X-Ray | Epic | Outlines players and animals within 32 blocks through walls, invisible ones too, not Shroud wearers | XrayPower, MinecraftGlowMixin (client) |
 | Keepsake | Rare | Dying keeps inventory and experience, as with keepInventory; no limit | KeepsakeMixin, KeepsakeRespawnMixin |
 | Reach | Epic | Triple block and attack reach | ModItems |
 | Tiny | Rare | 1/8 size, +30% speed, −5 hearts, half damage | SizePower, ModItems |
@@ -258,6 +261,8 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Basic Map | compass, map, paper, copper ingots |
 | Super Map | recovery compass, echo shards, gold blocks + Basic |
 | Shroud | black wool, phantom membranes, glow ink sacs |
+| Invisibility | Nether Star, phantom membranes, fermented spider eyes |
+| X-Ray | spyglass, echo shards, spectral arrows |
 | Keepsake | ender chest, gold ingots, leather |
 | Reach | Heart of the Sea, eyes of ender, sticky pistons |
 | Tiny | brown mushroom blocks, rabbit hide |
@@ -416,7 +421,7 @@ entrypoint, in src/client).
   `command/CharmsCommand`, `network/*`.
 
 **src/client**
-- `charms/CharmScreen`: layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/48"
+- `charms/CharmScreen`: layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/50"
   label y=53, collection grid from y=64, 9 columns. The bottom row is the label "Shrimp", the four fragments, an
   arrow, and the Shrimp Charm (which is not in the grid).
   - Unowned charms are greyed out, equipped ones get a gold frame, hovered ones a white highlight.

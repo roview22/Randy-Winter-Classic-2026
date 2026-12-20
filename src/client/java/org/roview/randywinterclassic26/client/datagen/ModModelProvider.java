@@ -20,6 +20,8 @@ public class ModModelProvider extends FabricModelProvider {
 	@Override
 	public void generateItemModels(ItemModelGenerators itemModelGenerators) {
 		// Every charm has its own 16x16 art: textures/item/<id>.png.
+		itemModelGenerators.generateFlatItem(ModItems.INVISIBILITY_CHARM, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.XRAY_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.ICARUS_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.PHOENIX_CHARM, ModelTemplates.FLAT_ITEM);

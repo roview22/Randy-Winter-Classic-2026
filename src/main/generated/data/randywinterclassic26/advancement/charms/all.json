@@ -64,6 +64,9 @@
     "infinity_charm": {
       "trigger": "minecraft:impossible"
     },
+    "invisibility_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "keepsake_charm": {
       "trigger": "minecraft:impossible"
     },
@@ -140,6 +143,9 @@
       "trigger": "minecraft:impossible"
     },
     "wisdom_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "xray_charm": {
       "trigger": "minecraft:impossible"
     },
     "zoom_charm": {
@@ -236,6 +242,12 @@
     ],
     [
       "shroud_charm"
+    ],
+    [
+      "invisibility_charm"
+    ],
+    [
+      "xray_charm"
     ],
     [
       "keepsake_charm"
