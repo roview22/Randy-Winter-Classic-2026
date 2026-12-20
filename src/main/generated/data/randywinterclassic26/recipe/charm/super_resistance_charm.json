@@ -1,7 +1,7 @@
 {
   "type": "randywinterclassic26:charm",
   "requires": [
-    "randywinterclassic26:resistance_charm"
+    "randywinterclassic26:basic_resistance_charm"
   ],
   "result": "randywinterclassic26:super_resistance_charm",
   "shape": {

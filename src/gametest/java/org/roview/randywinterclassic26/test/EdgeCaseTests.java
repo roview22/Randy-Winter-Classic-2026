@@ -29,10 +29,10 @@ public class EdgeCaseTests {
 	@GameTest(environment = KEEP_INVENTORY, maxTicks = 40)
 	public void keepInventoryKeepsCharmsOn(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.STRENGTH_CHARM);
+		TestSupport.equip(player, ModItems.BASIC_STRENGTH_CHARM);
 		player.hurtServer(helper.getLevel(), player.damageSources().genericKill(), Float.MAX_VALUE);
 		helper.runAfterDelay(2, () -> {
-			helper.assertTrue(Charm.isWearing(player, ModItems.STRENGTH_CHARM), "keepInventory: charm still equipped");
+			helper.assertTrue(Charm.isWearing(player, ModItems.BASIC_STRENGTH_CHARM), "keepInventory: charm still equipped");
 			helper.assertTrue(helper.getEntities(EntityTypes.ITEM).isEmpty(), "keepInventory: nothing dropped");
 			TestSupport.remove(player);
 			helper.succeed();

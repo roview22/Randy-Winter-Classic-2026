@@ -58,7 +58,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 
 			// 2. K opens the Charms menu. One notch to start; one Common charm equipped.
 			onServer(world, player -> {
-				for (Item charm : List.of(ModItems.MAGNET_CHARM, ModItems.STRENGTH_CHARM, ModItems.HEARTBEAM_CHARM, ModItems.HEALTH_CHARM,
+				for (Item charm : List.of(ModItems.MAGNET_CHARM, ModItems.SUPER_LUCK_CHARM, ModItems.HEARTBEAM_CHARM, ModItems.SUPER_HEALTH_CHARM,
 						ModItems.LANTERN_CHARM, ModItems.GROWTH_CHARM)) {
 					Charm.learn(player, charm);
 				}
@@ -138,7 +138,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 			// 4. Full loadout: all nine notches, a spread of rarities, as the menu shows it.
 			onServer(world, player -> {
 				player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
-				equip(player, ModItems.HEARTBEAM_CHARM, ModItems.STRENGTH_CHARM);
+				equip(player, ModItems.HEARTBEAM_CHARM, ModItems.BASIC_STRENGTH_CHARM);
 			});
 			context.waitTicks(5);
 			context.getInput().pressKey(InputConstants.KEY_K);

@@ -23,7 +23,6 @@ import org.roview.randywinterclassic26.item.ModItems;
  */
 public final class SatchelPower {
 	public static final int BASIC_SLOTS = 18;
-	public static final int SLOTS = 36;
 	public static final int SUPER_SLOTS = 54;
 	public static final int COLUMNS = 6;
 	/** Where the first slot sits, relative to the inventory screen's corner. */
@@ -51,7 +50,6 @@ public final class SatchelPower {
 
 	public static int size(Player player) {
 		return Charm.isWearing(player, ModItems.SUPER_SATCHEL_CHARM) ? SUPER_SLOTS
-				: Charm.isWearing(player, ModItems.SATCHEL_CHARM) ? SLOTS
 				: Charm.isWearing(player, ModItems.BASIC_SATCHEL_CHARM) ? BASIC_SLOTS : 0;
 	}
 

@@ -1,5 +1,5 @@
 {
-  "parent": "randywinterclassic26:charms/resistance_charm",
+  "parent": "randywinterclassic26:charms/basic_resistance_charm",
   "criteria": {
     "obtained": {
       "trigger": "minecraft:impossible"

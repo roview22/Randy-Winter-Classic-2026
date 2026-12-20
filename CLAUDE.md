@@ -11,10 +11,11 @@ The charms · Numbers · Recipes · Keys, commands, gamerules · Shrimp Fragment
 Deploying · Known issues and open items · Design history · Code map · Saved data and networking ·
 Adding a charm · Testing · 26.4 API facts
 
-## Status (2026-12-19)
-- 55 charms, all implemented, with recipes, icons, advancements and tests. 135 server gametests and the client
-  gametest passed on the last code change (the suite also passed 15 runs in a row).
-- Latest changes (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
+## Status (2026-12-20)
+- 48 charms, all implemented, with recipes, icons, advancements and tests. 136 server gametests passed on the last
+  code change. The client gametest was updated for it but not run to completion (the user will test in-game).
+- Latest change (2026-12-20): the middle (Rare) tier of the seven families was removed; each is now Basic X →
+  Super X. Before that (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
   Legendaries are confirmed as the full set. **The user was told to replace the old jar on the server and every
   client**; it isn't known whether they have.
 - The user has built the jar and launched it. A friend of theirs hit "Incompatible mods" from an older Fabric
@@ -69,11 +70,13 @@ Adding a charm · Testing · 26.4 API facts
 - Keep their personal details (name, email) out of anything sent to outside services, and out of this file.
 
 ## Workflow
+- Run only simple, fast tests while implementing; the user tests extensively later (user, 2026-12-20). Don't run the
+  client gametest or repeated test runs unless asked.
 - After every change run `./gradlew build` and fix all errors before saying you're done. The build also runs
   every server gametest (see Testing), so a passing build means the tests pass. It takes about 30 s.
 - Don't run `./gradlew runClient`: the user tests in-game themselves. `./gradlew runClientGameTest` is allowed
   (the user approved it on 2026-12-18). It opens a real game window, plays a scripted session and saves
-  screenshots, in about 2.5 minutes. Run it after any client-side change.
+  screenshots, in about 2.5 minutes. Run it only when the user asks.
 - The client test and the build share `build/`: run them one after the other, never at the same time.
 - Commit after each working feature, on `main`. End every commit message with a `Co-Authored-By:` line naming
   the Claude model that wrote it, e.g. `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
@@ -95,9 +98,9 @@ Adding a charm · Testing · 26.4 API facts
 - They are **Charms**. Never say "Totem" or "Emblem" for mod items (old names).
   Vanilla's **Totem of Undying** keeps its name, and so do vanilla method names like
   `checkTotemDeathProtection`.
-- Charm families are named **Basic X** (Uncommon) → **X** (Rare) → **Super X** (Epic). New families must follow
-  this pattern. `Charm.family()` derives the family from the item id by stripping `basic_`/`super_`, so the ids
-  must follow it too (`basic_strength_charm`, `strength_charm`, `super_strength_charm`). Two special cases are
+- Charm families are named **Basic X** (Uncommon) → **Super X** (Epic), with no middle tier (user, 2026-12-20).
+  New families must follow this pattern. `Charm.family()` derives the family from the item id by stripping `basic_`/`super_`, so the ids
+  must follow it too (`basic_strength_charm`, `super_strength_charm`). Two special cases are
   written into `family()`: the two jump charms are one family, and Tiny and Giant are one family.
 - Old internal ids that players never see: `wings_charm` = Double Jump; `heartbeam*` = One Shot.
 
@@ -108,7 +111,7 @@ Adding a charm · Testing · 26.4 API facts
   (anywhere, any stacks) and the player owns any required charm, it's crafted. There is no crafting table recipe
   and no workstation (a Charm Workstation block existed briefly; the user had it removed).
 - **Each charm can be crafted only once.**
-- **Upgrades** (X needs Basic X, Super X needs X) need the lower tier *in the collection*. It isn't used up:
+- **Upgrades** (Super X needs Basic X) need the lower tier *in the collection*. It isn't used up:
   the player keeps both. Recipes don't put charms in the grid; required charms are a separate `requires` list.
 - **Equipping:** in the Charms menu, click an owned charm to equip it or take it off. The menu opens with **K**
   only: there is **no inventory button and no charm slot in the inventory** (both removed by the user's wish).
@@ -128,7 +131,6 @@ Adding a charm · Testing · 26.4 API facts
   larger, hover, glow, and give off rarity-coloured particles.
 - **Recipe costs follow rarity:**
   - Basic tier: early-game items.
-  - Normal tier: mid-game items.
   - Super tier: boss or treasure items (Nether Star, Heart of the Sea, Heavy Core, Totem of Undying).
 - **Flight:** survival flight is **revoked** each tick for any survival player who isn't wearing the Shrimp Charm
   (`ViltrumitePower`) or a working Icarus' Charm (`IcarusPower.canFly`). Any future flight power must be added to
@@ -139,7 +141,7 @@ Adding a charm · Testing · 26.4 API facts
   - Block-breaking powers respect their gamerule and adventure mode (`mayBuild`).
   - Block drops are never multiplied for blocks that drop themselves (no place-and-rebreak duplication).
 
-## The charms (55, in menu order: `ModItems.CHARMS`)
+## The charms (48, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal (not in adventure mode) | GrowthPower |
@@ -155,12 +157,12 @@ Adding a charm · Testing · 26.4 API facts
 | Sprinter | Common | Sprinting costs half the hunger | PlayerCommonCharmsMixin |
 | Zoom | Common | Hold **C** to zoom 4x, scroll for 2x–6x | ZoomClient, CameraMixin, MouseHandlerMixin (client) |
 | Remembrance | Common | A particle trail, seen only by you, to where you last died (same dimension) | DeathGuidePower, EndermanAndGuide (client) |
-| Basic / – / Super Mining | Unc / Rare / Epic | 2.5x mining; Rare: any block fast + Silk Touch; Epic: insta-mine + Silk Touch | MiningPower, PlayerMiningMixin, ServerPlayerGameModeMixin |
-| Basic / – / Super Luck | Unc / Rare / Epic | Fortune & Looting V / X / XX + Luck stat | LuckPower, ServerPlayerGameModeMixin, EnchantmentHelperMixin |
-| Basic / – / Super Strength | Unc / Rare / Epic | Damage, knockback, knockback resistance, sweeping (attributes) | ModItems |
-| Basic / – / Super Resistance | Unc / Rare / Epic | −15/25/40% damage after armor; Rare +2 and Epic +4 hearts; Epic is fireproof | ResistancePower, LivingEntityMixin, EntityMixin |
-| Basic / – / Super Health | Unc / Rare / Epic | +4/8/12 hearts; Rare/Epic regenerate, even when starving | HealthPower |
-| Basic / – / Super Map | Unc / Rare / Epic | Xaero's minimap; Rare adds the world map; Epic adds waypoints, cave maps and radar (mobs and players) | MapPower, EffectsInInventoryMixin (client) |
+| Basic / Super Mining | Unc / Epic | 2.5x mining; Super: insta-mine + Silk Touch | MiningPower, PlayerMiningMixin, ServerPlayerGameModeMixin |
+| Basic / Super Luck | Unc / Epic | Fortune & Looting V / XX + Luck stat | LuckPower, ServerPlayerGameModeMixin, EnchantmentHelperMixin |
+| Basic / Super Strength | Unc / Epic | Damage, knockback, knockback resistance, sweeping (attributes) | ModItems |
+| Basic / Super Resistance | Unc / Epic | −15/40% damage after armor; Super: +4 hearts, fireproof | ResistancePower, LivingEntityMixin, EntityMixin |
+| Basic / Super Health | Unc / Epic | +4/12 hearts; Super regenerates, even when starving | HealthPower |
+| Basic / Super Map | Unc / Epic | Xaero's minimap; Super adds the world map, waypoints, cave maps and radar (mobs and players) | MapPower, EffectsInInventoryMixin (client) |
 | Shroud | Rare | Hidden from other players' radar and locator bar | ModItems (attribute), XaeroRadarMixin (client) |
 | Keepsake | Rare | Dying keeps inventory and experience, as with keepInventory; no limit | KeepsakeMixin, KeepsakeRespawnMixin |
 | Reach | Epic | Triple block and attack reach | ModItems |
@@ -171,7 +173,7 @@ Adding a charm · Testing · 26.4 API facts
 | Infinity | Epic | Endless XP (level held at 9999, shown as ∞); your own XP is set aside and returned on removal or death | InfinityPower, InfinityMixin, CharmHud |
 | Veinminer | Rare | Sneak-mine an ore or log to take the vein or tree (max 64, diagonals count; spares the tool's last durability point) | VeinminerPower |
 | Ender Chest | Uncommon | Button on the inventory, right of the recipe book button, opens your ender chest | EnderChestPower, InventoryExtras (client) |
-| Basic / – / Super Satchel | Unc / Rare / Epic | 18 / 36 / 54 extra slots in a panel right of the inventory; take pickup overflow and shift-clicks; spill when taken off or on death | SatchelPower, SatchelSlot, InventoryMenuMixin, SatchelPanel and Satchel* mixins (client) |
+| Basic / Super Satchel | Unc / Epic | 18 / 54 extra slots in a panel right of the inventory; take pickup overflow and shift-clicks; spill when taken off or on death | SatchelPower, SatchelSlot, InventoryMenuMixin, SatchelPanel and Satchel* mixins (client) |
 | Double Jump | Uncommon | One extra jump in mid-air that restarts the fall; the next press opens an elytra | DoubleJumpPower, LocalPlayerMixin (client) |
 | Double Double Jump | Rare | Three extra jumps; requires Double Jump, and only one of the two is worn | DoubleJumpPower |
 | Snowstorm | Uncommon | Snowballs damage, slow, freeze | ProjectilePowers, SnowballMixin, ThrowableBallProjectileMixin |
@@ -191,9 +193,9 @@ Tuning numbers are `static final` constants at the top of each power class, or `
 Keep them easy to find and change. Speeds in code are blocks per tick (×20 = blocks per second).
 
 **Attribute charms** (health in hearts)
-- Strength Basic / – / Super: damage +2/4/7, knockback +0.5/1/2, knockback resistance 0/0.25/0.5, sweeping +0.5 (Super).
-- Health: +4/8/12 hearts; regeneration every 80 ticks (Rare), 30 ticks (Epic).
-- Luck stat: +1/3/6.
+- Strength Basic / Super: damage +2/7, knockback +0.5/2, knockback resistance 0/0.5, sweeping +0.5 (Super).
+- Health: +4/12 hearts; Super regenerates every 30 ticks.
+- Luck stat: +1/6.
 - Gill: oxygen bonus +2, submerged mining +0.8. Tide also sets full water movement efficiency.
 - The Rival: movement +100%, attack speed +100%, block breaking +100%, step +0.5, movement efficiency, no fall damage.
 
@@ -244,23 +246,17 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Zoom | glass, iron ingots |
 | Remembrance | compass, bones, iron ingots |
 | Basic Mining | iron pickaxe, iron blocks, coal blocks |
-| Mining | diamond pickaxe, gold blocks + Basic |
-| Super Mining | Nether Star, netherite ingots + Mining |
+| Super Mining | Nether Star, netherite ingots + Basic |
 | Basic Luck | gold block, rabbit feet, emeralds |
-| Luck | emerald blocks, lapis blocks + Basic (no diamonds, to avoid a Fortune loop) |
-| Super Luck | Heart of the Sea, gold blocks + Luck |
+| Super Luck | Heart of the Sea, gold blocks + Basic |
 | Basic Strength | iron sword, iron blocks, blaze powder |
-| Strength | diamond sword, blaze rods + Basic |
-| Super Strength | Heavy Core, netherite ingots + Strength |
+| Super Strength | Heavy Core, netherite ingots + Basic |
 | Basic Resistance | iron chestplate, iron blocks, obsidian |
-| Resistance | diamond chestplate, armadillo scutes + Basic |
-| Super Resistance | Totem of Undying, shulker shells + Resistance |
+| Super Resistance | Totem of Undying, shulker shells + Basic |
 | Basic Health | golden apple, gold ingots, glistering melon |
-| Health | golden apple, ghast tears + Basic |
-| Super Health | Enchanted Golden Apple, gold blocks + Health |
+| Super Health | Enchanted Golden Apple, gold blocks + Basic |
 | Basic Map | compass, map, paper, copper ingots |
-| Map | maps, ender pearls, gold blocks + Basic |
-| Super Map | recovery compass, echo shards, gold blocks + Map |
+| Super Map | recovery compass, echo shards, gold blocks + Basic |
 | Shroud | black wool, phantom membranes, glow ink sacs |
 | Keepsake | ender chest, gold ingots, leather |
 | Reach | Heart of the Sea, eyes of ender, sticky pistons |
@@ -272,8 +268,7 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Veinminer | diamond pickaxe, iron axes, diamonds, redstone blocks |
 | Ender Chest | chest, ender pearls, obsidian |
 | Basic Satchel | chest, leather, string |
-| Satchel | barrel, gold ingots, leather + Basic |
-| Super Satchel | ender chest, diamond blocks, shulker shells + Satchel |
+| Super Satchel | ender chest, diamond blocks, shulker shells + Basic |
 | Double Jump | feathers, slime balls, iron ingot |
 | Double Double Jump | breeze rods, slime balls, feathers + Double Jump |
 | Snowstorm | powder snow bucket, snow blocks, packed ice |
@@ -360,6 +355,8 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 - **The Legendaries are done** (user, 2026-12-19): five in total (Phoenix, One Shot, The Rival, Icarus', Enderman),
   no more planned. The Shrimp Charm requires all of them.
 - Beds and anchors count toward boss fragments; One Shot spares dropped items and XP orbs.
+- Removed: the middle tier of each family (the plain Mining, Luck, Strength, Resistance, Health, Map and Satchel
+  Charms). Saved collections skip the old ids.
 - Rejected: a Dragon Egg Shrimp recipe (so only one could exist on the server).
 
 ## Design history (don't bring these back)
@@ -419,7 +416,7 @@ entrypoint, in src/client).
   `command/CharmsCommand`, `network/*`.
 
 **src/client**
-- `charms/CharmScreen`: layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/55"
+- `charms/CharmScreen`: layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/48"
   label y=53, collection grid from y=64, 9 columns. The bottom row is the label "Shrimp", the four fragments, an
   arrow, and the Shrimp Charm (which is not in the grid).
   - Unowned charms are greyed out, equipped ones get a gold frame, hovered ones a white highlight.

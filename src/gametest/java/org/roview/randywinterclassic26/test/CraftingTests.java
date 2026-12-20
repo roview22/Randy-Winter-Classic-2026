@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -16,6 +17,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 
 import org.roview.randywinterclassic26.charm.Charm;
+import org.roview.randywinterclassic26.charm.CharmItem;
 import org.roview.randywinterclassic26.charm.CharmMenu;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.recipe.CharmRecipe;
@@ -100,16 +102,38 @@ public class CraftingTests {
 	@GameTest
 	public void upgradesNeedTheLowerTierAndKeepIt(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		// Strength Charm: 4 blaze rods and a diamond sword, plus Basic Strength in the collection.
-		player.getInventory().add(new ItemStack(Items.DIAMOND_SWORD));
-		player.getInventory().add(new ItemStack(Items.BLAZE_ROD, 4));
-		helper.assertFalse(click(player, ModItems.STRENGTH_CHARM), "not without Basic Strength");
-		helper.assertValueEqual(player.getInventory().countItem(Items.BLAZE_ROD), 4, "nothing used");
+		// Super Strength Charm: 4 netherite ingots and a Heavy Core, plus Basic Strength in the collection.
+		player.getInventory().add(new ItemStack(Items.HEAVY_CORE));
+		player.getInventory().add(new ItemStack(Items.NETHERITE_INGOT, 4));
+		helper.assertFalse(click(player, ModItems.SUPER_STRENGTH_CHARM), "not without Basic Strength");
+		helper.assertValueEqual(player.getInventory().countItem(Items.NETHERITE_INGOT), 4, "nothing used");
 		Charm.learn(player, ModItems.BASIC_STRENGTH_CHARM);
-		helper.assertTrue(click(player, ModItems.STRENGTH_CHARM), "crafted with Basic Strength owned");
-		helper.assertTrue(Charm.owns(player, ModItems.STRENGTH_CHARM) && Charm.owns(player, ModItems.BASIC_STRENGTH_CHARM), "both owned");
-		helper.assertValueEqual(player.getInventory().countItem(Items.BLAZE_ROD), 0, "blaze rods used");
+		helper.assertTrue(click(player, ModItems.SUPER_STRENGTH_CHARM), "crafted with Basic Strength owned");
+		helper.assertTrue(Charm.owns(player, ModItems.SUPER_STRENGTH_CHARM) && Charm.owns(player, ModItems.BASIC_STRENGTH_CHARM), "both owned");
+		helper.assertValueEqual(player.getInventory().countItem(Items.NETHERITE_INGOT), 0, "netherite ingots used");
 		TestSupport.remove(player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void familiesAreJustBasicAndSuper(GameTestHelper helper) {
+		int families = 0;
+		for (CharmItem charm : ModItems.CHARMS) {
+			String path = BuiltInRegistries.ITEM.getKey(charm).getPath();
+			if (!path.startsWith("super_")) {
+				continue;
+			}
+			families++;
+			String family = Charm.family(charm);
+			java.util.List<String> members = ModItems.CHARMS.stream().filter(other -> Charm.family(other).equals(family))
+					.map(other -> BuiltInRegistries.ITEM.getKey(other).getPath()).toList();
+			helper.assertValueEqual(members, java.util.List.of("basic_" + family, path), "the " + family + " family");
+			Item basic = ModItems.CHARMS.stream().filter(other -> BuiltInRegistries.ITEM.getKey(other).getPath().equals("basic_" + family))
+					.findFirst().orElseThrow();
+			helper.assertValueEqual(CharmRecipe.forCharm(helper.getLevel().getServer(), charm).orElseThrow().requires(), java.util.List.of(basic),
+					"what " + path + " requires");
+		}
+		helper.assertValueEqual(families, 7, "families with a Super tier");
 		helper.succeed();
 	}
 

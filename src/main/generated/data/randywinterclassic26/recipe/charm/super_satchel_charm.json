@@ -1,7 +1,7 @@
 {
   "type": "randywinterclassic26:charm",
   "requires": [
-    "randywinterclassic26:satchel_charm"
+    "randywinterclassic26:basic_satchel_charm"
   ],
   "result": "randywinterclassic26:super_satchel_charm",
   "shape": {

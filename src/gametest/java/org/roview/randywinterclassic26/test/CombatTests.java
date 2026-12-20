@@ -102,14 +102,14 @@ public class CombatTests {
 	@GameTest(maxTicks = 40)
 	public void charmsAreKeptOnDeath(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.STRENGTH_CHARM, ModItems.MAGNET_CHARM);
+		TestSupport.equip(player, ModItems.BASIC_STRENGTH_CHARM, ModItems.MAGNET_CHARM);
 		Charm.learn(player, ModItems.GILL_CHARM);
 		player.hurtServer(helper.getLevel(), player.damageSources().genericKill(), Float.MAX_VALUE);
 		helper.runAfterDelay(2, () -> {
 			helper.assertTrue(helper.getEntities(net.minecraft.world.entity.EntityTypes.ITEM).isEmpty(), "charms never drop as items");
 			// Respawning makes a new player entity: everything must carry over.
 			ServerPlayer respawned = TestSupport.respawn(player, false, net.minecraft.world.entity.Entity.RemovalReason.KILLED);
-			helper.assertTrue(Charm.isWearing(respawned, ModItems.STRENGTH_CHARM) && Charm.isWearing(respawned, ModItems.MAGNET_CHARM),
+			helper.assertTrue(Charm.isWearing(respawned, ModItems.BASIC_STRENGTH_CHARM) && Charm.isWearing(respawned, ModItems.MAGNET_CHARM),
 					"equipped charms survive respawning");
 			helper.assertTrue(Charm.owns(respawned, ModItems.GILL_CHARM), "the collection survives respawning");
 			helper.assertValueEqual(Charm.capacity(respawned), Charm.NOTCHES, "unlocked notches survive respawning");

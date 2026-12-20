@@ -38,17 +38,14 @@ public final class ModItems {
 					"tooltip.randywinterclassic26.perk.moves.hint")),
 			new Item.Properties());
 
-	// Families follow one naming convention: Basic X (Uncommon) -> X (Rare) -> Super X (Epic).
-	// Each tier needs the one below in your collection (ModRecipeProvider).
+	// Families follow one naming convention: Basic X (Uncommon) -> Super X (Epic).
+	// Super X needs Basic X in your collection (ModRecipeProvider).
 
 	// Mining (MiningPower)
 	/** Uncommon: mines 2.5x faster. */
 	public static final Item BASIC_MINING_CHARM = charm("basic_mining_charm", CharmRarity.UNCOMMON,
 			new Stats("basic_mining_charm").add(Attributes.BLOCK_BREAK_SPEED, "mining", 1.5, ADD_MULTIPLIED_BASE),
 			List.of());
-	/** Rare: fast mining of any block, with Silk Touch. */
-	public static final Item MINING_CHARM = charm("mining_charm", CharmRarity.RARE, new Stats("mining_charm"),
-			List.of("tooltip.randywinterclassic26.perk.mining", "tooltip.randywinterclassic26.perk.silk_touch"));
 	/** Epic: insta-mines every block, with Silk Touch. */
 	public static final Item SUPER_MINING_CHARM = charm("super_mining_charm", CharmRarity.EPIC, new Stats("super_mining_charm"),
 			List.of("tooltip.randywinterclassic26.perk.insta_mine", "tooltip.randywinterclassic26.perk.silk_touch"));
@@ -57,9 +54,6 @@ public final class ModItems {
 	public static final Item BASIC_LUCK_CHARM = charm("basic_luck_charm", CharmRarity.UNCOMMON,
 			new Stats("basic_luck_charm").add(Attributes.LUCK, "luck", 1.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.basic_fortune", "tooltip.randywinterclassic26.perk.basic_looting", "tooltip.randywinterclassic26.perk.fortune.hint"));
-	public static final Item LUCK_CHARM = charm("luck_charm", CharmRarity.RARE,
-			new Stats("luck_charm").add(Attributes.LUCK, "luck", 3.0, ADD_VALUE),
-			List.of("tooltip.randywinterclassic26.perk.fortune", "tooltip.randywinterclassic26.perk.looting", "tooltip.randywinterclassic26.perk.fortune.hint"));
 	public static final Item SUPER_LUCK_CHARM = charm("super_luck_charm", CharmRarity.EPIC,
 			new Stats("super_luck_charm").add(Attributes.LUCK, "luck", 6.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.super_fortune", "tooltip.randywinterclassic26.perk.super_looting", "tooltip.randywinterclassic26.perk.fortune.hint"));
@@ -82,12 +76,6 @@ public final class ModItems {
 					.add(Attributes.ATTACK_DAMAGE, "damage", 2.0, ADD_VALUE)
 					.add(Attributes.ATTACK_KNOCKBACK, "knockback", 0.5, ADD_VALUE),
 			List.of());
-	public static final Item STRENGTH_CHARM = charm("strength_charm", CharmRarity.RARE,
-			new Stats("strength_charm")
-					.add(Attributes.ATTACK_DAMAGE, "damage", 4.0, ADD_VALUE)
-					.add(Attributes.ATTACK_KNOCKBACK, "knockback", 1.0, ADD_VALUE)
-					.add(Attributes.KNOCKBACK_RESISTANCE, "knockback_resistance", 0.25, ADD_VALUE),
-			List.of());
 	public static final Item SUPER_STRENGTH_CHARM = charm("super_strength_charm", CharmRarity.EPIC,
 			new Stats("super_strength_charm")
 					.add(Attributes.ATTACK_DAMAGE, "damage", 7.0, ADD_VALUE)
@@ -99,20 +87,14 @@ public final class ModItems {
 	// Resistance (ResistancePower): less damage taken, extra hearts; Super is fireproof
 	public static final Item BASIC_RESISTANCE_CHARM = charm("basic_resistance_charm", CharmRarity.UNCOMMON, new Stats("basic_resistance_charm"),
 			List.of("tooltip.randywinterclassic26.perk.basic_resistance"));
-	public static final Item RESISTANCE_CHARM = charm("resistance_charm", CharmRarity.RARE,
-			new Stats("resistance_charm").add(Attributes.MAX_HEALTH, "health", 4.0, ADD_VALUE),
-			List.of("tooltip.randywinterclassic26.perk.resistance"));
 	public static final Item SUPER_RESISTANCE_CHARM = charm("super_resistance_charm", CharmRarity.EPIC,
 			new Stats("super_resistance_charm").add(Attributes.MAX_HEALTH, "health", 8.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.super_resistance", "tooltip.randywinterclassic26.perk.fireproof"));
 
-	// Health (HealthPower): extra hearts; Rare and Epic also regenerate
+	// Health (HealthPower): extra hearts; Super also regenerates
 	public static final Item BASIC_HEALTH_CHARM = charm("basic_health_charm", CharmRarity.UNCOMMON,
 			new Stats("basic_health_charm").add(Attributes.MAX_HEALTH, "health", 8.0, ADD_VALUE),
 			List.of());
-	public static final Item HEALTH_CHARM = charm("health_charm", CharmRarity.RARE,
-			new Stats("health_charm").add(Attributes.MAX_HEALTH, "health", 16.0, ADD_VALUE),
-			List.of("tooltip.randywinterclassic26.perk.regen"));
 	public static final Item SUPER_HEALTH_CHARM = charm("super_health_charm", CharmRarity.EPIC,
 			new Stats("super_health_charm").add(Attributes.MAX_HEALTH, "health", 24.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.super_regen"));
@@ -212,18 +194,13 @@ public final class ModItems {
 	/** Uncommon: 18 more slots (SatchelPower). */
 	public static final Item BASIC_SATCHEL_CHARM = charm("basic_satchel_charm", CharmRarity.UNCOMMON, new Stats("basic_satchel_charm"),
 			List.of("tooltip.randywinterclassic26.perk.basic_satchel", "tooltip.randywinterclassic26.perk.satchel.hint"));
-	/** Rare: 36 more slots. */
-	public static final Item SATCHEL_CHARM = charm("satchel_charm", CharmRarity.RARE, new Stats("satchel_charm"),
-			List.of("tooltip.randywinterclassic26.perk.satchel", "tooltip.randywinterclassic26.perk.satchel.hint"));
 	/** Epic: 54 more slots. */
 	public static final Item SUPER_SATCHEL_CHARM = charm("super_satchel_charm", CharmRarity.EPIC, new Stats("super_satchel_charm"),
 			List.of("tooltip.randywinterclassic26.perk.super_satchel", "tooltip.randywinterclassic26.perk.satchel.hint"));
 
-	// Maps (MapPower): Xaero's minimap, then its world map, then waypoints, radar and cave maps
+	// Maps (MapPower): Xaero's minimap; Super adds its world map, waypoints, radar and cave maps
 	public static final Item BASIC_MAP_CHARM = charm("basic_map_charm", CharmRarity.UNCOMMON, new Stats("basic_map_charm"),
 			List.of("tooltip.randywinterclassic26.perk.minimap"));
-	public static final Item MAP_CHARM = charm("map_charm", CharmRarity.RARE, new Stats("map_charm"),
-			List.of("tooltip.randywinterclassic26.perk.minimap", "tooltip.randywinterclassic26.perk.world_map"));
 	public static final Item SUPER_MAP_CHARM = charm("super_map_charm", CharmRarity.EPIC, new Stats("super_map_charm"),
 			List.of("tooltip.randywinterclassic26.perk.minimap", "tooltip.randywinterclassic26.perk.world_map",
 					"tooltip.randywinterclassic26.perk.waypoints", "tooltip.randywinterclassic26.perk.radar"));
@@ -263,12 +240,12 @@ public final class ModItems {
 	/** Every charm, in the order the Charms menu lists them: Common first, the families, then the rarest. */
 	public static final List<CharmItem> CHARMS = List.of(GROWTH_CHARM, QUIVER_CHARM, MAGNET_CHARM, NIGHT_EYE_CHARM, FEATHER_CHARM,
 			GILL_CHARM, HEARTH_CHARM, LANTERN_CHARM, WISDOM_CHARM, ANGLER_CHARM, SPRINTER_CHARM, ZOOM_CHARM, REMEMBRANCE_CHARM,
-			BASIC_MINING_CHARM, MINING_CHARM, SUPER_MINING_CHARM, BASIC_LUCK_CHARM, LUCK_CHARM, SUPER_LUCK_CHARM,
-			BASIC_STRENGTH_CHARM, STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
-			BASIC_RESISTANCE_CHARM, RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, HEALTH_CHARM, SUPER_HEALTH_CHARM,
-			BASIC_MAP_CHARM, MAP_CHARM, SUPER_MAP_CHARM,
+			BASIC_MINING_CHARM, SUPER_MINING_CHARM, BASIC_LUCK_CHARM, SUPER_LUCK_CHARM,
+			BASIC_STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
+			BASIC_RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, SUPER_HEALTH_CHARM,
+			BASIC_MAP_CHARM, SUPER_MAP_CHARM,
 			SHROUD_CHARM, KEEPSAKE_CHARM, REACH_CHARM, TINY_CHARM, GIANT_CHARM, SATIETY_CHARM, TIDE_CHARM, INFINITY_CHARM, VEINMINER_CHARM, ENDER_CHEST_CHARM,
-			BASIC_SATCHEL_CHARM, SATCHEL_CHARM, SUPER_SATCHEL_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, ENDERMAN_CHARM, SHRIMP_CHARM)
+			BASIC_SATCHEL_CHARM, SUPER_SATCHEL_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, ENDERMAN_CHARM, SHRIMP_CHARM)
 			.stream().map(CharmItem.class::cast).toList();
 
 	private ModItems() {

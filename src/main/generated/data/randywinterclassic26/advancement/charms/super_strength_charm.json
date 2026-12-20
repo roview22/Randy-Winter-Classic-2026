@@ -1,5 +1,5 @@
 {
-  "parent": "randywinterclassic26:charms/strength_charm",
+  "parent": "randywinterclassic26:charms/basic_strength_charm",
   "criteria": {
     "obtained": {
       "trigger": "minecraft:impossible"

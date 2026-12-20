@@ -7,12 +7,11 @@ import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
- * Health charms: extra hearts are charm attributes (ModItems); this adds the Rare and Epic tiers' regeneration,
+ * Health charms: extra hearts are charm attributes (ModItems); this adds the Super tier's regeneration,
  * which works on an empty stomach and fills the new hearts after you put the charm on.
  */
 public final class HealthPower {
-	/** Ticks per half-heart healed: Health Charm 4 s, Super Health Charm 1.5 s. */
-	public static final int REGEN_INTERVAL = 80;
+	/** Ticks per half-heart healed with the Super Health Charm: 1.5 s. */
 	public static final int SUPER_REGEN_INTERVAL = 30;
 
 	private HealthPower() {
@@ -21,7 +20,6 @@ public final class HealthPower {
 	/** Ticks between heals, or 0 for none. */
 	public static int regenInterval(ServerPlayer player) {
 		if (Charm.isWearing(player, ModItems.SUPER_HEALTH_CHARM)) return SUPER_REGEN_INTERVAL;
-		if (Charm.isWearing(player, ModItems.HEALTH_CHARM)) return REGEN_INTERVAL;
 		return 0;
 	}
 

@@ -26,7 +26,7 @@ public class TreasureTests {
 
 	@GameTest(maxTicks = 20)
 	public void droppedCharmsAreProtected(GameTestHelper helper) {
-		check(helper, ModItems.STRENGTH_CHARM);
+		check(helper, ModItems.SUPER_STRENGTH_CHARM);
 	}
 
 	@GameTest(maxTicks = 20)

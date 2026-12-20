@@ -65,23 +65,13 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('P', Items.IRON_PICKAXE)
 						.save(this.output);
 
-				// Mining Charm: Basic Mining Charm, diamond pickaxe, gold blocks.
-				this.charm(ModItems.MINING_CHARM)
-						.pattern("GPG")
-						.pattern("G G")
-						.pattern("GGG")
-						.define('G', Items.GOLD_BLOCK)
-						.define('P', Items.DIAMOND_PICKAXE)
-						.requires(ModItems.BASIC_MINING_CHARM)
-						.save(this.output);
-
-				// Super Mining Charm: Mining Charm, Nether Star, netherite ingots.
+				// Super Mining Charm: Basic Mining Charm, Nether Star, netherite ingots.
 				this.charm(ModItems.SUPER_MINING_CHARM)
 						.pattern("NSN")
 						.pattern("N N")
 						.define('N', Items.NETHERITE_INGOT)
 						.define('S', Items.NETHER_STAR)
-						.requires(ModItems.MINING_CHARM)
+						.requires(ModItems.BASIC_MINING_CHARM)
 						.save(this.output);
 
 				// Basic Luck Charm: gold block, rabbit's feet, emeralds.
@@ -94,23 +84,13 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('G', Items.GOLD_BLOCK)
 						.save(this.output);
 
-				// Luck Charm: Basic Luck Charm, emerald blocks, lapis blocks (no diamonds: no Fortune feedback loop).
-				this.charm(ModItems.LUCK_CHARM)
-						.pattern("ELE")
-						.pattern("L L")
-						.pattern("ELE")
-						.define('E', Items.EMERALD_BLOCK)
-						.define('L', Items.LAPIS_BLOCK)
-						.requires(ModItems.BASIC_LUCK_CHARM)
-						.save(this.output);
-
-				// Super Luck Charm: Luck Charm, Heart of the Sea, gold blocks.
+				// Super Luck Charm: Basic Luck Charm, Heart of the Sea, gold blocks.
 				this.charm(ModItems.SUPER_LUCK_CHARM)
 						.pattern("GHG")
 						.pattern("G G")
 						.define('G', Items.GOLD_BLOCK)
 						.define('H', Items.HEART_OF_THE_SEA)
-						.requires(ModItems.LUCK_CHARM)
+						.requires(ModItems.BASIC_LUCK_CHARM)
 						.save(this.output);
 
 				// The Rival (Legendary): echo shards, rabbit feet, sugar and a Nether Star.
@@ -134,15 +114,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('S', Items.IRON_SWORD)
 						.save(this.output);
 
-				// Strength Charm: Basic Strength Charm, diamond sword, blaze rods.
-				this.charm(ModItems.STRENGTH_CHARM)
-						.pattern("RDR")
-						.pattern("R R")
-						.define('R', Items.BLAZE_ROD)
-						.define('D', Items.DIAMOND_SWORD)
-						.requires(ModItems.BASIC_STRENGTH_CHARM)
-						.save(this.output);
-
 				// Basic Resistance Charm: iron chestplate, iron blocks, obsidian.
 				this.charm(ModItems.BASIC_RESISTANCE_CHARM)
 						.pattern("OIO")
@@ -153,23 +124,13 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('C', Items.IRON_CHESTPLATE)
 						.save(this.output);
 
-				// Resistance Charm: Basic Resistance Charm, diamond chestplate, armadillo scutes.
-				this.charm(ModItems.RESISTANCE_CHARM)
-						.pattern("SDS")
-						.pattern("S S")
-						.pattern("SSS")
-						.define('S', Items.ARMADILLO_SCUTE)
-						.define('D', Items.DIAMOND_CHESTPLATE)
-						.requires(ModItems.BASIC_RESISTANCE_CHARM)
-						.save(this.output);
-
-				// Super Resistance Charm: Resistance Charm, Totem of Undying, shulker shells.
+				// Super Resistance Charm: Basic Resistance Charm, Totem of Undying, shulker shells.
 				this.charm(ModItems.SUPER_RESISTANCE_CHARM)
 						.pattern("SUS")
 						.pattern("S S")
 						.define('S', Items.SHULKER_SHELL)
 						.define('U', Items.TOTEM_OF_UNDYING)
-						.requires(ModItems.RESISTANCE_CHARM)
+						.requires(ModItems.BASIC_RESISTANCE_CHARM)
 						.save(this.output);
 
 				// Basic Health Charm: golden apple, gold ingots, glistering melon slices.
@@ -182,22 +143,13 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('A', Items.GOLDEN_APPLE)
 						.save(this.output);
 
-				// Health Charm: Basic Health Charm, golden apple, ghast tears.
-				this.charm(ModItems.HEALTH_CHARM)
-						.pattern("TAT")
-						.pattern("T T")
-						.define('T', Items.GHAST_TEAR)
-						.define('A', Items.GOLDEN_APPLE)
-						.requires(ModItems.BASIC_HEALTH_CHARM)
-						.save(this.output);
-
-				// Super Health Charm: Health Charm, Enchanted Golden Apple (treasure loot), gold blocks.
+				// Super Health Charm: Basic Health Charm, Enchanted Golden Apple (treasure loot), gold blocks.
 				this.charm(ModItems.SUPER_HEALTH_CHARM)
 						.pattern("GEG")
 						.pattern("G G")
 						.define('G', Items.GOLD_BLOCK)
 						.define('E', Items.ENCHANTED_GOLDEN_APPLE)
-						.requires(ModItems.HEALTH_CHARM)
+						.requires(ModItems.BASIC_HEALTH_CHARM)
 						.save(this.output);
 
 				// Phoenix Charm (Legendary): Enchanted Golden Apple, Totems of Undying, blaze rods.
@@ -243,17 +195,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('M', Items.MAP)
 						.save(this.output);
 
-				// Map Charm: ender pearls, gold blocks, maps.
-				this.charm(ModItems.MAP_CHARM)
-						.pattern("GEG")
-						.pattern("MEM")
-						.pattern("GEG")
-						.define('G', Items.GOLD_BLOCK)
-						.define('E', Items.ENDER_PEARL)
-						.define('M', Items.MAP)
-						.requires(ModItems.BASIC_MAP_CHARM)
-						.save(this.output);
-
 				// Super Map Charm: recovery compass, echo shards, gold blocks.
 				this.charm(ModItems.SUPER_MAP_CHARM)
 						.pattern("GEG")
@@ -262,7 +203,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('G', Items.GOLD_BLOCK)
 						.define('E', Items.ECHO_SHARD)
 						.define('R', Items.RECOVERY_COMPASS)
-						.requires(ModItems.MAP_CHARM)
+						.requires(ModItems.BASIC_MAP_CHARM)
 						.save(this.output);
 
 				// Shroud Charm (Rare): glow ink, phantom membranes, black wool.
@@ -417,16 +358,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('C', Items.CHEST)
 						.save(this.output);
 
-				this.charm(ModItems.SATCHEL_CHARM)
-						.pattern("LGL")
-						.pattern("GBG")
-						.pattern("LGL")
-						.define('L', Items.LEATHER)
-						.define('G', Items.GOLD_INGOT)
-						.define('B', Items.BARREL)
-						.requires(ModItems.BASIC_SATCHEL_CHARM)
-						.save(this.output);
-
 				this.charm(ModItems.SUPER_SATCHEL_CHARM)
 						.pattern("SDS")
 						.pattern("DED")
@@ -434,7 +365,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('S', Items.SHULKER_SHELL)
 						.define('D', Items.DIAMOND_BLOCK)
 						.define('E', Items.ENDER_CHEST)
-						.requires(ModItems.SATCHEL_CHARM)
+						.requires(ModItems.BASIC_SATCHEL_CHARM)
 						.save(this.output);
 
 				// Snowstorm Charm (Uncommon): powder snow bucket, snow blocks, packed ice.
@@ -566,13 +497,13 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('B', Items.LEATHER_BOOTS)
 						.save(this.output);
 
-				// Super Strength Charm: Strength Charm, Heavy Core, netherite ingots.
+				// Super Strength Charm: Basic Strength Charm, Heavy Core, netherite ingots.
 				this.charm(ModItems.SUPER_STRENGTH_CHARM)
 						.pattern("NHN")
 						.pattern("N N")
 						.define('N', Items.NETHERITE_INGOT)
 						.define('H', Items.HEAVY_CORE)
-						.requires(ModItems.STRENGTH_CHARM)
+						.requires(ModItems.BASIC_STRENGTH_CHARM)
 						.save(this.output);
 			}
 		};

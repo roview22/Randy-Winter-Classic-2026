@@ -13,8 +13,8 @@ public class MovementTests {
 	public void superResistanceIsFireproof(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		helper.assertFalse(player.fireImmune(), "not fireproof by default");
-		TestSupport.equip(player, ModItems.RESISTANCE_CHARM);
-		helper.assertFalse(player.fireImmune(), "Resistance (Rare) isn't fireproof");
+		TestSupport.equip(player, ModItems.BASIC_RESISTANCE_CHARM);
+		helper.assertFalse(player.fireImmune(), "Basic Resistance isn't fireproof");
 		TestSupport.unequipAll(player);
 		TestSupport.equip(player, ModItems.SUPER_RESISTANCE_CHARM);
 		helper.assertTrue(player.fireImmune(), "Super Resistance is fireproof");

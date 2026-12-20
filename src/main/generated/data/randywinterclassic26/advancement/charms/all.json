@@ -49,9 +49,6 @@
     "growth_charm": {
       "trigger": "minecraft:impossible"
     },
-    "health_charm": {
-      "trigger": "minecraft:impossible"
-    },
     "heartbeam_charm": {
       "trigger": "minecraft:impossible"
     },
@@ -73,16 +70,7 @@
     "lantern_charm": {
       "trigger": "minecraft:impossible"
     },
-    "luck_charm": {
-      "trigger": "minecraft:impossible"
-    },
     "magnet_charm": {
-      "trigger": "minecraft:impossible"
-    },
-    "map_charm": {
-      "trigger": "minecraft:impossible"
-    },
-    "mining_charm": {
       "trigger": "minecraft:impossible"
     },
     "night_eye_charm": {
@@ -100,13 +88,7 @@
     "remembrance_charm": {
       "trigger": "minecraft:impossible"
     },
-    "resistance_charm": {
-      "trigger": "minecraft:impossible"
-    },
     "rival_charm": {
-      "trigger": "minecraft:impossible"
-    },
-    "satchel_charm": {
       "trigger": "minecraft:impossible"
     },
     "satiety_charm": {
@@ -122,9 +104,6 @@
       "trigger": "minecraft:impossible"
     },
     "sprinter_charm": {
-      "trigger": "minecraft:impossible"
-    },
-    "strength_charm": {
       "trigger": "minecraft:impossible"
     },
     "super_health_charm": {
@@ -223,16 +202,10 @@
       "basic_mining_charm"
     ],
     [
-      "mining_charm"
-    ],
-    [
       "super_mining_charm"
     ],
     [
       "basic_luck_charm"
-    ],
-    [
-      "luck_charm"
     ],
     [
       "super_luck_charm"
@@ -241,16 +214,10 @@
       "basic_strength_charm"
     ],
     [
-      "strength_charm"
-    ],
-    [
       "super_strength_charm"
     ],
     [
       "basic_resistance_charm"
-    ],
-    [
-      "resistance_charm"
     ],
     [
       "super_resistance_charm"
@@ -259,16 +226,10 @@
       "basic_health_charm"
     ],
     [
-      "health_charm"
-    ],
-    [
       "super_health_charm"
     ],
     [
       "basic_map_charm"
-    ],
-    [
-      "map_charm"
     ],
     [
       "super_map_charm"
@@ -305,9 +266,6 @@
     ],
     [
       "basic_satchel_charm"
-    ],
-    [
-      "satchel_charm"
     ],
     [
       "super_satchel_charm"

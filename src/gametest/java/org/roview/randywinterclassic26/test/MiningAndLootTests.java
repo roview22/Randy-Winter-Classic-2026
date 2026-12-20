@@ -45,14 +45,14 @@ public class MiningAndLootTests {
 	public void luckCharmMultipliesOreDrops(GameTestHelper helper) {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.LUCK_CHARM);
+		TestSupport.equip(player, ModItems.SUPER_LUCK_CHARM);
 		for (int round = 0; round < 4; round++) {
 			breakOres(helper, player);
 		}
 		helper.runAfterDelay(2, () -> {
 			int diamonds = dropped(helper, Items.DIAMOND);
-			// Fortune is random: X averages ~5.6 per ore (III ~2.2), so twenty ores rarely stray near 50.
-			helper.assertTrue(diamonds > 50, "twenty ores with Fortune X dropped only " + diamonds + " diamonds");
+			// Fortune is random: XX averages ~11 per ore (III ~2.2), so twenty ores rarely stray near 100.
+			helper.assertTrue(diamonds > 100, "twenty ores with Fortune XX dropped only " + diamonds + " diamonds");
 			TestSupport.remove(player);
 			helper.succeed();
 		});
@@ -71,10 +71,10 @@ public class MiningAndLootTests {
 	}
 
 	@GameTest(maxTicks = 40)
-	public void miningCharmGivesSilkTouchBareHanded(GameTestHelper helper) {
+	public void superMiningCharmGivesSilkTouchBareHanded(GameTestHelper helper) {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.MINING_CHARM);
+		TestSupport.equip(player, ModItems.SUPER_MINING_CHARM);
 		BlockPos pos = new BlockPos(3, 1, 5);
 		helper.setBlock(pos, Blocks.DIAMOND_ORE);
 		player.gameMode.destroyBlock(helper.absolutePos(pos));

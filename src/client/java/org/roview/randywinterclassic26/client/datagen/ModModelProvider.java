@@ -25,7 +25,6 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.PHOENIX_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.HEARTBEAM_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_MAP_CHARM, ModelTemplates.FLAT_ITEM);
-		itemModelGenerators.generateFlatItem(ModItems.MAP_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SUPER_MAP_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SHROUD_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.WINGS_CHARM, ModelTemplates.FLAT_ITEM);
@@ -40,7 +39,6 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.VEINMINER_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.ENDER_CHEST_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_SATCHEL_CHARM, ModelTemplates.FLAT_ITEM);
-		itemModelGenerators.generateFlatItem(ModItems.SATCHEL_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SUPER_SATCHEL_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.KEEPSAKE_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.DOUBLE_DOUBLE_JUMP_CHARM, ModelTemplates.FLAT_ITEM);
@@ -64,20 +62,15 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_LEGS, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_TAIL, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_MINING_CHARM, ModelTemplates.FLAT_ITEM);
-		itemModelGenerators.generateFlatItem(ModItems.MINING_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SUPER_MINING_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_LUCK_CHARM, ModelTemplates.FLAT_ITEM);
-		itemModelGenerators.generateFlatItem(ModItems.LUCK_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SUPER_LUCK_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.RIVAL_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_STRENGTH_CHARM, ModelTemplates.FLAT_ITEM);
-		itemModelGenerators.generateFlatItem(ModItems.STRENGTH_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SUPER_STRENGTH_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_RESISTANCE_CHARM, ModelTemplates.FLAT_ITEM);
-		itemModelGenerators.generateFlatItem(ModItems.RESISTANCE_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SUPER_RESISTANCE_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_HEALTH_CHARM, ModelTemplates.FLAT_ITEM);
-		itemModelGenerators.generateFlatItem(ModItems.HEALTH_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SUPER_HEALTH_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.GROWTH_CHARM, ModelTemplates.FLAT_ITEM);
 	}

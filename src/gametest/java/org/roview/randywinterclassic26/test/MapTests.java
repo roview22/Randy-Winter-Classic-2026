@@ -30,7 +30,7 @@ public class MapTests {
 
 	@GameTest(maxTicks = 40)
 	public void eachTierUnlocksMore(GameTestHelper helper) {
-		Item[] charms = {null, ModItems.BASIC_MAP_CHARM, ModItems.MAP_CHARM, ModItems.SUPER_MAP_CHARM};
+		Item[] charms = {null, ModItems.BASIC_MAP_CHARM, ModItems.SUPER_MAP_CHARM};
 		ServerPlayer[] players = new ServerPlayer[charms.length];
 		for (int i = 0; i < charms.length; i++) {
 			players[i] = TestSupport.survivalPlayer(helper);
@@ -41,11 +41,10 @@ public class MapTests {
 		helper.runAfterDelay(3, () -> {
 			helper.assertValueEqual(locked(players[0]), EnumSet.allOf(Feature.class), "locked without a charm (control)");
 			helper.assertValueEqual(locked(players[1]), EnumSet.complementOf(EnumSet.of(Feature.MINIMAP)), "locked with Basic");
-			helper.assertValueEqual(locked(players[2]), EnumSet.complementOf(EnumSet.of(Feature.MINIMAP, Feature.WORLD_MAP)), "locked with Map");
-			helper.assertValueEqual(locked(players[3]), EnumSet.noneOf(Feature.class), "locked with Super");
-			TestSupport.unequipAll(players[3]);
+			helper.assertValueEqual(locked(players[2]), EnumSet.noneOf(Feature.class), "locked with Super");
+			TestSupport.unequipAll(players[2]);
 			helper.runAfterDelay(3, () -> {
-				helper.assertValueEqual(locked(players[3]), EnumSet.allOf(Feature.class), "locked after taking Super off");
+				helper.assertValueEqual(locked(players[2]), EnumSet.allOf(Feature.class), "locked after taking Super off");
 				for (ServerPlayer player : players) {
 					TestSupport.remove(player);
 				}

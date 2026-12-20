@@ -86,15 +86,13 @@ public class NotchTests {
 	@GameTest
 	public void oneCharmPerFamily(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		TestSupport.equip(player, ModItems.STRENGTH_CHARM);
+		TestSupport.equip(player, ModItems.BASIC_STRENGTH_CHARM);
 		Charm.learn(player, ModItems.SUPER_STRENGTH_CHARM);
-		Charm.learn(player, ModItems.BASIC_STRENGTH_CHARM);
-		Charm.learn(player, ModItems.HEALTH_CHARM);
-		helper.assertValueEqual(Charm.checkEquip(player, ModItems.SUPER_STRENGTH_CHARM), Charm.EquipResult.SAME_FAMILY, "Super Strength next to Strength");
-		helper.assertValueEqual(Charm.checkEquip(player, ModItems.BASIC_STRENGTH_CHARM), Charm.EquipResult.SAME_FAMILY, "Basic Strength next to Strength");
-		helper.assertTrue(Charm.canEquip(player, ModItems.HEALTH_CHARM), "a different family");
-		Charm.unequip(player, ModItems.STRENGTH_CHARM);
-		helper.assertTrue(Charm.canEquip(player, ModItems.SUPER_STRENGTH_CHARM), "swap once Strength is off");
+		Charm.learn(player, ModItems.BASIC_HEALTH_CHARM);
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.SUPER_STRENGTH_CHARM), Charm.EquipResult.SAME_FAMILY, "Super Strength next to Basic Strength");
+		helper.assertTrue(Charm.canEquip(player, ModItems.BASIC_HEALTH_CHARM), "a different family");
+		Charm.unequip(player, ModItems.BASIC_STRENGTH_CHARM);
+		helper.assertTrue(Charm.canEquip(player, ModItems.SUPER_STRENGTH_CHARM), "swap once Basic Strength is off");
 		TestSupport.remove(player);
 		helper.succeed();
 	}
@@ -103,11 +101,11 @@ public class NotchTests {
 	public void budgetIsEnforcedWhenEquipping(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		TestSupport.equip(player, ModItems.SUPER_MINING_CHARM, ModItems.SUPER_LUCK_CHARM);
-		for (var charm : new net.minecraft.world.item.Item[] {ModItems.STRENGTH_CHARM, ModItems.MAGNET_CHARM, ModItems.SHRIMP_CHARM}) {
+		for (var charm : new net.minecraft.world.item.Item[] {ModItems.SHROUD_CHARM, ModItems.MAGNET_CHARM, ModItems.SHRIMP_CHARM}) {
 			Charm.learn(player, charm);
 		}
 		helper.assertValueEqual(Charm.usedNotches(player), 8, "two Epics use 8 notches");
-		helper.assertValueEqual(Charm.checkEquip(player, ModItems.STRENGTH_CHARM), Charm.EquipResult.NO_NOTCHES, "a Rare in the last notch");
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.SHROUD_CHARM), Charm.EquipResult.NO_NOTCHES, "a Rare in the last notch");
 		helper.assertTrue(Charm.canEquip(player, ModItems.MAGNET_CHARM), "a Common fits in the last notch");
 		helper.assertValueEqual(Charm.checkEquip(player, ModItems.SHRIMP_CHARM), Charm.EquipResult.NO_NOTCHES, "the Shrimp Charm needs all nine");
 		TestSupport.unequipAll(player);
@@ -131,12 +129,12 @@ public class NotchTests {
 	public void overBudgetCharmsComeOffButStayInTheCollection(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		// Equipped behind the menu's back: a Rare with only one notch.
-		Charm.learn(player, ModItems.STRENGTH_CHARM);
-		player.setAttached(Charm.EQUIPPED, java.util.List.of(ModItems.STRENGTH_CHARM));
+		Charm.learn(player, ModItems.SHROUD_CHARM);
+		player.setAttached(Charm.EQUIPPED, java.util.List.of(ModItems.SHROUD_CHARM));
 		// And a charm the player doesn't own.
 		helper.runAfterDelay(3, () -> {
-			helper.assertFalse(Charm.isWearing(player, ModItems.STRENGTH_CHARM), "over-budget charm unequipped");
-			helper.assertTrue(Charm.owns(player, ModItems.STRENGTH_CHARM), "still in the collection");
+			helper.assertFalse(Charm.isWearing(player, ModItems.SHROUD_CHARM), "over-budget charm unequipped");
+			helper.assertTrue(Charm.owns(player, ModItems.SHROUD_CHARM), "still in the collection");
 			player.setAttached(Charm.EQUIPPED, java.util.List.of(ModItems.GROWTH_CHARM));
 			helper.runAfterDelay(3, () -> {
 				helper.assertFalse(Charm.isWearing(player, ModItems.GROWTH_CHARM), "a charm you don't own comes off");

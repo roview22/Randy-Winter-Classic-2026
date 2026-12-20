@@ -1,7 +1,7 @@
 {
   "type": "randywinterclassic26:charm",
   "requires": [
-    "randywinterclassic26:health_charm"
+    "randywinterclassic26:basic_health_charm"
   ],
   "result": "randywinterclassic26:super_health_charm",
   "shape": {

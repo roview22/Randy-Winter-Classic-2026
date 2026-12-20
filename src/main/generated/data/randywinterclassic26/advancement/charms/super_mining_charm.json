@@ -1,5 +1,5 @@
 {
-  "parent": "randywinterclassic26:charms/mining_charm",
+  "parent": "randywinterclassic26:charms/basic_mining_charm",
   "criteria": {
     "obtained": {
       "trigger": "minecraft:impossible"

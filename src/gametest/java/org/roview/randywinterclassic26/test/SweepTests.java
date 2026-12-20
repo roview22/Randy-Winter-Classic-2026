@@ -166,8 +166,8 @@ public class SweepTests {
 			// Now and then swap satchels or take it off, which spills what no longer fits.
 			if (click % 500 == 499) {
 				TestSupport.unequipAll(player);
-				Item next = List.of(ModItems.BASIC_SATCHEL_CHARM, ModItems.SATCHEL_CHARM, ModItems.SUPER_SATCHEL_CHARM)
-						.get(random.nextInt(3));
+				Item next = List.of(ModItems.BASIC_SATCHEL_CHARM, ModItems.SUPER_SATCHEL_CHARM)
+						.get(random.nextInt(2));
 				TestSupport.equip(player, next);
 			}
 			for (int i = 0; i < start.length; i++) {

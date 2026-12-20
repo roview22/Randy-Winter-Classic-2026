@@ -23,7 +23,7 @@ abstract class ServerPlayerGameModeMixin {
 			target = "Lnet/minecraft/world/level/block/Block;playerDestroy(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/item/ItemStack;)V"),
 			index = 5)
 	private ItemStack randywinterclassic26$charmDrops(ItemStack destroyedWith) {
-		if (MiningPower.isMiner(this.player)) {
+		if (MiningPower.isInstaMiner(this.player)) {
 			return MiningPower.withSilkTouch(this.player, destroyedWith);
 		}
 		int luck = LuckPower.luckLevel(this.player);

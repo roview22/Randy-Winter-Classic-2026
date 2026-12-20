@@ -20,14 +20,14 @@ import org.roview.randywinterclassic26.item.ModItems;
  * mods). That bypasses both the radar lock and the Shroud Charm, so keep it off on the event server.
  */
 public final class MapPower {
-	/** Each feature, and the lowest Map Charm tier that unlocks it (1 Basic, 2 Map, 3 Super). */
+	/** Each feature, and the lowest Map Charm tier that unlocks it (1 Basic, 2 Super). */
 	public enum Feature {
 		MINIMAP("xaerominimap:no_minimap", 1),
 		WORLD_MAP("xaeroworldmap:no_world_map", 2),
-		RADAR("xaerominimap:no_entity_radar", 3),
-		WAYPOINTS("xaerominimap:no_waypoints", 3),
-		CAVE_MINIMAP("xaerominimap:no_cave_maps", 3),
-		CAVE_WORLD_MAP("xaeroworldmap:no_cave_maps", 3);
+		RADAR("xaerominimap:no_entity_radar", 2),
+		WAYPOINTS("xaerominimap:no_waypoints", 2),
+		CAVE_MINIMAP("xaerominimap:no_cave_maps", 2),
+		CAVE_WORLD_MAP("xaeroworldmap:no_cave_maps", 2);
 
 		private final Identifier effect;
 		public final int tier;
@@ -53,9 +53,6 @@ public final class MapPower {
 
 	public static int tier(ServerPlayer player) {
 		if (Charm.isWearing(player, ModItems.SUPER_MAP_CHARM)) {
-			return 3;
-		}
-		if (Charm.isWearing(player, ModItems.MAP_CHARM)) {
 			return 2;
 		}
 		return Charm.isWearing(player, ModItems.BASIC_MAP_CHARM) ? 1 : 0;
