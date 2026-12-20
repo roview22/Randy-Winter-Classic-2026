@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -84,6 +85,16 @@ final class TestSupport {
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
 		// Fake clients never send "loaded"; without it the player is invulnerable.
 		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		return player;
+	}
+
+	/**
+	 * Respawn as a real server does: it also points the connection at the new player. PlayerList.respawn alone leaves it
+	 * on the old one, so teleporting the new player would move the dead one instead.
+	 */
+	static ServerPlayer respawn(ServerPlayer old, boolean keepData, Entity.RemovalReason reason) {
+		ServerPlayer player = old.level().getServer().getPlayerList().respawn(old, keepData, reason);
+		player.connection.player = player;
 		return player;
 	}
 

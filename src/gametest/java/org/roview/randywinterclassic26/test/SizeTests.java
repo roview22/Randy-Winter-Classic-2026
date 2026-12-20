@@ -71,7 +71,7 @@ public class SizeTests {
 			helper.assertTrue(Math.abs(player.blockInteractionRange() - 4.5 * grown) < 0.01, "block reach " + player.blockInteractionRange());
 			helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.1 * grown) < 0.001, "speed");
 			player.kill(helper.getLevel());
-			ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+			ServerPlayer again = TestSupport.respawn(player, false, Entity.RemovalReason.KILLED);
 			// Respawning is at the world spawn, which may be cramped: back to the open floor.
 			Vec3 open = helper.absoluteVec(new Vec3(3.5, 1, 3.5));
 			again.teleportTo(open.x, open.y, open.z);

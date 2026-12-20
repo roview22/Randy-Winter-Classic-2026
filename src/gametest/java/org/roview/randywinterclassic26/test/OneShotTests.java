@@ -181,7 +181,7 @@ public class OneShotTests {
 		TestSupport.equip(player, ModItems.HEARTBEAM_CHARM);
 		helper.assertTrue(HeartbeamPower.fire(player), "beam didn't start");
 		player.kill(helper.getLevel());
-		ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+		ServerPlayer again = TestSupport.respawn(player, false, Entity.RemovalReason.KILLED);
 		helper.assertFalse(HeartbeamPower.fire(again), "dying reset the cooldown");
 		done(helper, again);
 	}

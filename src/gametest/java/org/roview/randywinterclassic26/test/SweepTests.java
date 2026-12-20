@@ -64,7 +64,7 @@ public class SweepTests {
 			helper.runAfterDelay(at + 4, () -> {
 				checkStats(helper, player[0], charm, true, "after relog");
 				player[0].kill(helper.getLevel());
-				player[0] = helper.getLevel().getServer().getPlayerList().respawn(player[0], false, Entity.RemovalReason.KILLED);
+				player[0] = TestSupport.respawn(player[0], false, Entity.RemovalReason.KILLED);
 				Vec3 back = helper.absoluteVec(new Vec3(3.5, 1, 3.5));
 				player[0].teleportTo(back.x, back.y, back.z);
 			});

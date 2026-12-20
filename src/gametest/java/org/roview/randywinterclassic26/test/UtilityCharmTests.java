@@ -197,7 +197,7 @@ public class UtilityCharmTests {
 		TestSupport.equip(player, ModItems.BASIC_SATCHEL_CHARM, ModItems.KEEPSAKE_CHARM);
 		SatchelPower.contents(player).set(0, new ItemStack(Items.GOLD_INGOT, 4));
 		player.kill(helper.getLevel());
-		ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+		ServerPlayer again = TestSupport.respawn(player, false, Entity.RemovalReason.KILLED);
 		helper.runAfterDelay(3, () -> {
 			helper.assertValueEqual(SatchelPower.contents(again).getFirst().getCount(), 4, "kept");
 			done(helper, again);

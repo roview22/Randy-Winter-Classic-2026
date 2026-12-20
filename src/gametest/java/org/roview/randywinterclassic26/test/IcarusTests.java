@@ -145,7 +145,7 @@ public class IcarusTests {
 		player.setAttached(IcarusPower.STATE, IcarusPower.MENDING);
 		player.setAttached(IcarusPower.MEND, 400);
 		player.kill(helper.getLevel());
-		ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+		ServerPlayer again = TestSupport.respawn(player, false, Entity.RemovalReason.KILLED);
 		helper.assertValueEqual(IcarusPower.state(again), IcarusPower.MENDING, "state after respawn");
 		helper.assertValueEqual(IcarusPower.mendTicks(again), 400, "mending time after respawn");
 		done(helper, again);

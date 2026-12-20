@@ -32,7 +32,7 @@ import org.roview.randywinterclassic26.power.ViltrumiteMoves;
 public class AuditTests {
 	private static ServerPlayer respawn(GameTestHelper helper, ServerPlayer player) {
 		player.kill(helper.getLevel());
-		return helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+		return TestSupport.respawn(player, false, Entity.RemovalReason.KILLED);
 	}
 
 	@GameTest(maxTicks = 40)
@@ -259,7 +259,7 @@ public class AuditTests {
 		helper.runAfterDelay(3, () -> {
 			player.setHealth(33.0F);
 			// The respawn vanilla does for the end portal: everything is kept.
-			ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, true, Entity.RemovalReason.CHANGED_DIMENSION);
+			ServerPlayer again = TestSupport.respawn(player, true, Entity.RemovalReason.CHANGED_DIMENSION);
 			helper.assertValueEqual(again.getMaxHealth(), 44.0F, "max health");
 			helper.assertTrue(again.getHealth() >= 33.0F, "health lost: " + again.getHealth());
 			TestSupport.remove(again);

@@ -108,7 +108,7 @@ public class CombatTests {
 		helper.runAfterDelay(2, () -> {
 			helper.assertTrue(helper.getEntities(net.minecraft.world.entity.EntityTypes.ITEM).isEmpty(), "charms never drop as items");
 			// Respawning makes a new player entity: everything must carry over.
-			ServerPlayer respawned = helper.getLevel().getServer().getPlayerList().respawn(player, false, net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+			ServerPlayer respawned = TestSupport.respawn(player, false, net.minecraft.world.entity.Entity.RemovalReason.KILLED);
 			helper.assertTrue(Charm.isWearing(respawned, ModItems.STRENGTH_CHARM) && Charm.isWearing(respawned, ModItems.MAGNET_CHARM),
 					"equipped charms survive respawning");
 			helper.assertTrue(Charm.owns(respawned, ModItems.GILL_CHARM), "the collection survives respawning");

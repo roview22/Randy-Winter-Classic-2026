@@ -528,10 +528,11 @@ re-check the charm and cooldown for every client request.
 - `ServerPlayer.teleportTo` resets the anti-fly counter; `connection.teleport` doesn't (call
   `connection.resetFlyingTicks()` when holding a player in the air). The gametest server allows flight, so it never
   sets `clientIsFloating` itself (see `ViltrumiteTests.grabbedPlayerIsNotKicked`).
-- Don't call `helper.onEachTick` from inside a `runAfterDelay` step: the step can run again. Register it at the top
-  of the test and switch it on with a flag.
-- `size_tests_giant_is_big_and_survives_respawn` failed once ("scale after respawn" was 1.0) and passed 18 runs in a
-  row around it. Cause unknown; if it recurs, check `SizePower.fits` at the teleport spot.
+- The gametest framework keeps scheduled steps in a hash map and adds to it while iterating, so scheduling from
+  inside a step can occasionally run a step twice. Never call `helper.onEachTick` inside a step (register it at the
+  top and switch it on with a flag). Many tests nest `runAfterDelay`; if one fails oddly and rarely, suspect this.
+- Respawn test players with `TestSupport.respawn`: `PlayerList.respawn` leaves `connection.player` on the old
+  player, so `teleportTo` on the new one moves the dead one.
 - Gametest areas are walled by barrier blocks, which stop One Shot: things meant to be hit must be inside.
 - Explosions from beds and anchors have no attacker (`DamageTypes.BAD_RESPAWN_POINT`).
 

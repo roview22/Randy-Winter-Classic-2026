@@ -22,7 +22,7 @@ public class KeepsakeTests {
 		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
 		player.giveExperienceLevels(10);
 		player.kill(helper.getLevel());
-		return helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+		return TestSupport.respawn(player, false, Entity.RemovalReason.KILLED);
 	}
 
 	private static int dropped(GameTestHelper helper, Vec3 died) {
