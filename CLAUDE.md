@@ -5,11 +5,31 @@ items in the style of Hollow Knight's charms. Players craft charms into a perman
 into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), which makes the wearer a
 "Viltrumite" from *Invincible*: flight, strength, toughness, speed. Balance matters, because many players compete.
 
+## Contents
+Status · Versions · Rules · Working with this user · Workflow · Terminology · How charms work ·
+The charms · Numbers · Recipes · Keys, commands, gamerules · Shrimp Fragments and advancements · Map mods ·
+Deploying · Known issues and open items · Design history · Code map · Saved data and networking ·
+Adding a charm · Testing · 26.4 API facts
+
+## Status (2026-12-19)
+- 55 charms, all implemented, with recipes, icons, advancements and tests. 134 server gametests and the client
+  gametest passed on the last code change.
+- The user has built the jar and launched it. A friend of theirs hit "Incompatible mods" from an older Fabric
+  Loader (see Deploying). **A full two-player trial on a dedicated server has not been reported.**
+- Waiting on the user: whether to fix the grab/fly-kick problem in code, and whether to replace the placeholder
+  mod metadata (see Known issues).
+- Git: work is on `main`. `origin` is a GitHub repository; `.github/workflows/build.yml` runs `./gradlew build`
+  on every push and pull request and uploads `build/libs/`. Push only when the user asks.
+- `README.md` is still the Fabric template text. `LICENSE` is CC0.
+
 ## Versions
-- Minecraft 26.4.1 · Java 25 · Fabric Loader 0.20.1 · Fabric API 0.170.0+26.4.1 (see gradle.properties).
+- Minecraft 26.4.1 · Java 25 · Fabric Loader 0.20.1 · Fabric API 0.170.0+26.4.1 (see `gradle.properties`).
 - Loom 1.20-SNAPSHOT (plugin id `net.fabricmc.fabric-loom`) · Gradle 9.9.4 (wrapper).
-- Mod id `randywinterclassic26`; package `org.roview.randywinterclassic26`. `RandyWinterClassic26.id("x")`
-  makes `randywinterclassic26:x`.
+- Xaero's Minimap `fabric-26.4-26.6.4` and World Map `fabric-26.4-1.47.5`, from Modrinth's maven, `runtimeOnly`.
+- Mod id `randywinterclassic26`; package `org.roview.randywinterclassic26`; mod version 1.0.0.
+  `RandyWinterClassic26.id("x")` makes `randywinterclassic26:x`.
+- Loom uses `splitEnvironmentSourceSets()`. `gradle.properties` turns on parallel builds and the configuration
+  cache, with `-Xmx1G`.
 
 ## Rules (from the user; follow exactly)
 - Minecraft 26.x is UNOBFUSCATED. Use Mojang's official names only
@@ -28,21 +48,33 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 - Generate recipes, loot tables, models, blockstates, tags and lang files with datagen providers, never
   hand-written JSON. Run `./gradlew runDatagen` after changing providers.
 
+## Working with this user
+- **Ask (AskUserQuestion) about game design:** balance, recipes, notch rarity, how a feature should feel. Don't ask
+  about implementation details; pick a sensible default and say so.
+- When they ask how something would work ("explain before you code"), explain and wait.
+- Requests often arrive as a list of several features in one message, and new ones may arrive mid-task. Do all of
+  them.
+- They often ask "list every charm": answer from the table below.
+- **They rarely playtest and won't find edge cases. The gametests are the safety net.** Every new charm or power
+  gets tests, including a control case (the same scenario with no charm) and edge cases (death, /kill,
+  keepInventory, blocks in the way, respawn, relog). Test UI by clicking it with the real mouse in the client test:
+  two inventory buttons were dead for a long time because the test only used a key.
+- When they report "X doesn't work", reproduce it in a test before fixing it.
+- Report plainly and briefly, and say what was not tested.
+- Keep their personal details (name, email) out of anything sent to outside services, and out of this file.
+
 ## Workflow
 - After every change run `./gradlew build` and fix all errors before saying you're done. The build also runs
-  every server gametest (see Testing), so a passing build means the tests pass.
+  every server gametest (see Testing), so a passing build means the tests pass. It takes about 30 s.
 - Don't run `./gradlew runClient`: the user tests in-game themselves. `./gradlew runClientGameTest` is allowed
-  (the user approved it on 2026-12-18). It opens a real game window, plays a scripted session and saves screenshots.
+  (the user approved it on 2026-12-18). It opens a real game window, plays a scripted session and saves
+  screenshots, in about 2.5 minutes. Run it after any client-side change.
+- The client test and the build share `build/`: run them one after the other, never at the same time.
 - Commit after each working feature, on `main`. End every commit message with a `Co-Authored-By:` line naming
   the Claude model that wrote it, e.g. `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 - Commit messages are descriptive: the subject says what changed for players, and the body explains the design
   and lists the tests. See `git log` for the style.
-- Keep the user's personal details (name, email) out of anything sent to outside services.
-- Ask the user (AskUserQuestion) about game-design decisions: balance, recipes, how a feature should feel. Don't
-  ask about implementation details; pick a sensible default and say so.
-- The user rarely playtests and won't find edge cases. **The gametests are the safety net**: every new charm or
-  power gets tests, including a control case (the same scenario with no charm) and edge cases (death, /kill,
-  keepInventory, blocks in the way, respawn).
+- Keep this file up to date in the same commit as the change it describes.
 
 ### Looking up vanilla and Fabric API code
 - Vanilla sources (decompiled by Loom) are jars in the project:
@@ -52,17 +84,7 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
 - Fabric API ships no sources jars in the Gradle cache. Its class jars are in
   `~/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/<module>/...`. Unzip one and use
   `javap -p -cp <dir> <class>` to read signatures.
-
-## Map mods (Xaero's)
-- **Xaero's Minimap and World Map are required** (versions in gradle.properties), on the server and every client.
-  All Rights Reserved: link to the official downloads, never bundle or repackage them.
-- The Map Charms work by giving Xaero's own "No Minimap / World Map / Radar / Waypoints / Cave Maps" effects to
-  survival players who haven't unlocked that feature. Nothing compiles against Xaero.
-- **Keep Xaero's "everyone tracks everyone" off** (its default) and add no party mods: shared positions bypass the
-  radar lock and the Shroud Charm.
-- Xaero's library only finishes loading on a dedicated server or client, so the test mod does it for the headless
-  test server (`XaeroTestSetup`).
-- After updating Xaero, run the client gametest and look at screenshots 10 to 13.
+- Xaero jars are under `~/.gradle/caches/modules-2/files-2.1/maven.modrinth/`.
 
 ## Terminology
 - They are **Charms**. Never say "Totem" or "Emblem" for mod items (old names).
@@ -70,19 +92,21 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
   `checkTotemDeathProtection`.
 - Charm families are named **Basic X** (Uncommon) → **X** (Rare) → **Super X** (Epic). New families must follow
   this pattern. `Charm.family()` derives the family from the item id by stripping `basic_`/`super_`, so the ids
-  must follow it too (`basic_strength_charm`, `strength_charm`, `super_strength_charm`).
+  must follow it too (`basic_strength_charm`, `strength_charm`, `super_strength_charm`). Two special cases are
+  written into `family()`: the two jump charms are one family, and Tiny and Giant are one family.
+- Old internal ids that players never see: `wings_charm` = Double Jump; `heartbeam*` = One Shot.
 
 ## How charms work (user decisions; don't change without asking)
 - **Charms are never items in survival.** Crafting a charm adds it to the player's permanent **collection**.
   Charms can't be dropped, traded or lost, and are kept through death and respawn.
 - **Crafting happens in the Charms menu.** Click an uncrafted charm; if the inventory holds the ingredients
-  (anywhere, any stacks) and the player owns any required lower-tier charm, it's crafted. There is no crafting
-  table recipe and no workstation (a Charm Workstation block existed briefly; the user had it removed).
+  (anywhere, any stacks) and the player owns any required charm, it's crafted. There is no crafting table recipe
+  and no workstation (a Charm Workstation block existed briefly; the user had it removed).
 - **Each charm can be crafted only once.**
 - **Upgrades** (X needs Basic X, Super X needs X) need the lower tier *in the collection*. It isn't used up:
   the player keeps both. Recipes don't put charms in the grid; required charms are a separate `requires` list.
-- **Equipping:** in the Charms menu (key **K**; there is no inventory button, the user had it removed) click an owned
-  charm to equip it or take it off.
+- **Equipping:** in the Charms menu, click an owned charm to equip it or take it off. The menu opens with **K**
+  only: there is **no inventory button and no charm slot in the inventory** (both removed by the user's wish).
 - **Notches:** at most 9 charms equipped (`Charm.SLOTS`), sharing a budget of up to 9 notches (`Charm.NOTCHES`).
   - Cost by rarity (`CharmRarity`): Common 1, Uncommon 2, Rare 3, Epic 4, Legendary 6, Mythic 9. The Shrimp
     Charm fills all nine.
@@ -91,212 +115,427 @@ into a limited notch budget. The strongest is the **Shrimp Charm** (Mythic), whi
     Apple (`Charm.UNLOCK_COSTS`). Unlocking is free in creative.
   - Only **one charm per family** can be equipped at a time.
 - **Powers apply only while equipped**, never from holding the item.
-- **The chest render** (`CharmLayer`) shows the rarest equipped charm on the player's chest; everyone sees it.
+- **The chest render** (`CharmLayer`) shows the rarest equipped charm on the player's chest; everyone sees it. It
+  sits on the chestplate if one is worn, otherwise on the shirt (it must not float).
 - **Charm items** still exist, for icons, names and tooltips, and in the COMBAT creative tab. If one appears as an
   item (creative, `/give`), right-clicking it adds it to the collection and uses it up. Dropped charm items and
-  Shrimp Fragments (`RarityItem`) never despawn, can't be destroyed, are rescued from the void, render larger,
-  hover, glow, and give off rarity-coloured particles.
+  Shrimp Fragment items (`RarityItem`) never despawn, can't be destroyed, are rescued from the void, render
+  larger, hover, glow, and give off rarity-coloured particles.
 - **Recipe costs follow rarity:**
   - Basic tier: early-game items.
   - Normal tier: mid-game items.
   - Super tier: boss or treasure items (Nether Star, Heart of the Sea, Heavy Core, Totem of Undying).
 - **Flight:** survival flight is **revoked** each tick for any survival player who isn't wearing the Shrimp Charm
-  (`ViltrumitePower`) or a working Icarus' Charm (`IcarusPower.canFly`). Any future flight power must be added to that
-  check, or it will be cancelled.
+  (`ViltrumitePower`) or a working Icarus' Charm (`IcarusPower.canFly`). Any future flight power must be added to
+  `ViltrumitePower.mayFly`, or it will be cancelled.
+- **Fairness rules already in place** (keep them for new powers):
+  - Area powers skip creative players and anyone the user may not hurt, e.g. teammates without friendly fire
+    (`ViltrumitePower.spared`).
+  - Block-breaking powers respect their gamerule and adventure mode (`mayBuild`).
+  - Block drops are never multiplied for blocks that drop themselves (no place-and-rebreak duplication).
 
 ## The charms (55, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
-| Growth | Common | Empty-hand right-click = infinite bone meal | GrowthPower |
-| Quiver | Common | 25% chance a shot uses no arrow | CommonPowers, ProjectileWeaponItemMixin |
+| Growth | Common | Empty-hand right-click = infinite bone meal (not in adventure mode) | GrowthPower |
+| Quiver | Common | 25% chance a shot uses no arrow (that arrow can't be picked up) | CommonPowers, ProjectileWeaponItemMixin |
 | Magnet | Common | Pulls items within 6 blocks | CommonPowers |
 | Night Eye | Common | Night vision (doesn't touch real potion effects) | CommonPowers |
 | Feather | Common | −50% fall damage (attribute) | ModItems |
-| Gill | Common | +oxygen, faster underwater mining (attributes) | ModItems |
-| Hearth | Common | Less hunger | PlayerCommonCharmsMixin |
+| Gill | Common | More oxygen, faster underwater mining (attributes) | ModItems |
+| Hearth | Common | Less hunger (exhaustion ×0.7) | PlayerCommonCharmsMixin |
 | Lantern | Common | Moving light block around you (never replaces blocks; cleans up) | CommonPowers |
 | Wisdom | Common | +25% XP | PlayerCommonCharmsMixin |
-| Angler | Common | +2 Lure, +1 Luck | FishingRodItemMixin |
-| Sprinter | Common | Sprinting costs less hunger | PlayerCommonCharmsMixin |
+| Angler | Common | +2 Lure, +1 Luck | FishingRodItemMixin, ModItems |
+| Sprinter | Common | Sprinting costs half the hunger | PlayerCommonCharmsMixin |
 | Zoom | Common | Hold **C** to zoom 4x, scroll for 2x–6x | ZoomClient, CameraMixin, MouseHandlerMixin (client) |
 | Remembrance | Common | A particle trail, seen only by you, to where you last died (same dimension) | DeathGuidePower, EndermanAndGuide (client) |
-| Basic / – / Super Mining | Unc / Rare / Epic | Faster mining; Rare: any block fast + Silk Touch; Epic: insta-mine + Silk Touch | MiningPower, PlayerMiningMixin, ServerPlayerGameModeMixin |
-| Basic / – / Super Luck | Unc / Rare / Epic | Fortune & Looting V / X / XX + Luck stat; self-dropping blocks not multiplied | LuckPower, ServerPlayerGameModeMixin, EnchantmentHelperMixin |
-| Basic / – / Super Strength | Unc / Rare / Epic | Damage, knockback, sweeping (attributes) | ModItems |
-| Basic / – / Super Resistance | Unc / Rare / Epic | −15/25/40% damage after armor; Super is fireproof | ResistancePower, LivingEntityMixin, EntityMixin |
-| Basic / – / Super Health | Unc / Rare / Epic | +4/8/12 hearts; Rare/Epic regenerate | HealthPower |
+| Basic / – / Super Mining | Unc / Rare / Epic | 2.5x mining; Rare: any block fast + Silk Touch; Epic: insta-mine + Silk Touch | MiningPower, PlayerMiningMixin, ServerPlayerGameModeMixin |
+| Basic / – / Super Luck | Unc / Rare / Epic | Fortune & Looting V / X / XX + Luck stat | LuckPower, ServerPlayerGameModeMixin, EnchantmentHelperMixin |
+| Basic / – / Super Strength | Unc / Rare / Epic | Damage, knockback, knockback resistance, sweeping (attributes) | ModItems |
+| Basic / – / Super Resistance | Unc / Rare / Epic | −15/25/40% damage after armor; Rare +2 and Epic +4 hearts; Epic is fireproof | ResistancePower, LivingEntityMixin, EntityMixin |
+| Basic / – / Super Health | Unc / Rare / Epic | +4/8/12 hearts; Rare/Epic regenerate, even when starving | HealthPower |
 | Basic / – / Super Map | Unc / Rare / Epic | Xaero's minimap; Rare adds the world map; Epic adds waypoints, cave maps and radar (mobs and players) | MapPower, EffectsInInventoryMixin (client) |
 | Shroud | Rare | Hidden from other players' radar and locator bar | ModItems (attribute), XaeroRadarMixin (client) |
 | Keepsake | Rare | Dying keeps inventory and experience, as with keepInventory; no limit | KeepsakeMixin, KeepsakeRespawnMixin |
 | Reach | Epic | Triple block and attack reach | ModItems |
-| Tiny / Giant | Rare | 1/8 size (+speed, half health and damage) / the Giant mob's size (speed and reach scale with it; +health, damage, step). One or the other; never grows into blocks | SizePower |
+| Tiny | Rare | 1/8 size, +30% speed, −5 hearts, half damage | SizePower, ModItems |
+| Giant | Rare | The Giant mob's size (×6.67); speed and reach scale with it; separately +10 hearts, +6 damage, step, jump, safe fall. Never grows into blocks | SizePower, ModItems |
 | Satiety | Uncommon | Never hungry; the hunger bar is hidden | SatietyPower, CharmHud (client) |
 | Tide | Epic | Breathe and move freely in water; Strength II, Resistance II and fast swimming while in it | TidePower |
-| Infinity | Epic | Endless XP (level shows as ∞); your own XP is set aside and returned on removal or death | InfinityPower, InfinityMixin |
-| Veinminer | Rare | Sneak-mine an ore or log to take the vein or tree (64) | VeinminerPower |
-| Ender Chest | Uncommon | Button on the inventory opens your ender chest | EnderChestPower, InventoryExtras (client) |
-| Basic / – / Super Satchel | Unc / Rare / Epic | 18 / 36 / 54 extra slots beside the inventory; take pickup overflow and shift-clicks; spill when taken off or on death | SatchelPower, SatchelSlot, InventoryMenuMixin, SatchelPanel (client) |
-| Double Jump | Uncommon | One extra jump in mid-air that restarts the fall; the next press opens an elytra. Internal id is still `wings_charm` | DoubleJumpPower, LocalPlayerMixin (client) |
-| Double Double Jump | Rare | Three extra jumps; requires Double Jump, and only one of the two is worn (special-cased in `Charm.family`) | DoubleJumpPower |
+| Infinity | Epic | Endless XP (level held at 9999, shown as ∞); your own XP is set aside and returned on removal or death | InfinityPower, InfinityMixin, CharmHud |
+| Veinminer | Rare | Sneak-mine an ore or log to take the vein or tree (max 64, diagonals count; spares the tool's last durability point) | VeinminerPower |
+| Ender Chest | Uncommon | Button on the inventory, right of the recipe book button, opens your ender chest | EnderChestPower, InventoryExtras (client) |
+| Basic / – / Super Satchel | Unc / Rare / Epic | 18 / 36 / 54 extra slots in a panel right of the inventory; take pickup overflow and shift-clicks; spill when taken off or on death | SatchelPower, SatchelSlot, InventoryMenuMixin, SatchelPanel and Satchel* mixins (client) |
+| Double Jump | Uncommon | One extra jump in mid-air that restarts the fall; the next press opens an elytra | DoubleJumpPower, LocalPlayerMixin (client) |
+| Double Double Jump | Rare | Three extra jumps; requires Double Jump, and only one of the two is worn | DoubleJumpPower |
 | Snowstorm | Uncommon | Snowballs damage, slow, freeze | ProjectilePowers, SnowballMixin, ThrowableBallProjectileMixin |
-| Homing | Epic | Arrows/tridents curve to targets | ProjectilePowers, AbstractArrowMixin |
+| Homing | Epic | Arrows/tridents curve to targets they can see | ProjectilePowers, AbstractArrowMixin |
 | Explosive Arrow | Epic | Full-draw bow / crossbow shots explode (no block damage by default) | ProjectilePowers, AbstractArrowMixin |
 | Phoenix | Legendary | Cheats death (before a held Totem of Undying): full health, 8 s Strength and Speed, 8-block burst (6 hearts, fire, knockback); 5 min recharge | PhoenixPower, Cooldowns, LivingEntityMixin, ClientPacketListenerMixin |
-| One Shot | Legendary | Key **R**: charge, then a half-second 64-block chest beam that kills in one hit (Phoenix and Totem of Undying still save; a Viltrumite loses 70 hearts) and erases a 3x3 tunnel of everything breakable, with contents, no drops (items already lying on the ground are spared); 60 s cooldown. Internal names are still `heartbeam` | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
-| The Rival | Legendary | Speedster: hold Sprint through 3 gears to 70 b/s, up walls and over water/lava; **H** Flashtime (6 s, 24 blocks, 30 s cooldown); hold **J** to phase through walls (3 s); quick healing, no fall damage or hunger, normal health | RivalPower, RivalClient, ServerLevelMixin, ClientLevelMixin, PlayerPhaseMixin |
+| One Shot | Legendary | Key **R**: charge, then a half-second 64-block chest beam that kills in one hit (Phoenix and Totem of Undying still save; a Viltrumite loses 70 hearts) and erases a 3x3 tunnel of everything breakable, with contents, no drops. Items already on the ground are spared. 60 s cooldown | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
+| The Rival | Legendary | Speedster: hold Sprint through 3 gears to 70 b/s, up walls and over water/lava; **H** Flashtime; hold **J** to phase through walls; quick healing, no fall damage or hunger, normal health | RivalPower, RivalClient, ServerLevelMixin, ClientLevelMixin, PlayerPhaseMixin |
+| Icarus' | Legendary | Creative-style flight with no time limit; wings fail above y=200 (just over the clouds), then real fall damage; they mend after 30 s on the ground. **Its recipe requires Double Jump** | IcarusPower, PlayerFallMixin, IcarusWingsLayer |
 | Enderman | Legendary | Key **N**: teleport to the block you look at, up to 128; 0.5 s cooldown; never through a ceiling | EndermanPower, Cooldowns, EndermanAndGuide (client) |
-| Icarus' | Legendary | Creative-style flight with no time limit; wings fail above y=200 (just over the clouds), then real fall damage; they mend after 30 s on the ground | IcarusPower, PlayerFallMixin, IcarusWingsLayer |
-| Shrimp | Mythic | Viltrumite at full power: punches 40, 100 hearts, ignores 90% of damage (not Legendaries or other Viltrumites), fast healing, fireproof, no hunger or air. Superman flight: hover; hold Sprint through 3 gears to hypersonic (100 b/s), tunnelling through **anything breakable**, as One Shot does (not fluids; chest contents spill). **I** slam, **V** grab/throw, hold attack (empty hand) for a charged punch | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ViltrumiteMoves, ClientViltrumiteFlight, ViltrumiteClient, SupermanPose |
+| Shrimp | Mythic | Viltrumite at full power (see Numbers) | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ViltrumiteMoves, ClientViltrumiteFlight, ViltrumiteClient, SupermanPose |
 
-Tuning numbers are `public static final` constants at the top of each power class. Keep them easy to find and change.
+The menu order is exactly the table order (nine per grid row; the Shrimp Charm is drawn apart).
 
-**Command:** `/charms unlockall [players]` (needs the `/give` permission level) fills the collection and all notches,
-for testing.
+## Numbers
+Tuning numbers are `static final` constants at the top of each power class, or `Stats` entries in `ModItems`.
+Keep them easy to find and change. Speeds in code are blocks per tick (×20 = blocks per second).
+
+**Attribute charms** (health in hearts)
+- Strength Basic / – / Super: damage +2/4/7, knockback +0.5/1/2, knockback resistance 0/0.25/0.5, sweeping +0.5 (Super).
+- Health: +4/8/12 hearts; regeneration every 80 ticks (Rare), 30 ticks (Epic).
+- Luck stat: +1/3/6.
+- Gill: oxygen bonus +2, submerged mining +0.8. Tide also sets full water movement efficiency.
+- The Rival: movement +100%, attack speed +100%, block breaking +100%, step +0.5, movement efficiency, no fall damage.
+
+**Shrimp Charm** (`ModItems.viltrumiteAttributes`, `ViltrumitePower`, `ViltrumiteFlight`, `ViltrumiteMoves`)
+- Attributes: punches 40 damage, 100 hearts, armor +10, toughness +8, knockback resistance 1, knockback +5, no fall
+  damage, movement +100%, mining +600%, step +0.5, jump +0.3, oxygen +30.
+- Ignores 90% of damage after armor, except Legendary charm damage and hits from another Viltrumite. Heals a heart
+  every 10 ticks. No hunger or air use. Fireproof.
+- Flight (double-tap jump): hover (0.55), WASD drifts, Space/Shift up and down. Hold Sprint to fly where you look:
+  cruise, supersonic after 30 ticks, hypersonic after 70 (max 5.0 = 100 b/s). It tunnels through **anything
+  breakable**, as One Shot does (not fluids; chest contents spill). Ramming and hard impacts hurt nearby creatures.
+- **I** slam (in the air): 40 damage, 10-block radius, crater, 5 s cooldown.
+- **V** grab, then throw: reach 5, held at most 8 s, throw speed 3.5, 3 s cooldown.
+- Charged punch (hold attack with an empty hand, not aiming at a block, release after 20 ticks): 60 damage,
+  launch 4.0, reach 6, 30-tick cooldown.
+
+**The Rival** (`RivalClient`, `RivalPower`)
+- Gears 0.9 / 1.9 / 3.5 (18 / 38 / 70 b/s), second after 15 ticks, third after 40. Climbs at 1.0.
+- Flashtime: 6 s, 24 blocks, 30 s cooldown. Mobs, projectiles and items get 1 tick in 10; players lose 85% of speed.
+- Phasing: up to 3 s, refills 1 tick per 3 ticks. Ending inside a wall returns you to where you were last clear.
+- Heals half a heart every 10 ticks.
+
+**Others**
+- One Shot: 10 ticks charging, 10 firing, range 64, 3x3 tunnel, 60 s cooldown; 140 damage to a Viltrumite. With
+  griefing off the beam pierces 2 solid blocks and stops at the next.
+- Phoenix: 5 min recharge, burst radius 8, 12 damage, 100 ticks of fire, 8 s of fury.
+- Icarus: ceiling y=200, warning 16 blocks below it, 30 s to mend.
+- Enderman: range 128, 10-tick cooldown.
+- Homing: range 24, 50° cone, turn rate 0.2, for 60 ticks. Explosive Arrow: power 2.5.
+- Snowstorm: 3 damage, 40 ticks slow, 80 ticks freeze.
+- Magnet: range 6. Lantern: light level 14.
+
+## Recipes
+Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm X must be owned.
+| Charm | Ingredients (summary) |
+|---|---|
+| Growth | bone block, saplings, moss blocks |
+| Quiver | bow, arrows, string |
+| Magnet | compass, iron ingots, redstone |
+| Night Eye | golden carrot, glow ink sacs, glowstone dust |
+| Feather | leather, feathers |
+| Gill | pufferfish, kelp, prismarine shards |
+| Hearth | campfire, bread, hay bales |
+| Lantern | lantern, torches, glowstone dust |
+| Wisdom | book, lapis, bottles o' enchanting |
+| Angler | fishing rod, cod, string |
+| Sprinter | leather boots, sugar |
+| Zoom | glass, iron ingots |
+| Remembrance | compass, bones, iron ingots |
+| Basic Mining | iron pickaxe, iron blocks, coal blocks |
+| Mining | diamond pickaxe, gold blocks + Basic |
+| Super Mining | Nether Star, netherite ingots + Mining |
+| Basic Luck | gold block, rabbit feet, emeralds |
+| Luck | emerald blocks, lapis blocks + Basic (no diamonds, to avoid a Fortune loop) |
+| Super Luck | Heart of the Sea, gold blocks + Luck |
+| Basic Strength | iron sword, iron blocks, blaze powder |
+| Strength | diamond sword, blaze rods + Basic |
+| Super Strength | Heavy Core, netherite ingots + Strength |
+| Basic Resistance | iron chestplate, iron blocks, obsidian |
+| Resistance | diamond chestplate, armadillo scutes + Basic |
+| Super Resistance | Totem of Undying, shulker shells + Resistance |
+| Basic Health | golden apple, gold ingots, glistering melon |
+| Health | golden apple, ghast tears + Basic |
+| Super Health | Enchanted Golden Apple, gold blocks + Health |
+| Basic Map | compass, map, paper, copper ingots |
+| Map | maps, ender pearls, gold blocks + Basic |
+| Super Map | recovery compass, echo shards, gold blocks + Map |
+| Shroud | black wool, phantom membranes, glow ink sacs |
+| Keepsake | ender chest, gold ingots, leather |
+| Reach | Heart of the Sea, eyes of ender, sticky pistons |
+| Tiny | brown mushroom blocks, rabbit hide |
+| Giant | red mushroom blocks, slime blocks |
+| Satiety | cake, golden carrots, bread |
+| Tide | Heart of the Sea, nautilus shells, prismarine crystals |
+| Infinity | Nether Star, lapis blocks, bottles o' enchanting |
+| Veinminer | diamond pickaxe, iron axes, diamonds, redstone blocks |
+| Ender Chest | chest, ender pearls, obsidian |
+| Basic Satchel | chest, leather, string |
+| Satchel | barrel, gold ingots, leather + Basic |
+| Super Satchel | ender chest, diamond blocks, shulker shells + Satchel |
+| Double Jump | feathers, slime balls, iron ingot |
+| Double Double Jump | breeze rods, slime balls, feathers + Double Jump |
+| Snowstorm | powder snow bucket, snow blocks, packed ice |
+| Homing | lodestone, spectral arrows, eyes of ender |
+| Explosive Arrow | End Crystal, TNT, fire charges |
+| Phoenix | Enchanted Golden Apple, Totems of Undying, blaze rods |
+| One Shot | beacon, End Crystals, redstone blocks |
+| The Rival | Nether Star, echo shards, rabbit feet, sugar |
+| Icarus' | Nether Star, feathers, honeycomb, phantom membranes + Double Jump |
+| Enderman | Nether Star, dragon's breath, ender pearls |
+| Shrimp | **no items**: all four Shrimp Fragments + every Legendary charm (datagen adds new Legendaries) |
+
+## Keys, commands, gamerules
+**Keys** (all rebindable, in the "Charms" controls category, `CharmKeys`): **K** Charms menu, **R** One Shot,
+**N** Enderman teleport, **C** zoom, **I** slam, **V** grab/throw, **H** Flashtime, **J** phase. The punch,
+flight and double jump use vanilla's attack, sprint and jump keys.
+- Before picking a new default, check it against vanilla (q, e, t, o, p, f, r, c, x, l, g are taken) and Xaero
+  (b, u, z, y, m, `]`, right shift, keypad +). The slam used to be G, which clashed with vanilla Quick Actions.
+- A client that already saved an old default in `options.txt` keeps it until reset in Controls.
+
+**Command:** `/charms unlockall [players]` (needs the `/give` permission level) gives every charm, every fragment
+and all notches, for testing.
 
 **Gamerules:** `randywinterclassic26:one_shot_griefing` (default true: the beam destroys blocks and objects),
 `randywinterclassic26:viltrumite_griefing` (default true: Shrimp flight and impacts break
 terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 
-**Shrimp Fragments** (`charm/ShrimpFragments`): head, shell, legs, tail. **Never items in play**; each is a permanent
-per-player unlock (the registered items only supply names and icons), shown at the bottom of the Charms menu. Everyone
-who damaged a boss gets its fragment when it dies, once per player (exploding beds and anchors count for whoever used them): Ender Dragon = head, Wither = shell, Warden =
-legs, Elder Guardian = tail. Offline damagers get theirs on return. **The Shrimp Charm recipe has no items:** all four
-fragments plus every Legendary charm (datagen adds new Legendaries).
+## Shrimp Fragments and advancements
+- **Fragments** (`charm/ShrimpFragments`): head (Ender Dragon), shell (Wither), legs (Warden), tail (Elder
+  Guardian). **Never items in play**; each is a permanent per-player unlock (the registered items only supply
+  names and icons), shown on the bottom row of the Charms menu, followed by an arrow and the Shrimp Charm.
+- **Everyone** who damaged a boss gets its fragment when it dies, once per player. Pets' damage counts for their
+  owner. Exploding beds and respawn anchors count for whoever used them (their damage names no attacker, so
+  `BedBlockMixin`/`RespawnAnchorBlockMixin` note the player). Offline damagers get theirs on return.
+- Getting one plays a Totem-of-Undying-style animation (`FragmentAnimation`, `FragmentPayload`).
+- **Advancements** (`CharmAdvancements`, datagen `ModAdvancementProvider`): one per charm, one for a first
+  fragment, one for every charm. Criteria are `impossible`; code awards them on learn, on fragment grant and on join.
 
-**Advancements** (`CharmAdvancements`, datagen `ModAdvancementProvider`): one per charm, one for a first fragment, one
-for every charm. Criteria are `impossible`; code awards them on learn, on fragment grant and on join.
+## Map mods (Xaero's)
+- **Xaero's Minimap and World Map are required**, on the server and every client.
+  All Rights Reserved: link to the official downloads, never bundle or repackage them. XaeroLib is inside their jars.
+- The Map Charms work by giving Xaero's own "No Minimap / World Map / Radar / Waypoints / Cave Maps" effects to
+  survival players who haven't unlocked that feature (re-applied every tick, since milk and death strip effects).
+  Nothing compiles against Xaero; the effects are looked up by name.
+- **Keep Xaero's "everyone tracks everyone" off** (its default) and add no party mods: shared positions bypass the
+  radar lock and the Shroud Charm.
+- `XaeroRadarMixin` targets a Xaero class by name. If an update moves it, the client fails to start (on purpose).
+- Xaero's library only finishes loading on a dedicated server or client, so the test mod does it for the headless
+  test server (`XaeroTestSetup`).
+- After updating Xaero, run the client gametest and look at screenshots 10 to 13.
 
-## Open items (on hold until the user decides)
-- **Legendaries:** more Legendary charms are planned. Notes disagree on whether 3 or 4 remain; ask the user.
-  The Shrimp Charm requires all of them.
-- **Rejected alternative:** a Dragon Egg Shrimp recipe was once suggested, so only one could exist on the server.
-- **Placeholder metadata:** `fabric.mod.json` still has the template description, authors and contact. Leave it
-  unless asked.
+## Deploying (what the user was told)
+- `./gradlew build` → `build/libs/randywinterclassic26-1.0.0.jar` (not the `-sources` jar).
+- Server **and** every client need four jars in `mods`: this mod, Fabric API, Xaero's Minimap, Xaero's World Map,
+  at the versions above. Fabric Loader must be **0.20.1 or later**, or the game lists every mod as incompatible.
+  In the vanilla launcher, rerun the Fabric installer and pick the new profile; in Prism Launcher, instance →
+  Edit → Version → Fabric Loader → Change Version.
+- Server: Java 25, the Fabric server launcher for 26.4.1, `eula=true`, and **`allow-flight=true`** in
+  `server.properties` (see Known issues).
+- The server's whitelist is **on by default** in 26.4 (`white-list=true`).
+
+## Known issues and open items
+**Known, not fixed**
+- **Grab can get the victim kicked.** Vanilla disconnects a player floating for about 4 s; a grab holds for up to
+  8 s and moves players with `connection.teleport`, which doesn't reset that counter. Found by reading code, not
+  reproduced. `allow-flight=true` avoids it. A code fix (reset the victim's flying ticks while carried) was offered
+  to the user; no answer yet.
+- One Shot erases XP orbs (dropped items are spared). The user was asked whether orbs should survive; no answer.
+- With the recipe book open and a GUI narrower than 448 px, the satchel panel clips a little. Fine at 1080p.
+- Stale comments, to fix when touching those files: `ModItems` says Phoenix recharges every 10 minutes (it's 5)
+  and that the Legendaries are only "planned" to join the Shrimp recipe; `RivalPower` mentions `RivalMovement`
+  (it's `RivalClient`); `ViltrumiteMoves` says terrain damage is "natural blocks only" (it's anything breakable);
+  `OpenCharmsPayload` mentions an inventory button.
+
+**Not tested**
+- Two real clients together; a real dedicated server with the built jar (relog is only simulated in tests); the
+  client-side fix that resets flight state after respawn, for slam.
+
+**Waiting on the user**
+- **Legendaries:** more are planned. There are five now (Phoenix, One Shot, The Rival, Icarus', Enderman). Older
+  notes disagree on how many remain; ask. The Shrimp Charm requires all of them.
+- **Placeholder metadata:** `fabric.mod.json` still has the template description, authors and contact, which
+  players see in a mod list. Leave it unless asked.
+
+**Settled**
+- Giant + Reach stacking is fine.
+- Beds and anchors count toward boss fragments; One Shot spares dropped items.
+- Rejected: a Dragon Egg Shrimp recipe (so only one could exist on the server).
+
+## Design history (don't bring these back)
+- Early names were "Emblem" and "Totem"; renamed to Charm.
+- The Charm Workstation block: removed; crafting moved into the menu.
+- A three-charm speedster family: replaced by the single Legendary, The Rival ("like prime Flash").
+- The Homeward and Trader charms: removed.
+- The inventory's charm slot and Charms button: removed.
+- "Heartbeam" became One Shot, which destroys any matter and lasts a shorter time.
+- "Wings" became Double Jump.
+- Icarus first had a flight time limit; now only the height limit, lowered to just above the clouds.
+- The Shrimp Charm was buffed hugely: "like prime Conquest".
+- Stated preferences: cooldowns and Viltrumite abilities shown on screen; all keys rebindable; short tooltips
+  (lines wrap; keep perks brief); no swinging arms and legs while a Viltrumite or Icarus flies; every charm has
+  original icon art, never a vanilla item's; Giant scales speed and reach with size but not strength or health
+  (its flat bonuses are a separate trade-off); Reach strongly multiplicative.
 
 ## Code map
 **Entry points:** `RandyWinterClassic26` (main; init order: ModItems, CharmRecipe, Charm, then each power's
 `init()`), `client/RandyWinterClassic26Client`, and `client/RandyWinterClassic26DataGenerator` (datagen
 entrypoint, in src/client).
 
-**src/main**
-- `charm/Charm` holds all charm state, using Fabric data attachments on the player:
-  - `UNLOCKED_NOTCHES` (int, synced to the owner only).
-  - `COLLECTION` (List<Item>, owner only).
-  - `EQUIPPED` (List<Item>, synced to everyone, for the chest render).
-  - All three are persistent and `copyOnDeath`.
-  - API: `collection/owns/learn/forget`, `equipped/isWearing/displayed`,
+**src/main/java/.../randywinterclassic26**
+- `charm/Charm` holds the core charm state (see Saved data).
+  - API: `collection/owns/learn/forget/has`, `equipped/isWearing/displayed`,
     `checkEquip → EquipResult {OK, NOT_OWNED, ALREADY_EQUIPPED, SAME_FAMILY, NO_NOTCHES, FULL}`,
     `canEquip/equip/unequip/toggle`, `capacity/nextUnlockCost/tryUnlockNotch/cost/usedNotches`, `family`,
-    `isTreasure`.
+    `isTreasure`, `openMenu`.
   - A server tick runs `enforceLoadout`: it takes off equipped charms that aren't owned, duplicate a family or go
-    over budget; they stay in the collection. It then diffs and applies attribute modifiers (ids suffixed
-    `_charm`; transient).
+    over budget; they stay in the collection. It then reconciles attribute modifiers against the attributes
+    themselves (ids suffixed `_charm`). They are **permanent** (saved with the player).
 - `charm/CharmItem`: rarity, `wornModifiers` (deliberately *not* the vanilla attribute component, so holding
-  it gives nothing), perk tooltip keys (keys ending `.hint` render dark grey), and `use()`, which learns the charm.
-- `charm/CharmRarity` (colour + notches), `charm/RarityItem` (marker interface for treasure items).
+  it gives nothing), perk tooltip keys (keys ending `.hint` render dark grey; at most 4 stat lines), and `use()`,
+  which learns the charm. `charm/CharmRarity` (colour + notches), `charm/RarityItem` (marker for treasure items),
+  `charm/CharmAdvancements`, `charm/ShrimpFragments`.
 - `charm/CharmMenu`: the Charms menu. It has **no slots**. Button `UNLOCK_BUTTON = 0` unlocks a notch;
   `toggleButton(i) = 100 + i` (i = index into `ModItems.CHARMS`) crafts the charm if unowned, otherwise toggles
   it. It overrides `broadcastChanges` to also sync `player.inventoryMenu`: the server only syncs the open menu's
   slots, so without this the client's inventory goes stale while the menu is open.
 - `recipe/CharmRecipe`: custom recipe type and serializer `randywinterclassic26:charm`.
-  - Fields: `ShapedRecipePattern pattern`, `Item result`, `List<Item> requires`.
-  - Behaviour: `isSpecial()=true` and `NOT_PLACEABLE`, so it stays out of the vanilla recipe book. The vanilla
-    crafting table never uses it.
+  - Fields: `ShapedRecipePattern pattern`, `Item result`, `List<Item> requires` (charms or fragments). The Shrimp
+    recipe has no pattern.
+  - `isSpecial()=true` and `NOT_PLACEABLE`, so it stays out of the vanilla recipe book; the crafting table never
+    uses it.
   - `findIngredients(inventory)` maps each pattern cell to an inventory slot, or `EMPTY_CELL`/`MISSING`; the most
-    specific ingredients choose first. It's shared by server and client.
-  - Other methods: `canCraft(player)`, `craft(ServerPlayer)` (takes the items, then learns the charm, plays sounds
-    and shows an overlay message), `missingCharm`, `forCharm(server, item)`, `all(server)`.
-  - Every recipe is sent to clients in `CharmRecipesPayload` on join and on datapack reload, because vanilla only
+    specific ingredients choose first. Shared by server and client.
+  - Also `canCraft(player)`, `craft(ServerPlayer)` (takes the items, learns the charm, plays sounds, shows an
+    overlay message), `missingCharm`, `forCharm(server, item)`, `all(server)`.
+  - Every recipe is sent to clients in `CharmRecipesPayload` on join and datapack reload, because vanilla only
     syncs recipe-book recipes.
-- `item/ModItems`: every item, `CHARMS` (menu order), and the `Stats` helper (modifier ids
-  `<charm>_<name>`). The Shrimp Charm's stats are in `viltrumiteAttributes()`.
-- `power/*`: one class per power (see the table). `CharmTools` builds the "virtual tool" that block drops are
-  computed with, so charms add Silk Touch or Fortune without touching the real tool.
-- `mixin/*` (registered in `randywinterclassic26.mixins.json`) and `command/CharmsCommand`, `network/*` payloads (`ViltrumiteMovePayload`, `BeamPayload`,
-  `FireBeamPayload`, `DoubleJumpPayload`, `ImpactPayload`, `SmashBlocksPayload`, `OpenCharmsPayload`,
-  `CharmRecipesPayload`).
+- `item/ModItems`: every item, `CHARMS` (menu order), the `Stats` helper (modifier ids `<charm>_<name>`), and the
+  creative tab entries. `item/ShrimpFragmentItem`.
+- `power/*`: one class per power (see the table), plus `Cooldowns` and `CharmTools` (builds the "virtual tool"
+  block drops are computed with, so charms add Silk Touch or Fortune without touching the real tool).
+  `ViltrumitePower.legendary(...)` wraps damage that ignores Viltrumite toughness.
+- `mixin/*` (registered in `randywinterclassic26.mixins.json`; each class's doc comment says what it is for),
+  `command/CharmsCommand`, `network/*`.
 
 **src/client**
-- `charms/CharmScreen` (layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/55"
-  label y=53, collection grid y=64 with 9 columns; the Shrimp Charm is not in the grid but at the end of the bottom row,
-  after the four fragments):
-  - Unowned charms are greyed out, equipped ones get a gold frame, and hovered charms get a white highlight.
+- `charms/CharmScreen`: layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/55"
+  label y=53, collection grid from y=64, 9 columns. The bottom row is the label "Shrimp", the four fragments, an
+  arrow, and the Shrimp Charm (which is not in the grid).
+  - Unowned charms are greyed out, equipped ones get a gold frame, hovered ones a white highlight.
   - The tooltip ends with an action line: click to craft, missing ingredients, needs X, click to equip, click to
     take off, or the reason it won't fit.
-  - A recipe panel beside the window shows the 3×3 grid, with missing ingredients tinted red and tag ingredients
-    cycling every second.
-  - **Only left clicks act.**
-- `charms/CharmsClient` registers the screen and the **K** keybind. `charms/CharmRecipesClient` holds the synced recipes.
-- `render/CharmLayer` (chest render), `render/DroppedCharmEffects`, `beam/HeartbeamClient` (key **R**,
-  particles drawn locally, `FIRST_PERSON_GAP` keeps them out of your own face), `hud/CooldownHud` (bottom-right timers for worn Phoenix and One Shot),
-  `flight/*`, and `mixin/*` (`randywinterclassic26.client.mixins.json`; `AbstractContainerScreenAccessor`
-  exposes leftPos/topPos).
-- `datagen/`: `ModRecipeProvider` (charm recipes via `this.charm(item)` → `CharmRecipeBuilder`, with
-  `pattern/define(char, item or tag)/requires(charm)/save`; output `data/randywinterclassic26/recipe/charm/<id>.json`),
-  `ModModelProvider` (flat item models), and `ModEnglishLangProvider` (all text: item names, tooltips, perks, GUI strings, keybinds).
+  - A recipe panel beside the window shows the 3×3 grid, missing ingredients tinted red, tag ingredients cycling
+    every second, and long requirement lists as icons.
+  - **Only left clicks act.** The background is pieced together from vanilla's chest texture.
+- `charms/CharmsClient` (screen + K), `charms/CharmRecipesClient` (synced recipes), `charms/FragmentAnimation`.
+- `InventoryExtras` (ender chest button), `SatchelPanel`, `EndermanAndGuide`, `CharmKeys`.
+- `flight/*` (Viltrumite flight, moves, Superman pose), `speed/RivalClient`, `beam/HeartbeamClient` (particles
+  drawn locally; `FIRST_PERSON_GAP` keeps them out of your face), `zoom/ZoomClient`.
+- `hud/CooldownHud` (bottom-right timers for worn charms with cooldowns), `hud/CharmHud` (Satiety, Infinity).
+- `render/CharmLayer`, `render/IcarusWingsLayer`, `render/DroppedCharmEffects`.
+- `mixin/*` (`src/client/resources/randywinterclassic26.client.mixins.json`).
+- **Movement is client-authoritative in Minecraft**, so flight, running and double jumps are simulated on the
+  client, and the server validates or is told (see payloads). The server ignores some movement checks for a
+  singleplayer host, so the client gametest doesn't exercise them.
+- `datagen/`: `ModRecipeProvider` (`this.charm(item)` → `CharmRecipeBuilder`, with
+  `pattern/define(char, item or tag)/requires(charm)/save`; output
+  `data/randywinterclassic26/recipe/charm/<id>.json`), `ModModelProvider` (flat item models),
+  `ModEnglishLangProvider` (**all** text), `ModAdvancementProvider`, `ModDamageTypeProvider` and
+  `ModDamageTagProvider` (One Shot's damage type, which bypasses armor, shields and enchantments).
 
-**Resources:** custom textures in `src/main/resources/assets/randywinterclassic26/textures/` (item: every charm and
-fragment has its own 16x16 art, `item/<id>.png`, never a vanilla texture; gui sprite: `container/slot/charm`). Generated output goes to `src/main/generated` and is committed. If a provider stops
-producing a file, delete `src/main/generated` before `runDatagen` so stale files don't linger.
+**Resources:** textures in `src/main/resources/assets/randywinterclassic26/textures/` (item: every charm and
+fragment has its own 16x16 art, `item/<id>.png`; gui sprite: `container/slot/charm`) and `icon.png`. Generated
+output goes to `src/main/generated` and is committed. If a provider stops producing a file, delete
+`src/main/generated` before `runDatagen` so stale files don't linger.
 
-**Adding a charm (checklist):**
+## Saved data and networking
+**Fabric data attachments** (all on players unless noted)
+| Id | Holds | Notes |
+|---|---|---|
+| `notches` | unlocked notches | persistent, copyOnDeath, synced to owner |
+| `charm_collection` | crafted charms | persistent, copyOnDeath, synced to owner; unknown ids are skipped |
+| `equipped_charms` | worn charms | persistent, copyOnDeath, synced to everyone |
+| `shrimp_fragments`, `owed_fragments`, `boss_damagers` | fragment progress, grants owed to offline players, who hurt a boss | `ShrimpFragments` |
+| `phoenix_ready_at`, `heartbeam_ready_at`, `flashtime_ready_at`, `enderman_ready_at`, `punch_ready_at`, `grab_ready_at`, `slam_ready_at` | cooldown end (game time) | survive death and relog (`Cooldowns`) |
+| `satchel` | 54 satchel stacks | only the first N usable |
+| `saved_experience` | XP set aside by Infinity | |
+| `charm_flying` | was flying at save time | restores flight on relog |
+| `icarus_mend`, `icarus_state` | broken-wing timer and state | |
+| `flashtime_end`, `phasing`, `phase_used` | The Rival | phasing ends on logout, so nobody logs in inside a wall |
+| `may_smash` | whether this Viltrumite may break blocks | so the client doesn't predict breaking |
+
+**Payloads** (`network/`): client → server: `OpenCharmsPayload`, `OpenEnderChestPayload`, `DoubleJumpPayload`,
+`FireBeamPayload`, `TeleportPayload`, `RivalPayload`, `ViltrumiteMovePayload`, `SmashBlocksPayload`,
+`ImpactPayload`. Server → client: `CharmRecipesPayload`, `BeamPayload`, `FragmentPayload`. The server must
+re-check the charm and cooldown for every client request.
+
+## Adding a charm (checklist)
 1. Register it in `ModItems` (rarity, Stats, perk keys).
-2. Add it to `ModItems.CHARMS` in the right place (the collection grid is 9 per row).
-3. Write the power code and mixins if needed.
-4. Draw its icon (16x16, dark outline; families share a motif, Super tiers sparkle), add a model in ModModelProvider, a name and perk text in ModEnglishLangProvider, and a recipe in
-   ModRecipeProvider.
+2. Add it to `ModItems.CHARMS` in the right place (the grid is 9 per row; the Shrimp Charm must stay last).
+3. Write the power code and mixins if needed; register mixins in the right json and the power's `init()` in
+   `RandyWinterClassic26`.
+4. Draw its icon (16x16, dark outline; families share a motif, Super tiers sparkle), add a model in
+   ModModelProvider, a name and perk text in ModEnglishLangProvider, and a recipe in ModRecipeProvider.
 5. Run `runDatagen`.
-6. Add gametests.
-7. Check the gametest that expects every charm to have a recipe
-   (`CraftingTests.charmsCantBeMadeAtACraftingTable`) and the collection count in the client test.
+6. Add gametests (and list any new test class in the test `fabric.mod.json`).
+7. Check the test that expects every charm to have a recipe
+   (`CraftingTests.charmsCantBeMadeAtACraftingTable`), and the collection count and click positions in the client
+   test: the grid positions there assume six rows.
+8. A seventh row changes the menu height; look at the menu screenshots.
+9. A new Legendary joins the Shrimp recipe automatically. Update this file.
 
 ## Testing
 - **Server gametests** live in `src/gametest`, a separate source set and test mod `randywinterclassic26-test`
-  (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint, so add
-  new classes there).
+  (`src/gametest/resources/fabric.mod.json` lists every test class as a `fabric-gametest` entrypoint).
   - `./gradlew build` runs them (Loom hooks `runGameTest` into `check`), as does `./gradlew runGameTest`.
-  - There are 134 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement, Icarus, Viltrumite, Rival, Projectile, OneShot, Boss, Keepsake, UtilityCharm, Size, EndermanAndGuide,
-    Treasure, Audit (edge cases: relog, respawn, adventure, teams, logging out mid-power) and Sweep (every charm
-    through relog/respawn/removal; random-click duplication checks) classes.
+  - 134 tests, in Notch, Crafting, DoubleJump, Map, Combat, CommonCharm, EdgeCase, MiningAndLoot, Movement,
+    Icarus, Viltrumite, Rival, Projectile, OneShot, Boss, Keepsake, UtilityCharm, Size, EndermanAndGuide,
+    Treasure, Audit (relog, respawn, adventure, teams, logging out mid-power) and Sweep (every charm through
+    relog/respawn/removal; random-click duplication checks) classes, all named `<Name>Tests`.
   - Look for "All N required tests passed" or "failed at" in the output.
+  - If a test only fails sometimes, run `runGameTest` several times in a row; event-ordering bugs showed up that way.
 - **`TestSupport`** helpers:
   - `survivalPlayer(helper)` and `player(helper, mode, pos)`: real fake players joined through `placeNewPlayer`
     with an EmbeddedChannel. They must get `ServerboundPlayerLoadedPacket`, or they're invulnerable.
   - `face(player, yaw)`: sets the head rotation too; aiming uses the head.
   - `equip(player, charms...)`: unlocks all notches, learns and equips each charm, and throws if one won't fit.
-  - `rejoin(helper, player)`: a relog (leave, save, load into a new player object).
+  - `rejoin(helper, player)`: a relog (disconnect, save, load into a new player object). It fires
+    `ServerPlayerEvents.LEAVE`; Fabric's DISCONNECT event doesn't fire in tests.
   - Also `unequipAll`, `remove(player)` (always call it at the end), `floor`, and `abs`.
 - **Test environments** (`src/gametest/resources/data/randywinterclassic26-test/test_environment/`):
-  `isolated` (for tests whose projectiles could hit a neighbouring test), `keep_inventory`, `arrow_griefing`,
-  and `alone_<test name>` (a batch of one, for One Shot and Phoenix tests: their range reaches neighbouring tests).
-  Structure `long_range` (9×6×24 stone floor) for homing tests.
-- **Client gametest** `test/client/CharmsClientTest`, run with `./gradlew runClientGameTest`. It is not part of
-  build. It opens a window and runs a session:
-  - plain inventory; K opens the menu; unlock a notch by clicking its pip; click to equip; craft Basic Strength by
-    clicking it with ingredients;
-  - hover for the recipe preview; full loadout; cooldown HUD; third-person chest render; Heartbeam (charging, first
-    person, third person); double and double double jumps; map charms (locked, minimap, world map) and the radar Shroud check; zoom and scroll; The Rival's running, Flashtime and phasing; Icarus flight; Viltrumite gears, tunnelling and slam; dropped-charm effects.
+  `isolated` (projectiles that could hit a neighbouring test), `keep_inventory`, `arrow_griefing`, and
+  `alone_<class>_<test name>` (a batch of one, for anything whose range reaches neighbouring tests: One Shot,
+  Phoenix, bosses, area powers). A new `alone_` file is a copy of `isolated.json`. Structure `long_range`
+  (9×6×24 stone floor) is for homing tests.
+- **Client gametest** `test/client/CharmsClientTest`, run with `./gradlew runClientGameTest`; not part of build.
+  It turns vsync off (a hidden window can otherwise drop to about 1 fps and time out). The session: plain
+  inventory; K opens the menu; unlock a notch by clicking its pip; click to equip; craft a charm by clicking it;
+  recipe preview; full loadout; fragment animation; Shrimp requirements; charm on the chest; cooldown HUD; One
+  Shot; double jumps; map charms and the radar Shroud check; zoom; Icarus; Viltrumite flight, tunnelling and slam;
+  water running; Satiety; satchel and the ender chest button (real mouse click), recipe book and creative
+  layouts; Infinity; death trail; Tiny and Giant; The Rival; a dropped charm.
   - Screenshots go to `build/run/clientGameTest/screenshots/`. **A later `runGameTest` or `build` wipes them**, so
-    copy them out first. Look at them: they've caught real bugs. Zoom in with ImageMagick (`magick`) when
-    details are small.
+    copy them out first. Look at them: they've caught real bugs. ImageMagick (`magick`) is available for zooming
+    and montages.
+  - To close a server-backed screen in the test, call `client.player.closeContainer()`; `setScreen(null)` leaves
+    the server's menu open and later steps fail.
 
 ## 26.4 API facts learned the hard way (verify anyway)
 **Entities, damage and players**
 - Entity types are `net.minecraft.world.entity.EntityTypes.X` (not `EntityType.X`).
 - LivingEntity i-frames use `damageCooldownTime` (not `invulnerableTime`). Wait ~25 ticks between hits in tests.
+  Don't zero it to force damage: it lets area hits stack.
 - Food exhaustion carries over between measurements; use a fresh player per measurement.
 - `PlayerList.respawn(ServerPlayer, boolean keepAllPlayerData, Entity.RemovalReason)` returns the *new* player.
-
 - A respawned `ServerPlayer` takes the old entity id, and `Entity.equals` compares ids: a map keyed by the
   player silently treats the new one as the old.
 - Fabric copies attachments to a respawned player in `ServerPlayerEvents.AFTER_RESPAWN` (default phase). A
   listener that reads them there must register in a later phase, or it works only when mod load order happens to.
 - Survival players are grounded on login (`flying` cleared); see `ViltrumitePower.FLYING`.
-- Charm attribute modifiers are **permanent** (saved), so max health is back before health loads on relog.
+- Saved modifiers must be permanent for max health to be back before health loads on relog.
+- `ServerPlayer.teleportTo` resets the anti-fly counter; `connection.teleport` doesn't.
+- Explosions from beds and anchors have no attacker (`DamageTypes.BAD_RESPAWN_POINT`).
 
 **Items and blocks**
 - `Items.LIGHTNING_ROD` (and other copper items) is a `WeatheringCopperCollection<Item>`: use
-  `.weathering().unaffected()`.
+  `.weathering().unaffected()`. `Blocks.BED` and `Items.WOOL` are colour collections: `.red()`, `.black()`.
 - `FlowingFluid.getSource()` takes no arguments. Block sound sets are `BlockSoundSets.STONE` (a ResourceKey).
 
 **Menus, screens and input**
@@ -304,13 +543,14 @@ producing a file, delete `src/main/generated` before `runDatagen` so stale files
 - Left mouse button is `InputConstants.MOUSE_BUTTON_LEFT = 1` (**not 0**); `MouseButtonEvent.isLeftMouse()`.
 - A container screen's slot groups hit-test as one rectangle around all their slots (armor + offhand covers x 8-93).
   A widget added inside one never gets clicks (Fabric appends it after them), so keep
-  inventory buttons clear of them, and click them for real in the client test.
+  inventory buttons clear of them.
 - Screen drawing goes through `GuiGraphicsExtractor`: `item`, `blitSprite(GuiPipeline.TEXTURED, ...)`, `fill`,
   `text`, and `nextStratum()` to draw above items. Screen methods are `extractBackground`/`extractLabels`.
 - Container screens find the hovered slot via `SlotWidget`s (`getHoveredSlot()`).
 - `ServerPlayer` ticks `containerMenu.broadcastChanges()` only, not `inventoryMenu` (see CharmMenu).
 - Client: `ClientPacketListener.handleContainerSetSlot` applies container-id-0 packets to the inventory whatever
   menu is open.
+- Client-side static state (flight, running) must be reset when the player object changes (respawn, new world).
 
 **Recipes**
 - `RecipeSerializer` is a record `(MapCodec, StreamCodec)`.
