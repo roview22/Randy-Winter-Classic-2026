@@ -13,12 +13,16 @@ Adding a charm · Testing · 26.4 API facts
 
 ## Status (2026-12-19)
 - 55 charms, all implemented, with recipes, icons, advancements and tests. 135 server gametests and the client
-  gametest passed on the last code change.
+  gametest passed on the last code change (the suite also passed 15 runs in a row).
+- Latest changes (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
+  Legendaries are confirmed as the full set. **The user was told to replace the old jar on the server and every
+  client**; it isn't known whether they have.
 - The user has built the jar and launched it. A friend of theirs hit "Incompatible mods" from an older Fabric
   Loader (see Deploying). **A full two-player trial on a dedicated server has not been reported.**
 - Waiting on the user: whether to replace the placeholder mod metadata (see Known issues).
 - Git: work is on `main`. `origin` is a GitHub repository; `.github/workflows/build.yml` runs `./gradlew build`
   on every push and pull request and uploads `build/libs/`. Push only when the user asks.
+  As of 2026-12-19 local `main` is many commits ahead of `origin/main`: nothing from this work has been pushed.
 - `README.md` is still the Fabric template text. `LICENSE` is CC0.
 
 ## Versions
@@ -59,6 +63,8 @@ Adding a charm · Testing · 26.4 API facts
   keepInventory, blocks in the way, respawn, relog). Test UI by clicking it with the real mouse in the client test:
   two inventory buttons were dead for a long time because the test only used a key.
 - When they report "X doesn't work", reproduce it in a test before fixing it.
+- Their answers can be very short ("Yes, yes, and 5") and refer to numbered or listed questions. If a short answer
+  can be read two ways, say which reading you took: "5" once meant five Legendaries in total, not five more.
 - Report plainly and briefly, and say what was not tested.
 - Keep their personal details (name, email) out of anything sent to outside services, and out of this file.
 
@@ -321,6 +327,9 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 
 ## Deploying (what the user was told)
 - `./gradlew build` → `build/libs/randywinterclassic26-1.0.0.jar` (not the `-sources` jar).
+- After any change, the server and every client need the new jar. The version stays 1.0.0, so two different builds
+  have the same file name; tell the user to redistribute it. (Bumping `version` in `gradle.properties` would make
+  them distinguishable; not done, not asked for.)
 - Server **and** every client need four jars in `mods`: this mod, Fabric API, Xaero's Minimap, Xaero's World Map,
   at the versions above. Fabric Loader must be **0.20.1 or later**, or the game lists every mod as incompatible.
   In the vanilla launcher, rerun the Fabric installer and pick the new profile; in Prism Launcher, instance →
@@ -485,7 +494,11 @@ re-check the charm and cooldown for every client request.
     Treasure, Audit (relog, respawn, adventure, teams, logging out mid-power) and Sweep (every charm through
     relog/respawn/removal; random-click duplication checks) classes, all named `<Name>Tests`.
   - Look for "All N required tests passed" or "failed at" in the output.
-  - If a test only fails sometimes, run `runGameTest` several times in a row; event-ordering bugs showed up that way.
+  - **Check that a new test fails without its fix**, and passes with it.
+  - If a test only fails sometimes, run `runGameTest` 15 or more times in a row (about 25 s each) and put
+    diagnostics in the assert message. Every rare failure so far had a real cause: event ordering, the test
+    framework running a step twice, a respawn teleporting the wrong player, or random drops with too small a sample.
+  - Anything random (Fortune, chance-based perks) needs a sample large enough that failing by luck is negligible.
 - **`TestSupport`** helpers:
   - `survivalPlayer(helper)` and `player(helper, mode, pos)`: real fake players joined through `placeNewPlayer`
     with an EmbeddedChannel. They must get `ServerboundPlayerLoadedPacket`, or they're invulnerable.
@@ -493,6 +506,7 @@ re-check the charm and cooldown for every client request.
   - `equip(player, charms...)`: unlocks all notches, learns and equips each charm, and throws if one won't fit.
   - `rejoin(helper, player)`: a relog (disconnect, save, load into a new player object). It fires
     `ServerPlayerEvents.LEAVE`; Fabric's DISCONNECT event doesn't fire in tests.
+  - `respawn(player, keepData, reason)`: a respawn as a real server does it. Never call `PlayerList.respawn` directly.
   - Also `unequipAll`, `remove(player)` (always call it at the end), `floor`, and `abs`.
 - **Test environments** (`src/gametest/resources/data/randywinterclassic26-test/test_environment/`):
   `isolated` (projectiles that could hit a neighbouring test), `keep_inventory`, `arrow_griefing`, and
