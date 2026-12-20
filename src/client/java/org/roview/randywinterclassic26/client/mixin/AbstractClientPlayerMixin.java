@@ -13,6 +13,15 @@ import org.roview.randywinterclassic26.power.ViltrumiteFlight;
 /** Field of view stretches with flight speed; speed charms cap vanilla's speed FOV. */
 @Mixin(AbstractClientPlayer.class)
 abstract class AbstractClientPlayerMixin {
+	/** Mimic Charm: wear the copied player's skin, for everyone but X-Ray wearers. */
+	@Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
+	private void randywinterclassic26$mimicSkin(CallbackInfoReturnable<net.minecraft.world.entity.player.PlayerSkin> cir) {
+		var skin = org.roview.randywinterclassic26.client.MorphClient.mimicSkin((AbstractClientPlayer) (Object) this);
+		if (skin != null) {
+			cir.setReturnValue(skin);
+		}
+	}
+
 	@Inject(method = "getFieldOfViewModifier", at = @At("RETURN"), cancellable = true)
 	private void randywinterclassic26$speedFov(boolean firstPerson, float effectScale, CallbackInfoReturnable<Float> cir) {
 		AbstractClientPlayer self = (AbstractClientPlayer) (Object) this;

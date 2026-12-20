@@ -236,6 +236,26 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('S', Items.SPYGLASS)
 						.save(this.output);
 
+				// Mimic Charm (Rare): ender pearls, fermented spider eyes, an eye of ender.
+				this.charm(ModItems.MIMIC_CHARM)
+						.pattern("PFP")
+						.pattern("FEF")
+						.pattern("PFP")
+						.define('P', Items.ENDER_PEARL)
+						.define('F', Items.FERMENTED_SPIDER_EYE)
+						.define('E', Items.ENDER_EYE)
+						.save(this.output);
+
+				// Prop Charm (Epic): shulker shells, obsidian, an echo shard.
+				this.charm(ModItems.PROP_CHARM)
+						.pattern("SOS")
+						.pattern("OEO")
+						.pattern("SOS")
+						.define('S', Items.SHULKER_SHELL)
+						.define('O', Items.OBSIDIAN)
+						.define('E', Items.ECHO_SHARD)
+						.save(this.output);
+
 				// Zoom Charm (Common): glass, iron.
 				this.charm(ModItems.ZOOM_CHARM)
 						.pattern("GIG")

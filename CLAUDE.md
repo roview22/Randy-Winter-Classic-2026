@@ -12,9 +12,9 @@ Deploying · Known issues and open items · Design history · Code map · Saved 
 Adding a charm · Testing · 26.4 API facts
 
 ## Status (2026-12-20)
-- 50 charms, all implemented, with recipes, icons, advancements and tests. 142 server gametests passed on the last
+- 52 charms, all implemented, with recipes, icons, advancements and tests. 145 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
-- Latest change (2026-12-20): Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
+- Latest change (2026-12-20): Mimic and Prop Charms (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
   added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
   yet seen in game. Also the middle (Rare) tier of the seven families was removed; each is now Basic X →
   Super X. Before that (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
@@ -144,7 +144,7 @@ Adding a charm · Testing · 26.4 API facts
   - Block-breaking powers respect their gamerule and adventure mode (`mayBuild`).
   - Block drops are never multiplied for blocks that drop themselves (no place-and-rebreak duplication).
 
-## The charms (50, in menu order: `ModItems.CHARMS`)
+## The charms (52, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal (not in adventure mode) | GrowthPower |
@@ -168,7 +168,9 @@ Adding a charm · Testing · 26.4 API facts
 | Basic / Super Map | Unc / Epic (Super costs 3 notches, not 4, so it fits with Enderman) | Xaero's minimap; Super adds the world map, waypoints, cave maps and radar (mobs and players) | MapPower, EffectsInInventoryMixin (client) |
 | Shroud | Rare | Hidden from other players' radar and locator bar | ModItems (attribute), XaeroRadarMixin (client) |
 | Invisibility | Epic | Fully unseen (armor, held items, name; off radar and locator bar; mobs ignore you beyond 2 blocks); attacking or taking damage shows you for 3 s | InvisibilityPower, EntityRenderDispatcherMixin (client), LivingEntityMixin |
-| X-Ray | Epic | Outlines players and all mobs within 32 blocks through walls, invisible ones too, not Shroud wearers | XrayPower, MinecraftGlowMixin (client) |
+| X-Ray | Epic | Outlines players and all mobs within 32 blocks through walls, invisible ones too, not Shroud wearers; shows morphed players as themselves, tagged "(morphed as X)" | XrayPower, MinecraftGlowMixin (client) |
+| Mimic | Rare | Key **.**: look (skin, name) like the player you aim at; no Shroud wearers; can't deal damage while morphed; being hurt breaks it (5 s lock) | MorphPower, MorphClient, AbstractClientPlayerMixin, AvatarRendererMixin (client) |
+| Prop | Epic | Same key: look like the block you aim at (Prop Hunt): hidden like Invisibility, a block display follows you, 0.55 size, mobs ignore you; same fighting rules | MorphPower, InvisibilityPower |
 | Keepsake | Rare | Dying keeps inventory and experience, as with keepInventory; no limit | KeepsakeMixin, KeepsakeRespawnMixin |
 | Reach | Epic | Triple block and attack reach | ModItems |
 | Tiny | Rare | 1/8 size, +30% speed, −5 hearts, half damage | SizePower, ModItems |
@@ -265,6 +267,8 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Shroud | black wool, phantom membranes, glow ink sacs |
 | Invisibility | Nether Star, phantom membranes, fermented spider eyes |
 | X-Ray | spyglass, echo shards, spectral arrows |
+| Mimic | ender pearls, fermented spider eyes, eye of ender |
+| Prop | shulker shells, obsidian, echo shard |
 | Keepsake | ender chest, gold ingots, leather |
 | Reach | Heart of the Sea, eyes of ender, sticky pistons |
 | Tiny | brown mushroom blocks, rabbit hide |
@@ -290,7 +294,7 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 
 ## Keys, commands, gamerules
 **Keys** (all rebindable, in the "Charms" controls category, `CharmKeys`): **K** Charms menu, **R** One Shot,
-**N** Enderman teleport, **C** zoom, **I** slam, **V** grab/throw, **H** Flashtime, **J** phase. The punch,
+**N** Enderman teleport, **.** morph (Mimic/Prop), **C** zoom, **I** slam, **V** grab/throw, **H** Flashtime, **J** phase. The punch,
 flight and double jump use vanilla's attack, sprint and jump keys.
 - Before picking a new default, check it against vanilla (q, e, t, o, p, f, r, c, x, l, g are taken) and Xaero
   (b, u, z, y, m, `]`, right shift, keypad +). The slam used to be G, which clashed with vanilla Quick Actions.
@@ -426,7 +430,7 @@ entrypoint, in src/client).
   `command/CharmsCommand`, `network/*`.
 
 **src/client**
-- `charms/CharmScreen`: layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/50"
+- `charms/CharmScreen`: layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/52"
   label y=53, collection grid from y=64, 9 columns. The bottom row is the label "Shrimp", the four fragments, an
   arrow, and the Shrimp Charm (which is not in the grid).
   - Unowned charms are greyed out, equipped ones get a gold frame, hovered ones a white highlight.

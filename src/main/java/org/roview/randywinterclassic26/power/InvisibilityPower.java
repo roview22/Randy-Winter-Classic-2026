@@ -61,8 +61,10 @@ public final class InvisibilityPower {
 	}
 
 	private static void update(ServerPlayer player) {
-		boolean hide = player.isAlive() && Charm.isWearing(player, ModItems.INVISIBILITY_CHARM)
+		boolean unseen = Charm.isWearing(player, ModItems.INVISIBILITY_CHARM)
 				&& player.level().getGameTime() >= player.getAttachedOrElse(REVEALED_UNTIL, 0L);
+		// A Prop (Prop Charm) is hidden the same way; a block display stands in for them.
+		boolean hide = player.isAlive() && (unseen || MorphPower.isProp(player));
 		if (hide) {
 			if (!isHidden(player)) {
 				player.setAttached(HIDDEN, true);

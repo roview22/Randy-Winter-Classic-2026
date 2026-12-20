@@ -76,10 +76,16 @@
     "magnet_charm": {
       "trigger": "minecraft:impossible"
     },
+    "mimic_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "night_eye_charm": {
       "trigger": "minecraft:impossible"
     },
     "phoenix_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "prop_charm": {
       "trigger": "minecraft:impossible"
     },
     "quiver_charm": {
@@ -248,6 +254,12 @@
     ],
     [
       "xray_charm"
+    ],
+    [
+      "mimic_charm"
+    ],
+    [
+      "prop_charm"
     ],
     [
       "keepsake_charm"

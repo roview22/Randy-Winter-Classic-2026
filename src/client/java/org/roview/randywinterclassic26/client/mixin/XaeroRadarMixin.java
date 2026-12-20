@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.InvisibilityPower;
+import org.roview.randywinterclassic26.power.MorphPower;
 
 /**
  * Shroud and Invisibility Charms: leave the wearer off Xaero's radar. Targeted by name (Xaero isn't compiled against); if an update
@@ -21,7 +22,7 @@ import org.roview.randywinterclassic26.power.InvisibilityPower;
 public abstract class XaeroRadarMixin {
 	@Inject(method = "isInvisibleTo", at = @At("HEAD"), cancellable = true, require = 1)
 	private void randywinterclassic26$shroud(Entity entity, Player viewer, CallbackInfoReturnable<Boolean> cir) {
-		if (entity != viewer && entity instanceof Player other && (Charm.isWearing(other, ModItems.SHROUD_CHARM) || InvisibilityPower.isHidden(other))) {
+		if (entity != viewer && entity instanceof Player other && (Charm.isWearing(other, ModItems.SHROUD_CHARM) || InvisibilityPower.isHidden(other) || MorphPower.morph(other) != null)) {
 			cir.setReturnValue(true);
 		}
 	}

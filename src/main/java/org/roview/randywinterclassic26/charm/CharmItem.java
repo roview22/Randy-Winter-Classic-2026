@@ -39,7 +39,9 @@ public class CharmItem extends Item implements RarityItem {
 			"rival.hint", List.of("key.sprint", "flashtime", "phase"),
 			"zoom", List.of("zoom"),
 			"heartbeam.hint", List.of("heartbeam"),
-			"enderman.hint", List.of("teleport"));
+			"enderman.hint", List.of("teleport"),
+			"mimic.hint", List.of("morph"),
+			"prop.hint", List.of("morph"));
 	private final List<String> perks;
 	private int notches;
 

@@ -1,5 +1,5 @@
 {
-  "parent": "randywinterclassic26:charms/shroud_charm",
+  "parent": "randywinterclassic26:charms/mimic_charm",
   "criteria": {
     "obtained": {
       "trigger": "minecraft:impossible"

@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:prop_charm",
+  "shape": {
+    "key": {
+      "E": "minecraft:echo_shard",
+      "O": "minecraft:obsidian",
+      "S": "minecraft:shulker_shell"
+    },
+    "pattern": [
+      "SOS",
+      "OEO",
+      "SOS"
+    ]
+  }
+}

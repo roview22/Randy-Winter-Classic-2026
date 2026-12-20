@@ -61,6 +61,7 @@ public class RandyWinterClassic26 implements ModInitializer {
 		org.roview.randywinterclassic26.power.EndermanPower.init();
 		MapPower.init();
 		InvisibilityPower.init();
+		org.roview.randywinterclassic26.power.MorphPower.init();
 		org.roview.randywinterclassic26.power.WaypointTeleportPower.init();
 	}
 

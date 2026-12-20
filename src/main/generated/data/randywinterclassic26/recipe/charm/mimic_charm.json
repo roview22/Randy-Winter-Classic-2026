@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:mimic_charm",
+  "shape": {
+    "key": {
+      "E": "minecraft:ender_eye",
+      "F": "minecraft:fermented_spider_eye",
+      "P": "minecraft:ender_pearl"
+    },
+    "pattern": [
+      "PFP",
+      "FEF",
+      "PFP"
+    ]
+  }
+}

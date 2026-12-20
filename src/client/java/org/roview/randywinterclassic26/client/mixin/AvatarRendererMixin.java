@@ -8,7 +8,10 @@ import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -19,16 +22,28 @@ import org.roview.randywinterclassic26.client.render.IcarusWingsLayer;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.IcarusPower;
 import org.roview.randywinterclassic26.charm.Charm;
+import org.roview.randywinterclassic26.client.MorphClient;
+import org.roview.randywinterclassic26.power.MorphPower;
 
 @Mixin(AvatarRenderer.class)
 abstract class AvatarRendererMixin {
+	/** X-Ray Charm: a morphed player's name is shown even when a Prop is invisible, so it can say what they are. */
+	@Inject(method = "shouldShowName(Lnet/minecraft/world/entity/Avatar;D)Z", at = @At("RETURN"), cancellable = true)
+	private void randywinterclassic26$nameMorphs(Avatar entity, double distanceSq, CallbackInfoReturnable<Boolean> cir) {
+		if (!cir.getReturnValueZ() && entity instanceof Player player && MorphPower.morph(player) != null && MorphClient.seesThrough(player)) {
+			cir.setReturnValue(true);
+		}
+	}
+
 	@Inject(
 			method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
 			at = @At("TAIL"))
 	private void randywinterclassic26$extractViltrumiteState(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		FabricRenderState data = (FabricRenderState) state;
 		ItemStackRenderState charm = data.getData(CharmLayer.CHARM);
-		ItemStack charmStack = entity instanceof Player player ? Charm.displayed(player) : ItemStack.EMPTY;
+		// A Mimic must not give itself away by its chest charm or wings (X-Ray wearers see the truth).
+		boolean disguised = entity instanceof Player p && MorphPower.morph(p) != null && !MorphClient.seesThrough(p);
+		ItemStack charmStack = entity instanceof Player player && !disguised ? Charm.displayed(player) : ItemStack.EMPTY;
 		if (charmStack.isEmpty()) {
 			if (charm != null) {
 				charm.clear();
@@ -42,10 +57,17 @@ abstract class AvatarRendererMixin {
 					.updateForLiving(charm, charmStack, ItemDisplayContext.FIXED, entity);
 		}
 
-		boolean wingsWorn = entity instanceof Player player && Charm.isWearing(player, ModItems.ICARUS_CHARM);
+		boolean wingsWorn = !disguised && entity instanceof Player player && Charm.isWearing(player, ModItems.ICARUS_CHARM);
 		data.setData(IcarusWingsLayer.WINGS, wingsWorn
 				? new IcarusWingsLayer.Wings(!entity.onGround() && !entity.isInWater(), IcarusPower.state((Player) entity) != IcarusPower.WHOLE)
 				: null);
+
+		if (entity instanceof Player player && MorphPower.morph(player) != null && state.nameTag != null) {
+			var morph = MorphPower.morph(player);
+			state.nameTag = MorphClient.seesThrough(player)
+					? Component.literal(player.getName().getString() + " (morphed as ").append(morph.label()).append(")").withStyle(ChatFormatting.RED)
+					: morph.block().isPresent() ? state.nameTag : Component.literal(morph.name());
+		}
 
 		// Fast-flying Viltrumites render body-first along their look direction, like elytra flight (visual only).
 		if (entity instanceof Player player) {
