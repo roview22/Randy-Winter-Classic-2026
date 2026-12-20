@@ -98,6 +98,19 @@ public class NotchTests {
 	}
 
 	@GameTest
+	public void hearthAndSatietyAreOneFamily(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		TestSupport.equip(player, ModItems.HEARTH_CHARM);
+		Charm.learn(player, ModItems.SATIETY_CHARM);
+		helper.assertValueEqual(Charm.cost(ModItems.SATIETY_CHARM), 3, "Satiety's notches");
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.SATIETY_CHARM), Charm.EquipResult.SAME_FAMILY, "Satiety next to Hearth");
+		helper.assertValueEqual(org.roview.randywinterclassic26.recipe.CharmRecipe.forCharm(helper.getLevel().getServer(), ModItems.SATIETY_CHARM)
+				.orElseThrow().requires(), java.util.List.of(ModItems.HEARTH_CHARM), "what Satiety requires");
+		TestSupport.remove(player);
+		helper.succeed();
+	}
+
+	@GameTest
 	public void budgetIsEnforcedWhenEquipping(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		TestSupport.equip(player, ModItems.SUPER_MINING_CHARM, ModItems.SUPER_LUCK_CHARM);

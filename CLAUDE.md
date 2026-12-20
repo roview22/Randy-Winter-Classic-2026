@@ -12,7 +12,7 @@ Deploying · Known issues and open items · Design history · Code map · Saved 
 Adding a charm · Testing · 26.4 API facts
 
 ## Status (2026-12-20)
-- 50 charms, all implemented, with recipes, icons, advancements and tests. 138 server gametests passed on the last
+- 50 charms, all implemented, with recipes, icons, advancements and tests. 139 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
 - Latest change (2026-12-20): added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
   yet seen in game. Also the middle (Rare) tier of the seven families was removed; each is now Basic X →
@@ -101,8 +101,9 @@ Adding a charm · Testing · 26.4 API facts
   `checkTotemDeathProtection`.
 - Charm families are named **Basic X** (Uncommon) → **Super X** (Epic), with no middle tier (user, 2026-12-20).
   New families must follow this pattern. `Charm.family()` derives the family from the item id by stripping `basic_`/`super_`, so the ids
-  must follow it too (`basic_strength_charm`, `super_strength_charm`). Two special cases are
-  written into `family()`: the two jump charms are one family, and Tiny and Giant are one family.
+  must follow it too (`basic_strength_charm`, `super_strength_charm`). Three special cases are
+  written into `family()`: the two jump charms are one family, Hearth and Satiety are one family (Satiety requires
+  Hearth), and Tiny and Giant are one family.
 - Old internal ids that players never see: `wings_charm` = Double Jump; `heartbeam*` = One Shot.
 
 ## How charms work (user decisions; don't change without asking)
@@ -171,7 +172,7 @@ Adding a charm · Testing · 26.4 API facts
 | Reach | Epic | Triple block and attack reach | ModItems |
 | Tiny | Rare | 1/8 size, +30% speed, −5 hearts, half damage | SizePower, ModItems |
 | Giant | Rare | The Giant mob's size (×6.67); speed and reach scale with it; separately +10 hearts, +6 damage, step, jump, safe fall. Never grows into blocks | SizePower, ModItems |
-| Satiety | Uncommon | Never hungry; the hunger bar is hidden | SatietyPower, CharmHud (client) |
+| Satiety | Rare | Never hungry; the hunger bar is hidden; requires Hearth, and only one of the two is worn | SatietyPower, CharmHud (client) |
 | Tide | Epic | Breathe and move freely in water; Strength II, Resistance II and fast swimming while in it | TidePower |
 | Infinity | Epic | Endless XP (level held at 9999, shown as ∞); your own XP is set aside and returned on removal or death | InfinityPower, InfinityMixin, CharmHud |
 | Veinminer | Rare | Sneak-mine an ore or log to take the vein or tree (max 64, diagonals count; spares the tool's last durability point) | VeinminerPower |
@@ -267,7 +268,7 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Reach | Heart of the Sea, eyes of ender, sticky pistons |
 | Tiny | brown mushroom blocks, rabbit hide |
 | Giant | red mushroom blocks, slime blocks |
-| Satiety | cake, golden carrots, bread |
+| Satiety | cake, golden carrots, bread + Hearth |
 | Tide | Heart of the Sea, nautilus shells, prismarine crystals |
 | Infinity | Nether Star, lapis blocks, bottles o' enchanting |
 | Veinminer | diamond pickaxe, iron axes, diamonds, redstone blocks |

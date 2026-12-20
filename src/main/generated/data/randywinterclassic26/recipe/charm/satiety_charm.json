@@ -1,5 +1,8 @@
 {
   "type": "randywinterclassic26:charm",
+  "requires": [
+    "randywinterclassic26:hearth_charm"
+  ],
   "result": "randywinterclassic26:satiety_charm",
   "shape": {
     "key": {

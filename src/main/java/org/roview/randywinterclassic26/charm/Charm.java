@@ -313,6 +313,10 @@ public final class Charm {
 		if (path.equals("double_double_jump_charm")) {
 			return "wings_charm";
 		}
+		// So are the hunger charms.
+		if (path.equals("satiety_charm")) {
+			return "hearth_charm";
+		}
 		// Nobody is both sizes at once.
 		if (path.equals("giant_charm")) {
 			return "tiny_charm";

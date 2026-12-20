@@ -1,5 +1,5 @@
 {
-  "parent": "randywinterclassic26:charms/satiety_charm",
+  "parent": "randywinterclassic26:charms/basic_map_charm",
   "criteria": {
     "obtained": {
       "trigger": "minecraft:impossible"

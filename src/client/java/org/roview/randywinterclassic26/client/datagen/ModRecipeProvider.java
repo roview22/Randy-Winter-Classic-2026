@@ -330,6 +330,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('B', Items.BREAD)
 						.define('G', Items.GOLDEN_CARROT)
 						.define('C', Items.CAKE)
+						.requires(ModItems.HEARTH_CHARM)
 						.save(this.output);
 
 				this.charm(ModItems.TIDE_CHARM)

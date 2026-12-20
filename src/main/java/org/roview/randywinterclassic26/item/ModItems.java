@@ -174,8 +174,8 @@ public final class ModItems {
 					.add(Attributes.SAFE_FALL_DISTANCE, "fall", 10.0, AttributeModifier.Operation.ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.giant", "tooltip.randywinterclassic26.perk.giant_stats"));
 
-	/** Uncommon: never hungry (SatietyPower). */
-	public static final Item SATIETY_CHARM = charm("satiety_charm", CharmRarity.UNCOMMON, new Stats("satiety_charm"),
+	/** Rare: never hungry (SatietyPower). Upgrades the Hearth Charm, and only one of the two is worn. */
+	public static final Item SATIETY_CHARM = charm("satiety_charm", CharmRarity.RARE, new Stats("satiety_charm"),
 			List.of("tooltip.randywinterclassic26.perk.satiety"));
 	/** Epic: at home in water (TidePower). */
 	public static final Item TIDE_CHARM = charm("tide_charm", CharmRarity.EPIC, new Stats("tide_charm")
