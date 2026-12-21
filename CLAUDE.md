@@ -12,9 +12,9 @@ Deploying · Known issues and open items · Design history · Code map · Saved 
 Adding a charm · Testing · 26.4 API facts
 
 ## Status (2026-12-20)
-- 52 charms, all implemented, with recipes, icons, advancements and tests. 145 server gametests passed on the last
+- 52 charms, all implemented, with recipes, icons, advancements and tests. 148 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
-- Latest change (2026-12-20): Mimic and Prop Charms (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
+- Latest change (2026-12-20): Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
   added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
   yet seen in game. Also the middle (Rare) tier of the seven families was removed; each is now Basic X →
   Super X. Before that (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
@@ -169,8 +169,8 @@ Adding a charm · Testing · 26.4 API facts
 | Shroud | Rare | Hidden from other players' radar and locator bar | ModItems (attribute), XaeroRadarMixin (client) |
 | Invisibility | Epic | Fully unseen (armor, held items, name; off radar and locator bar; mobs ignore you beyond 2 blocks); attacking or taking damage shows you for 3 s | InvisibilityPower, EntityRenderDispatcherMixin (client), LivingEntityMixin |
 | X-Ray | Epic | Outlines players and all mobs within 32 blocks through walls, invisible ones too, not Shroud wearers; shows morphed players as themselves, tagged "(morphed as X)" | XrayPower, MinecraftGlowMixin (client) |
-| Mimic | Rare | Key **.**: look (skin, name) like the player you aim at; no Shroud wearers; can't deal damage while morphed; being hurt breaks it (5 s lock) | MorphPower, MorphClient, AbstractClientPlayerMixin, AvatarRendererMixin (client) |
-| Prop | Epic | Same key: look like the block you aim at (Prop Hunt): hidden like Invisibility, a block display follows you, 0.55 size, mobs ignore you; same fighting rules | MorphPower, InvisibilityPower |
+| Mimic | Rare | Key **.**: look like the player (skin, name) or mob you aim at; no Shroud wearers; mob form is a real no-AI mob that passes blows to you, and you shrink to its height (0.25 to 1.0). Can't deal damage while morphed; being hurt breaks it. **Morphs (Mimic and Prop) last 60 s, then 45 s cooldown however it ended** | MorphPower, MorphClient, AbstractClientPlayerMixin, AvatarRendererMixin (client) |
+| Prop | Epic | Same key: look like the block you aim at (Prop Hunt): hidden like Invisibility, a block display follows you, 0.55 size, mobs ignore you; standing still 10 ticks snaps the block (and you) to the block grid; same rules and timers | MorphPower, InvisibilityPower |
 | Keepsake | Rare | Dying keeps inventory and experience, as with keepInventory; no limit | KeepsakeMixin, KeepsakeRespawnMixin |
 | Reach | Epic | Triple block and attack reach | ModItems |
 | Tiny | Rare | 1/8 size, +30% speed, −5 hearts, half damage | SizePower, ModItems |
@@ -468,7 +468,7 @@ output goes to `src/main/generated` and is committed. If a provider stops produc
 | `charm_collection` | crafted charms | persistent, copyOnDeath, synced to owner; unknown ids are skipped |
 | `equipped_charms` | worn charms | persistent, copyOnDeath, synced to everyone |
 | `shrimp_fragments`, `owed_fragments`, `boss_damagers` | fragment progress, grants owed to offline players, who hurt a boss | `ShrimpFragments` |
-| `phoenix_ready_at`, `heartbeam_ready_at`, `flashtime_ready_at`, `enderman_ready_at`, `punch_ready_at`, `grab_ready_at`, `slam_ready_at` | cooldown end (game time) | survive death and relog (`Cooldowns`) |
+| `phoenix_ready_at`, `heartbeam_ready_at`, `flashtime_ready_at`, `enderman_ready_at`, `morph_ready_at`, `punch_ready_at`, `grab_ready_at`, `slam_ready_at` | cooldown end (game time) | survive death and relog (`Cooldowns`) |
 | `satchel` | 54 satchel stacks | only the first N usable |
 | `saved_experience` | XP set aside by Infinity | |
 | `charm_flying` | was flying at save time | restores flight on relog |

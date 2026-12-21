@@ -14,6 +14,7 @@ import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.Cooldowns;
+import org.roview.randywinterclassic26.power.MorphPower;
 import org.roview.randywinterclassic26.power.WaypointTeleportPower;
 import org.roview.randywinterclassic26.power.IcarusPower;
 import org.roview.randywinterclassic26.power.RivalPower;
@@ -45,11 +46,32 @@ public final class CooldownHud {
 		y = row(graphics, player, ModItems.RIVAL_CHARM, Cooldowns.FLASHTIME, "hud.randywinterclassic26.flashtime_ready", "key.randywinterclassic26.flashtime", y);
 		y = phase(graphics, player, y);
 		y = row(graphics, player, ModItems.ENDERMAN_CHARM, Cooldowns.ENDERMAN, "hud.randywinterclassic26.teleport_ready", "key.randywinterclassic26.teleport", y);
+		y = morph(graphics, player, y);
 		if (WaypointTeleportPower.mayUse(player)) {
 			y = row(graphics, player, ModItems.ENDERMAN_CHARM, Cooldowns.WAYPOINT_TELEPORT, "hud.randywinterclassic26.waypoint_ready", null, y);
 		}
 		y = viltrumite(graphics, player, y);
 		flight(graphics, player, y);
+	}
+
+	/** Mimic and Prop Charms: how long the disguise lasts, or the wait for the next. */
+	private static int morph(GuiGraphicsExtractor graphics, LocalPlayer player, int y) {
+		var charm = Charm.isWearing(player, ModItems.PROP_CHARM) ? ModItems.PROP_CHARM
+				: Charm.isWearing(player, ModItems.MIMIC_CHARM) ? ModItems.MIMIC_CHARM : null;
+		if (charm == null) {
+			return y;
+		}
+		int left = MorphPower.remainingTicks(player);
+		int wait = MorphPower.cooldownTicks(player);
+		Component key = Component.keybind("key.randywinterclassic26.morph");
+		if (left > 0) {
+			draw(graphics, charm, Component.translatable("hud.randywinterclassic26.morph_left", time(left), key), READY, y);
+		} else if (wait > 0) {
+			draw(graphics, charm, Component.literal(time(wait)), RECHARGING, y);
+		} else {
+			draw(graphics, charm, Component.translatable("hud.randywinterclassic26.morph_ready", key), READY, y);
+		}
+		return y - 18;
 	}
 
 	/** The Viltrumite's moves, each with its key. */

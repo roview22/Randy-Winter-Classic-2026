@@ -29,6 +29,9 @@ public final class Cooldowns {
 	/** Teleporting to a waypoint (WaypointTeleportPower). */
 	public static final AttachmentType<Long> WAYPOINT_TELEPORT = create("waypoint_teleport_ready_at");
 
+	/** Morphing again (MorphPower). */
+	public static final AttachmentType<Long> MORPH = create("morph_ready_at");
+
 	public static final AttachmentType<Long> PUNCH = create("punch_ready_at");
 	public static final AttachmentType<Long> GRAB = create("grab_ready_at");
 	public static final AttachmentType<Long> SLAM = create("slam_ready_at");

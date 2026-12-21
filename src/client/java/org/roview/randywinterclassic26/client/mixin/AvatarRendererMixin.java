@@ -66,7 +66,7 @@ abstract class AvatarRendererMixin {
 			var morph = MorphPower.morph(player);
 			state.nameTag = MorphClient.seesThrough(player)
 					? Component.literal(player.getName().getString() + " (morphed as ").append(morph.label()).append(")").withStyle(ChatFormatting.RED)
-					: morph.block().isPresent() ? state.nameTag : Component.literal(morph.name());
+					: morph.player().isPresent() ? Component.literal(morph.name()) : state.nameTag;
 		}
 
 		// Fast-flying Viltrumites render body-first along their look direction, like elytra flight (visual only).
