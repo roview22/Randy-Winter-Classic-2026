@@ -3,6 +3,7 @@
   "result": "randywinterclassic26:enderman_charm",
   "shape": {
     "key": {
+      "C": "minecraft:chorus_fruit",
       "D": "minecraft:dragon_breath",
       "H": "minecraft:dragon_head",
       "P": "minecraft:ender_pearl",
@@ -11,7 +12,7 @@
     "pattern": [
       "HDP",
       "DSD",
-      "PDP"
+      "CDC"
     ]
   }
 }

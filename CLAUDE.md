@@ -303,8 +303,8 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Phoenix | Enchanted Golden Apple, 2 Totems of Undying, 2 Dried Ghasts, blaze rods |
 | One Shot | Heavy Core (centre), End Crystals, 4 redstone blocks |
 | The Rival | Nether Star, 3 echo shards, a lightning rod (top-left corner), rabbit feet, sugar, Music Disc Pigstep |
-| Icarus' | Nether Star, elytra, feathers, honeycomb, phantom membranes |
-| Enderman | Nether Star, dragon's breath, ender pearls, Dragon Head |
+| Icarus' | Nether Star, elytra, feathers, honeycomb, phantom membranes, 2 resin clumps |
+| Enderman | Nether Star, dragon's breath, ender pearls, Dragon Head, 2 chorus fruit |
 | Shrimp | **no items**: all four Shrimp Fragments + **every other charm in the collection** (user, 2026-12-21; the recipe flag `every_other_charm`, so new charms count automatically; the Legendaries are no longer named in it) |
 
 ## Keys, commands, gamerules
