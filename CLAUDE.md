@@ -32,7 +32,7 @@ Adding a charm · Testing · 26.4 API facts
 - Minecraft 26.4.1 · Java 25 · Fabric Loader 0.20.1 · Fabric API 0.170.0+26.4.1 (see `gradle.properties`).
 - Loom 1.20-SNAPSHOT (plugin id `net.fabricmc.fabric-loom`) · Gradle 9.9.4 (wrapper).
 - Xaero's Minimap `fabric-26.4-26.6.4` and World Map `fabric-26.4-1.47.5`, from Modrinth's maven, `runtimeOnly`.
-- Mod id `randywinterclassic26`; package `org.roview.randywinterclassic26`; mod version 1.0.0.
+- Mod id `randywinterclassic26`; package `org.roview.randywinterclassic26`; mod version 1.0.1 (1.0.0 was released first, with a corrupt Necromancer icon; releases are GitHub Releases tagged `v<version>` with the jar attached, and the `version` in `gradle.properties` must be bumped for each).
   `RandyWinterClassic26.id("x")` makes `randywinterclassic26:x`.
 - Loom uses `splitEnvironmentSourceSets()`. `gradle.properties` turns on parallel builds and the configuration
   cache, with `-Xmx1G`.
@@ -368,10 +368,9 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 - After updating Xaero, run the client gametest and look at screenshots 10 to 13.
 
 ## Deploying (what the user was told)
-- `./gradlew build` → `build/libs/randywinterclassic26-1.0.0.jar` (not the `-sources` jar).
-- After any change, the server and every client need the new jar. The version stays 1.0.0, so two different builds
-  have the same file name; tell the user to redistribute it. (Bumping `version` in `gradle.properties` would make
-  them distinguishable; not done, not asked for.)
+- `./gradlew build` → `build/libs/randywinterclassic26-1.0.1.jar` (not the `-sources` jar).
+- After any change, the server and every client need the new jar. Bump `version` in `gradle.properties` for each
+  release so the file names differ, and tell the user to redistribute the jar.
 - Server **and** every client need four jars in `mods`: this mod, Fabric API, Xaero's Minimap, Xaero's World Map,
   at the versions above. Fabric Loader must be **0.20.1 or later**, or the game lists every mod as incompatible.
   In the vanilla launcher, rerun the Fabric installer and pick the new profile; in Prism Launcher, instance →
