@@ -502,7 +502,7 @@ output goes to `src/main/generated` and is committed. If a provider stops produc
 | `equipped_charms` | worn charms | persistent, copyOnDeath, synced to everyone |
 | `shrimp_fragments`, `owed_fragments`, `boss_damagers` | fragment progress, grants owed to offline players, who hurt a boss | `ShrimpFragments` |
 | `phoenix_ready_at`, `heartbeam_ready_at`, `enderman_ready_at`, `ironclad_ready_at`, `toothbrush_ready_at`, `morph_ready_at`, `punch_ready_at`, `grab_ready_at`, `slam_ready_at` | cooldown end (game time) | survive death and relog (`Cooldowns`) |
-| `pure_charms` | charms made Pure (subset of the collection) | persistent, copyOnDeath, synced to owner |
+| `pure_charms` | charms made Pure (subset of the collection) | persistent, copyOnDeath, synced to everyone |
 | `satchel` | 54 satchel stacks | only the first N usable |
 | `saved_experience` | XP set aside by Infinity | |
 | `charm_flying` | was flying at save time | restores flight on relog |

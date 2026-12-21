@@ -275,4 +275,19 @@ public class PureCharmTests {
 		TestSupport.remove(player);
 		helper.succeed();
 	}
+
+	@GameTest
+	public void pureCharmsAreNeverShownOnTheChest(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
+		makePure(player, ModItems.KEEPSAKE_CHARM);
+		Charm.equip(player, ModItems.KEEPSAKE_CHARM);
+		helper.assertTrue(Charm.displayed(player).isEmpty(), "only a pure charm is worn: nothing on the chest");
+		TestSupport.equip(player, ModItems.GROWTH_CHARM);
+		helper.assertTrue(Charm.displayed(player).is(ModItems.GROWTH_CHARM), "an ordinary Common shows, though the pure Rare is rarer");
+		Charm.unequip(player, ModItems.KEEPSAKE_CHARM);
+		helper.assertTrue(Charm.displayed(player).is(ModItems.GROWTH_CHARM), "unchanged when the pure one comes off");
+		TestSupport.remove(player);
+		helper.succeed();
+	}
 }

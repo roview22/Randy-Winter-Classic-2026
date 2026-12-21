@@ -93,12 +93,12 @@ public final class Charm {
 	/**
 	 * Charms the player has made Pure (a subset of the collection, in the order they were purified). A Pure charm is
 	 * the same charm in every way except it costs 0 notches, is worn in one of the {@link #PURE_SLOTS} pure slots and
-	 * shows pale white. Only the owner needs to see it.
+	 * shows pale white. Everyone needs to see it: other players' chest render skips Pure charms.
 	 */
 	public static final AttachmentType<List<Item>> PURE = AttachmentRegistry.create(RandyWinterClassic26.id("pure_charms"), builder -> builder
 			.persistent(ITEM_LIST_CODEC)
 			.copyOnDeath()
-			.syncWith(ITEM_LIST_STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
+			.syncWith(ITEM_LIST_STREAM_CODEC, AttachmentSyncPredicate.all()));
 
 	private static final String MODIFIER_SUFFIX = "_charm";
 	private static Set<Holder<Attribute>> charmAttributes;
@@ -243,10 +243,10 @@ public final class Charm {
 		return equipped(player).contains(item);
 	}
 
-	/** The charm shown on the chest: the rarest one equipped (equipped first wins ties), or empty. */
+	/** The charm shown on the chest: the rarest one equipped (Pure charms are never shown) (equipped first wins ties), or empty. */
 	public static ItemStack displayed(Player player) {
 		CharmItem best = null;
-		for (CharmItem charm : equipped(player)) {
+		for (CharmItem charm : equippedNormal(player)) {
 			if (best == null || charm.rarity().ordinal() > best.rarity().ordinal()) {
 				best = charm;
 			}
