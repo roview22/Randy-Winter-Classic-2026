@@ -22,7 +22,7 @@ Adding a charm · Testing · 26.4 API facts
   client**; it isn't known whether they have.
 - The user has built the jar and launched it. A friend of theirs hit "Incompatible mods" from an older Fabric
   Loader (see Deploying). **A full two-player trial on a dedicated server has not been reported.**
-- Waiting on the user: whether to replace the placeholder mod metadata (see Known issues).
+- Mod metadata is final (user, 2026-12-21): name "Randy Winter Classic Invitational 2026 Mod", description "Required to join the server.", authors Roview and Claude, the Shrimp Charm as the icon, CC0 licence, no contact links.
 - Git: work is on `main`. `origin` is a GitHub repository; `.github/workflows/build.yml` runs `./gradlew build`
   on every push and pull request and uploads `build/libs/`. Push only when the user asks.
   As of 2026-12-19 local `main` is many commits ahead of `origin/main`: nothing from this work has been pushed.
@@ -388,10 +388,6 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 **Not tested**
 - Two real clients together; a real dedicated server with the built jar (relog is only simulated in tests); the
   client-side fix that resets flight state after respawn, for slam.
-
-**Waiting on the user**
-- **Placeholder metadata:** `fabric.mod.json` still has the template description, authors and contact, which
-  players see in a mod list. Leave it unless asked.
 
 **Settled**
 - Giant + Reach stacking is fine.
