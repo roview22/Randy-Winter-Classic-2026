@@ -12,9 +12,9 @@ Deploying · Known issues and open items · Design history · Code map · Saved 
 Adding a charm · Testing · 26.4 API facts
 
 ## Status (2026-12-20)
-- 53 charms, all implemented, with recipes, icons, advancements and tests. 153 server gametests passed on the last
+- 55 charms, all implemented, with recipes, icons, advancements and tests. 156 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
-- Latest change (2026-12-20): the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
+- Latest change (2026-12-20): the Ironclad and Wolfpack Charms (summoned helpers, `DefenderPower`); before them the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
   added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
   yet seen in game. Also the middle (Rare) tier of the seven families was removed; each is now Basic X →
   Super X. Before that (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
@@ -144,7 +144,7 @@ Adding a charm · Testing · 26.4 API facts
   - Block-breaking powers respect their gamerule and adventure mode (`mayBuild`).
   - Block drops are never multiplied for blocks that drop themselves (no place-and-rebreak duplication).
 
-## The charms (53, in menu order: `ModItems.CHARMS`)
+## The charms (55, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal (not in adventure mode) | GrowthPower |
@@ -187,6 +187,8 @@ Adding a charm · Testing · 26.4 API facts
 | Snowstorm | Uncommon | Snowballs damage, slow, freeze | ProjectilePowers, SnowballMixin, ThrowableBallProjectileMixin |
 | Homing | Epic | Arrows/tridents curve to targets they can see | ProjectilePowers, AbstractArrowMixin |
 | Explosive Arrow | Epic | Full-draw bow / crossbow shots explode (no block damage by default) | ProjectilePowers, AbstractArrowMixin |
+| Ironclad | Uncommon | An iron golem (player-created, so it spares you) appears and goes for your attacker when you take damage; 5 min cooldown; one at a time; gone when you die, log out or take the charm off; no drops | DefenderPower, Cooldowns |
+| Wolfpack | Rare | A tamed wolf per heart lost (rounded up), at most 30 alive, for 3 minutes each; no cooldown; gone when you die, log out or take the charm off; no drops | DefenderPower |
 | Phoenix | Legendary | Cheats death (before a held Totem of Undying): full health, 8 s Strength and Speed, 8-block burst (6 hearts, fire, knockback); 5 min recharge | PhoenixPower, Cooldowns, LivingEntityMixin, ClientPacketListenerMixin |
 | One Shot | Legendary | Key **R**: charge, then a half-second 64-block chest beam that kills in one hit (Phoenix and Totem of Undying still save; a Viltrumite loses 70 hearts) and erases a 3x3 tunnel of everything breakable, with contents, no drops. Items and XP orbs already on the ground are spared. 60 s cooldown | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
 | The Rival | Legendary | Speedster: hold Sprint through 3 gears to 70 b/s, up walls and over water/lava; **H** Flashtime; hold **J** to phase through walls; quick healing, no fall damage or hunger, normal health | RivalPower, RivalClient, ServerLevelMixin, ClientLevelMixin, PlayerPhaseMixin |
@@ -287,6 +289,8 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Snowstorm | powder snow bucket, snow blocks, packed ice |
 | Homing | lodestone, spectral arrows, eyes of ender |
 | Explosive Arrow | End Crystal, TNT, fire charges |
+| Ironclad | iron ingots, carved pumpkin, poppy |
+| Wolfpack | bones, raw beef, wolf armor |
 | Phoenix | Enchanted Golden Apple, Totems of Undying, blaze rods |
 | One Shot | beacon, End Crystals, redstone blocks |
 | The Rival | Nether Star, echo shards, rabbit feet, sugar |
@@ -470,7 +474,7 @@ output goes to `src/main/generated` and is committed. If a provider stops produc
 | `charm_collection` | crafted charms | persistent, copyOnDeath, synced to owner; unknown ids are skipped |
 | `equipped_charms` | worn charms | persistent, copyOnDeath, synced to everyone |
 | `shrimp_fragments`, `owed_fragments`, `boss_damagers` | fragment progress, grants owed to offline players, who hurt a boss | `ShrimpFragments` |
-| `phoenix_ready_at`, `heartbeam_ready_at`, `flashtime_ready_at`, `enderman_ready_at`, `morph_ready_at`, `punch_ready_at`, `grab_ready_at`, `slam_ready_at` | cooldown end (game time) | survive death and relog (`Cooldowns`) |
+| `phoenix_ready_at`, `heartbeam_ready_at`, `flashtime_ready_at`, `enderman_ready_at`, `ironclad_ready_at`, `morph_ready_at`, `punch_ready_at`, `grab_ready_at`, `slam_ready_at` | cooldown end (game time) | survive death and relog (`Cooldowns`) |
 | `satchel` | 54 satchel stacks | only the first N usable |
 | `saved_experience` | XP set aside by Infinity | |
 | `charm_flying` | was flying at save time | restores flight on relog |

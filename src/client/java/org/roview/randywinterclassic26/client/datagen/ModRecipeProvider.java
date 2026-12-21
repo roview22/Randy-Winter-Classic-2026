@@ -256,6 +256,26 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('E', Items.ECHO_SHARD)
 						.save(this.output);
 
+				// Ironclad Charm (Uncommon): iron ingots, a carved pumpkin, a poppy.
+				this.charm(ModItems.IRONCLAD_CHARM)
+						.pattern("IPI")
+						.pattern("IRI")
+						.pattern("III")
+						.define('I', Items.IRON_INGOT)
+						.define('P', Items.CARVED_PUMPKIN)
+						.define('R', Items.POPPY)
+						.save(this.output);
+
+				// Wolfpack Charm (Rare): bones, raw beef, wolf armor.
+				this.charm(ModItems.WOLFPACK_CHARM)
+						.pattern("BMB")
+						.pattern("MSM")
+						.pattern("BMB")
+						.define('B', Items.BONE)
+						.define('M', Items.BEEF)
+						.define('S', Items.WOLF_ARMOR)
+						.save(this.output);
+
 				// Portal Charm (Epic): crying obsidian, eyes of ender, an echo shard.
 				this.charm(ModItems.PORTAL_CHARM)
 						.pattern("COC")

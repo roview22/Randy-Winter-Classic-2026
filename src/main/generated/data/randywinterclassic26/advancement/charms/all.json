@@ -67,6 +67,9 @@
     "invisibility_charm": {
       "trigger": "minecraft:impossible"
     },
+    "ironclad_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "keepsake_charm": {
       "trigger": "minecraft:impossible"
     },
@@ -152,6 +155,9 @@
       "trigger": "minecraft:impossible"
     },
     "wisdom_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "wolfpack_charm": {
       "trigger": "minecraft:impossible"
     },
     "xray_charm": {
@@ -314,6 +320,12 @@
     ],
     [
       "explosive_arrow_charm"
+    ],
+    [
+      "ironclad_charm"
+    ],
+    [
+      "wolfpack_charm"
     ],
     [
       "phoenix_charm"

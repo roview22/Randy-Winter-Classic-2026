@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:wolfpack_charm",
+  "shape": {
+    "key": {
+      "B": "minecraft:bone",
+      "M": "minecraft:beef",
+      "S": "minecraft:wolf_armor"
+    },
+    "pattern": [
+      "BMB",
+      "MSM",
+      "BMB"
+    ]
+  }
+}

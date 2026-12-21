@@ -29,6 +29,7 @@
 			"org.roview.randywinterclassic26.test.StealthTests",
 			"org.roview.randywinterclassic26.test.MorphTests",
 			"org.roview.randywinterclassic26.test.PortalTests",
+			"org.roview.randywinterclassic26.test.DefenderTests",
 			"org.roview.randywinterclassic26.test.IcarusTests",
 			"org.roview.randywinterclassic26.test.ViltrumiteTests",
 			"org.roview.randywinterclassic26.test.RivalTests",

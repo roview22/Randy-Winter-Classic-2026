@@ -71,6 +71,13 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("item.randywinterclassic26.prop_charm.desc", "Just another block.");
 		builder.add("tooltip.randywinterclassic26.perk.prop", "\u25a0 Look like the block you aim at, and shrink");
 		builder.add("tooltip.randywinterclassic26.perk.prop.hint", "Press %s. Lasts 1 minute, then 45 s to recharge. Lock onto the grid by standing still. You can't fight while disguised.");
+		builder.add(ModItems.IRONCLAD_CHARM, "Ironclad Charm");
+		builder.add("item.randywinterclassic26.ironclad_charm.desc", "Someone's always got your back.");
+		builder.add("tooltip.randywinterclassic26.perk.ironclad", "\u25a0 An iron golem defends you when you're hurt (5 min wait)");
+		builder.add(ModItems.WOLFPACK_CHARM, "Wolfpack Charm");
+		builder.add("item.randywinterclassic26.wolfpack_charm.desc", "Hurt one, and the whole pack comes.");
+		builder.add("tooltip.randywinterclassic26.perk.wolfpack", "\u25a0 A wolf for every heart you lose, up to 30, for 3 minutes");
+		builder.add("hud.randywinterclassic26.ironclad_ready", "Ironclad ready");
 		builder.add(ModItems.PORTAL_CHARM, "Portal Charm");
 		builder.add("item.randywinterclassic26.portal_charm.desc", "Now you're thinking with portals.");
 		builder.add("tooltip.randywinterclassic26.perk.portal", "\u25a0 Place a blue and an orange portal; step into one, out the other");

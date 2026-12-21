@@ -230,6 +230,13 @@ public final class ModItems {
 	public static final Item PORTAL_CHARM = charm("portal_charm", CharmRarity.EPIC, new Stats("portal_charm"),
 			List.of("tooltip.randywinterclassic26.perk.portal", "tooltip.randywinterclassic26.perk.portal.hint"));
 
+	/** Uncommon: an iron golem comes when you're hurt, every 5 minutes (DefenderPower). */
+	public static final Item IRONCLAD_CHARM = charm("ironclad_charm", CharmRarity.UNCOMMON, new Stats("ironclad_charm"),
+			List.of("tooltip.randywinterclassic26.perk.ironclad"));
+	/** Rare: a tamed wolf for each heart you lose, up to 30 (DefenderPower). */
+	public static final Item WOLFPACK_CHARM = charm("wolfpack_charm", CharmRarity.RARE, new Stats("wolfpack_charm"),
+			List.of("tooltip.randywinterclassic26.perk.wolfpack"));
+
 	// Projectile charms (ProjectilePowers)
 	public static final Item SNOWSTORM_CHARM = charm("snowstorm_charm", CharmRarity.UNCOMMON, new Stats("snowstorm_charm"),
 			List.of("tooltip.randywinterclassic26.perk.snowstorm"));
@@ -266,7 +273,7 @@ public final class ModItems {
 			BASIC_RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, SUPER_HEALTH_CHARM,
 			BASIC_MAP_CHARM, SUPER_MAP_CHARM,
 			SHROUD_CHARM, INVISIBILITY_CHARM, XRAY_CHARM, MIMIC_CHARM, PROP_CHARM, PORTAL_CHARM, KEEPSAKE_CHARM, REACH_CHARM, TINY_CHARM, GIANT_CHARM, SATIETY_CHARM, TIDE_CHARM, INFINITY_CHARM, VEINMINER_CHARM, ENDER_CHEST_CHARM,
-			BASIC_SATCHEL_CHARM, SUPER_SATCHEL_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, ENDERMAN_CHARM, SHRIMP_CHARM)
+			BASIC_SATCHEL_CHARM, SUPER_SATCHEL_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, IRONCLAD_CHARM, WOLFPACK_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, ENDERMAN_CHARM, SHRIMP_CHARM)
 			.stream().map(CharmItem.class::cast).toList();
 
 	private ModItems() {

@@ -29,6 +29,9 @@ public final class Cooldowns {
 	/** Teleporting to a waypoint (WaypointTeleportPower). */
 	public static final AttachmentType<Long> WAYPOINT_TELEPORT = create("waypoint_teleport_ready_at");
 
+	/** The next Ironclad golem (DefenderPower). */
+	public static final AttachmentType<Long> IRONCLAD = create("ironclad_ready_at");
+
 	/** Morphing again (MorphPower). */
 	public static final AttachmentType<Long> MORPH = create("morph_ready_at");
 
@@ -53,6 +56,7 @@ public final class Cooldowns {
 				showOnIcon(player, ModItems.PHOENIX_CHARM, PHOENIX);
 				showOnIcon(player, ModItems.HEARTBEAM_CHARM, HEARTBEAM);
 				showOnIcon(player, ModItems.RIVAL_CHARM, FLASHTIME);
+				showOnIcon(player, ModItems.IRONCLAD_CHARM, IRONCLAD);
 			}
 		});
 	}

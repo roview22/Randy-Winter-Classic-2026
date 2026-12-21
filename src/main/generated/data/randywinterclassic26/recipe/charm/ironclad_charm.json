@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:ironclad_charm",
+  "shape": {
+    "key": {
+      "I": "minecraft:iron_ingot",
+      "P": "minecraft:carved_pumpkin",
+      "R": "minecraft:poppy"
+    },
+    "pattern": [
+      "IPI",
+      "IRI",
+      "III"
+    ]
+  }
+}
