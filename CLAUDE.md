@@ -286,11 +286,11 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Reach | Heart of the Sea, eyes of ender, sticky pistons |
 | Tiny | brown mushroom blocks, rabbit hide |
 | Giant | red mushroom blocks, slime blocks |
-| Satiety | cake, golden carrots, glow berries + Hearth |
+| Satiety | netherite hoe, golden carrots, glow berries + Hearth |
 | Tide | Heart of the Sea, nautilus shells, sponges |
 | Infinity | Nether Star, lapis blocks, bottles o' enchanting |
 | Veinminer | diamond pickaxe, iron axes, diamonds, ancient debris, redstone blocks |
-| Ender Chest | chest, ender pearls, obsidian |
+| Ender Chest | ender chest, ender pearls, obsidian |
 | Basic Satchel | chest, leather, turtle scutes |
 | Super Satchel | ender chest, diamond blocks, shulker shells + Basic |
 | Double Jump | feathers, slime balls, iron ingot |

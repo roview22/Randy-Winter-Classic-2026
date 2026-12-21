@@ -3,7 +3,7 @@
   "result": "randywinterclassic26:ender_chest_charm",
   "shape": {
     "key": {
-      "C": "minecraft:chest",
+      "C": "minecraft:ender_chest",
       "E": "minecraft:ender_pearl",
       "O": "minecraft:obsidian"
     },

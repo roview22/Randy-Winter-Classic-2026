@@ -418,7 +418,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.pattern("BGB")
 						.define('B', Items.GLOW_BERRIES)
 						.define('G', Items.GOLDEN_CARROT)
-						.define('C', Items.CAKE)
+						.define('C', Items.NETHERITE_HOE)
 						.requires(ModItems.HEARTH_CHARM)
 						.save(this.output);
 
@@ -457,7 +457,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.pattern("OEO")
 						.define('O', Items.OBSIDIAN)
 						.define('E', Items.ENDER_PEARL)
-						.define('C', Items.CHEST)
+						.define('C', Items.ENDER_CHEST)
 						.save(this.output);
 
 				this.charm(ModItems.BASIC_SATCHEL_CHARM)
