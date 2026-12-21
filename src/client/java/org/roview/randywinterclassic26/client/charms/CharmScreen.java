@@ -28,15 +28,18 @@ import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.charm.CharmItem;
 import org.roview.randywinterclassic26.charm.CharmMenu;
+import org.roview.randywinterclassic26.charm.CharmRarity;
+import org.roview.randywinterclassic26.power.CombatLock;
 import org.roview.randywinterclassic26.charm.ShrimpFragments;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.recipe.CharmRecipe;
 
 /**
- * Charms screen (Hollow Knight style): the equipped charms across the top, the notch meter (one pip per notch,
- * colored by the charm using it; locked notches are dark, and clicking the next one unlocks it), and the whole
- * collection below. Click a charm to equip or take it off. Charms not crafted yet are dimmed; hovering any charm
- * shows its recipe beside the window. The background is pieced together from vanilla's chest texture.
+ * Charms screen (Hollow Knight style), top to bottom: the equipped charms (nine slots, so you see how many are left),
+ * the notch bar (a bright pip per free notch, a pip in the rarity colour of the charm using it, and dark locked ones;
+ * clicking the next locked pip unlocks it), then the collection in a scrolling list with a section per rarity, each
+ * charm showing its notch cost. Click a charm to equip it or take it off (not while in combat), or to craft one you
+ * don't have yet. Hovering a charm shows its recipe beside the window. The Shrimp Charm sits apart with its fragments.
  */
 public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	private static final Identifier CHEST = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
@@ -44,37 +47,108 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	private static final int PANEL = 0xFFC6C6C6;
 	private static final int COLUMNS = 9;
 	private static final int TOOLTIP_WIDTH = 190;
-	private static final int EQUIPPED_Y = 18;
-	private static final int PIP_Y = 40;
+	private static final int EQUIPPED_LABEL_Y = 17;
+	private static final int EQUIPPED_Y = 27;
+	private static final int NOTCH_LABEL_Y = 48;
+	private static final int PIP_Y = 59;
 	private static final int PIP_WIDTH = 16;
 	private static final int PIP_HEIGHT = 7;
-	private static final int COLLECTION_LABEL_Y = 53;
-	private static final int COLLECTION_Y = 64;
-	/** The collection grid holds every charm but the last, the Shrimp Charm, which sits with its fragments. */
-	private static final int GRID = ModItems.CHARMS.size() - 1;
-	private static final int ROWS = (GRID + COLUMNS - 1) / COLUMNS;
+	private static final int DIVIDER_Y = 70;
+	/** The scrolling collection: a window onto the sections below. */
+	private static final int VIEW_TOP = 74;
+	private static final int VIEW_HEIGHT = 108;
+	private static final int HEADING_HEIGHT = 11;
+	private static final int SECTION_GAP = 3;
+	private static final int SCROLL_STEP = 18;
 	/** Below the collection: the label, the four Shrimp Fragments, an arrow and the Shrimp Charm they make. */
-	private static final int FRAGMENT_Y = COLLECTION_Y + ROWS * 18 + 4;
-	private static final int FRAGMENT_ROW = 22;
+	private static final int FRAGMENT_Y = VIEW_TOP + VIEW_HEIGHT + 5;
+	private static final int HEIGHT = FRAGMENT_Y + 16 + 5 + 7;
+
+	/** Every charm shown in the scrolling collection: all but the Shrimp Charm, which is drawn with its fragments. */
+	private static final List<CharmItem> GRID = ModItems.CHARMS.stream().filter(charm -> charm != ModItems.SHRIMP_CHARM).toList();
+	/** One heading per rarity, at its height within the scrolling content. */
+	private record Section(CharmRarity rarity, int y, int count) {
+	}
+
+	private static final List<Section> SECTIONS = new ArrayList<>();
+	/** Where each GRID charm sits within the scrolling content (x is within the window). */
+	private static final int[] CONTENT_X = new int[GRID.size()];
+	private static final int[] CONTENT_Y = new int[GRID.size()];
+	private static final int CONTENT_HEIGHT;
+
+	static {
+		int y = 0;
+		for (CharmRarity rarity : CharmRarity.values()) {
+			List<CharmItem> group = GRID.stream().filter(charm -> charm.rarity() == rarity).toList();
+			if (group.isEmpty()) {
+				continue;
+			}
+			SECTIONS.add(new Section(rarity, y, group.size()));
+			y += HEADING_HEIGHT;
+			for (int k = 0; k < group.size(); k++) {
+				int index = GRID.indexOf(group.get(k));
+				CONTENT_X[index] = slotX(k % COLUMNS);
+				CONTENT_Y[index] = y + (k / COLUMNS) * 18;
+			}
+			y += (group.size() + COLUMNS - 1) / COLUMNS * 18 + SECTION_GAP;
+		}
+		CONTENT_HEIGHT = y - SECTION_GAP;
+	}
 
 	private final Player player;
+	/** How far the collection is scrolled, in pixels. */
+	private int scroll;
 
 	public CharmScreen(CharmMenu menu, Inventory inventory, Component title) {
-		super(menu, inventory, title, 176, COLLECTION_Y - 1 + ROWS * 18 + FRAGMENT_ROW + 7);
+		super(menu, inventory, title, 176, HEIGHT);
 		this.player = inventory.player;
 	}
 
-	private static int slotX(int index) {
-		return 8 + (index % COLUMNS) * 18;
+	private static int slotX(int column) {
+		return 8 + column * 18;
 	}
 
-	/** Where the charm ModItems.CHARMS.get(index) is drawn, within the window. */
-	private static int charmX(int index) {
-		return slotX(index < GRID ? index : COLUMNS - 1);
+	private static int maxScroll() {
+		return Math.max(0, CONTENT_HEIGHT - VIEW_HEIGHT);
 	}
 
-	private static int charmY(int index) {
-		return index < GRID ? COLLECTION_Y + (index / COLUMNS) * 18 : FRAGMENT_Y;
+	/** Where ModItems.CHARMS.get(index) is drawn, within the window: {x, y}. The grid charms scroll. */
+	private int[] charmPos(int index) {
+		CharmItem charm = ModItems.CHARMS.get(index);
+		if (charm == ModItems.SHRIMP_CHARM) {
+			return new int[] {slotX(COLUMNS - 1), FRAGMENT_Y};
+		}
+		int g = GRID.indexOf(charm);
+		return new int[] {CONTENT_X[g], VIEW_TOP + CONTENT_Y[g] - this.scroll};
+	}
+
+	/** Whether a grid charm's slot is inside the collection window. The Shrimp Charm is always shown. */
+	private boolean visible(int index) {
+		int[] pos = this.charmPos(index);
+		return ModItems.CHARMS.get(index) == ModItems.SHRIMP_CHARM || (pos[1] + 17 > VIEW_TOP && pos[1] - 1 < VIEW_TOP + VIEW_HEIGHT);
+	}
+
+	/** Scrolls the collection so this charm is in view and returns where its centre is on the screen, in GUI units. */
+	public double[] centreOf(Item charm) {
+		int index = ModItems.CHARMS.indexOf(charm);
+		int[] pos = this.charmPos(index);
+		if (charm != ModItems.SHRIMP_CHARM && (pos[1] < VIEW_TOP || pos[1] + 16 > VIEW_TOP + VIEW_HEIGHT)) {
+			this.scroll = Math.clamp(this.scroll + pos[1] - VIEW_TOP - 18, 0, maxScroll());
+			pos = this.charmPos(index);
+		}
+		return new double[] {this.leftPos + pos[0] + 8, this.topPos + pos[1] + 8};
+	}
+
+	/** The centre of a notch pip on the screen, in GUI units. */
+	public double[] pipCentre(int index) {
+		return new double[] {this.leftPos + pipX(index) + PIP_WIDTH / 2.0, this.topPos + PIP_Y + PIP_HEIGHT / 2.0};
+	}
+
+	/** A recessed inventory-style slot at x, y (the 16 by 16 item area). */
+	private static void slotBackground(GuiGraphicsExtractor graphics, int x, int y) {
+		graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF373737);
+		graphics.fill(x, y, x + 18, y + 18, 0xFFFFFFFF);
+		graphics.fill(x, y, x + 17, y + 17, 0xFF8B8B8B);
 	}
 
 	@Override
@@ -82,79 +156,110 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		super.extractBackground(graphics);
 		int x = this.leftPos;
 		int y = this.topPos;
-		// Title bar and one slot row (equipped).
-		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y, 0.0F, 0.0F, this.imageWidth, 35, 256, 256);
-		// Notch meter strip: chest side borders, plain panel inside.
-		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y + 35, 0.0F, 17.0F, this.imageWidth, COLLECTION_Y - 1 - 35, 256, 256);
-		graphics.fill(x + 7, y + 35, x + 169, y + COLLECTION_Y - 1, PANEL);
-		// Collection rows and the bottom edge.
-		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y + COLLECTION_Y - 1, 0.0F, 17.0F, this.imageWidth, ROWS * 18, 256, 256);
-		int below = y + COLLECTION_Y - 1 + ROWS * 18;
-		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, below, 0.0F, 17.0F, this.imageWidth, FRAGMENT_ROW, 256, 256);
-		graphics.fill(x + 7, below, x + 169, below + FRAGMENT_ROW, PANEL);
-		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, below + FRAGMENT_ROW, 0.0F, 215.0F, this.imageWidth, 7, 256, 256);
-		// Cover collection slots past the last charm.
-		for (int i = GRID; i < ROWS * COLUMNS; i++) {
-			int cx = x + slotX(i) - 1;
-			int cy = y + COLLECTION_Y + (i / COLUMNS) * 18 - 1;
-			graphics.fill(cx, cy, cx + 18, cy + 18, PANEL);
+		// The frame from the chest texture: title bar, plain side borders all the way down, bottom edge.
+		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y, 0.0F, 0.0F, this.imageWidth, 17, 256, 256);
+		for (int done = 17; done < HEIGHT - 7; done += 90) {
+			graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y + done, 0.0F, 17.0F, this.imageWidth, Math.min(90, HEIGHT - 7 - done), 256, 256);
 		}
-		// The Shrimp Charm's slot, down with the fragments.
-		int shrimpX = x + charmX(GRID);
-		graphics.fill(shrimpX - 1, y + FRAGMENT_Y - 1, shrimpX + 17, y + FRAGMENT_Y + 17, 0xFF8B8B8B);
+		graphics.fill(x + 7, y + 17, x + 169, y + HEIGHT - 7, PANEL);
+		graphics.blit(GuiPipeline.TEXTURED, CHEST, x, y + HEIGHT - 7, 0.0F, 215.0F, this.imageWidth, 7, 256, 256);
+		graphics.fill(x + 8, y + DIVIDER_Y, x + 168, y + DIVIDER_Y + 1, 0xFF8B8B8B);
+		graphics.fill(x + 8, y + DIVIDER_Y + 1, x + 168, y + DIVIDER_Y + 2, 0xFFFFFFFF);
 
 		this.extractPips(graphics, x, y);
 
 		List<CharmItem> equipped = Charm.equipped(this.player);
 		for (int i = 0; i < Charm.SLOTS; i++) {
+			slotBackground(graphics, x + slotX(i), y + EQUIPPED_Y);
 			if (i < equipped.size()) {
 				graphics.item(new ItemStack(equipped.get(i)), x + slotX(i), y + EQUIPPED_Y);
 			} else {
 				graphics.blitSprite(GuiPipeline.TEXTURED, EMPTY_SLOT, x + slotX(i), y + EQUIPPED_Y, 16, 16);
 			}
 		}
-		for (int i = 0; i < ModItems.CHARMS.size(); i++) {
-			graphics.item(new ItemStack(ModItems.CHARMS.get(i)), x + charmX(i), y + charmY(i));
+
+		// The collection, clipped to its window.
+		graphics.enableScissor(x + 7, y + VIEW_TOP, x + 169, y + VIEW_TOP + VIEW_HEIGHT);
+		for (Section section : SECTIONS) {
+			int hy = y + VIEW_TOP + section.y() - this.scroll;
+			graphics.fill(x + 8, hy + 1, x + 15, hy + 8, 0xFF373737);
+			graphics.fill(x + 9, hy + 2, x + 14, hy + 7, 0xFF000000 | section.rarity().color());
+			Component title = Component.translatable(section.rarity().translationKey()).append(" (" + section.count() + ")");
+			graphics.text(this.font, title, x + 19, hy, 0xFF404040, false);
+			int lineStart = x + 19 + this.font.width(title) + 4;
+			graphics.fill(lineStart, hy + 4, x + 168, hy + 5, 0xFF8B8B8B);
 		}
+		for (int i = 0; i < ModItems.CHARMS.size(); i++) {
+			if (!this.visible(i)) {
+				continue;
+			}
+			int[] pos = this.charmPos(i);
+			slotBackground(graphics, x + pos[0], y + pos[1]);
+			graphics.item(new ItemStack(ModItems.CHARMS.get(i)), x + pos[0], y + pos[1]);
+		}
+		graphics.disableScissor();
+		this.extractScrollbar(graphics, x, y);
 
 		for (int i = 0; i < ShrimpFragments.ALL.size(); i++) {
 			int sx = x + fragmentX(i);
-			graphics.fill(sx - 1, y + FRAGMENT_Y - 1, sx + 17, y + FRAGMENT_Y + 17, 0xFF8B8B8B);
+			slotBackground(graphics, sx, y + FRAGMENT_Y);
 			graphics.item(new ItemStack(ShrimpFragments.ALL.get(i)), sx, y + FRAGMENT_Y);
 		}
 
-		// Over the icons: dim charms not crafted yet, mark equipped ones, highlight the hovered one.
+		// Over the icons: dim charms not crafted yet, mark equipped ones, show each cost, highlight the hovered one.
 		graphics.nextStratum();
-		double mouseX = this.mouseX();
-		double mouseY = this.mouseY();
+		graphics.enableScissor(x + 7, y + VIEW_TOP, x + 169, y + VIEW_TOP + VIEW_HEIGHT);
 		for (int i = 0; i < ModItems.CHARMS.size(); i++) {
 			CharmItem charm = ModItems.CHARMS.get(i);
-			int sx = x + charmX(i);
-			int sy = y + charmY(i);
-			if (!Charm.owns(this.player, charm)) {
-				graphics.fill(sx, sy, sx + 16, sy + 16, 0xC08B8B8B);
-			} else if (equipped.contains(charm)) {
-				// Equipped: a gold frame.
-				graphics.fill(sx - 1, sy - 1, sx + 17, sy, 0xFFFFD34A);
-				graphics.fill(sx - 1, sy + 16, sx + 17, sy + 17, 0xFFFFD34A);
-				graphics.fill(sx - 1, sy, sx, sy + 16, 0xFFFFD34A);
-				graphics.fill(sx + 16, sy, sx + 17, sy + 16, 0xFFFFD34A);
+			if (charm == ModItems.SHRIMP_CHARM || !this.visible(i)) {
+				continue;
 			}
+			int[] pos = this.charmPos(i);
+			this.extractCharmOverlay(graphics, charm, x + pos[0], y + pos[1], equipped);
 		}
+		graphics.disableScissor();
+		this.extractCharmOverlay(graphics, (CharmItem) ModItems.SHRIMP_CHARM, x + slotX(COLUMNS - 1), y + FRAGMENT_Y, equipped);
 		for (int i = 0; i < ShrimpFragments.ALL.size(); i++) {
 			if (!ShrimpFragments.has(this.player, ShrimpFragments.ALL.get(i))) {
 				graphics.fill(x + fragmentX(i), y + FRAGMENT_Y, x + fragmentX(i) + 16, y + FRAGMENT_Y + 16, 0xC08B8B8B);
 			}
 		}
-		Item hovered = this.charmAt(mouseX, mouseY);
-		if (hovered != null) {
+		double mouseX = this.mouseX();
+		double mouseY = this.mouseY();
+		if (this.charmAt(mouseX, mouseY) != null) {
 			int[] pos = this.hoveredSlot(mouseX, mouseY);
 			graphics.fill(pos[0], pos[1], pos[0] + 16, pos[1] + 16, 0x80FFFFFF);
 		}
 	}
 
+	private void extractCharmOverlay(GuiGraphicsExtractor graphics, CharmItem charm, int sx, int sy, List<CharmItem> equipped) {
+		if (!Charm.owns(this.player, charm)) {
+			graphics.fill(sx, sy, sx + 16, sy + 16, 0xC08B8B8B);
+		} else if (equipped.contains(charm)) {
+			// Equipped: a gold frame.
+			graphics.fill(sx - 1, sy - 1, sx + 17, sy, 0xFFFFD34A);
+			graphics.fill(sx - 1, sy + 16, sx + 17, sy + 17, 0xFFFFD34A);
+			graphics.fill(sx - 1, sy, sx, sy + 16, 0xFFFFD34A);
+			graphics.fill(sx + 16, sy, sx + 17, sy + 16, 0xFFFFD34A);
+		}
+		// The notch cost, small in the corner.
+		graphics.text(this.font, String.valueOf(charm.notches()), sx + 11, sy + 8, 0xFFFFFFFF, true);
+	}
+
+	private void extractScrollbar(GuiGraphicsExtractor graphics, int x, int y) {
+		if (maxScroll() == 0) {
+			return;
+		}
+		int top = y + VIEW_TOP;
+		graphics.fill(x + 170, top, x + 173, top + VIEW_HEIGHT, 0xFF555555);
+		int thumb = Math.max(10, VIEW_HEIGHT * VIEW_HEIGHT / CONTENT_HEIGHT);
+		int offset = (VIEW_HEIGHT - thumb) * this.scroll / maxScroll();
+		graphics.fill(x + 170, top + offset, x + 173, top + offset + thumb, 0xFFE0E0E0);
+	}
+
 	private void extractPips(GuiGraphicsExtractor graphics, int x, int y) {
-		// One pip per notch, aligned under the slot columns, filled in equip order with each charm's rarity color.
+		// One pip per notch, aligned under the slot columns: used ones in the rarity colour of the charm using them
+		// (in equip order), free ones bright, locked ones dark.
 		int[] colors = new int[Charm.NOTCHES];
 		int filled = 0;
 		for (CharmItem charm : Charm.equipped(this.player)) {
@@ -168,7 +273,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			int py = y + PIP_Y;
 			if (i < capacity) {
 				graphics.fill(px, py, px + PIP_WIDTH, py + PIP_HEIGHT, 0xFF373737);
-				graphics.fill(px + 1, py + 1, px + PIP_WIDTH - 1, py + PIP_HEIGHT - 1, i < filled ? colors[i] : 0xFF8B8B8B);
+				graphics.fill(px + 1, py + 1, px + PIP_WIDTH - 1, py + PIP_HEIGHT - 1, i < filled ? colors[i] : 0xFFF4F4F4);
 			} else {
 				// Locked: a dark recessed pip. The next one to unlock is outlined and clickable.
 				boolean next = i == capacity;
@@ -265,6 +370,10 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 					? Component.translatable("gui.randywinterclassic26.charm.click_craft").withStyle(ChatFormatting.GREEN)
 					: Component.translatable("gui.randywinterclassic26.charm.missing_items").withStyle(ChatFormatting.RED);
 		}
+		int locked = CombatLock.remaining(this.player);
+		if (locked > 0) {
+			return Component.translatable("gui.randywinterclassic26.charm.locked_combat", (locked + 19) / 20).withStyle(ChatFormatting.RED);
+		}
 		if (Charm.isWearing(this.player, charm)) {
 			return Component.translatable("gui.randywinterclassic26.charm.click_remove").withStyle(ChatFormatting.YELLOW);
 		}
@@ -359,6 +468,15 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	}
 
 	@Override
+	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+		if (maxScroll() > 0 && scrollY != 0.0) {
+			this.scroll = Math.clamp(this.scroll - (int) Math.signum(scrollY) * SCROLL_STEP, 0, maxScroll());
+			return true;
+		}
+		return super.mouseScrolled(x, y, scrollX, scrollY);
+	}
+
+	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		if (!event.isLeftMouse()) {
 			return super.mouseClicked(event, doubleClick);
@@ -401,9 +519,15 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 				return i < Charm.equipped(this.player).size() ? new int[] {sx, sy, i, 1} : null;
 			}
 		}
+		boolean inView = mouseY >= this.topPos + VIEW_TOP && mouseY < this.topPos + VIEW_TOP + VIEW_HEIGHT;
 		for (int i = 0; i < ModItems.CHARMS.size(); i++) {
-			int sx = this.leftPos + charmX(i);
-			int sy = this.topPos + charmY(i);
+			boolean shrimp = ModItems.CHARMS.get(i) == ModItems.SHRIMP_CHARM;
+			if (!shrimp && !inView) {
+				continue;
+			}
+			int[] pos = this.charmPos(i);
+			int sx = this.leftPos + pos[0];
+			int sy = this.topPos + pos[1];
 			if (mouseX >= sx - 1 && mouseX < sx + 17 && mouseY >= sy - 1 && mouseY < sy + 17) {
 				return new int[] {sx, sy, i, 0};
 			}
@@ -432,11 +556,15 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor graphics) {
 		graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
-		Component notches = Component.translatable("gui.randywinterclassic26.notches", Charm.usedNotches(this.player), Charm.capacity(this.player));
-		graphics.text(this.font, notches, this.imageWidth - 8 - this.font.width(notches), this.titleLabelY, 0xFF404040, false);
-		Component collection = Component.translatable("gui.randywinterclassic26.collection",
-				Charm.collection(this.player).size(), ModItems.CHARMS.size());
-		graphics.text(this.font, collection, 8, COLLECTION_LABEL_Y, 0xFF404040, false);
+		int locked = CombatLock.remaining(this.player);
+		Component right = locked > 0
+				? Component.translatable("gui.randywinterclassic26.combat_locked", (locked + 19) / 20).withStyle(ChatFormatting.DARK_RED)
+				: Component.translatable("gui.randywinterclassic26.collection", Charm.collection(this.player).size(), ModItems.CHARMS.size());
+		graphics.text(this.font, right, this.imageWidth - 8 - this.font.width(right), this.titleLabelY, 0xFF404040, false);
+		graphics.text(this.font, Component.translatable("gui.randywinterclassic26.equipped", Charm.equipped(this.player).size(), Charm.SLOTS),
+				8, EQUIPPED_LABEL_Y, 0xFF404040, false);
+		graphics.text(this.font, Component.translatable("gui.randywinterclassic26.notches", Charm.capacity(this.player) - Charm.usedNotches(this.player)),
+				8, NOTCH_LABEL_Y, 0xFF404040, false);
 		graphics.text(this.font, Component.translatable("gui.randywinterclassic26.fragments"), 8, FRAGMENT_Y + 4, 0xFF404040, false);
 		String arrow = "\u2192";
 		graphics.text(this.font, arrow, slotX(COLUMNS - 2) + (16 - this.font.width(arrow)) / 2, FRAGMENT_Y + 4, 0xFF404040, false);

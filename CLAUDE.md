@@ -12,9 +12,9 @@ Deploying · Known issues and open items · Design history · Code map · Saved 
 Adding a charm · Testing · 26.4 API facts
 
 ## Status (2026-12-20)
-- 57 charms, all implemented, with recipes, icons, advancements and tests. 159 server gametests passed on the last
+- 57 charms, all implemented, with recipes, icons, advancements and tests. 162 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
-- Latest change (2026-12-20): the Hat and Toothbrush Charms (the menu grid is now seven rows, so the client gametest's click positions and the menu screenshots need a look; hat drawing unseen in game); before them the Ironclad and Wolfpack Charms (summoned helpers, `DefenderPower`); before them the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
+- Latest change (2026-12-20): a rebuilt Charms menu (see How charms work: Hollow Knight layout, collection sorted by rarity in a scrolling list with a section per rarity, no changes in combat; **drawn by code that has not been seen on a real client**, so run the client gametest and look at the menu screenshots) and charm names without "Charm" ("Icarus", "Basic Mining", "Shrimp"); before that the Hat and Toothbrush Charms (the menu grid is now seven rows, so the client gametest's click positions and the menu screenshots need a look; hat drawing unseen in game); before them the Ironclad and Wolfpack Charms (summoned helpers, `DefenderPower`); before them the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
   added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
   yet seen in game. Also the middle (Rare) tier of the seven families was removed; each is now Basic X →
   Super X. Before that (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
@@ -97,6 +97,7 @@ Adding a charm · Testing · 26.4 API facts
 - Xaero jars are under `~/.gradle/caches/modules-2/files-2.1/maven.modrinth/`.
 
 ## Terminology
+- Item names omit the word: "Icarus", "Basic Mining", "Shrimp" (user, 2026-12-20; the tooltip line "Epic Charm" and prose in this file still say Charm). Keep new names to the bare name.
 - They are **Charms**. Never say "Totem" or "Emblem" for mod items (old names).
   Vanilla's **Totem of Undying** keeps its name, and so do vanilla method names like
   `checkTotemDeathProtection`.
@@ -116,7 +117,7 @@ Adding a charm · Testing · 26.4 API facts
 - **Each charm can be crafted only once.**
 - **Upgrades** (Super X needs Basic X) need the lower tier *in the collection*. It isn't used up:
   the player keeps both. Recipes don't put charms in the grid; required charms are a separate `requires` list.
-- **Equipping:** in the Charms menu, click an owned charm to equip it or take it off. The menu opens with **K**
+- **Equipping:** in the Charms menu, click an owned charm to equip it or take it off. **Not for 10 s after you deal or take damage** (`CombatLock`; only the menu checks it; creative players are exempt; the menu shows a countdown). No overcharming: a charm that doesn't fit can't be equipped (user's choice). The menu opens with **K**
   only: there is **no inventory button and no charm slot in the inventory** (both removed by the user's wish).
 - **Notches:** at most 9 charms equipped (`Charm.SLOTS`), sharing a budget of up to 9 notches (`Charm.NOTCHES`).
   - Cost by rarity (`CharmRarity`; `CharmItem.withNotches` overrides it, used for Super Map): Common 1, Uncommon 2, Rare 3, Epic 4, Legendary 6, Mythic 9. The Shrimp
@@ -144,7 +145,7 @@ Adding a charm · Testing · 26.4 API facts
   - Block-breaking powers respect their gamerule and adventure mode (`mayBuild`).
   - Block drops are never multiplied for blocks that drop themselves (no place-and-rebreak duplication).
 
-## The charms (57, in menu order: `ModItems.CHARMS`)
+## The charms (57; `ModItems.CHARMS` is sorted by rarity, Common first, Shrimp last)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal (not in adventure mode) | GrowthPower |
@@ -198,7 +199,7 @@ Adding a charm · Testing · 26.4 API facts
 | Enderman | Legendary | Key **N**: teleport to the block you look at, up to 128; 0.5 s cooldown; never through a ceiling. **With the Super Map Charm worn too**, Xaero's Teleport on a waypoint works without operator rights: same dimension, 10 s cooldown | EndermanPower, WaypointTeleportPower, Cooldowns, EndermanAndGuide, WaypointTeleportClient and XaeroWaypointTeleportMixin (client) |
 | Shrimp | Mythic | Viltrumite at full power (see Numbers) | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ViltrumiteMoves, ClientViltrumiteFlight, ViltrumiteClient, SupermanPose |
 
-The menu order is exactly the table order (nine per grid row; the Shrimp Charm is drawn apart).
+The table is grouped by theme, but the menu lists charms by rarity (`ModItems.CHARMS` sorts stably, so charms of one rarity keep the order they are written in), nine per row; the Shrimp Charm is drawn apart.
 
 ## Numbers
 Tuning numbers are `static final` constants at the top of each power class, or `Stats` entries in `ModItems`.
@@ -431,7 +432,7 @@ entrypoint, in src/client).
     overlay message), `missingCharm`, `forCharm(server, item)`, `all(server)`.
   - Every recipe is sent to clients in `CharmRecipesPayload` on join and datapack reload, because vanilla only
     syncs recipe-book recipes.
-- `item/ModItems`: every item, `CHARMS` (menu order), the `Stats` helper (modifier ids `<charm>_<name>`), and the
+- `item/ModItems`: every item, `CHARMS` (menu order: sorted by rarity), the `Stats` helper (modifier ids `<charm>_<name>`), and the
   creative tab entries. `item/ShrimpFragmentItem`.
 - `power/*`: one class per power (see the table), plus `Cooldowns` and `CharmTools` (builds the "virtual tool"
   block drops are computed with, so charms add Silk Touch or Fortune without touching the real tool).
@@ -440,9 +441,13 @@ entrypoint, in src/client).
   `command/CharmsCommand`, `network/*`.
 
 **src/client**
-- `charms/CharmScreen`: layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/53"
-  label y=53, collection grid from y=64, 9 columns. The bottom row is the label "Shrimp", the four fragments, an
-  arrow, and the Shrimp Charm (which is not in the grid).
+- `charms/CharmScreen` (176 x 215, layout constants at the top; Hollow Knight style): "Equipped (n/9)" label and nine
+  slots (y=27), "Notches (n left)" label and nine pips (y=59: free = bright, used = the rarity colour of the charm using
+  it, locked = dark, the next one clickable), a divider, then the collection in a **scrolling window** (y=74, 108 px,
+  mouse wheel, thin scrollbar on the right border) with **a section per rarity** (colour swatch, name, count) and each
+  charm showing its notch cost in the corner. The bottom row is the label "Shrimp", the four fragments, an arrow, and
+  the Shrimp Charm (not in the grid). The title row shows the collection count, or the combat-lock countdown in red.
+  `centreOf(charm)` and `pipCentre(i)` give click positions (the client test uses them).
   - Unowned charms are greyed out, equipped ones get a gold frame, hovered ones a white highlight.
   - The tooltip ends with an action line: click to craft, missing ingredients, needs X, click to equip, click to
     take off, or the reason it won't fit.
@@ -493,7 +498,7 @@ re-check the charm and cooldown for every client request.
 
 ## Adding a charm (checklist)
 1. Register it in `ModItems` (rarity, Stats, perk keys).
-2. Add it to `ModItems.CHARMS` in the right place (the grid is 9 per row; the Shrimp Charm must stay last).
+2. Add it to `ModItems.CHARMS` (the list sorts itself by rarity; the Shrimp Charm is Mythic so stays last).
 3. Write the power code and mixins if needed; register mixins in the right json and the power's `init()` in
    `RandyWinterClassic26`.
 4. Draw its icon (16x16, dark outline; families share a motif, Super tiers sparkle), add a model in
@@ -501,9 +506,8 @@ re-check the charm and cooldown for every client request.
 5. Run `runDatagen`.
 6. Add gametests (and list any new test class in the test `fabric.mod.json`).
 7. Check the test that expects every charm to have a recipe
-   (`CraftingTests.charmsCantBeMadeAtACraftingTable`), and the collection count and click positions in the client
-   test: the grid positions there assume six rows.
-8. A seventh row changes the menu height; look at the menu screenshots.
+   (`CraftingTests.charmsCantBeMadeAtACraftingTable`), and the collection count in the client test.
+8. The menu scrolls, so no height changes; still look at the menu screenshots.
 9. A new Legendary joins the Shrimp recipe automatically. Update this file.
 
 ## Testing

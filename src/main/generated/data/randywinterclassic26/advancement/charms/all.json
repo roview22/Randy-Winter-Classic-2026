@@ -235,61 +235,43 @@
       "basic_mining_charm"
     ],
     [
-      "super_mining_charm"
-    ],
-    [
       "basic_luck_charm"
-    ],
-    [
-      "super_luck_charm"
     ],
     [
       "basic_strength_charm"
     ],
     [
-      "super_strength_charm"
-    ],
-    [
       "basic_resistance_charm"
-    ],
-    [
-      "super_resistance_charm"
     ],
     [
       "basic_health_charm"
     ],
     [
-      "super_health_charm"
-    ],
-    [
       "basic_map_charm"
     ],
     [
-      "super_map_charm"
+      "ender_chest_charm"
+    ],
+    [
+      "basic_satchel_charm"
+    ],
+    [
+      "wings_charm"
+    ],
+    [
+      "snowstorm_charm"
+    ],
+    [
+      "ironclad_charm"
     ],
     [
       "shroud_charm"
     ],
     [
-      "invisibility_charm"
-    ],
-    [
-      "xray_charm"
-    ],
-    [
       "mimic_charm"
     ],
     [
-      "prop_charm"
-    ],
-    [
-      "portal_charm"
-    ],
-    [
       "keepsake_charm"
-    ],
-    [
-      "reach_charm"
     ],
     [
       "tiny_charm"
@@ -301,43 +283,61 @@
       "satiety_charm"
     ],
     [
+      "veinminer_charm"
+    ],
+    [
+      "double_double_jump_charm"
+    ],
+    [
+      "wolfpack_charm"
+    ],
+    [
+      "super_mining_charm"
+    ],
+    [
+      "super_luck_charm"
+    ],
+    [
+      "super_strength_charm"
+    ],
+    [
+      "super_resistance_charm"
+    ],
+    [
+      "super_health_charm"
+    ],
+    [
+      "super_map_charm"
+    ],
+    [
+      "invisibility_charm"
+    ],
+    [
+      "xray_charm"
+    ],
+    [
+      "prop_charm"
+    ],
+    [
+      "portal_charm"
+    ],
+    [
+      "reach_charm"
+    ],
+    [
       "tide_charm"
     ],
     [
       "infinity_charm"
     ],
     [
-      "veinminer_charm"
-    ],
-    [
-      "ender_chest_charm"
-    ],
-    [
-      "basic_satchel_charm"
-    ],
-    [
       "super_satchel_charm"
-    ],
-    [
-      "wings_charm"
-    ],
-    [
-      "double_double_jump_charm"
-    ],
-    [
-      "snowstorm_charm"
     ],
     [
       "homing_charm"
     ],
     [
       "explosive_arrow_charm"
-    ],
-    [
-      "ironclad_charm"
-    ],
-    [
-      "wolfpack_charm"
     ],
     [
       "phoenix_charm"

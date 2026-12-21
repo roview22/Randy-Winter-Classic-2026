@@ -73,11 +73,9 @@ public class CharmsClientTest implements FabricClientGameTest {
 
 			// 3. Hover the outlined next notch (tooltip shows the diamond cost), then click to unlock it.
 			double[] pip = context.computeOnClient(client -> {
-				AbstractContainerScreenAccessor screen = (AbstractContainerScreenAccessor) client.gui.screen();
 				double scale = client.getWindow().getGuiScale();
-				// Pip for notch index 1 (the second): x = left + 8 + 18 + 1 .. +16, y = top + 40 .. +7.
-				return new double[] {(screen.randywinterclassic26$getLeftPos() + 8 + 18 + 1 + 8) * scale,
-						(screen.randywinterclassic26$getTopPos() + 40 + 3) * scale};
+				double[] centre = ((CharmScreen) client.gui.screen()).pipCentre(1);
+				return new double[] {centre[0] * scale, centre[1] * scale};
 			});
 			context.getInput().setCursorPos(pip[0], pip[1]);
 			context.waitTicks(2);
@@ -692,17 +690,12 @@ public class CharmsClientTest implements FabricClientGameTest {
 	}
 
 	/** Window coordinates of a charm's slot in the open Charms screen's collection grid. */
+	/** Where a charm is in the Charms screen, in window pixels (scrolls the collection to it first). */
 	private static double[] collectionSlot(ClientGameTestContext context, Item charm) {
-		int index = ModItems.CHARMS.indexOf(charm);
 		return context.computeOnClient(client -> {
-			AbstractContainerScreenAccessor screen = (AbstractContainerScreenAccessor) client.gui.screen();
 			double scale = client.getWindow().getGuiScale();
-			// The Shrimp Charm, last in the list, sits at the end of the fragment row under the six grid rows.
-			boolean shrimp = charm == ModItems.SHRIMP_CHARM;
-			int column = shrimp ? 8 : index % 9;
-			int top = shrimp ? 64 + 6 * 18 + 4 : 64 + (index / 9) * 18;
-			return new double[] {(screen.randywinterclassic26$getLeftPos() + 8 + column * 18 + 8) * scale,
-					(screen.randywinterclassic26$getTopPos() + top + 8) * scale};
+			double[] centre = ((CharmScreen) client.gui.screen()).centreOf(charm);
+			return new double[] {centre[0] * scale, centre[1] * scale};
 		});
 	}
 

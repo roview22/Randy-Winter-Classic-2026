@@ -4,8 +4,10 @@ import static net.minecraft.world.entity.ai.attributes.AttributeModifier.Operati
 import static net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
 import static net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Holder;
@@ -273,8 +275,8 @@ public final class ModItems {
 	public static final Item SHRIMP_FRAGMENT_LEGS = fragment("shrimp_fragment_legs", 3);
 	public static final Item SHRIMP_FRAGMENT_TAIL = fragment("shrimp_fragment_tail", 4);
 
-	/** Every charm, in the order the Charms menu lists them: Common first, the families, then the rarest. */
-	public static final List<CharmItem> CHARMS = List.of(GROWTH_CHARM, QUIVER_CHARM, MAGNET_CHARM, NIGHT_EYE_CHARM, FEATHER_CHARM,
+	/** Every charm, in the order the Charms menu lists them: by rarity, Common first, the Shrimp Charm last (the sort is stable, so charms of one rarity keep the order they are written in). */
+	public static final List<CharmItem> CHARMS = Stream.of(GROWTH_CHARM, QUIVER_CHARM, MAGNET_CHARM, NIGHT_EYE_CHARM, FEATHER_CHARM,
 			GILL_CHARM, HEARTH_CHARM, LANTERN_CHARM, WISDOM_CHARM, ANGLER_CHARM, SPRINTER_CHARM, ZOOM_CHARM, REMEMBRANCE_CHARM, HAT_CHARM, TOOTHBRUSH_CHARM,
 			BASIC_MINING_CHARM, SUPER_MINING_CHARM, BASIC_LUCK_CHARM, SUPER_LUCK_CHARM,
 			BASIC_STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
@@ -282,7 +284,8 @@ public final class ModItems {
 			BASIC_MAP_CHARM, SUPER_MAP_CHARM,
 			SHROUD_CHARM, INVISIBILITY_CHARM, XRAY_CHARM, MIMIC_CHARM, PROP_CHARM, PORTAL_CHARM, KEEPSAKE_CHARM, REACH_CHARM, TINY_CHARM, GIANT_CHARM, SATIETY_CHARM, TIDE_CHARM, INFINITY_CHARM, VEINMINER_CHARM, ENDER_CHEST_CHARM,
 			BASIC_SATCHEL_CHARM, SUPER_SATCHEL_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, IRONCLAD_CHARM, WOLFPACK_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, ENDERMAN_CHARM, SHRIMP_CHARM)
-			.stream().map(CharmItem.class::cast).toList();
+			.map(CharmItem.class::cast)
+			.sorted(Comparator.comparing(CharmItem::rarity)).toList();
 
 	private ModItems() {
 	}

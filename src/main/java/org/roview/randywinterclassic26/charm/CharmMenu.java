@@ -71,6 +71,11 @@ public class CharmMenu extends AbstractContainerMenu {
 			this.broadcastChanges();
 			return crafted;
 		}
+		int locked = org.roview.randywinterclassic26.power.CombatLock.remaining(serverPlayer);
+		if (locked > 0) {
+			serverPlayer.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("gui.randywinterclassic26.charms_locked", (locked + 19) / 20));
+			return false;
+		}
 		return Charm.toggle(serverPlayer, charm);
 	}
 
