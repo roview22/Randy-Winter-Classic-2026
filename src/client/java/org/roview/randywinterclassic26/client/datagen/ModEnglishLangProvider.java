@@ -323,6 +323,7 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("gui.randywinterclassic26.equip.same_family", "A charm of this family is already equipped");
 		builder.add("gui.randywinterclassic26.equip.no_notches", "Not enough free notches");
 		builder.add("gui.randywinterclassic26.equip.full", "All nine charm slots are full");
+		builder.add("subtitles.randywinterclassic26.viltrumite_flight", "Viltrumite flies");
 		builder.add("tooltip.randywinterclassic26.can_be_pure", "Can be made Pure");
 		builder.add("gui.randywinterclassic26.equip.full_pure", "All five pure slots are full");
 		builder.add("gui.randywinterclassic26.purified", "%s is now Pure! It takes no notches");

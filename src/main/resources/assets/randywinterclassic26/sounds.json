@@ -1,0 +1,12 @@
+{
+  "viltrumite_flight": {
+    "subtitle": "subtitles.randywinterclassic26.viltrumite_flight",
+    "sounds": [
+      {
+        "name": "randywinterclassic26:viltrumite_flight",
+        "stream": true,
+        "attenuation_distance": 48
+      }
+    ]
+  }
+}

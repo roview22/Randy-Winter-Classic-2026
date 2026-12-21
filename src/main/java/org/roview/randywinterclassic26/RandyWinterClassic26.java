@@ -35,6 +35,7 @@ public class RandyWinterClassic26 implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		org.roview.randywinterclassic26.item.ModSounds.init();
 		ModItems.init();
 		CharmRecipe.init();
 		Charm.init();
