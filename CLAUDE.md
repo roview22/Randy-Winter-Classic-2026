@@ -249,7 +249,7 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Charm | Ingredients (summary) |
 |---|---|
 | Growth | bone block, saplings, moss blocks |
-| Quiver | bow, arrows, string |
+| Quiver | bow, 2 arrows, 2 string |
 | Magnet | compass, iron ingots, redstone |
 | Night Eye | golden carrot, glow ink sacs, glowstone dust |
 | Feather | leather, feathers |

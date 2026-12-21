@@ -8,9 +8,9 @@
       "S": "minecraft:string"
     },
     "pattern": [
-      "SAS",
-      "ABA",
-      "SAS"
+      " A ",
+      "SBS",
+      " A "
     ]
   }
 }

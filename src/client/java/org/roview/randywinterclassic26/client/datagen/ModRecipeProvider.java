@@ -511,11 +511,11 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('C', Items.END_CRYSTAL)
 						.save(this.output);
 
-				// Quiver Charm (Common): bow, arrows, string.
+					// Quiver Charm (Common): a bow, two arrows, two string.
 				this.charm(ModItems.QUIVER_CHARM)
-						.pattern("SAS")
-						.pattern("ABA")
-						.pattern("SAS")
+						.pattern(" A ")
+						.pattern("SBS")
+						.pattern(" A ")
 						.define('S', Items.STRING)
 						.define('A', Items.ARROW)
 						.define('B', Items.BOW)
