@@ -301,7 +301,7 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Ironclad | iron ingots, carved pumpkin, village bell |
 | Wolfpack | bones, raw beef, wolf armor |
 | Phoenix | Enchanted Golden Apple, 2 Totems of Undying, 2 Dried Ghasts, blaze rods |
-| One Shot | beacon, End Crystals, Heavy Core, redstone blocks |
+| One Shot | Heavy Core (centre), End Crystals, 4 redstone blocks |
 | The Rival | Nether Star, echo shards, rabbit feet, sugar, Music Disc Pigstep |
 | Icarus' | Nether Star, elytra, feathers, honeycomb, phantom membranes |
 | Enderman | Nether Star, dragon's breath, ender pearls, Dragon Head |

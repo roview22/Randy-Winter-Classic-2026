@@ -3,14 +3,13 @@
   "result": "randywinterclassic26:heartbeam_charm",
   "shape": {
     "key": {
-      "B": "minecraft:beacon",
       "C": "minecraft:end_crystal",
       "H": "minecraft:heavy_core",
       "R": "minecraft:redstone_block"
     },
     "pattern": [
-      "HCR",
-      "CBC",
+      "RCR",
+      "CHC",
       "RCR"
     ]
   }
