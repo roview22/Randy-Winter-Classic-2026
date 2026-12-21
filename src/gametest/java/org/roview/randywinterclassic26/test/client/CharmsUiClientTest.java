@@ -52,6 +52,7 @@ public class CharmsUiClientTest implements FabricClientGameTest {
 
 			menuRecipes(world);
 			menuStates(world);
+			menuEdgeCases(world);
 			worldScenes(world);
 			comboScenes(world);
 		}
@@ -135,6 +136,121 @@ public class CharmsUiClientTest implements FabricClientGameTest {
 	}
 
 	// ---- The world ------------------------------------------------------------------------------------------------------
+
+	private static void check(boolean condition, String message) {
+		if (!condition) {
+			throw new AssertionError(message);
+		}
+	}
+
+	private static <T> T onServerGet(TestSingleplayerContext world, java.util.function.Function<ServerPlayer, T> read) {
+		Object[] box = new Object[1];
+		world.getServer().runOnServer(server -> box[0] = read.apply(server.getPlayerList().getPlayers().getFirst()));
+		@SuppressWarnings("unchecked")
+		T value = (T) box[0];
+		return value;
+	}
+
+	private static void click(double[] at, int button) {
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.waitTicks(2);
+		context.getInput().pressMouse(button);
+		context.waitTicks(4);
+	}
+
+	/** Mouse behaviour of the Charms menu: scrolling, wrong buttons, locked notches, uncraftable charms, closing. */
+	private static void menuEdgeCases(TestSingleplayerContext world) {
+		onServer(world, player -> {
+			equip(player);
+			for (Item charm : ModItems.CHARMS) {
+				Charm.forget(player, charm);
+			}
+			player.getInventory().clearContent();
+			player.setAttached(Charm.UNLOCKED_NOTCHES, 1);
+			Charm.learn(player, ModItems.GROWTH_CHARM);
+			Charm.learn(player, ModItems.HAT_CHARM);
+		});
+		context.waitTicks(5);
+		openMenu();
+
+		scene("menu: wheel scrolling is clamped", () -> {
+			check(context.computeOnClient(c -> ((CharmScreen) c.gui.screen()).scrollAmount()) == 0, "didn't start at the top");
+			context.getInput().scroll(1.0);
+			context.waitTicks(2);
+			check(context.computeOnClient(c -> ((CharmScreen) c.gui.screen()).scrollAmount()) == 0, "scrolled above the top");
+			for (int i = 0; i < 40; i++) {
+				context.getInput().scroll(-1.0);
+			}
+			context.waitTicks(2);
+			int bottom = context.computeOnClient(c -> ((CharmScreen) c.gui.screen()).scrollAmount());
+			check(bottom > 0, "the wheel didn't scroll");
+			shot("menu_edge_scrolled_to_the_bottom");
+			context.getInput().scroll(-1.0);
+			context.waitTicks(2);
+			check(context.computeOnClient(c -> ((CharmScreen) c.gui.screen()).scrollAmount()) == bottom, "scrolled past the bottom");
+			for (int i = 0; i < 60; i++) {
+				context.getInput().scroll(1.0);
+			}
+			context.waitTicks(2);
+			check(context.computeOnClient(c -> ((CharmScreen) c.gui.screen()).scrollAmount()) == 0, "didn't come back to the top");
+		});
+
+		scene("menu: only left clicks act", () -> {
+			context.getInput().setCursorPos(slot(ModItems.GROWTH_CHARM)[0], slot(ModItems.GROWTH_CHARM)[1]);
+			context.waitTicks(2);
+			click(slot(ModItems.GROWTH_CHARM), InputConstants.MOUSE_BUTTON_RIGHT);
+			check(!onServerGet(world, p -> Charm.isWearing(p, ModItems.GROWTH_CHARM)), "a right click equipped a charm");
+			click(slot(ModItems.GROWTH_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+			check(onServerGet(world, p -> Charm.isWearing(p, ModItems.GROWTH_CHARM)), "a left click didn't equip");
+			click(slot(ModItems.GROWTH_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+			check(!onServerGet(world, p -> Charm.isWearing(p, ModItems.GROWTH_CHARM)), "a second left click didn't take it off");
+		});
+
+		scene("menu: a charm that doesn't fit stays off", () -> {
+			click(slot(ModItems.GROWTH_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+			click(slot(ModItems.HAT_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+			check(onServerGet(world, p -> Charm.isWearing(p, ModItems.GROWTH_CHARM) && !Charm.isWearing(p, ModItems.HAT_CHARM)),
+					"the second charm went on with one notch");
+			click(slot(ModItems.GROWTH_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+		});
+
+		scene("menu: locked notches and uncraftable charms", () -> {
+			// Two ahead of the next notch: nothing. The next one without its item: nothing.
+			click(pip(3), InputConstants.MOUSE_BUTTON_LEFT);
+			click(pip(1), InputConstants.MOUSE_BUTTON_LEFT);
+			check(onServerGet(world, p -> Charm.capacity(p)) == 1, "a notch unlocked without its diamond");
+			// An uncrafted charm with no ingredients stays uncrafted.
+			click(slot(ModItems.QUIVER_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+			check(onServerGet(world, p -> !Charm.owns(p, ModItems.QUIVER_CHARM)), "crafted from nothing");
+			// With the diamond, the next pip unlocks exactly one notch.
+			onServer(world, p -> p.getInventory().add(new ItemStack(Items.DIAMOND, 2)));
+			context.waitTicks(5);
+			click(pip(1), InputConstants.MOUSE_BUTTON_LEFT);
+			check(onServerGet(world, p -> Charm.capacity(p)) == 2, "the diamond didn't unlock a notch");
+			check(onServerGet(world, p -> p.getInventory().countItem(Items.DIAMOND)) == 1, "the unlock didn't cost exactly one diamond");
+			shot("menu_edge_after_one_unlock");
+		});
+
+		scene("menu: combat lock", () -> {
+			onServer(world, p -> org.roview.randywinterclassic26.power.CombatLock.mark(p));
+			context.waitTicks(3);
+			click(slot(ModItems.GROWTH_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+			check(onServerGet(world, p -> !Charm.isWearing(p, ModItems.GROWTH_CHARM)), "equipped during the combat lock");
+			shot("menu_edge_combat_lock");
+		});
+
+		scene("menu: escape closes it", () -> {
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			context.waitTicks(5);
+			check(context.computeOnClient(c -> c.gui.screen() == null), "escape didn't close the menu");
+		});
+		context.runOnClient(client -> {
+			if (client.gui.screen() != null) {
+				client.player.closeContainer();
+			}
+		});
+		context.waitTicks(3);
+	}
 
 	private static void worldScenes(TestSingleplayerContext world) {
 		onServer(world, player -> {

@@ -101,6 +101,11 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	/** How far the collection is scrolled, in pixels. */
 	private int scroll;
 
+	/** How far the collection is scrolled, in pixels (for tests). */
+	public int scrollAmount() {
+		return this.scroll;
+	}
+
 	public CharmScreen(CharmMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title, 176, HEIGHT);
 		this.player = inventory.player;
