@@ -53,6 +53,7 @@ public class CharmsUiClientTest implements FabricClientGameTest {
 			menuRecipes(world);
 			menuStates(world);
 			worldScenes(world);
+			comboScenes(world);
 		}
 	}
 
@@ -335,6 +336,124 @@ public class CharmsUiClientTest implements FabricClientGameTest {
 			context.waitTicks(30);
 			shot("tide_underwater");
 		});
+	}
+
+	/** Charms worn together: each scene wears a pair (or a full loadout) that fits, and looks at the result. */
+	private static void comboScenes(TestSingleplayerContext world) {
+		onServer(world, player -> {
+			equip(player);
+			player.teleportTo(300.5, -60, 300.5);
+			player.getInventory().clearContent();
+		});
+		context.getInput().lookAt(0.0F, 0.0F);
+		context.waitTicks(30);
+
+		scene("combo: hat and invisibility", () -> {
+			onServer(world, player -> equip(player, ModItems.HAT_CHARM, ModItems.INVISIBILITY_CHARM));
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			context.waitTicks(15);
+			shot("combo_hat_and_invisibility_front");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+		});
+
+		scene("combo: prop and invisibility", () -> {
+			onServer(world, player -> {
+				equip(player, ModItems.PROP_CHARM, ModItems.INVISIBILITY_CHARM);
+				player.setAttached(org.roview.randywinterclassic26.power.Cooldowns.MORPH, 0L);
+				player.level().setBlockAndUpdate(player.blockPosition().offset(0, 0, 3), Blocks.CRAFTING_TABLE.defaultBlockState());
+			});
+			context.waitTicks(10);
+			context.getInput().lookAt(0.0F, 22.0F);
+			context.waitTicks(5);
+			context.getInput().pressKey(InputConstants.KEY_H);
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(20);
+			shot("combo_prop_and_invisibility_third_person");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+			context.waitTicks(5);
+			shot("combo_prop_and_invisibility_first_person");
+			onServer(world, player -> MorphPower.clear(player));
+			context.getInput().lookAt(0.0F, 0.0F);
+		});
+
+		scene("combo: two epic charms on the chest", () -> {
+			onServer(world, player -> {
+				equip(player, ModItems.SUPER_MINING_CHARM, ModItems.SUPER_LUCK_CHARM);
+				player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+			});
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			context.waitTicks(15);
+			shot("combo_two_epics_chest_front");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+		});
+
+		scene("combo: giant and reach", () -> {
+			onServer(world, player -> equip(player, ModItems.GIANT_CHARM, ModItems.REACH_CHARM));
+			context.waitTicks(30);
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(10);
+			shot("combo_giant_and_reach_third_person");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+		});
+
+		scene("combo: tiny and hat", () -> {
+			onServer(world, player -> equip(player, ModItems.TINY_CHARM, ModItems.HAT_CHARM));
+			context.waitTicks(20);
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			context.waitTicks(10);
+			shot("combo_tiny_and_hat_front");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+		});
+
+		scene("combo: necromancer and a zombie", () -> {
+			world.getServer().runCommand("summon minecraft:zombie 300.5 -60 303.5");
+			world.getServer().runCommand("summon minecraft:skeleton 297.5 -60 303.5");
+			onServer(world, player -> equip(player, ModItems.NECROMANCER_CHARM));
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(60);
+			onServer(world, player -> {
+				var mobs = player.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(10),
+						m -> m.getType() == EntityTypes.ZOMBIE || m.getType() == EntityTypes.SKELETON);
+				for (var mob : mobs) {
+					if (mob.getTarget() == player) {
+						System.err.println("UI-SCENE-FAILED necromancer: " + mob.getType() + " is targeting the wearer");
+					}
+				}
+			});
+			shot("combo_necromancer_zombie_and_skeleton");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+			world.getServer().runCommand("kill @e[type=minecraft:zombie]");
+			world.getServer().runCommand("kill @e[type=minecraft:skeleton]");
+		});
+
+		scene("combo: satiety and infinity hud", () -> {
+			onServer(world, player -> {
+				equip(player, ModItems.SATIETY_CHARM, ModItems.HEARTH_CHARM, ModItems.INFINITY_CHARM);
+			});
+			context.waitTicks(10);
+			shot("combo_satiety_and_infinity_hud");
+		});
+
+		scene("combo: nine common charms in the menu", () -> {
+			onServer(world, player -> equip(player, ModItems.GROWTH_CHARM, ModItems.QUIVER_CHARM, ModItems.MAGNET_CHARM,
+					ModItems.NIGHT_EYE_CHARM, ModItems.FEATHER_CHARM, ModItems.GILL_CHARM, ModItems.LANTERN_CHARM,
+					ModItems.WISDOM_CHARM, ModItems.ANGLER_CHARM));
+			context.waitTicks(5);
+			openMenu();
+			shot("combo_nine_commons_menu");
+			closeMenu();
+			shot("combo_nine_commons_hud");
+		});
+
+		scene("combo: homing and explosive arrow charms in the menu", () -> {
+			onServer(world, player -> equip(player, ModItems.HOMING_CHARM, ModItems.EXPLOSIVE_ARROW_CHARM, ModItems.QUIVER_CHARM));
+			context.waitTicks(5);
+			openMenu();
+			shot("combo_archer_menu");
+			closeMenu();
+		});
+
+		onServer(world, player -> equip(player));
 	}
 
 	// ---- Helpers ------------------------------------------------------------------------------------------------------

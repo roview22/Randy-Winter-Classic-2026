@@ -115,4 +115,66 @@ public class StackingTests {
 		TestSupport.remove(player);
 		helper.succeed();
 	}
+
+	/** The Magnet pulls an item in, and a full inventory sends it into the Satchel. */
+	@GameTest(maxTicks = 80)
+	public void magnetFeedsTheSatchel(GameTestHelper helper) {
+		TestSupport.floor(helper);
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		for (int i = 0; i < 36; i++) {
+			player.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
+		}
+		TestSupport.equip(player, ModItems.MAGNET_CHARM, ModItems.BASIC_SATCHEL_CHARM);
+		Vec3 start = helper.absoluteVec(new Vec3(6.5, 1, 1.5));
+		var item = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), start.x, start.y, start.z, new ItemStack(Items.DIRT));
+		item.setNoPickUpDelay();
+		helper.getLevel().addFreshEntity(item);
+		helper.succeedWhen(() -> {
+			// The fake player doesn't run vanilla's touch checks, so do what they do once the item is in reach.
+			if (item.isAlive() && item.distanceTo(player) < 1.5) {
+				item.playerTouch(player);
+			}
+			helper.assertTrue(org.roview.randywinterclassic26.power.SatchelPower.contents(player).getFirst().is(Items.DIRT),
+					"the pulled item didn't reach the satchel: alive " + item.isAlive() + ", distance " + item.distanceTo(player) + ", pickup delay " + item.hasPickUpDelay() + ", satchel " + org.roview.randywinterclassic26.power.SatchelPower.contents(player) + ", removal " + item.getRemovalReason());
+			TestSupport.remove(player);
+		});
+	}
+
+	/** Wisdom's bonus XP is kept by Infinity and handed back with the player's own experience. */
+	@GameTest(maxTicks = 60)
+	public void wisdomAndInfinityKeepTheBonus(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		TestSupport.equip(player, ModItems.WISDOM_CHARM, ModItems.INFINITY_CHARM);
+		helper.runAfterDelay(3, () -> {
+			for (int i = 0; i < 10; i++) {
+				player.giveExperiencePoints(10);
+			}
+			TestSupport.unequipAll(player);
+			helper.runAfterDelay(3, () -> {
+				helper.assertTrue(player.totalExperience >= 110, "Wisdom's bonus was lost: " + player.totalExperience);
+				TestSupport.remove(player);
+				helper.succeed();
+			});
+		});
+	}
+
+	/** Prop and Invisibility share one hidden flag: ending the morph doesn't un-hide Invisibility, and vice versa. */
+	@GameTest(maxTicks = 60)
+	public void propAndInvisibilityHideTogether(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		TestSupport.equip(player, ModItems.PROP_CHARM, ModItems.INVISIBILITY_CHARM);
+		helper.runAfterDelay(3, () -> {
+			helper.assertTrue(org.roview.randywinterclassic26.power.InvisibilityPower.isHidden(player), "not hidden by Invisibility");
+			org.roview.randywinterclassic26.power.MorphPower.set(player, org.roview.randywinterclassic26.power.MorphPower.Morph.ofBlock(Blocks.CRAFTING_TABLE.defaultBlockState()));
+			helper.runAfterDelay(3, () -> {
+				helper.assertTrue(org.roview.randywinterclassic26.power.InvisibilityPower.isHidden(player), "not hidden while a Prop");
+				org.roview.randywinterclassic26.power.MorphPower.clear(player);
+				helper.runAfterDelay(3, () -> {
+					helper.assertTrue(org.roview.randywinterclassic26.power.InvisibilityPower.isHidden(player), "ending the Prop un-hid Invisibility");
+					TestSupport.remove(player);
+					helper.succeed();
+				});
+			});
+		});
+	}
 }
