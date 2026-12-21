@@ -96,7 +96,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 
 				// The Rival (Legendary): echo shards, rabbit feet, sugar, Music Disc Pigstep and a Nether Star.
 				this.charm(ModItems.RIVAL_CHARM)
-						.pattern("ERE")
+						.pattern("LRE")
 						.pattern("SND")
 						.pattern("ERE")
 						.define('D', Items.MUSIC_DISC_PIGSTEP)
@@ -104,6 +104,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('R', Items.RABBIT_FOOT)
 						.define('S', Items.SUGAR)
 						.define('N', Items.NETHER_STAR)
+						.define('L', Items.LIGHTNING_ROD.weathering().unaffected())
 						.save(this.output);
 
 				// Basic Strength Charm: iron sword, iron blocks, blaze powder.

@@ -5,12 +5,13 @@
     "key": {
       "D": "minecraft:music_disc_pigstep",
       "E": "minecraft:echo_shard",
+      "L": "minecraft:lightning_rod",
       "N": "minecraft:nether_star",
       "R": "minecraft:rabbit_foot",
       "S": "minecraft:sugar"
     },
     "pattern": [
-      "ERE",
+      "LRE",
       "SND",
       "ERE"
     ]
