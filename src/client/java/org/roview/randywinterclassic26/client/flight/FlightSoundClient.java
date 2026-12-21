@@ -15,11 +15,13 @@ import org.roview.randywinterclassic26.item.ModSounds;
 import org.roview.randywinterclassic26.power.ViltrumiteFlight;
 
 /**
- * The Viltrumite's flight music: while a Viltrumite flies, a looping sound follows them and gets quieter with
+ * The Viltrumite's flight music: while a Viltrumite flies, a looping sound follows them (and for 3 seconds after they land) and gets quieter with
  * distance (48 blocks, set in sounds.json); the flyer hears it at full volume. Every client works out who is flying
  * from what it can see (SupermanPose: your own flight state, others' airtime), so nothing is sent over the network.
  */
 public final class FlightSoundClient {
+	/** The music keeps playing this long after the flight ends, in case they take off again soon. */
+	private static final int GRACE_TICKS = 60;
 	private static final Map<Player, FlightSound> PLAYING = new HashMap<>();
 
 	private FlightSoundClient() {
@@ -52,6 +54,8 @@ public final class FlightSoundClient {
 	/** One looping sound that follows a flying player and stops when they land. */
 	private static final class FlightSound extends AbstractTickableSoundInstance {
 		private final Player player;
+		/** Ticks since the player was last flying. */
+		private int idle;
 
 		FlightSound(Player player) {
 			super(ModSounds.VILTRUMITE_FLIGHT, SoundSource.PLAYERS, RandomSource.create());
@@ -70,7 +74,13 @@ public final class FlightSoundClient {
 
 		@Override
 		public void tick() {
-			if (!flying(this.player) || this.player.level() != Minecraft.getInstance().level) {
+			// Gone from the world (died, left, changed dimension): stop at once. Landed: keep playing for the grace period.
+			if (!this.player.isAlive() || this.player.isRemoved() || this.player.level() != Minecraft.getInstance().level) {
+				this.stop();
+				return;
+			}
+			this.idle = flying(this.player) ? 0 : this.idle + 1;
+			if (this.idle > GRACE_TICKS) {
 				this.stop();
 				return;
 			}
