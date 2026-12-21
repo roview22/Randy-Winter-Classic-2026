@@ -114,6 +114,9 @@ public class CharmItem extends Item implements RarityItem {
 		int notches = this.notches;
 		builder.accept(Component.translatable(notches == 1 ? "tooltip.randywinterclassic26.notch_cost.one" : "tooltip.randywinterclassic26.notch_cost", notches)
 				.withStyle(ChatFormatting.GRAY));
+		if (Charm.isPurifiable(this)) {
+			builder.accept(Component.translatable("tooltip.randywinterclassic26.can_be_pure").withStyle(ChatFormatting.AQUA));
+		}
 		builder.accept(Component.translatable(this.getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 		builder.accept(CommonComponents.EMPTY);
 		builder.accept(Component.translatable("tooltip.randywinterclassic26.when_worn").withStyle(ChatFormatting.GRAY));

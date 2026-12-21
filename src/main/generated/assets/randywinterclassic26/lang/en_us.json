@@ -241,6 +241,7 @@
   "rarity.randywinterclassic26.rare": "Rare",
   "rarity.randywinterclassic26.uncommon": "Uncommon",
   "slot.randywinterclassic26.charm": "Charm",
+  "tooltip.randywinterclassic26.can_be_pure": "Can be made Pure",
   "tooltip.randywinterclassic26.charm_rarity": "✦ %s Charm ✦",
   "tooltip.randywinterclassic26.fragment_hint": "Needed for Shrimp.",
   "tooltip.randywinterclassic26.fragment_number": "Piece %s of 4",
