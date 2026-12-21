@@ -74,7 +74,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.requires(ModItems.BASIC_MINING_CHARM)
 						.save(this.output);
 
-				// Basic Luck Charm: gold block, rabbit's feet, emeralds.
+				// Lucky: gold block, rabbit's feet, emeralds.
 				this.charm(ModItems.BASIC_LUCK_CHARM)
 						.pattern("ERE")
 						.pattern("RGR")
@@ -84,7 +84,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('G', Items.GOLD_BLOCK)
 						.save(this.output);
 
-				// Super Luck Charm: Basic Luck Charm, Heart of the Sea, gold blocks.
+				// Dream Luck: Lucky, Heart of the Sea, gold blocks.
 				this.charm(ModItems.SUPER_LUCK_CHARM)
 						.pattern("GHG")
 						.pattern("G G")

@@ -16,9 +16,9 @@ import org.roview.randywinterclassic26.item.ModItems;
  * Hook: ServerPlayerGameModeMixin. The +Luck stat (better fishing) is a charm attribute in ModItems.
  */
 public final class LuckPower {
-	/** Fortune and Looting level of the Basic Luck Charm (vanilla max is III). */
+	/** Fortune and Looting level of the Lucky (vanilla max is III). */
 	public static final int BASIC_LUCK_LEVEL = 5;
-	/** Fortune and Looting level of the Super Luck Charm. */
+	/** Fortune and Looting level of the Dream Luck. */
 	public static final int SUPER_LUCK_LEVEL = 20;
 
 	private LuckPower() {

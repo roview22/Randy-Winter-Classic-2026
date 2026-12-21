@@ -106,6 +106,7 @@ Adding a charm · Testing · 26.4 API facts
   must follow it too (`basic_strength_charm`, `super_strength_charm`). Three special cases are
   written into `family()`: the two jump charms are one family, Hearth and Satiety are one family (Satiety requires
   Hearth), and Tiny and Giant are one family.
+- The Luck pair is shown as **Lucky** (Uncommon) and **Dream Luck** (Epic) (user, 2026-12-21); their ids stay `basic_luck_charm`/`super_luck_charm`, which `Charm.family()` needs.
 - Old internal ids that players never see: `wings_charm` = Double Jump; `heartbeam*` = One Shot.
 
 ## How charms work (user decisions; don't change without asking)
@@ -164,7 +165,7 @@ Adding a charm · Testing · 26.4 API facts
 | Hat | Common | A black top hat with a red band on your head, drawn for everyone (not while disguised or invisible; sits higher over a helmet) | HatLayer, AvatarRendererMixin (client) |
 | Toothbrush | Common | Hold **[** for 3 s to brush your teeth: removes every potion effect (good ones too; Map and Tide charm effects return next tick); 30 s cooldown after finishing; letting go or taking it off stops it with no cooldown | BrushPower, BrushClient, Cooldowns |
 | Basic / Super Mining | Unc / Epic | 2.5x mining; Super: insta-mine + Silk Touch | MiningPower, PlayerMiningMixin, ServerPlayerGameModeMixin |
-| Basic / Super Luck | Unc / Epic | Fortune & Looting V / XX + Luck stat | LuckPower, ServerPlayerGameModeMixin, EnchantmentHelperMixin |
+| Lucky / Dream Luck | Unc / Epic | Fortune & Looting V / XX + Luck stat | LuckPower, ServerPlayerGameModeMixin, EnchantmentHelperMixin |
 | Basic / Super Strength | Unc / Epic | Damage, knockback, knockback resistance, sweeping (attributes) | ModItems |
 | Basic / Super Resistance | Unc / Epic | −15/40% damage after armor; Super: +4 hearts, fireproof | ResistancePower, LivingEntityMixin, EntityMixin |
 | Basic / Super Health | Unc / Epic | +4/12 hearts; Super regenerates, even when starving | HealthPower |
@@ -262,8 +263,8 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Toothbrush | bone meal, string, sticks |
 | Basic Mining | iron pickaxe, iron blocks, coal blocks |
 | Super Mining | Nether Star, netherite ingots + Basic |
-| Basic Luck | gold block, rabbit feet, emeralds |
-| Super Luck | Heart of the Sea, gold blocks + Basic |
+| Lucky | gold block, rabbit feet, emeralds |
+| Dream Luck | Heart of the Sea, gold blocks + Lucky |
 | Basic Strength | iron sword, iron blocks, blaze powder |
 | Super Strength | Heavy Core, netherite ingots + Basic |
 | Basic Resistance | iron chestplate, iron blocks, obsidian |

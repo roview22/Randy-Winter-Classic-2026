@@ -22,9 +22,9 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("item.randywinterclassic26.basic_mining_charm.desc", "A stronger swing, a faster dig.");
 		builder.add(ModItems.SUPER_MINING_CHARM, "Super Mining");
 		builder.add("item.randywinterclassic26.super_mining_charm.desc", "The world crumbles at your touch.");
-		builder.add(ModItems.BASIC_LUCK_CHARM, "Basic Luck");
+		builder.add(ModItems.BASIC_LUCK_CHARM, "Lucky");
 		builder.add("item.randywinterclassic26.basic_luck_charm.desc", "A little luck goes a long way.");
-		builder.add(ModItems.SUPER_LUCK_CHARM, "Super Luck");
+		builder.add(ModItems.SUPER_LUCK_CHARM, "Dream Luck");
 		builder.add("item.randywinterclassic26.super_luck_charm.desc", "Fortune itself follows you.");
 		builder.add(ModItems.BASIC_STRENGTH_CHARM, "Basic Strength");
 		builder.add("item.randywinterclassic26.basic_strength_charm.desc", "Hit a little harder.");
