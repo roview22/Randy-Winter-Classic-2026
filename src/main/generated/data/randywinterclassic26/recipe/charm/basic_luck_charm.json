@@ -9,7 +9,7 @@
     },
     "pattern": [
       "ERE",
-      "RGR",
+      "EGE",
       "ERE"
     ]
   }

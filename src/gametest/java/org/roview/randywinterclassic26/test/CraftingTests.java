@@ -160,6 +160,26 @@ public class CraftingTests {
 	}
 
 	@GameTest
+	public void nicheIngredientsSendPlayersExploring(GameTestHelper helper) {
+		// Recipes that were deliberately changed to need something from a particular place (2026-12-21).
+		java.util.Map<Item, Item> wanted = java.util.Map.of(
+				ModItems.BASIC_LUCK_CHARM, Items.EMERALD, ModItems.WISDOM_CHARM, Items.AMETHYST_SHARD, ModItems.IRONCLAD_CHARM, Items.BELL,
+				ModItems.KEEPSAKE_CHARM, Items.ARMADILLO_SCUTE, ModItems.ICARUS_CHARM, Items.ELYTRA, ModItems.SATIETY_CHARM, Items.GLOW_BERRIES,
+				ModItems.EXPLOSIVE_ARROW_CHARM, Items.WIND_CHARGE, ModItems.BASIC_SATCHEL_CHARM, Items.TURTLE_SCUTE, ModItems.ZOOM_CHARM, Items.SPYGLASS);
+		wanted.forEach((charm, item) -> {
+			var recipe = CharmRecipe.forCharm(helper.getLevel().getServer(), charm).orElseThrow();
+			boolean has = recipe.shape().orElseThrow().ingredients().stream().flatMap(java.util.Optional::stream)
+					.anyMatch(ingredient -> ingredient.items().anyMatch(holder -> holder.value() == item));
+			helper.assertTrue(has, BuiltInRegistries.ITEM.getKey(charm).getPath() + " no longer needs " + BuiltInRegistries.ITEM.getKey(item).getPath());
+		});
+		// Lucky now takes two rabbit feet, not four; Wisdom no longer needs bottles o' enchanting.
+		long feet = CharmRecipe.forCharm(helper.getLevel().getServer(), ModItems.BASIC_LUCK_CHARM).orElseThrow().shape().orElseThrow().ingredients().stream()
+				.flatMap(java.util.Optional::stream).filter(ingredient -> ingredient.items().anyMatch(holder -> holder.value() == Items.RABBIT_FOOT)).count();
+		helper.assertValueEqual(feet, 2L, "rabbit feet in Lucky");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void charmsCantBeMadeAtACraftingTable(GameTestHelper helper) {
 		var level = helper.getLevel();
 		List<ItemStack> grid = new ArrayList<>();

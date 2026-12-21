@@ -3,13 +3,13 @@
   "result": "randywinterclassic26:ironclad_charm",
   "shape": {
     "key": {
+      "B": "minecraft:bell",
       "I": "minecraft:iron_ingot",
-      "P": "minecraft:carved_pumpkin",
-      "R": "minecraft:poppy"
+      "P": "minecraft:carved_pumpkin"
     },
     "pattern": [
       "IPI",
-      "IRI",
+      "IBI",
       "III"
     ]
   }

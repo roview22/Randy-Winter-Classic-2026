@@ -6,13 +6,14 @@
   "result": "randywinterclassic26:icarus_charm",
   "shape": {
     "key": {
+      "E": "minecraft:elytra",
       "F": "minecraft:feather",
       "H": "minecraft:honeycomb",
       "P": "minecraft:phantom_membrane",
       "S": "minecraft:nether_star"
     },
     "pattern": [
-      "FHF",
+      "FEF",
       "PSP",
       "FHF"
     ]

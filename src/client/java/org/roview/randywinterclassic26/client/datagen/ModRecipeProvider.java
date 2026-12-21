@@ -74,10 +74,10 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.requires(ModItems.BASIC_MINING_CHARM)
 						.save(this.output);
 
-				// Lucky: gold block, rabbit's feet, emeralds.
+				// Lucky: gold block, two rabbit feet, emeralds.
 				this.charm(ModItems.BASIC_LUCK_CHARM)
 						.pattern("ERE")
-						.pattern("RGR")
+						.pattern("EGE")
 						.pattern("ERE")
 						.define('E', Items.EMERALD)
 						.define('R', Items.RABBIT_FOOT)
@@ -163,12 +163,13 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.save(this.output);
 
 				// Heartbeam Charm (Legendary): beacon, End Crystals, redstone blocks.
-				// Icarus' Charm (Legendary): feathers, honeycomb wax, phantom membranes and a Nether Star.
+				// Icarus' Charm (Legendary): feathers, an elytra, honeycomb wax, phantom membranes and a Nether Star.
 				this.charm(ModItems.ICARUS_CHARM)
-						.pattern("FHF")
+						.pattern("FEF")
 						.pattern("PSP")
 						.pattern("FHF")
 						.define('F', Items.FEATHER)
+						.define('E', Items.ELYTRA)
 						.define('H', Items.HONEYCOMB)
 						.define('P', Items.PHANTOM_MEMBRANE)
 						.define('S', Items.NETHER_STAR)
@@ -256,14 +257,14 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('E', Items.ECHO_SHARD)
 						.save(this.output);
 
-				// Ironclad Charm (Uncommon): iron ingots, a carved pumpkin, a poppy.
+				// Ironclad Charm (Uncommon): iron ingots, a carved pumpkin, a village bell.
 				this.charm(ModItems.IRONCLAD_CHARM)
 						.pattern("IPI")
-						.pattern("IRI")
+						.pattern("IBI")
 						.pattern("III")
 						.define('I', Items.IRON_INGOT)
 						.define('P', Items.CARVED_PUMPKIN)
-						.define('R', Items.POPPY)
+						.define('B', Items.BELL)
 						.save(this.output);
 
 				// Wolfpack Charm (Rare): bones, raw beef, wolf armor.
@@ -307,13 +308,14 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('S', Items.STICK)
 						.save(this.output);
 
-				// Zoom Charm (Common): glass, iron.
+				// Zoom Charm (Common): glass, iron, a spyglass.
 				this.charm(ModItems.ZOOM_CHARM)
 						.pattern("GIG")
-						.pattern("IGI")
+						.pattern("ISI")
 						.pattern("GIG")
 						.define('G', Items.GLASS)
 						.define('I', Items.IRON_INGOT)
+						.define('S', Items.SPYGLASS)
 						.save(this.output);
 
 				// Double Jump Charm (Uncommon): feathers, slime balls, an iron ingot.
@@ -337,12 +339,12 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.requires(ModItems.WINGS_CHARM)
 						.save(this.output);
 
-				// Keepsake Charm (Rare): an ender chest, gold and leather.
+				// Keepsake Charm (Rare): an ender chest, gold and armadillo scutes.
 				this.charm(ModItems.KEEPSAKE_CHARM)
 						.pattern("LGL")
 						.pattern("GEG")
 						.pattern("LGL")
-						.define('L', Items.LEATHER)
+						.define('L', Items.ARMADILLO_SCUTE)
 						.define('G', Items.GOLD_INGOT)
 						.define('E', Items.ENDER_CHEST)
 						.save(this.output);
@@ -398,7 +400,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.pattern("BGB")
 						.pattern("GCG")
 						.pattern("BGB")
-						.define('B', Items.BREAD)
+						.define('B', Items.GLOW_BERRIES)
 						.define('G', Items.GOLDEN_CARROT)
 						.define('C', Items.CAKE)
 						.requires(ModItems.HEARTH_CHARM)
@@ -445,7 +447,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.pattern("SLS")
 						.pattern("LCL")
 						.pattern("LLL")
-						.define('S', Items.STRING)
+						.define('S', Items.TURTLE_SCUTE)
 						.define('L', Items.LEATHER)
 						.define('C', Items.CHEST)
 						.save(this.output);
@@ -480,12 +482,12 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('L', Items.LODESTONE)
 						.save(this.output);
 
-				// Explosive Arrow Charm (Epic): End Crystal, TNT, fire charges.
+				// Explosive Arrow Charm (Epic): End Crystal, TNT, wind charges.
 				this.charm(ModItems.EXPLOSIVE_ARROW_CHARM)
 						.pattern("FTF")
 						.pattern("TCT")
 						.pattern("FTF")
-						.define('F', Items.FIRE_CHARGE)
+						.define('F', Items.WIND_CHARGE)
 						.define('T', Items.TNT)
 						.define('C', Items.END_CRYSTAL)
 						.save(this.output);
@@ -559,13 +561,13 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('L', Items.LANTERN)
 						.save(this.output);
 
-				// Wisdom Charm (Common): book, lapis, bottles o' enchanting.
+				// Wisdom Charm (Common): book, lapis, amethyst shards.
 				this.charm(ModItems.WISDOM_CHARM)
 						.pattern("LXL")
 						.pattern("XBX")
 						.pattern("LXL")
 						.define('L', Items.LAPIS_LAZULI)
-						.define('X', Items.EXPERIENCE_BOTTLE)
+						.define('X', Items.AMETHYST_SHARD)
 						.define('B', Items.BOOK)
 						.save(this.output);
 

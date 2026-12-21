@@ -5,7 +5,7 @@
     "key": {
       "C": "minecraft:chest",
       "L": "minecraft:leather",
-      "S": "minecraft:string"
+      "S": "minecraft:turtle_scute"
     },
     "pattern": [
       "SLS",

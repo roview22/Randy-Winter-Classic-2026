@@ -4,11 +4,12 @@
   "shape": {
     "key": {
       "G": "minecraft:glass",
-      "I": "minecraft:iron_ingot"
+      "I": "minecraft:iron_ingot",
+      "S": "minecraft:spyglass"
     },
     "pattern": [
       "GIG",
-      "IGI",
+      "ISI",
       "GIG"
     ]
   }

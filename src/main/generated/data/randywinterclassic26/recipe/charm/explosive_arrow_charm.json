@@ -4,7 +4,7 @@
   "shape": {
     "key": {
       "C": "minecraft:end_crystal",
-      "F": "minecraft:fire_charge",
+      "F": "minecraft:wind_charge",
       "T": "minecraft:tnt"
     },
     "pattern": [
