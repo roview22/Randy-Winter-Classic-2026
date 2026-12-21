@@ -44,8 +44,8 @@ import org.roview.randywinterclassic26.network.PortalPayload;
  * Portal Charm: two keys put a blue and an orange portal on the blocks you look at, and anything that walks (or
  * falls, or flies) into one comes out of the other, in any dimension, with its speed turned to match. Everyone and
  * everything can use them. A player owns at most one of each colour: a new one replaces the old, and they are
- * saved with the world, so they stay through relogs, deaths and restarts, whether or not the owner has the charm on
- * or is online; only a new portal of the same colour (or a broken wall) removes one. Portals are drawn with particles (no blocks or
+ * saved with the world, so they stay through relogs, deaths and restarts and work while the owner is offline; a new
+ * portal of the same colour, a broken wall, or the owner taking the charm off removes them. Portals are drawn with particles (no blocks or
  * entities are placed). A portal is one block wide and two high on a wall, one block on a floor or ceiling.
  */
 public final class PortalPower {
@@ -223,6 +223,14 @@ public final class PortalPower {
 	private static void tick(MinecraftServer server) {
 		long now = server.overworld().getGameTime();
 		PortalData saved = data(server);
+		// Taking the charm off clears an online owner's portals. Death and logging out don't: the charm stays on
+		// through both, and only living, online owners are checked.
+		if (saved.portals.keySet().removeIf(id -> {
+			ServerPlayer owner = server.getPlayerList().getPlayer(id);
+			return owner != null && owner.isAlive() && !Charm.isWearing(owner, ModItems.PORTAL_CHARM);
+		})) {
+			saved.setDirty();
+		}
 		LAST_USE.values().removeIf(at -> now - at > 200);
 		Map<UUID, Vec3> seen = new HashMap<>();
 		Set<Portal> broken = new HashSet<>();

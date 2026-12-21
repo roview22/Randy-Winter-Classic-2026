@@ -82,7 +82,7 @@ public class PortalTests {
 	}
 
 	@GameTest(maxTicks = 120)
-	public void aLonePortalDoesNothingAndTheCharmComingOffKeepsThem(GameTestHelper helper) {
+	public void aLonePortalDoesNothingAndTheCharmComingOffClearsThem(GameTestHelper helper) {
 		walls(helper);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		boolean[] walking = {false};
@@ -100,12 +100,12 @@ public class PortalTests {
 			helper.runAfterDelay(20, () -> {
 				walking[0] = false;
 				helper.assertTrue(Math.abs(helper.relativeVec(player.position()).z - 2.5) < 0.1, "went through a portal with no partner");
-				// A pair, then the charm comes off: the portals stay (they last until replaced).
+				// A pair, then the charm comes off: the portals go.
 				helper.assertTrue(shoot(helper, player, 6.5, PortalPower.ORANGE), "no orange portal");
 				TestSupport.unequipAll(player);
 				helper.runAfterDelay(3, () -> {
-					helper.assertTrue(PortalPower.portal(player.getUUID(), PortalPower.BLUE) != null
-							&& PortalPower.portal(player.getUUID(), PortalPower.ORANGE) != null, "portals went when the charm came off");
+					helper.assertTrue(PortalPower.portal(player.getUUID(), PortalPower.BLUE) == null
+							&& PortalPower.portal(player.getUUID(), PortalPower.ORANGE) == null, "portals outlived the charm");
 					TestSupport.remove(player);
 					helper.succeed();
 				});
