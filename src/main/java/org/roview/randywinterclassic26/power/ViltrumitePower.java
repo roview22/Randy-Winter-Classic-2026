@@ -89,8 +89,51 @@ public final class ViltrumitePower {
 		});
 	}
 
+	/** Whether this entity is a Viltrumite, whose armor is switched off: no stats, no protection, no wear, not drawn. */
+	public static boolean armorOff(@org.jspecify.annotations.Nullable Entity entity) {
+		return entity instanceof Player player && org.roview.randywinterclassic26.charm.Charm.isWearing(player, org.roview.randywinterclassic26.item.ModItems.SHRIMP_CHARM);
+	}
+
+	/** Set while a player's armor attribute bonuses are switched off, so they are given back when the charm comes off. */
+	private static final AttachmentType<Boolean> ARMOR_OFF = AttachmentRegistry.create(RandyWinterClassic26.id("armor_off"));
+
+	/**
+	 * The armor stays on, but its attribute bonuses (armor, toughness, and any others) are removed while the Shrimp
+	 * Charm is worn and put back when it comes off. New armor put on in between is skipped by LivingEntityArmorMixin.
+	 */
+	private static void syncArmor(ServerPlayer player) {
+		boolean off = armorOff(player);
+		if (off == player.hasAttached(ARMOR_OFF)) {
+			return;
+		}
+		for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.VALUES) {
+			if (!slot.isArmor()) {
+				continue;
+			}
+			net.minecraft.world.item.ItemStack stack = player.getItemBySlot(slot);
+			if (stack.isEmpty() || stack.isBroken()) {
+				continue;
+			}
+			stack.forEachModifier(slot, (attribute, modifier) -> {
+				net.minecraft.world.entity.ai.attributes.AttributeInstance instance = player.getAttributes().getInstance(attribute);
+				if (instance != null) {
+					instance.removeModifier(modifier.id());
+					if (!off) {
+						instance.addTransientModifier(modifier);
+					}
+				}
+			});
+		}
+		if (off) {
+			player.setAttached(ARMOR_OFF, Boolean.TRUE);
+		} else {
+			player.removeAttached(ARMOR_OFF);
+		}
+	}
+
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			syncArmor(player);
 			sustain(player);
 			// Creative and spectator manage their own flight.
 			if (player.isCreative() || player.isSpectator()) {

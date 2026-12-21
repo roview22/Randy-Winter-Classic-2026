@@ -39,6 +39,15 @@ abstract class AvatarRendererMixin {
 			method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
 			at = @At("TAIL"))
 	private void randywinterclassic26$extractViltrumiteState(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
+		// Shrimp Charm: the armor is switched off, so it isn't drawn (an elytra isn't armor and stays).
+		if (org.roview.randywinterclassic26.power.ViltrumitePower.armorOff(entity)) {
+			state.headEquipment = ItemStack.EMPTY;
+			state.legsEquipment = ItemStack.EMPTY;
+			state.feetEquipment = ItemStack.EMPTY;
+			if (!state.chestEquipment.has(net.minecraft.core.component.DataComponents.GLIDER)) {
+				state.chestEquipment = ItemStack.EMPTY;
+			}
+		}
 		FabricRenderState data = (FabricRenderState) state;
 		ItemStackRenderState charm = data.getData(CharmLayer.CHARM);
 		// A Mimic must not give itself away by its chest charm or wings (X-Ray wearers see the truth).
