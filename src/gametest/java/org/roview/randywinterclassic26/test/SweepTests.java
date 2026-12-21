@@ -100,6 +100,9 @@ public class SweepTests {
 				org.roview.randywinterclassic26.charm.ShrimpFragments.ALL.stream().filter(required::equals)
 						.forEach(fragment -> org.roview.randywinterclassic26.charm.ShrimpFragments.grant(player, fragment));
 			}
+			if (recipe.everyOtherCharm()) {
+				ModItems.CHARMS.stream().filter(charm -> charm != recipe.result()).forEach(charm -> Charm.learn(player, charm));
+			}
 			Charm.forget(player, recipe.result());
 			helper.assertTrue(recipe.craft(player), "couldn't craft " + recipe.result());
 			helper.assertTrue(player.getInventory().isEmpty(), "ingredients left over from " + recipe.result());

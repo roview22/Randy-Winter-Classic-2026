@@ -320,6 +320,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("gui.randywinterclassic26.crafted", "Crafted %s! Click it again to equip it");
 		builder.add("gui.randywinterclassic26.learned", "Added %s to your charm collection");
 		builder.add("gui.randywinterclassic26.already_known", "You already have %s");
+		builder.add("gui.randywinterclassic26.recipe.every_charm", "Every other charm: %s/%s");
+		builder.add("gui.randywinterclassic26.recipe.every_charm_left", "Needs %s more charms");
 		builder.add("gui.randywinterclassic26.equipped", "Equipped (%s/%s)");
 		builder.add("gui.randywinterclassic26.notches", "Notches (%s left)");
 		builder.add("gui.randywinterclassic26.combat_locked", "In combat: %s s");

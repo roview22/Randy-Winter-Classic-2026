@@ -14,7 +14,7 @@ Adding a charm · Testing · 26.4 API facts
 ## Status (2026-12-20)
 - 57 charms, all implemented, with recipes, icons, advancements and tests. 162 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
-- Latest change (2026-12-20): a rebuilt Charms menu (see How charms work: Hollow Knight layout, collection sorted by rarity in a scrolling list with a section per rarity, no changes in combat; **drawn by code that has not been seen on a real client**, so run the client gametest and look at the menu screenshots) and charm names without "Charm" ("Icarus", "Basic Mining", "Shrimp"); before that the Hat and Toothbrush Charms (the menu grid is now seven rows, so the client gametest's click positions and the menu screenshots need a look; hat drawing unseen in game); before them the Ironclad and Wolfpack Charms (summoned helpers, `DefenderPower`); before them the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
+- Latest change (2026-12-21): the Shrimp Charm now needs all four fragments and every other charm (the recipe panel shows "Every other charm: n/56"); the Dream Luck icon and the Lucky / Dream Luck names. Before that (2026-12-20): a rebuilt Charms menu (see How charms work: Hollow Knight layout, collection sorted by rarity in a scrolling list with a section per rarity, no changes in combat; **drawn by code that has not been seen on a real client**, so run the client gametest and look at the menu screenshots) and charm names without "Charm" ("Icarus", "Basic Mining", "Shrimp"); before that the Hat and Toothbrush Charms (the menu grid is now seven rows, so the client gametest's click positions and the menu screenshots need a look; hat drawing unseen in game); before them the Ironclad and Wolfpack Charms (summoned helpers, `DefenderPower`); before them the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
   added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
   yet seen in game. Also the middle (Rare) tier of the seven families was removed; each is now Basic X →
   Super X. Before that (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
@@ -302,7 +302,7 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | The Rival | Nether Star, echo shards, rabbit feet, sugar |
 | Icarus' | Nether Star, feathers, honeycomb, phantom membranes + Double Jump |
 | Enderman | Nether Star, dragon's breath, ender pearls |
-| Shrimp | **no items**: all four Shrimp Fragments + every Legendary charm (datagen adds new Legendaries) |
+| Shrimp | **no items**: all four Shrimp Fragments + **every other charm in the collection** (user, 2026-12-21; the recipe flag `every_other_charm`, so new charms count automatically; the Legendaries are no longer named in it) |
 
 ## Keys, commands, gamerules
 **Keys** (all rebindable, in the "Charms" controls category, `CharmKeys`): **K** Charms menu, **R** One Shot,
@@ -378,7 +378,7 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 **Settled**
 - Giant + Reach stacking is fine.
 - **The Legendaries are done** (user, 2026-12-19): five in total (Phoenix, One Shot, The Rival, Icarus', Enderman),
-  no more planned. The Shrimp Charm requires all of them.
+  no more planned. The Shrimp Charm used to name them; since 2026-12-21 it needs every other charm instead.
 - Beds and anchors count toward boss fragments; One Shot spares dropped items and XP orbs.
 - Removed: the middle tier of each family (the plain Mining, Luck, Strength, Resistance, Health, Map and Satchel
   Charms). Saved collections skip the old ids.
@@ -509,7 +509,7 @@ re-check the charm and cooldown for every client request.
 7. Check the test that expects every charm to have a recipe
    (`CraftingTests.charmsCantBeMadeAtACraftingTable`), and the collection count in the client test.
 8. The menu scrolls, so no height changes; still look at the menu screenshots.
-9. A new Legendary joins the Shrimp recipe automatically. Update this file.
+9. Every new charm is automatically one of the "every other charm" the Shrimp recipe needs. Update this file.
 
 ## Testing
 - **Server gametests** live in `src/gametest`, a separate source set and test mod `randywinterclassic26-test`

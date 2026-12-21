@@ -38,10 +38,10 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 				// shape is what the menu's recipe preview shows.
 				// Families: Basic (Uncommon) = early game; normal (Rare) = mid-game items and the Basic charm in your
 				// collection; Super (Epic) = boss or treasure loot and the normal charm. The lower tier isn't used up.
-				// Shrimp Charm (Mythic): no items. All four Shrimp Fragments and every Legendary charm.
+				// Shrimp Charm (Mythic): no items. All four Shrimp Fragments, and every other charm in the collection.
 				CharmRecipeBuilder shrimp = this.charm(ModItems.SHRIMP_CHARM);
 				ShrimpFragments.ALL.forEach(shrimp::requires);
-				ModItems.CHARMS.stream().filter(charm -> charm.rarity() == CharmRarity.LEGENDARY).forEach(shrimp::requires);
+				shrimp.requiresEveryOtherCharm();
 				shrimp.save(this.output);
 
 

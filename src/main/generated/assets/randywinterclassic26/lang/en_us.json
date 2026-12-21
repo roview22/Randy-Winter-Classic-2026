@@ -51,6 +51,8 @@
   "gui.randywinterclassic26.open_ender_chest": "Ender Chest",
   "gui.randywinterclassic26.portal_blocked": "A portal won't fit there",
   "gui.randywinterclassic26.portal_nothing": "Nothing to put a portal on",
+  "gui.randywinterclassic26.recipe.every_charm": "Every other charm: %s/%s",
+  "gui.randywinterclassic26.recipe.every_charm_left": "Needs %s more charms",
   "gui.randywinterclassic26.recipe.have": "✔ %s",
   "gui.randywinterclassic26.recipe.need": "✘ Needs %s",
   "gui.randywinterclassic26.recipe.none": "No recipe yet",

@@ -147,6 +147,9 @@ public class CraftingTests {
 					ShrimpFragments.grant(player, required);
 				}
 			}
+			if (recipe.everyOtherCharm()) {
+				ModItems.CHARMS.stream().filter(charm -> charm != recipe.result()).forEach(charm -> Charm.learn(player, charm));
+			}
 			recipe.shape().ifPresent(shape -> shape.ingredients().forEach(cell -> cell.ifPresent(ingredient ->
 					player.getInventory().add(new ItemStack(ingredient.items().findFirst().orElseThrow())))));
 			helper.assertTrue(recipe.craft(player), "crafted " + recipe.result());
@@ -173,25 +176,31 @@ public class CraftingTests {
 	}
 
 	@GameTest
-	public void shrimpCharmTakesFragmentsAndEveryLegendary(GameTestHelper helper) {
+	public void shrimpCharmTakesFragmentsAndEveryOtherCharm(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		ShrimpFragments.ALL.subList(0, 3).forEach(fragment -> ShrimpFragments.grant(player, fragment));
-		List<Item> legendaries = List.of(ModItems.PHOENIX_CHARM, ModItems.HEARTBEAM_CHARM, ModItems.RIVAL_CHARM, ModItems.ICARUS_CHARM, ModItems.ENDERMAN_CHARM);
-		helper.assertValueEqual(ModItems.CHARMS.stream().filter(charm -> charm.rarity() == CharmRarity.LEGENDARY).count(),
-				(long) legendaries.size(), "Legendary charms");
-		for (Item missing : legendaries) {
-			legendaries.forEach(charm -> Charm.learn(player, charm));
+		var recipe = CharmRecipe.forCharm(helper.getLevel().getServer(), ModItems.SHRIMP_CHARM).orElseThrow();
+		helper.assertTrue(recipe.everyOtherCharm(), "the recipe doesn't ask for every other charm");
+		helper.assertTrue(recipe.requires().stream().noneMatch(item -> item instanceof org.roview.randywinterclassic26.charm.CharmItem), "the recipe lists charms by name");
+		ShrimpFragments.ALL.forEach(fragment -> ShrimpFragments.grant(player, fragment));
+		helper.assertFalse(click(player, ModItems.SHRIMP_CHARM), "crafted owning no charms");
+		// Every charm but one, however low its rarity: not enough.
+		for (Item missing : List.of(ModItems.GROWTH_CHARM, ModItems.PHOENIX_CHARM, ModItems.BASIC_MINING_CHARM)) {
+			ModItems.CHARMS.stream().filter(charm -> charm != ModItems.SHRIMP_CHARM).forEach(charm -> Charm.learn(player, charm));
 			Charm.forget(player, missing);
 			helper.assertFalse(click(player, ModItems.SHRIMP_CHARM), "crafted without " + missing);
 		}
-		legendaries.forEach(charm -> Charm.learn(player, charm));
-		helper.assertFalse(click(player, ModItems.SHRIMP_CHARM), "three fragments aren't enough");
-		ShrimpFragments.grant(player, ModItems.SHRIMP_FRAGMENT_TAIL);
-		helper.assertTrue(click(player, ModItems.SHRIMP_CHARM), "fragments and Legendaries craft it");
-		helper.assertTrue(legendaries.stream().allMatch(charm -> Charm.owns(player, charm)), "the Legendaries are kept");
-		helper.assertTrue(Charm.owns(player, ModItems.SHRIMP_CHARM), "Shrimp Charm in the collection");
+		// All of them, but a fragment short: not enough either.
+		ModItems.CHARMS.stream().filter(charm -> charm != ModItems.SHRIMP_CHARM).forEach(charm -> Charm.learn(player, charm));
+		ServerPlayer other = TestSupport.survivalPlayer(helper);
+		ModItems.CHARMS.stream().filter(charm -> charm != ModItems.SHRIMP_CHARM).forEach(charm -> Charm.learn(other, charm));
+		ShrimpFragments.ALL.subList(0, 3).forEach(fragment -> ShrimpFragments.grant(other, fragment));
+		helper.assertFalse(click(other, ModItems.SHRIMP_CHARM), "three fragments aren't enough");
+		helper.assertTrue(click(player, ModItems.SHRIMP_CHARM), "fragments and every other charm craft it");
+		helper.assertTrue(Charm.owns(player, ModItems.PHOENIX_CHARM) && Charm.owns(player, ModItems.GROWTH_CHARM), "the charms are kept");
+		helper.assertTrue(Charm.owns(player, ModItems.SHRIMP_CHARM), "Shrimp in the collection");
 		helper.assertValueEqual(ShrimpFragments.of(player).size(), 4, "fragments are kept");
 		TestSupport.remove(player);
+		TestSupport.remove(other);
 		helper.succeed();
 	}
 

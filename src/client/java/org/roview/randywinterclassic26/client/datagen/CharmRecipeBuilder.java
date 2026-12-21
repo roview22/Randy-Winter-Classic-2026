@@ -27,6 +27,7 @@ final class CharmRecipeBuilder {
 	private final List<String> pattern = new ArrayList<>();
 	private final Map<Character, Ingredient> key = new LinkedHashMap<>();
 	private final List<Item> requires = new ArrayList<>();
+	private boolean everyOtherCharm;
 
 	CharmRecipeBuilder(Item result, Function<TagKey<Item>, Ingredient> tags) {
 		this.result = result;
@@ -54,10 +55,16 @@ final class CharmRecipeBuilder {
 		return this;
 	}
 
+	/** The player must own every other charm too (not used up). */
+	CharmRecipeBuilder requiresEveryOtherCharm() {
+		this.everyOtherCharm = true;
+		return this;
+	}
+
 	void save(RecipeOutput output) {
 		Identifier id = BuiltInRegistries.ITEM.getKey(this.result);
 		ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> recipeKey =
 				ResourceKey.create(Registries.RECIPE, id.withPrefix("charm/"));
-		output.accept(recipeKey, new CharmRecipe(this.pattern.isEmpty() ? Optional.empty() : Optional.of(ShapedRecipePattern.of(this.key, this.pattern)), this.result, List.copyOf(this.requires)), null);
+		output.accept(recipeKey, new CharmRecipe(this.pattern.isEmpty() ? Optional.empty() : Optional.of(ShapedRecipePattern.of(this.key, this.pattern)), this.result, List.copyOf(this.requires), this.everyOtherCharm), null);
 	}
 }

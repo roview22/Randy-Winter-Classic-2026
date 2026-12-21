@@ -363,6 +363,10 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 				return Component.translatable("gui.randywinterclassic26.recipe.none").withStyle(ChatFormatting.GRAY);
 			}
 			Item missing = recipe.missingCharm(this.player);
+			if (missing != null && recipe.everyOtherCharm() && recipe.requires().stream().allMatch(item -> Charm.has(this.player, item))) {
+				int[] counts = recipe.otherCharmsOwned(this.player);
+				return Component.translatable("gui.randywinterclassic26.recipe.every_charm_left", counts[1] - counts[0]).withStyle(ChatFormatting.RED);
+			}
 			if (missing != null) {
 				return Component.translatable("gui.randywinterclassic26.recipe.need", missing.getName(new ItemStack(missing))).withStyle(ChatFormatting.RED);
 			}
@@ -400,6 +404,12 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 				notes.add(Component.translatable(have ? "gui.randywinterclassic26.recipe.have" : "gui.randywinterclassic26.recipe.need",
 						required.getName(new ItemStack(required))).withStyle(have ? ChatFormatting.DARK_GREEN : ChatFormatting.DARK_RED));
 			}
+		}
+		if (recipe != null && recipe.everyOtherCharm()) {
+			int[] counts = recipe.otherCharmsOwned(this.player);
+			boolean all = counts[0] == counts[1];
+			notes.add(Component.translatable("gui.randywinterclassic26.recipe.every_charm", counts[0], counts[1])
+					.withStyle(all ? ChatFormatting.DARK_GREEN : ChatFormatting.DARK_RED));
 		}
 		List<net.minecraft.util.FormattedCharSequence> wrapped = new ArrayList<>();
 		for (Component note : notes) {
