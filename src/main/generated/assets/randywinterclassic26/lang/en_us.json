@@ -60,6 +60,8 @@
   "gui.randywinterclassic26.teleport_nowhere": "Nowhere to teleport there",
   "gui.randywinterclassic26.unlock_click": "Click to unlock",
   "gui.randywinterclassic26.unlock_cost": "Unlock cost: 1 %s",
+  "gui.randywinterclassic26.unlock_first": "Unlock notch #%s first",
+  "gui.randywinterclassic26.unlock_list": "What each notch costs (1 each):",
   "gui.randywinterclassic26.unlock_missing": "You don't have one",
   "gui.randywinterclassic26.unlock_notch": "Locked notch (#%s)",
   "gui.randywinterclassic26.waypoint_no_height": "That waypoint has no height set. Edit it to teleport there.",

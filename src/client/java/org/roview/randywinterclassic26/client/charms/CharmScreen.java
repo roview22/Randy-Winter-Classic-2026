@@ -167,6 +167,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		graphics.fill(x + 8, y + DIVIDER_Y + 1, x + 168, y + DIVIDER_Y + 2, 0xFFFFFFFF);
 
 		this.extractPips(graphics, x, y);
+		this.extractNextCost(graphics, x, y);
 
 		List<CharmItem> equipped = Charm.equipped(this.player);
 		for (int i = 0; i < Charm.SLOTS; i++) {
@@ -284,22 +285,83 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		}
 	}
 
+	/** Where the next unlock item is drawn: right of the "Notches" label, between the slot row and the pips. */
+	private static final int COST_ICON_X = 176 - 8 - 16;
+	private static final int COST_ICON_Y = 43;
+
+	/** The item the next notch costs, always visible, with a green count if the player has it and red if not. */
+	private void extractNextCost(GuiGraphicsExtractor graphics, int x, int y) {
+		Item cost = Charm.nextUnlockCost(this.player);
+		if (cost == null) {
+			return;
+		}
+		boolean affordable = this.canAfford(cost);
+		int ix = x + COST_ICON_X;
+		int iy = y + COST_ICON_Y;
+		graphics.fill(ix - 1, iy, ix + 17, iy + 16, affordable ? 0xFF2E7D32 : 0xFF7A2A2A);
+		graphics.fill(ix, iy, ix + 16, iy + 15, 0xFF8B8B8B);
+		graphics.item(new ItemStack(cost), ix, iy - 1);
+		graphics.nextStratum();
+		String count = "1";
+		graphics.text(this.font, count, ix + 17 - this.font.width(count), iy + 7, affordable ? 0xFF55FF55 : 0xFFFF5555, true);
+	}
+
+	private boolean canAfford(Item cost) {
+		return this.player.hasInfiniteMaterials() || this.player.getInventory().hasAnyOf(Set.of(cost));
+	}
+
+	private boolean isOverCostIcon(double mouseX, double mouseY) {
+		return Charm.nextUnlockCost(this.player) != null && mouseX >= this.leftPos + COST_ICON_X - 1 && mouseX < this.leftPos + COST_ICON_X + 17
+				&& mouseY >= this.topPos + COST_ICON_Y && mouseY < this.topPos + COST_ICON_Y + 16;
+	}
+
+	/** The locked notch (index into the pips) the mouse is over, via its pip or the cost icon (which is the next one); -1 if none. */
+	private int lockedNotchAt(double mouseX, double mouseY) {
+		int capacity = Charm.capacity(this.player);
+		if (this.isOverCostIcon(mouseX, mouseY)) {
+			return capacity;
+		}
+		for (int i = capacity; i < Charm.NOTCHES; i++) {
+			if (this.isOverPip(i, mouseX, mouseY)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/** Every notch's cost, in order, so players can plan: done ones dimmed, the hovered one highlighted. */
+	private List<Component> unlockTooltip(int index) {
+		int capacity = Charm.capacity(this.player);
+		Item cost = Charm.UNLOCK_COSTS.get(index - 1);
+		List<Component> lines = new ArrayList<>();
+		lines.add(Component.translatable("gui.randywinterclassic26.unlock_notch", index + 1).withStyle(ChatFormatting.GOLD));
+		lines.add(Component.translatable("gui.randywinterclassic26.unlock_cost", cost.getName(cost.getDefaultInstance())).withStyle(ChatFormatting.GRAY));
+		if (index == capacity) {
+			lines.add(this.canAfford(cost)
+					? Component.translatable("gui.randywinterclassic26.unlock_click").withStyle(ChatFormatting.GREEN)
+					: Component.translatable("gui.randywinterclassic26.unlock_missing").withStyle(ChatFormatting.RED));
+		} else {
+			lines.add(Component.translatable("gui.randywinterclassic26.unlock_first", capacity + 1).withStyle(ChatFormatting.RED));
+		}
+		lines.add(Component.empty());
+		lines.add(Component.translatable("gui.randywinterclassic26.unlock_list").withStyle(ChatFormatting.DARK_GRAY));
+		for (int n = 1; n < Charm.NOTCHES; n++) {
+			Item item = Charm.UNLOCK_COSTS.get(n - 1);
+			ChatFormatting colour = n < capacity ? ChatFormatting.DARK_GRAY : n == index ? ChatFormatting.YELLOW : ChatFormatting.GRAY;
+			Component name = item.getName(item.getDefaultInstance());
+			lines.add(Component.literal((n < capacity ? "\u2714 " : "  ") + "#" + (n + 1) + "  ").append(name).withStyle(colour));
+		}
+		return lines;
+	}
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
 		double mouseX = this.mouseX();
 		double mouseY = this.mouseY();
-		int capacity = Charm.capacity(this.player);
-		Item cost = Charm.nextUnlockCost(this.player);
-		if (cost != null && this.isOverPip(capacity, mouseX, mouseY)) {
-			boolean affordable = this.player.hasInfiniteMaterials() || this.player.getInventory().hasAnyOf(Set.of(cost));
-			graphics.setTooltipForNextFrame(this.font, List.of(
-					Component.translatable("gui.randywinterclassic26.unlock_notch", capacity + 1).withStyle(ChatFormatting.GOLD),
-					Component.translatable("gui.randywinterclassic26.unlock_cost", cost.getName(cost.getDefaultInstance())).withStyle(ChatFormatting.GRAY),
-					affordable
-							? Component.translatable("gui.randywinterclassic26.unlock_click").withStyle(ChatFormatting.GREEN)
-							: Component.translatable("gui.randywinterclassic26.unlock_missing").withStyle(ChatFormatting.RED)),
-					Optional.empty(), (int) mouseX, (int) mouseY);
+		int locked = this.lockedNotchAt(mouseX, mouseY);
+		if (locked >= 0) {
+			graphics.setTooltipForNextFrame(this.font, this.unlockTooltip(locked), Optional.empty(), (int) mouseX, (int) mouseY);
 			return;
 		}
 		Item fragment = this.fragmentAt(mouseX, mouseY);
@@ -491,7 +553,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		if (!event.isLeftMouse()) {
 			return super.mouseClicked(event, doubleClick);
 		}
-		if (Charm.nextUnlockCost(this.player) != null && this.isOverPip(Charm.capacity(this.player), event.x(), event.y())) {
+		if (Charm.nextUnlockCost(this.player) != null && (this.isOverPip(Charm.capacity(this.player), event.x(), event.y()) || this.isOverCostIcon(event.x(), event.y()))) {
 			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CharmMenu.UNLOCK_BUTTON);
 			return true;
 		}

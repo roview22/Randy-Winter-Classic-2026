@@ -330,6 +330,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("gui.randywinterclassic26.unlock_cost", "Unlock cost: 1 %s");
 		builder.add("gui.randywinterclassic26.unlock_click", "Click to unlock");
 		builder.add("gui.randywinterclassic26.unlock_missing", "You don't have one");
+		builder.add("gui.randywinterclassic26.unlock_first", "Unlock notch #%s first");
+		builder.add("gui.randywinterclassic26.unlock_list", "What each notch costs (1 each):");
 		builder.add("tooltip.randywinterclassic26.notch_cost", "Costs %s notches");
 		builder.add("tooltip.randywinterclassic26.notch_cost.one", "Costs %s notch");
 		builder.add("gamerule.randywinterclassic26.viltrumite_griefing", "Viltrumite terrain damage");
