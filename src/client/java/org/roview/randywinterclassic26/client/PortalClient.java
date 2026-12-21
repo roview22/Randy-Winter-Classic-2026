@@ -18,9 +18,9 @@ public final class PortalClient {
 
 	public static void init() {
 		KeyMapping blue = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.portal_blue",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_SEMICOLON, CharmKeys.CATEGORY));
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CharmKeys.CATEGORY));
 		KeyMapping orange = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.portal_orange",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_APOSTROPHE, CharmKeys.CATEGORY));
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CharmKeys.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			boolean ready = client.player != null && client.gui.screen() == null && Charm.isWearing(client.player, ModItems.PORTAL_CHARM);
 			while (blue.consumeClick()) {

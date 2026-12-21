@@ -189,7 +189,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.takeScreenshot("07c_heartbeam_ready");
 			context.waitTicks(5);
 			context.getInput().lookAt(0.0F, -8.0F);
-			context.getInput().pressKey(InputConstants.KEY_R);
+			context.getInput().pressKey(InputConstants.KEY_V);
 			context.waitTicks(5);
 			context.takeScreenshot("08a_heartbeam_charging");
 			context.waitTicks(9);
@@ -261,14 +261,14 @@ public class CharmsClientTest implements FabricClientGameTest {
 			onServer(world, player -> equip(player));
 			context.waitTicks(10);
 			float normal = fov(context);
-			context.getInput().holdKey(InputConstants.KEY_C);
+			context.getInput().holdKey(InputConstants.KEY_X);
 			context.waitTicks(10);
 			check(Math.abs(fov(context) - normal) < 0.5F, "C zoomed without the Zoom Charm");
-			context.getInput().releaseKey(InputConstants.KEY_C);
+			context.getInput().releaseKey(InputConstants.KEY_X);
 			onServer(world, player -> equip(player, ModItems.ZOOM_CHARM));
 			context.waitTicks(10);
 			int slot = context.computeOnClient(client -> client.player.getInventory().getSelectedSlot());
-			context.getInput().holdKey(InputConstants.KEY_C);
+			context.getInput().holdKey(InputConstants.KEY_X);
 			context.waitTicks(10);
 			check(Math.abs(fov(context) - normal / 4) < 0.5F, "C zooms 4x (fov " + fov(context) + " from " + normal + ")");
 			context.takeScreenshot("14_zoomed");
@@ -280,7 +280,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 			check(Math.abs(fov(context) - normal / 6) < 0.5F, "scrolling up stops at 6x (fov " + fov(context) + ")");
 			check(context.computeOnClient(client -> client.player.getInventory().getSelectedSlot()) == slot,
 					"scrolling while zoomed left the hotbar alone");
-			context.getInput().releaseKey(InputConstants.KEY_C);
+			context.getInput().releaseKey(InputConstants.KEY_X);
 			context.waitTicks(10);
 			check(Math.abs(fov(context) - normal) < 0.5F, "the view went back after letting go");
 
@@ -359,7 +359,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			double beforeSlam = context.computeOnClient(client -> client.player.getY());
 			context.runOnClient(client -> client.player.setXRot(50.0F));
-			context.getInput().pressKey(InputConstants.KEY_I);
+			context.getInput().pressKey(InputConstants.KEY_V);
 			context.waitTicks(30);
 			check(context.computeOnClient(client -> client.player.getY()) < beforeSlam - 10, "the slam didn't dive");
 			context.takeScreenshot("20_slam_crater");
@@ -536,7 +536,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.getInput().lookAt(0.0F, 8.0F);
 			context.waitTicks(10);
 			double beforeTeleport = context.computeOnClient(client -> client.player.getZ());
-			context.getInput().pressKey(InputConstants.KEY_N);
+			context.getInput().pressKey(InputConstants.KEY_V);
 			context.waitTicks(10);
 			check(context.computeOnClient(client -> client.player.getZ()) > beforeTeleport + 5, "N didn't teleport");
 
@@ -602,12 +602,12 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.waitTicks(30);
 			onServer(world, player -> wall(player, 3));
 			context.waitTicks(10);
-			context.getInput().holdKey(InputConstants.KEY_J);
+			context.getInput().holdKey(InputConstants.KEY_V);
 			context.waitTicks(5);
 			context.getInput().holdKey(options -> options.keyUp);
 			context.waitTicks(25);
 			context.getInput().releaseKey(options -> options.keyUp);
-			context.getInput().releaseKey(InputConstants.KEY_J);
+			context.getInput().releaseKey(InputConstants.KEY_V);
 			context.waitTicks(10);
 			check(context.computeOnClient(client -> client.player.getZ()) > 505, "didn't phase through: z " + context.computeOnClient(client -> client.player.getZ()));
 			context.takeScreenshot("23_phased");

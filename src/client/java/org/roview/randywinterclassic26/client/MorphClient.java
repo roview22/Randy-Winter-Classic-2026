@@ -27,7 +27,7 @@ public final class MorphClient {
 
 	public static void init() {
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.morph",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_PERIOD, CharmKeys.CATEGORY));
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_H, CharmKeys.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (key.consumeClick()) {
 				if (client.player != null && client.gui.screen() == null

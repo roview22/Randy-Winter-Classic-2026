@@ -50,7 +50,7 @@ public final class HeartbeamClient {
 
 	public static void init() {
 		fireKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.heartbeam",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_R, CharmKeys.CATEGORY));
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CharmKeys.CATEGORY));
 		ClientPlayNetworking.registerGlobalReceiver(BeamPayload.TYPE, (payload, context) -> {
 			BEAMS.put(payload.entityId(), 0);
 			if (payload.destroys()) {

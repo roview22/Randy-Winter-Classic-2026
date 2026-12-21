@@ -30,7 +30,7 @@ public final class ZoomClient {
 
 	public static void init() {
 		zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.zoom",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CharmKeys.CATEGORY));
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_X, CharmKeys.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(ZoomClient::tick);
 	}
 

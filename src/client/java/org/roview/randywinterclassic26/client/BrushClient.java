@@ -19,7 +19,7 @@ public final class BrushClient {
 
 	public static void init() {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.brush",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_LBRACKET, CharmKeys.CATEGORY));
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_J, CharmKeys.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			boolean holding = client.player != null && client.gui.screen() == null && key.isDown()
 					&& Charm.isWearing(client.player, ModItems.TOOTHBRUSH_CHARM);

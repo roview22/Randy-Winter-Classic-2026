@@ -46,7 +46,7 @@ public final class RivalClient {
 	}
 
 	public static void init() {
-		phaseKey = key("key.randywinterclassic26.phase", InputConstants.KEY_J);
+		phaseKey = key("key.randywinterclassic26.phase", InputConstants.KEY_V);
 		ClientTickEvents.END_CLIENT_TICK.register(RivalClient::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, RandyWinterClassic26.id("rival"), RivalClient::draw);
 	}

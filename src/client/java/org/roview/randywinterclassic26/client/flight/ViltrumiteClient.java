@@ -34,8 +34,8 @@ public final class ViltrumiteClient {
 	}
 
 	public static void init() {
-		slamKey = key("key.randywinterclassic26.slam", InputConstants.KEY_I);
-		grabKey = key("key.randywinterclassic26.grab", InputConstants.KEY_V);
+		slamKey = key("key.randywinterclassic26.slam", InputConstants.KEY_V);
+		grabKey = key("key.randywinterclassic26.grab", InputConstants.KEY_C);
 		ClientTickEvents.END_CLIENT_TICK.register(ViltrumiteClient::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, RandyWinterClassic26.id("viltrumite"), ViltrumiteClient::draw);
 	}

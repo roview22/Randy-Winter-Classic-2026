@@ -27,6 +27,35 @@ public class MenuTests {
 		helper.succeed();
 	}
 
+	/**
+	 * Default keys are shared on purpose: the powers on V (One Shot, Enderman, The Rival, Shrimp's slam, Portal's
+	 * blue) and on C (Shrimp's grab, Portal's orange) can never be worn together, so one key never does two jobs.
+	 * If a notch cost changes so that two of them fit, give one a key of its own (see CLAUDE.md, Keys).
+	 */
+	@GameTest
+	public void charmsSharingADefaultKeyCannotBeWornTogether(GameTestHelper helper) {
+		java.util.List<java.util.List<net.minecraft.world.item.Item>> groups = java.util.List.of(
+				java.util.List.of(ModItems.HEARTBEAM_CHARM, ModItems.ENDERMAN_CHARM, ModItems.RIVAL_CHARM, ModItems.SHRIMP_CHARM, ModItems.PORTAL_CHARM),
+				java.util.List.of(ModItems.SHRIMP_CHARM, ModItems.PORTAL_CHARM));
+		for (var group : groups) {
+			for (var first : group) {
+				for (var second : group) {
+					if (first == second) {
+						continue;
+					}
+					ServerPlayer player = TestSupport.survivalPlayer(helper);
+					player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
+					Charm.learn(player, first);
+					Charm.learn(player, second);
+					helper.assertTrue(Charm.equip(player, first), first + " doesn't fit alone");
+					helper.assertTrue(Charm.checkEquip(player, second) != Charm.EquipResult.OK, first + " and " + second + " share a key but fit together");
+					TestSupport.remove(player);
+				}
+			}
+		}
+		helper.succeed();
+	}
+
 	private static boolean click(ServerPlayer player, net.minecraft.world.item.Item charm) {
 		CharmMenu menu = new CharmMenu(1, player.getInventory());
 		return menu.clickMenuButton(player, CharmMenu.toggleButton(ModItems.CHARMS.indexOf((CharmItem) charm)));
