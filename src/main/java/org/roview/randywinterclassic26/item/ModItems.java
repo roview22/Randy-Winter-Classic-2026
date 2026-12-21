@@ -6,8 +6,10 @@ import static net.minecraft.world.entity.ai.attributes.AttributeModifier.Operati
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import net.minecraft.world.item.Items;
 
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Holder;
@@ -289,6 +291,24 @@ public final class ModItems {
 			BASIC_SATCHEL_CHARM, SUPER_SATCHEL_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, IRONCLAD_CHARM, WOLFPACK_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, ENDERMAN_CHARM, SHRIMP_CHARM)
 			.map(CharmItem.class::cast)
 			.sorted(Comparator.comparing(CharmItem::rarity)).toList();
+
+	/**
+	 * The charms that can be made Pure, each with the flower in the middle of its Pure recipe (eight Dragon's Breath
+	 * around it). Every flower is different.
+	 */
+	public static final Map<Item, Item> PURE_FLOWERS = Stream.<Map.Entry<Item, Item>>of(
+			Map.entry(QUIVER_CHARM, Items.RED_TULIP), Map.entry(MAGNET_CHARM, Items.CORNFLOWER),
+			Map.entry(NIGHT_EYE_CHARM, Items.CLOSED_EYEBLOSSOM), Map.entry(FEATHER_CHARM, Items.WHITE_TULIP),
+			Map.entry(GILL_CHARM, Items.BLUE_ORCHID), Map.entry(HEARTH_CHARM, Items.ORANGE_TULIP),
+			Map.entry(LANTERN_CHARM, Items.TORCHFLOWER), Map.entry(WISDOM_CHARM, Items.ALLIUM),
+			Map.entry(ANGLER_CHARM, Items.AZURE_BLUET), Map.entry(SPRINTER_CHARM, Items.DANDELION),
+			Map.entry(ZOOM_CHARM, Items.OXEYE_DAISY), Map.entry(REMEMBRANCE_CHARM, Items.LILY_OF_THE_VALLEY),
+			Map.entry(HAT_CHARM, Items.PINK_TULIP), Map.entry(BASIC_MAP_CHARM, Items.POPPY),
+			Map.entry(ENDER_CHEST_CHARM, Items.OPEN_EYEBLOSSOM), Map.entry(BASIC_SATCHEL_CHARM, Items.SUNFLOWER),
+			Map.entry(SHROUD_CHARM, Items.WITHER_ROSE), Map.entry(KEEPSAKE_CHARM, Items.PEONY),
+			Map.entry(SATIETY_CHARM, Items.ROSE_BUSH), Map.entry(SUPER_SATCHEL_CHARM, Items.LILAC),
+			Map.entry(SUPER_MAP_CHARM, Items.PITCHER_PLANT))
+			.collect(java.util.stream.Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
 
 	private ModItems() {
 	}

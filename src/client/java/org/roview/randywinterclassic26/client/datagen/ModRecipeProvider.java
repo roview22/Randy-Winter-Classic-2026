@@ -616,6 +616,17 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('H', Items.OMINOUS_TRIAL_KEY)
 						.requires(ModItems.BASIC_STRENGTH_CHARM)
 						.save(this.output);
+
+				// Pure recipes: the same charm made Pure (0 notches, worn in a pure slot). Eight Dragon's Breath around
+				// one flower, a different flower for each charm (ModItems.PURE_FLOWERS). The charm must be owned.
+				ModItems.PURE_FLOWERS.forEach((charm, flower) -> this.charm(charm)
+						.pure()
+						.pattern("DDD")
+						.pattern("DFD")
+						.pattern("DDD")
+						.define('D', Items.DRAGON_BREATH)
+						.define('F', flower)
+						.save(this.output));
 			}
 		};
 	}

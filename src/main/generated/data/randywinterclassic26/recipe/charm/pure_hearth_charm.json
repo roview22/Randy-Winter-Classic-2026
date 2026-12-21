@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "pure": true,
+  "result": "randywinterclassic26:hearth_charm",
+  "shape": {
+    "key": {
+      "D": "minecraft:dragon_breath",
+      "F": "minecraft:orange_tulip"
+    },
+    "pattern": [
+      "DDD",
+      "DFD",
+      "DDD"
+    ]
+  }
+}

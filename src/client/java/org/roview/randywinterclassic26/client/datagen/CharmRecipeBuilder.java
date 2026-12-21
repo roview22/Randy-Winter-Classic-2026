@@ -28,6 +28,7 @@ final class CharmRecipeBuilder {
 	private final Map<Character, Ingredient> key = new LinkedHashMap<>();
 	private final List<Item> requires = new ArrayList<>();
 	private boolean everyOtherCharm;
+	private boolean pure;
 
 	CharmRecipeBuilder(Item result, Function<TagKey<Item>, Ingredient> tags) {
 		this.result = result;
@@ -61,10 +62,16 @@ final class CharmRecipeBuilder {
 		return this;
 	}
 
+	/** This recipe makes the charm Pure (the charm itself must already be owned). */
+	CharmRecipeBuilder pure() {
+		this.pure = true;
+		return this;
+	}
+
 	void save(RecipeOutput output) {
 		Identifier id = BuiltInRegistries.ITEM.getKey(this.result);
 		ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> recipeKey =
-				ResourceKey.create(Registries.RECIPE, id.withPrefix("charm/"));
-		output.accept(recipeKey, new CharmRecipe(this.pattern.isEmpty() ? Optional.empty() : Optional.of(ShapedRecipePattern.of(this.key, this.pattern)), this.result, List.copyOf(this.requires), this.everyOtherCharm), null);
+				ResourceKey.create(Registries.RECIPE, id.withPrefix(this.pure ? "charm/pure_" : "charm/"));
+		output.accept(recipeKey, new CharmRecipe(this.pattern.isEmpty() ? Optional.empty() : Optional.of(ShapedRecipePattern.of(this.key, this.pattern)), this.result, List.copyOf(this.requires), this.everyOtherCharm, this.pure), null);
 	}
 }

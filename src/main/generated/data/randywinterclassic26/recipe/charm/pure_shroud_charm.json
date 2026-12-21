@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "pure": true,
+  "result": "randywinterclassic26:shroud_charm",
+  "shape": {
+    "key": {
+      "D": "minecraft:dragon_breath",
+      "F": "minecraft:wither_rose"
+    },
+    "pattern": [
+      "DDD",
+      "DFD",
+      "DDD"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "pure": true,
+  "result": "randywinterclassic26:night_eye_charm",
+  "shape": {
+    "key": {
+      "D": "minecraft:dragon_breath",
+      "F": "minecraft:closed_eyeblossom"
+    },
+    "pattern": [
+      "DDD",
+      "DFD",
+      "DDD"
+    ]
+  }
+}

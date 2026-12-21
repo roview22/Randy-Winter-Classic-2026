@@ -28,6 +28,9 @@ public class CharmMenu extends AbstractContainerMenu {
 	/** Button TOGGLE_BUTTON + i: craft, equip or take off ModItems.CHARMS.get(i). */
 	public static final int TOGGLE_BUTTON = 100;
 
+	/** Button PURIFY_BUTTON + i: make ModItems.CHARMS.get(i) Pure (shift + click). */
+	public static final int PURIFY_BUTTON = 200;
+
 	private final Player player;
 
 	public CharmMenu(int containerId, Inventory inventory) {
@@ -53,6 +56,10 @@ public class CharmMenu extends AbstractContainerMenu {
 		return TOGGLE_BUTTON + charmIndex;
 	}
 
+	public static int purifyButton(int charmIndex) {
+		return PURIFY_BUTTON + charmIndex;
+	}
+
 	@Override
 	public boolean clickMenuButton(Player player, int buttonId) {
 		if (!(player instanceof ServerPlayer serverPlayer)) {
@@ -60,6 +67,16 @@ public class CharmMenu extends AbstractContainerMenu {
 		}
 		if (buttonId == UNLOCK_BUTTON) {
 			return Charm.tryUnlockNotch(serverPlayer);
+		}
+		if (buttonId >= PURIFY_BUTTON) {
+			int pureIndex = buttonId - PURIFY_BUTTON;
+			if (pureIndex >= ModItems.CHARMS.size()) {
+				return false;
+			}
+			Item charm = ModItems.CHARMS.get(pureIndex);
+			boolean made = CharmRecipe.pureFor(serverPlayer.level().getServer(), charm).map(recipe -> recipe.craft(serverPlayer)).orElse(false);
+			this.broadcastChanges();
+			return made;
 		}
 		int index = buttonId - TOGGLE_BUTTON;
 		if (index < 0 || index >= ModItems.CHARMS.size()) {

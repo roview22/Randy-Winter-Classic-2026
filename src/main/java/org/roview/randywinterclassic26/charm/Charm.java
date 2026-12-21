@@ -59,6 +59,8 @@ public final class Charm {
 	/** Most notches a player can unlock. Everyone starts with 1. */
 	public static final int NOTCHES = 9;
 	public static final int STARTING_NOTCHES = 1;
+	/** Extra slots that only hold Pure charms (a Pure charm takes no notch and no ordinary slot). */
+	public static final int PURE_SLOTS = 5;
 	/** Item consumed to unlock notch 2, 3, ... 9 (index 0 = the second notch). */
 	public static final List<Item> UNLOCK_COSTS = List.of(Items.DIAMOND, Items.NAUTILUS_SHELL, Items.SNIFFER_EGG, Items.BREEZE_ROD,
 			Items.TOTEM_OF_UNDYING, Items.GOAT_HORN, Items.ECHO_SHARD, Items.ENCHANTED_GOLDEN_APPLE);
@@ -87,6 +89,16 @@ public final class Charm {
 			.persistent(ITEM_LIST_CODEC)
 			.copyOnDeath()
 			.syncWith(ITEM_LIST_STREAM_CODEC, AttachmentSyncPredicate.all()));
+
+	/**
+	 * Charms the player has made Pure (a subset of the collection, in the order they were purified). A Pure charm is
+	 * the same charm in every way except it costs 0 notches, is worn in one of the {@link #PURE_SLOTS} pure slots and
+	 * shows pale white. Only the owner needs to see it.
+	 */
+	public static final AttachmentType<List<Item>> PURE = AttachmentRegistry.create(RandyWinterClassic26.id("pure_charms"), builder -> builder
+			.persistent(ITEM_LIST_CODEC)
+			.copyOnDeath()
+			.syncWith(ITEM_LIST_STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
 	private static final String MODIFIER_SUFFIX = "_charm";
 	private static Set<Holder<Attribute>> charmAttributes;
@@ -167,10 +179,58 @@ public final class Charm {
 			return false;
 		}
 		unequip(player, item);
+		List<Item> pure = new ArrayList<>(player.getAttachedOrElse(PURE, List.of()));
+		if (pure.remove(item)) {
+			setOrRemove(player, PURE, pure);
+		}
 		List<Item> collection = new ArrayList<>(collection(player));
 		collection.remove(item);
 		setOrRemove(player, COLLECTION, collection);
 		return true;
+	}
+
+	// ---- Pure charms
+
+	/** Whether the charm is one of those that can be made Pure. */
+	public static boolean isPurifiable(Item item) {
+		return ModItems.PURE_FLOWERS.containsKey(item);
+	}
+
+	/** Whether the player has made this charm Pure. */
+	public static boolean isPure(Player player, Item item) {
+		return player.getAttachedOrElse(PURE, List.<Item>of()).contains(item);
+	}
+
+	/** Whether this charm is owned, can be Pure and isn't yet. */
+	public static boolean canPurify(Player player, Item item) {
+		return isPurifiable(item) && owns(player, item) && !isPure(player, item);
+	}
+
+	/**
+	 * Makes an owned, qualifying charm Pure for good. If it was worn it stays worn in a pure slot, or comes off when
+	 * all the pure slots are taken. Returns false if it can't be made Pure.
+	 */
+	public static boolean purify(Player player, Item item) {
+		if (!canPurify(player, item)) {
+			return false;
+		}
+		List<Item> pure = new ArrayList<>(player.getAttachedOrElse(PURE, List.of()));
+		pure.add(item);
+		player.setAttached(PURE, List.copyOf(pure));
+		if (isWearing(player, item) && equippedPure(player).size() > PURE_SLOTS) {
+			unequip(player, item);
+		}
+		return true;
+	}
+
+	/** Worn charms in the ordinary slots (those that aren't Pure). */
+	public static List<CharmItem> equippedNormal(Player player) {
+		return equipped(player).stream().filter(charm -> !isPure(player, charm)).toList();
+	}
+
+	/** Worn Pure charms. */
+	public static List<CharmItem> equippedPure(Player player) {
+		return equipped(player).stream().filter(charm -> isPure(player, charm)).toList();
 	}
 
 	// ---- Equipped
@@ -195,7 +255,7 @@ public final class Charm {
 	}
 
 	public enum EquipResult {
-		OK, NOT_OWNED, ALREADY_EQUIPPED, SAME_FAMILY, NO_NOTCHES, FULL;
+		OK, NOT_OWNED, ALREADY_EQUIPPED, SAME_FAMILY, NO_NOTCHES, FULL, FULL_PURE;
 
 		/** Why the charm can't be equipped, for the tooltip, or null when it can. */
 		public @Nullable Component reason() {
@@ -217,7 +277,10 @@ public final class Charm {
 				return EquipResult.SAME_FAMILY;
 			}
 		}
-		if (equipped.size() >= SLOTS) {
+		if (isPure(player, charm)) {
+			return equippedPure(player).size() >= PURE_SLOTS ? EquipResult.FULL_PURE : EquipResult.OK;
+		}
+		if (equippedNormal(player).size() >= SLOTS) {
 			return EquipResult.FULL;
 		}
 		return usedNotches(player) + cost(charm) > capacity(player) ? EquipResult.NO_NOTCHES : EquipResult.OK;
@@ -299,10 +362,15 @@ public final class Charm {
 		return item instanceof CharmItem charm ? charm.notches() : 0;
 	}
 
+	/** Notches the charm takes for this player: none if it is Pure. */
+	public static int cost(Player player, Item item) {
+		return isPure(player, item) ? 0 : cost(item);
+	}
+
 	public static int usedNotches(Player player) {
 		int used = 0;
 		for (CharmItem charm : equipped(player)) {
-			used += cost(charm);
+			used += cost(player, charm);
 		}
 		return used;
 	}
@@ -343,7 +411,7 @@ public final class Charm {
 	private static final int RECHECK_TICKS = 20;
 
 	/** What the loadout looked like when it was last made valid; not saved, so a respawned player starts fresh. */
-	private record Checked(List<Item> equipped, List<Item> collection, int capacity, long nextCheck) {
+	private record Checked(List<Item> equipped, List<Item> collection, List<Item> pure, int capacity, long nextCheck) {
 	}
 
 	private static final AttachmentType<Checked> CHECKED = AttachmentRegistry.create(RandyWinterClassic26.id("charm_checked"));
@@ -354,12 +422,13 @@ public final class Charm {
 			Checked last = player.getAttached(CHECKED);
 			long now = player.level().getGameTime();
 			if (last != null && now < last.nextCheck() && last.capacity() == capacity(player)
-					&& Objects.equals(last.equipped(), player.getAttached(EQUIPPED)) && Objects.equals(last.collection(), player.getAttached(COLLECTION))) {
+					&& Objects.equals(last.equipped(), player.getAttached(EQUIPPED)) && Objects.equals(last.collection(), player.getAttached(COLLECTION))
+					&& Objects.equals(last.pure(), player.getAttached(PURE))) {
 				continue;
 			}
 			enforceLoadout(player);
 			syncModifiers(player);
-			player.setAttached(CHECKED, new Checked(player.getAttached(EQUIPPED), player.getAttached(COLLECTION), capacity(player), now + RECHECK_TICKS));
+			player.setAttached(CHECKED, new Checked(player.getAttached(EQUIPPED), player.getAttached(COLLECTION), player.getAttached(PURE), capacity(player), now + RECHECK_TICKS));
 		}
 	}
 
@@ -375,11 +444,24 @@ public final class Charm {
 		List<Item> valid = new ArrayList<>();
 		Set<String> families = new HashSet<>();
 		int used = 0;
+		int normal = 0;
+		int pure = 0;
 		int capacity = capacity(player);
 		for (CharmItem charm : charms(raw)) {
-			if (owns(player, charm) && families.add(family(charm)) && used + cost(charm) <= capacity && valid.size() < SLOTS) {
+			boolean isPure = isPure(player, charm);
+			if (!owns(player, charm) || !families.add(family(charm))) {
+				continue;
+			}
+			if (isPure ? pure < PURE_SLOTS : normal < SLOTS && used + cost(charm) <= capacity) {
 				valid.add(charm);
-				used += cost(charm);
+				if (isPure) {
+					pure++;
+				} else {
+					normal++;
+					used += cost(charm);
+				}
+			} else {
+				families.remove(family(charm));
 			}
 		}
 		if (!valid.equals(raw)) {

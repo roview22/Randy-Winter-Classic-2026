@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "pure": true,
+  "result": "randywinterclassic26:wisdom_charm",
+  "shape": {
+    "key": {
+      "D": "minecraft:dragon_breath",
+      "F": "minecraft:allium"
+    },
+    "pattern": [
+      "DDD",
+      "DFD",
+      "DDD"
+    ]
+  }
+}

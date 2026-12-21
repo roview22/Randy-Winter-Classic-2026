@@ -13,6 +13,7 @@ import org.roview.randywinterclassic26.recipe.CharmRecipe;
 /** The server's charm recipes, kept for the Charms screen's recipe preview. */
 public final class CharmRecipesClient {
 	private static final Map<Item, CharmRecipe> BY_RESULT = new HashMap<>();
+	private static final Map<Item, CharmRecipe> PURE_BY_RESULT = new HashMap<>();
 
 	private CharmRecipesClient() {
 	}
@@ -20,10 +21,16 @@ public final class CharmRecipesClient {
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(CharmRecipesPayload.TYPE, (payload, context) -> {
 			BY_RESULT.clear();
+			PURE_BY_RESULT.clear();
 			for (CharmRecipe recipe : payload.recipes()) {
-				BY_RESULT.put(recipe.result(), recipe);
+				(recipe.pure() ? PURE_BY_RESULT : BY_RESULT).put(recipe.result(), recipe);
 			}
 		});
+	}
+
+	/** The recipe that makes the charm Pure, or null if it can't be. */
+	public static @Nullable CharmRecipe pureRecipeFor(Item charm) {
+		return PURE_BY_RESULT.get(charm);
 	}
 
 	public static @Nullable CharmRecipe recipeFor(Item charm) {

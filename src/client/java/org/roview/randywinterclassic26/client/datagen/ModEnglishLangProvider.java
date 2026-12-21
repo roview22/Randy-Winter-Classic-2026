@@ -323,6 +323,13 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("gui.randywinterclassic26.equip.same_family", "A charm of this family is already equipped");
 		builder.add("gui.randywinterclassic26.equip.no_notches", "Not enough free notches");
 		builder.add("gui.randywinterclassic26.equip.full", "All nine charm slots are full");
+		builder.add("gui.randywinterclassic26.equip.full_pure", "All five pure slots are full");
+		builder.add("gui.randywinterclassic26.purified", "%s is now Pure! It takes no notches");
+		builder.add("gui.randywinterclassic26.pure.label", "Pure (%s/%s)");
+		builder.add("gui.randywinterclassic26.pure.is", "Pure: takes no notches, worn in a pure slot");
+		builder.add("gui.randywinterclassic26.pure.click", "Shift + click to make it Pure");
+		builder.add("gui.randywinterclassic26.pure.missing", "Pure: missing items (shift + click when you have them)");
+		builder.add("gui.randywinterclassic26.recipe.title_pure", "Pure recipe");
 		builder.add("gui.randywinterclassic26.recipe.title", "Recipe");
 		builder.add("gui.randywinterclassic26.recipe.none", "No recipe yet");
 		builder.add("gui.randywinterclassic26.recipe.have", "\u2714 %s");
