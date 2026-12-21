@@ -3,6 +3,7 @@
   "result": "randywinterclassic26:rival_charm",
   "shape": {
     "key": {
+      "D": "minecraft:music_disc_pigstep",
       "E": "minecraft:echo_shard",
       "N": "minecraft:nether_star",
       "R": "minecraft:rabbit_foot",
@@ -10,7 +11,7 @@
     },
     "pattern": [
       "ERE",
-      "SNS",
+      "SND",
       "ERE"
     ]
   }

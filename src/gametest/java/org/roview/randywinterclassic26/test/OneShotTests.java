@@ -108,7 +108,10 @@ public class OneShotTests {
 			helper.assertFalse(cart.isAlive(), "the minecart survived");
 			helper.assertTrue(treasure.isAlive(), "a dropped treasure was destroyed");
 			helper.assertTrue(dropped.isAlive(), "a dropped item was destroyed");
-			helper.assertEntityNotPresent(EntityTypes.ITEM, new BlockPos(4, 2, 3));
+			// The chest's contents spilled out instead of vanishing.
+			int spilled = helper.getLevel().getEntitiesOfClass(ItemEntity.class, treasure.getBoundingBox().inflate(8),
+					item -> item != dropped && item.getItem().is(Items.DIAMOND)).stream().mapToInt(item -> item.getItem().getCount()).sum();
+			helper.assertValueEqual(spilled, 5, "diamonds that spilled from the chest");
 			helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, treasure.getBoundingBox().inflate(8),
 					item -> item != treasure && item != dropped).size() > 0, "the destroyed blocks dropped nothing");
 			treasure.discard();

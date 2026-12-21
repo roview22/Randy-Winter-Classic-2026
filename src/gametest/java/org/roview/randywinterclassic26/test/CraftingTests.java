@@ -102,8 +102,8 @@ public class CraftingTests {
 	@GameTest
 	public void upgradesNeedTheLowerTierAndKeepIt(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		// Super Strength Charm: 4 netherite ingots and a Heavy Core, plus Basic Strength in the collection.
-		player.getInventory().add(new ItemStack(Items.HEAVY_CORE));
+		// Super Strength Charm: 4 netherite ingots and an Ominous Trial Key, plus Basic Strength in the collection.
+		player.getInventory().add(new ItemStack(Items.OMINOUS_TRIAL_KEY));
 		player.getInventory().add(new ItemStack(Items.NETHERITE_INGOT, 4));
 		helper.assertFalse(click(player, ModItems.SUPER_STRENGTH_CHARM), "not without Basic Strength");
 		helper.assertValueEqual(player.getInventory().countItem(Items.NETHERITE_INGOT), 4, "nothing used");
@@ -172,6 +172,22 @@ public class CraftingTests {
 					.anyMatch(ingredient -> ingredient.items().anyMatch(holder -> holder.value() == item));
 			helper.assertTrue(has, BuiltInRegistries.ITEM.getKey(charm).getPath() + " no longer needs " + BuiltInRegistries.ITEM.getKey(item).getPath());
 		});
+		java.util.Map<Item, Item> more = java.util.Map.of(
+				ModItems.SUPER_LUCK_CHARM, Items.DEEPSLATE_EMERALD_ORE, ModItems.TIDE_CHARM, Items.SPONGE, ModItems.VEINMINER_CHARM, Items.ANCIENT_DEBRIS,
+				ModItems.RIVAL_CHARM, Items.MUSIC_DISC_PIGSTEP, ModItems.ENDERMAN_CHARM, Items.DRAGON_HEAD, ModItems.SUPER_HEALTH_CHARM, Items.WITHER_SKELETON_SKULL,
+				ModItems.SUPER_STRENGTH_CHARM, Items.OMINOUS_TRIAL_KEY, ModItems.PHOENIX_CHARM, Items.DRIED_GHAST, ModItems.HEARTBEAM_CHARM, Items.HEAVY_CORE);
+		more.forEach((charm, item) -> {
+			var recipe = CharmRecipe.forCharm(helper.getLevel().getServer(), charm).orElseThrow();
+			boolean has = recipe.shape().orElseThrow().ingredients().stream().flatMap(java.util.Optional::stream)
+					.anyMatch(ingredient -> ingredient.items().anyMatch(holder -> holder.value() == item));
+			helper.assertTrue(has, BuiltInRegistries.ITEM.getKey(charm).getPath() + " no longer needs " + BuiltInRegistries.ITEM.getKey(item).getPath());
+		});
+		// Super Strength gave up the Heavy Core (One Shot takes it now); Phoenix needs two totems, not four.
+		helper.assertTrue(CharmRecipe.forCharm(helper.getLevel().getServer(), ModItems.SUPER_STRENGTH_CHARM).orElseThrow().shape().orElseThrow().ingredients().stream()
+				.flatMap(java.util.Optional::stream).noneMatch(ingredient -> ingredient.items().anyMatch(holder -> holder.value() == Items.HEAVY_CORE)), "Super Strength still needs a Heavy Core");
+		long totems = CharmRecipe.forCharm(helper.getLevel().getServer(), ModItems.PHOENIX_CHARM).orElseThrow().shape().orElseThrow().ingredients().stream()
+				.flatMap(java.util.Optional::stream).filter(ingredient -> ingredient.items().anyMatch(holder -> holder.value() == Items.TOTEM_OF_UNDYING)).count();
+		helper.assertValueEqual(totems, 2L, "totems in Phoenix");
 		// Lucky now takes two rabbit feet, not four; Wisdom no longer needs bottles o' enchanting.
 		long feet = CharmRecipe.forCharm(helper.getLevel().getServer(), ModItems.BASIC_LUCK_CHARM).orElseThrow().shape().orElseThrow().ingredients().stream()
 				.flatMap(java.util.Optional::stream).filter(ingredient -> ingredient.items().anyMatch(holder -> holder.value() == Items.RABBIT_FOOT)).count();

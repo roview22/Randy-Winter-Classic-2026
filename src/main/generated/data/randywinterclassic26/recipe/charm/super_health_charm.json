@@ -7,10 +7,11 @@
   "shape": {
     "key": {
       "E": "minecraft:enchanted_golden_apple",
-      "G": "minecraft:gold_block"
+      "G": "minecraft:gold_block",
+      "S": "minecraft:wither_skeleton_skull"
     },
     "pattern": [
-      "GEG",
+      "SEG",
       "G G"
     ]
   }

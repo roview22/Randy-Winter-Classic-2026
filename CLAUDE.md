@@ -14,7 +14,7 @@ Adding a charm · Testing · 26.4 API facts
 ## Status (2026-12-20)
 - 57 charms, all implemented, with recipes, icons, advancements and tests. 163 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
-- Latest change (2026-12-21): nine recipes now need items from particular places (user-approved list: Lucky, Wisdom, Ironclad, Keepsake, Icarus, Satiety, Explosive Arrow, Basic Satchel, Zoom; see Recipes). An assessment also flagged Super Strength (Heavy Core is ominous-vault only), Phoenix (4 Totems), Giant and One Shot as hard; the user chose not to change them yet. Before that: **Flashtime was removed from The Rival** (user); everything that breaks blocks now drops them (Viltrumite flight, punches, slam and crash craters; One Shot's tunnel, whose containers spill); The Rival's tooltip now reads "I HAVE... NO RIVAL!". Before that (2026-12-21): portals are now saved with the world (kept through relog and death, cleared when the charm comes off); the Shrimp Charm now needs all four fragments and every other charm (the recipe panel shows "Every other charm: n/56"); the Dream Luck icon and the Lucky / Dream Luck names. Before that (2026-12-20): a rebuilt Charms menu (see How charms work: Hollow Knight layout, collection sorted by rarity in a scrolling list with a section per rarity, no changes in combat; **drawn by code that has not been seen on a real client**, so run the client gametest and look at the menu screenshots) and charm names without "Charm" ("Icarus", "Basic Mining", "Shrimp"); before that the Hat and Toothbrush Charms (the menu grid is now seven rows, so the client gametest's click positions and the menu screenshots need a look; hat drawing unseen in game); before them the Ironclad and Wolfpack Charms (summoned helpers, `DefenderPower`); before them the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
+- Latest change (2026-12-21): eight more recipes got place-specific items (Dream Luck: deepslate emerald ore; Tide: sponges; Veinminer: ancient debris; The Rival: Pigstep disc; Enderman: Dragon Head; Super Health: Wither Skeleton Skull; Super Strength: Ominous Trial Key instead of the Heavy Core; Phoenix: 2 Totems + 2 Dried Ghasts) and One Shot now needs the Heavy Core. Before that: nine recipes now need items from particular places (user-approved list: Lucky, Wisdom, Ironclad, Keepsake, Icarus, Satiety, Explosive Arrow, Basic Satchel, Zoom; see Recipes). An assessment also flagged Super Strength (Heavy Core is ominous-vault only), Phoenix (4 Totems), Giant and One Shot as hard; the user has since changed Super Strength and Phoenix (see Recipes); Giant and One Shot stay hard on purpose. Before that: **Flashtime was removed from The Rival** (user); everything that breaks blocks now drops them (Viltrumite flight, punches, slam and crash craters; One Shot's tunnel, whose containers spill); The Rival's tooltip now reads "I HAVE... NO RIVAL!". Before that (2026-12-21): portals are now saved with the world (kept through relog and death, cleared when the charm comes off); the Shrimp Charm now needs all four fragments and every other charm (the recipe panel shows "Every other charm: n/56"); the Dream Luck icon and the Lucky / Dream Luck names. Before that (2026-12-20): a rebuilt Charms menu (see How charms work: Hollow Knight layout, collection sorted by rarity in a scrolling list with a section per rarity, no changes in combat; **drawn by code that has not been seen on a real client**, so run the client gametest and look at the menu screenshots) and charm names without "Charm" ("Icarus", "Basic Mining", "Shrimp"); before that the Hat and Toothbrush Charms (the menu grid is now seven rows, so the client gametest's click positions and the menu screenshots need a look; hat drawing unseen in game); before them the Ironclad and Wolfpack Charms (summoned helpers, `DefenderPower`); before them the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
   added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
   yet seen in game. Also the middle (Rare) tier of the seven families was removed; each is now Basic X →
   Super X. Before that (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
@@ -264,13 +264,13 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Basic Mining | iron pickaxe, iron blocks, coal blocks |
 | Super Mining | Nether Star, netherite ingots + Basic |
 | Lucky | gold block, 2 rabbit feet, emeralds |
-| Dream Luck | Heart of the Sea, gold blocks + Lucky |
+| Dream Luck | Heart of the Sea, deepslate emerald ore (needs Silk Touch), gold blocks + Lucky |
 | Basic Strength | iron sword, iron blocks, blaze powder |
-| Super Strength | Heavy Core, netherite ingots + Basic |
+| Super Strength | Ominous Trial Key, netherite ingots + Basic |
 | Basic Resistance | iron chestplate, iron blocks, obsidian |
 | Super Resistance | Totem of Undying, shulker shells + Basic |
 | Basic Health | golden apple, gold ingots, glistering melon |
-| Super Health | Enchanted Golden Apple, gold blocks + Basic |
+| Super Health | Enchanted Golden Apple, Wither Skeleton Skull, gold blocks + Basic |
 | Basic Map | compass, map, paper, copper ingots |
 | Super Map | recovery compass, echo shards, gold blocks + Basic |
 | Shroud | black wool, phantom membranes, glow ink sacs |
@@ -284,9 +284,9 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Tiny | brown mushroom blocks, rabbit hide |
 | Giant | red mushroom blocks, slime blocks |
 | Satiety | cake, golden carrots, glow berries + Hearth |
-| Tide | Heart of the Sea, nautilus shells, prismarine crystals |
+| Tide | Heart of the Sea, nautilus shells, sponges |
 | Infinity | Nether Star, lapis blocks, bottles o' enchanting |
-| Veinminer | diamond pickaxe, iron axes, diamonds, redstone blocks |
+| Veinminer | diamond pickaxe, iron axes, diamonds, ancient debris, redstone blocks |
 | Ender Chest | chest, ender pearls, obsidian |
 | Basic Satchel | chest, leather, turtle scutes |
 | Super Satchel | ender chest, diamond blocks, shulker shells + Basic |
@@ -297,11 +297,11 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Explosive Arrow | End Crystal, TNT, wind charges |
 | Ironclad | iron ingots, carved pumpkin, village bell |
 | Wolfpack | bones, raw beef, wolf armor |
-| Phoenix | Enchanted Golden Apple, Totems of Undying, blaze rods |
-| One Shot | beacon, End Crystals, redstone blocks |
-| The Rival | Nether Star, echo shards, rabbit feet, sugar |
+| Phoenix | Enchanted Golden Apple, 2 Totems of Undying, 2 Dried Ghasts, blaze rods |
+| One Shot | beacon, End Crystals, Heavy Core, redstone blocks |
+| The Rival | Nether Star, echo shards, rabbit feet, sugar, Music Disc Pigstep |
 | Icarus' | Nether Star, elytra, feathers, honeycomb, phantom membranes + Double Jump |
-| Enderman | Nether Star, dragon's breath, ender pearls |
+| Enderman | Nether Star, dragon's breath, ender pearls, Dragon Head |
 | Shrimp | **no items**: all four Shrimp Fragments + **every other charm in the collection** (user, 2026-12-21; the recipe flag `every_other_charm`, so new charms count automatically; the Legendaries are no longer named in it) |
 
 ## Keys, commands, gamerules

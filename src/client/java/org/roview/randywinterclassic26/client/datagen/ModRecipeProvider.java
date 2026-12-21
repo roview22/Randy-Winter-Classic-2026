@@ -84,20 +84,22 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('G', Items.GOLD_BLOCK)
 						.save(this.output);
 
-				// Dream Luck: Lucky, Heart of the Sea, gold blocks.
+				// Dream Luck: Lucky, Heart of the Sea, deepslate emerald ore (Silk Touch), gold blocks.
 				this.charm(ModItems.SUPER_LUCK_CHARM)
 						.pattern("GHG")
-						.pattern("G G")
+						.pattern("GDG")
 						.define('G', Items.GOLD_BLOCK)
 						.define('H', Items.HEART_OF_THE_SEA)
+						.define('D', Items.DEEPSLATE_EMERALD_ORE)
 						.requires(ModItems.BASIC_LUCK_CHARM)
 						.save(this.output);
 
-				// The Rival (Legendary): echo shards, rabbit feet, sugar and a Nether Star.
+				// The Rival (Legendary): echo shards, rabbit feet, sugar, Music Disc Pigstep and a Nether Star.
 				this.charm(ModItems.RIVAL_CHARM)
 						.pattern("ERE")
-						.pattern("SNS")
+						.pattern("SND")
 						.pattern("ERE")
+						.define('D', Items.MUSIC_DISC_PIGSTEP)
 						.define('E', Items.ECHO_SHARD)
 						.define('R', Items.RABBIT_FOOT)
 						.define('S', Items.SUGAR)
@@ -143,26 +145,28 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('A', Items.GOLDEN_APPLE)
 						.save(this.output);
 
-				// Super Health Charm: Basic Health Charm, Enchanted Golden Apple (treasure loot), gold blocks.
+				// Super Health Charm: Basic Health Charm, Enchanted Golden Apple (treasure loot), a Wither Skeleton Skull, gold blocks.
 				this.charm(ModItems.SUPER_HEALTH_CHARM)
-						.pattern("GEG")
+						.pattern("SEG")
 						.pattern("G G")
+						.define('S', Items.WITHER_SKELETON_SKULL)
 						.define('G', Items.GOLD_BLOCK)
 						.define('E', Items.ENCHANTED_GOLDEN_APPLE)
 						.requires(ModItems.BASIC_HEALTH_CHARM)
 						.save(this.output);
 
-				// Phoenix Charm (Legendary): Enchanted Golden Apple, Totems of Undying, blaze rods.
+				// Phoenix Charm (Legendary): Enchanted Golden Apple, two Totems of Undying, two Dried Ghasts, blaze rods.
 				this.charm(ModItems.PHOENIX_CHARM)
 						.pattern("BTB")
-						.pattern("TET")
+						.pattern("GEG")
 						.pattern("BTB")
 						.define('B', Items.BLAZE_ROD)
 						.define('T', Items.TOTEM_OF_UNDYING)
+						.define('G', Items.DRIED_GHAST)
 						.define('E', Items.ENCHANTED_GOLDEN_APPLE)
 						.save(this.output);
 
-				// Heartbeam Charm (Legendary): beacon, End Crystals, redstone blocks.
+				// Heartbeam Charm (Legendary): beacon, End Crystals, a Heavy Core, redstone blocks.
 				// Icarus' Charm (Legendary): feathers, an elytra, honeycomb wax, phantom membranes and a Nether Star.
 				this.charm(ModItems.ICARUS_CHARM)
 						.pattern("FEF")
@@ -177,9 +181,10 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.save(this.output);
 
 				this.charm(ModItems.HEARTBEAM_CHARM)
-						.pattern("RCR")
+						.pattern("HCR")
 						.pattern("CBC")
 						.pattern("RCR")
+						.define('H', Items.HEAVY_CORE)
 						.define('R', Items.REDSTONE_BLOCK)
 						.define('C', Items.END_CRYSTAL)
 						.define('B', Items.BEACON)
@@ -361,9 +366,10 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 
 				// Enderman (Legendary): ender pearls, dragon's breath and a Nether Star.
 				this.charm(ModItems.ENDERMAN_CHARM)
-						.pattern("PDP")
+						.pattern("HDP")
 						.pattern("DSD")
 						.pattern("PDP")
+						.define('H', Items.DRAGON_HEAD)
 						.define('P', Items.ENDER_PEARL)
 						.define('D', Items.DRAGON_BREATH)
 						.define('S', Items.NETHER_STAR)
@@ -410,7 +416,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.pattern("PNP")
 						.pattern("NHN")
 						.pattern("PNP")
-						.define('P', Items.PRISMARINE_CRYSTALS)
+						.define('P', Items.SPONGE)
 						.define('N', Items.NAUTILUS_SHELL)
 						.define('H', Items.HEART_OF_THE_SEA)
 						.save(this.output);
@@ -425,12 +431,13 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.save(this.output);
 
 				this.charm(ModItems.VEINMINER_CHARM)
-						.pattern("RDR")
-						.pattern("APA")
-						.pattern("RDR")
+						.pattern("ADR")
+						.pattern("IPI")
+						.pattern("RDA")
+						.define('A', Items.ANCIENT_DEBRIS)
 						.define('R', Items.REDSTONE_BLOCK)
 						.define('D', Items.DIAMOND)
-						.define('A', Items.IRON_AXE)
+						.define('I', Items.IRON_AXE)
 						.define('P', Items.DIAMOND_PICKAXE)
 						.save(this.output);
 
@@ -591,12 +598,12 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('B', Items.LEATHER_BOOTS)
 						.save(this.output);
 
-				// Super Strength Charm: Basic Strength Charm, Heavy Core, netherite ingots.
+				// Super Strength Charm: Basic Strength Charm, an Ominous Trial Key, netherite ingots.
 				this.charm(ModItems.SUPER_STRENGTH_CHARM)
 						.pattern("NHN")
 						.pattern("N N")
 						.define('N', Items.NETHERITE_INGOT)
-						.define('H', Items.HEAVY_CORE)
+						.define('H', Items.OMINOUS_TRIAL_KEY)
 						.requires(ModItems.BASIC_STRENGTH_CHARM)
 						.save(this.output);
 			}

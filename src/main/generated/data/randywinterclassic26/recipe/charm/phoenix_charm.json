@@ -5,11 +5,12 @@
     "key": {
       "B": "minecraft:blaze_rod",
       "E": "minecraft:enchanted_golden_apple",
+      "G": "minecraft:dried_ghast",
       "T": "minecraft:totem_of_undying"
     },
     "pattern": [
       "BTB",
-      "TET",
+      "GEG",
       "BTB"
     ]
   }

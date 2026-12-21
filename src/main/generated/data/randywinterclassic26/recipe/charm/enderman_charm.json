@@ -4,11 +4,12 @@
   "shape": {
     "key": {
       "D": "minecraft:dragon_breath",
+      "H": "minecraft:dragon_head",
       "P": "minecraft:ender_pearl",
       "S": "minecraft:nether_star"
     },
     "pattern": [
-      "PDP",
+      "HDP",
       "DSD",
       "PDP"
     ]

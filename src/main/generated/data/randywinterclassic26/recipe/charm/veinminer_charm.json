@@ -3,15 +3,16 @@
   "result": "randywinterclassic26:veinminer_charm",
   "shape": {
     "key": {
-      "A": "minecraft:iron_axe",
+      "A": "minecraft:ancient_debris",
       "D": "minecraft:diamond",
+      "I": "minecraft:iron_axe",
       "P": "minecraft:diamond_pickaxe",
       "R": "minecraft:redstone_block"
     },
     "pattern": [
-      "RDR",
-      "APA",
-      "RDR"
+      "ADR",
+      "IPI",
+      "RDA"
     ]
   }
 }

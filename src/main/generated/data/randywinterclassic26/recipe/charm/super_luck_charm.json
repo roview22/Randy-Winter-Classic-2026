@@ -6,12 +6,13 @@
   "result": "randywinterclassic26:super_luck_charm",
   "shape": {
     "key": {
+      "D": "minecraft:deepslate_emerald_ore",
       "G": "minecraft:gold_block",
       "H": "minecraft:heart_of_the_sea"
     },
     "pattern": [
       "GHG",
-      "G G"
+      "GDG"
     ]
   }
 }
