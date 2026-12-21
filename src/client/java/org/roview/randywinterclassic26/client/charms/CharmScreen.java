@@ -207,6 +207,9 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			slotBackground(graphics, sx, y + FRAGMENT_Y);
 			graphics.item(new ItemStack(ShrimpFragments.ALL.get(i)), sx, y + FRAGMENT_Y);
 		}
+		// The Shrimp Charm itself: it sits below the scrolling window, so the loop above (clipped to it) never draws it.
+		slotBackground(graphics, x + slotX(COLUMNS - 1), y + FRAGMENT_Y);
+		graphics.item(new ItemStack(ModItems.SHRIMP_CHARM), x + slotX(COLUMNS - 1), y + FRAGMENT_Y);
 
 		// Over the icons: dim charms not crafted yet, mark equipped ones, show each cost, highlight the hovered one.
 		graphics.nextStratum();

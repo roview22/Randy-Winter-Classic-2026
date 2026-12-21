@@ -106,11 +106,20 @@ public class StackingTests {
 
 		ServerPlayer player = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(3.5, 1, 6.5));
 		TestSupport.equip(player, ModItems.SUPER_MINING_CHARM, ModItems.SUPER_LUCK_CHARM);
-		helper.setBlock(5, 1, 6, Blocks.IRON_ORE);
-		helper.setBlock(6, 1, 6, Blocks.STONE);
-		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(5, 1, 6)));
-		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(6, 1, 6)));
-		helper.assertTrue(dropped(helper, Items.RAW_IRON) > 1, "Fortune didn't apply to the ore: " + dropped(helper, Items.RAW_IRON));
+		// Eight ores: one Fortune roll can come up as a single item, eight in a row practically never do.
+		for (int x = 4; x < 8; x++) {
+			for (int z = 6; z < 8; z++) {
+				helper.setBlock(x, 1, z, Blocks.IRON_ORE);
+			}
+		}
+		helper.setBlock(5, 2, 6, Blocks.STONE);
+		for (int x = 4; x < 8; x++) {
+			for (int z = 6; z < 8; z++) {
+				player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(x, 1, z)));
+			}
+		}
+		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(5, 2, 6)));
+		helper.assertTrue(dropped(helper, Items.RAW_IRON) > 8, "Fortune didn't apply to the ores: " + dropped(helper, Items.RAW_IRON));
 		helper.assertTrue(dropped(helper, Items.STONE) == 1 && dropped(helper, Items.COBBLESTONE) == 0, "Silk Touch didn't apply to the stone");
 		TestSupport.remove(player);
 		helper.succeed();

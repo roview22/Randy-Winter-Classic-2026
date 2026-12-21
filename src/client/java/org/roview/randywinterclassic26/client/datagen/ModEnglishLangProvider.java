@@ -178,6 +178,7 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.super_satchel", "\u25a4 54 extra inventory slots");
 		builder.add("tooltip.randywinterclassic26.perk.satchel.hint", "Beside your inventory. Spills if you take this off.");
 		builder.add("gui.randywinterclassic26.open_ender_chest", "Ender Chest");
+		builder.add("gui.randywinterclassic26.open_charms", "Charms");
 		builder.add(ModItems.KEEPSAKE_CHARM, "Keepsake");
 		builder.add("item.randywinterclassic26.keepsake_charm.desc", "What's yours stays yours.");
 		builder.add("tooltip.randywinterclassic26.perk.keepsake", "\u2691 Keep your items and experience when you die");

@@ -159,10 +159,10 @@ public class NotchTests {
 			helper.assertFalse(Charm.isWearing(player, ModItems.SHROUD_CHARM), "over-budget charm unequipped");
 			helper.assertTrue(Charm.owns(player, ModItems.SHROUD_CHARM), "still in the collection");
 			player.setAttached(Charm.EQUIPPED, java.util.List.of(ModItems.GROWTH_CHARM));
-			helper.runAfterDelay(3, () -> {
+			// Polled, not timed: the framework can run a nested delayed step before the server tick that enforces the loadout.
+			helper.succeedWhen(() -> {
 				helper.assertFalse(Charm.isWearing(player, ModItems.GROWTH_CHARM), "a charm you don't own comes off");
 				TestSupport.remove(player);
-				helper.succeed();
 			});
 		});
 	}

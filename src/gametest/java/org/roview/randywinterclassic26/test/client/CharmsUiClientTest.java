@@ -453,6 +453,28 @@ public class CharmsUiClientTest implements FabricClientGameTest {
 			closeMenu();
 		});
 
+		scene("inventory charms button", () -> {
+			onServer(world, player -> equip(player, ModItems.ENDER_CHEST_CHARM));
+			context.waitTicks(5);
+			context.getInput().pressKey(options -> options.keyInventory);
+			context.waitTicks(10);
+			shot("inventory_with_charms_and_ender_chest_buttons");
+			double[] at = context.computeOnClient(client -> {
+				var screen = (org.roview.randywinterclassic26.client.mixin.AbstractContainerScreenAccessor) client.gui.screen();
+				double scale = client.getWindow().getGuiScale();
+				return new double[] {(screen.randywinterclassic26$getLeftPos() + org.roview.randywinterclassic26.client.InventoryExtras.CHARMS_BUTTON_X + 9) * scale,
+						(screen.randywinterclassic26$getTopPos() + org.roview.randywinterclassic26.client.InventoryExtras.BUTTON_Y + 9) * scale};
+			});
+			context.getInput().setCursorPos(at[0], at[1]);
+			context.waitTicks(30);
+			shot("inventory_charms_button_hover");
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			context.waitForScreen(CharmScreen.class);
+			context.waitTicks(3);
+			shot("charms_menu_from_the_inventory_button");
+			closeMenu();
+		});
+
 		onServer(world, player -> equip(player));
 	}
 

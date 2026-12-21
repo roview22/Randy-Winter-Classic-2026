@@ -83,7 +83,7 @@ public class OneShotTests {
 		Entity cart = helper.spawn(EntityTypes.CHEST_MINECART, new Vec3(5.5, 1, 3.5));
 		((net.minecraft.world.Container) cart).setItem(0, new ItemStack(Items.EMERALD, 5));
 		ItemEntity treasure = helper.spawnItem(ModItems.SHRIMP_CHARM, new Vec3(6.5, 2, 3.5));
-		ItemEntity dropped = helper.spawnItem(Items.DIAMOND, new Vec3(5.5, 2, 3.5));
+		ItemEntity dropped = helper.spawnItem(Items.APPLE, new Vec3(5.5, 2, 3.5)); // not a diamond: it would merge with the chest's spilled diamonds
 		Entity orb = helper.spawn(EntityTypes.EXPERIENCE_ORB, new Vec3(5.5, 2, 3.5));
 		// Held in place, or it would drift to the shooter and be picked up.
 		Vec3 spot = orb.position();
