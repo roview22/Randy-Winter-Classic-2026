@@ -79,6 +79,19 @@ public class DedicatedServerClientTest implements FabricClientGameTest {
 				context.takeScreenshot("server_02_after_flying_slam");
 				check(context.computeOnClient(client -> client.player != null && client.getConnection() != null), "disconnected after the flying slam");
 
+				// Xaero's waypoint keys with no Super Map: its waypoints are locked, and its own code crashed the client here.
+				server.runOnServer(s -> equip(s.getPlayerList().getPlayers().getFirst(), ModItems.BASIC_MAP_CHARM));
+				context.waitTicks(20);
+				for (int key : new int[] {InputConstants.KEY_B, InputConstants.KEY_U}) {
+					context.getInput().pressKey(key);
+					context.waitTicks(10);
+					String screen = context.computeOnClient(client -> String.valueOf(client.gui.screen()));
+					System.out.println("LOCKED-KEY " + key + " -> " + screen);
+					check(!screen.contains("xaero.common.gui.Gui"), "a locked Xaero waypoint screen opened: " + screen);
+					context.runOnClient(client -> client.gui.setScreen(null));
+				}
+				context.takeScreenshot("server_02b_waypoints_locked");
+
 				// Enderman with the Super Map: teleport with V.
 				server.runOnServer(s -> {
 					ServerPlayer player = s.getPlayerList().getPlayers().getFirst();

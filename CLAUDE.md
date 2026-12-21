@@ -32,7 +32,7 @@ Adding a charm · Testing · 26.4 API facts
 - Minecraft 26.4.1 · Java 25 · Fabric Loader 0.20.1 · Fabric API 0.170.0+26.4.1 (see `gradle.properties`).
 - Loom 1.20-SNAPSHOT (plugin id `net.fabricmc.fabric-loom`) · Gradle 9.9.4 (wrapper).
 - Xaero's Minimap `fabric-26.4-26.6.4` and World Map `fabric-26.4-1.47.5`, from Modrinth's maven, `runtimeOnly`.
-- Mod id `randywinterclassic26`; package `org.roview.randywinterclassic26`; mod version 1.0.1 (1.0.0 was released first, with a corrupt Necromancer icon; releases are GitHub Releases tagged `v<version>` with the jar attached, and the `version` in `gradle.properties` must be bumped for each).
+- Mod id `randywinterclassic26`; package `org.roview.randywinterclassic26`; mod version 1.0.2 (1.0.1 fixed the Necromancer icon; 1.0.0 was released first, with a corrupt Necromancer icon; releases are GitHub Releases tagged `v<version>` with the jar attached, and the `version` in `gradle.properties` must be bumped for each).
   `RandyWinterClassic26.id("x")` makes `randywinterclassic26:x`.
 - Loom uses `splitEnvironmentSourceSets()`. `gradle.properties` turns on parallel builds and the configuration
   cache, with `-Xmx1G`.
@@ -353,6 +353,7 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
   fragment, one for every charm. Criteria are `impossible`; code awards them on learn, on fragment grant and on join.
 
 ## Map mods (Xaero's)
+- **Xaero's Minimap crashed the client on its waypoint keys (B, U) for anyone without the Super Map** (user, 2026-12-21; `ClassCastException: Gui cannot be cast to Minecraft`). Cause: with the "No Waypoints" lock on, Xaero's own `Gui.setScreen` mixin swaps the screen for null and casts the Gui to a Minecraft. Fixed by `XaeroLockedScreenMixin` (priority 500, runs first): it cancels the two waypoint screens (by class name) while the lock is on and shows "Waypoints need the Super Map Charm". Reproduced and fixed in `DedicatedServerClientTest`. Not Sodium's fault. If another Xaero screen ever gets locked the same way, add its class to `WAYPOINT_SCREENS`.
 - **Xaero's Minimap and World Map are required**, on the server and every client.
   All Rights Reserved: link to the official downloads, never bundle or repackage them. XaeroLib is inside their jars.
 - The Map Charms work by giving Xaero's own "No Minimap / World Map / Radar / Waypoints / Cave Maps" effects to
@@ -368,7 +369,7 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 - After updating Xaero, run the client gametest and look at screenshots 10 to 13.
 
 ## Deploying (what the user was told)
-- `./gradlew build` → `build/libs/randywinterclassic26-1.0.1.jar` (not the `-sources` jar).
+- `./gradlew build` → `build/libs/randywinterclassic26-1.0.2.jar` (not the `-sources` jar).
 - After any change, the server and every client need the new jar. Bump `version` in `gradle.properties` for each
   release so the file names differ, and tell the user to redistribute the jar.
 - Server **and** every client need four jars in `mods`: this mod, Fabric API, Xaero's Minimap, Xaero's World Map,
@@ -382,7 +383,6 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 
 ## Known issues and open items
 **Known, not fixed**
-- **Xaero's Minimap crashes the client on its "add waypoint" key (B)** on the user's Prism instance (Xaero + Sodium + this mod; `ClassCastException: Gui cannot be cast to Minecraft` in Xaero's `Gui.setScreen` mixin, 2026-12-21). It did not reproduce in the dev setup without Sodium, and this mod has no mixin on `Gui`. Not ours; the user avoids B.
 - With the recipe book open and a GUI narrower than 448 px, the satchel panel clips a little. Fine at 1080p.
 
 **Not tested**
@@ -536,7 +536,7 @@ re-check the charm and cooldown for every client request.
     Treasure, Audit (relog, respawn, adventure, teams, logging out mid-power) and Sweep (every charm through
     relog/respawn/removal; random-click duplication checks) classes, all named `<Name>Tests`.
   - **`LoadoutSweepTests`** wears every legal pair of charms (about 1,500, in six parallel slices) and 200 random full loadouts, exercising each (damage, XP, full inventory, mining, hunger, double jump) and taking it off: nothing may throw, the charms must stay on, and every attribute must return to its starting value (catches modifier leaks). **`StackingTests`** checks the pairs whose powers really interact (see Adding a charm, step 9). A sweep must only touch its own `helper.getBounds()`: tests in a batch run in parallel in one level.
-  - `DedicatedServerClientTest` (a third client gametest): the real client joins a real dedicated server (`createServer()`), slams three times (timing the server work: 7 to 56 ms, about 400 to 560 item entities left), teleports as Enderman with the Super Map, and presses Xaero's B key. Passed. It does not load Sodium or other mods.
+  - `DedicatedServerClientTest` (a third client gametest): the real client joins a real dedicated server (`createServer()`), slams three times (timing the server work: 7 to 56 ms, about 400 to 560 item entities left), teleports as Enderman with the Super Map, and presses Xaero's B key. It also presses Xaero's B and U keys without the Super Map (the crash below). It does not load Sodium or other mods.
   - `CharmsUiClientTest` also has `menuEdgeCases` (real mouse: wheel scrolling clamped at both ends, right clicks ignored, a charm that doesn't fit stays off, locked and unaffordable notches, an uncraftable charm, exactly one diamond per unlock, the combat lock, Escape) and the inventory Charms button; assertions throw and print `UI-SCENE-FAILED`.
   - `CharmsUiClientTest` also has `comboScenes` (Hat + Invisibility, Prop + Invisibility, two Epics on the chest, Giant + Reach, Tiny + Hat, Necromancer beside a zombie and skeleton, Satiety + Hearth + Infinity HUD, nine Commons and an archer loadout in the menu): last run showed nothing wrong.
   - Look for "All N required tests passed" or "failed at" in the output.

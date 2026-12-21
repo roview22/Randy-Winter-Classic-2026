@@ -70,6 +70,7 @@
   "gui.randywinterclassic26.waypoint_no_height": "That waypoint has no height set. Edit it to teleport there.",
   "gui.randywinterclassic26.waypoint_other_dimension": "You can only teleport to waypoints in this dimension.",
   "gui.randywinterclassic26.waypoint_recharging": "Waypoint teleport recharging: %s s",
+  "gui.randywinterclassic26.waypoints_locked": "Waypoints need the Super Map Charm",
   "hud.randywinterclassic26.broken": "Broken",
   "hud.randywinterclassic26.brush_ready": "Brush ready [%s]",
   "hud.randywinterclassic26.fly": "Fly [%s x2], boost [%s]",

@@ -18,6 +18,7 @@
 		"PlayerTravelMixin",
 		"XaeroRadarMixin",
 		"XaeroWaypointTeleportMixin",
+		"XaeroLockedScreenMixin",
 		"SatchelPanelMixin",
 		"SatchelClickMixin",
 		"SatchelRecipeBookMixin",

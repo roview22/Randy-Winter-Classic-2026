@@ -260,6 +260,7 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("key.randywinterclassic26.phase", "Phase (The Rival)");
 		builder.add("hud.randywinterclassic26.phase", "Phase %s%% [%s]");
 		builder.add("hud.randywinterclassic26.zoom", "Zoom %sx");
+		builder.add("gui.randywinterclassic26.waypoints_locked", "Waypoints need the Super Map Charm");
 		builder.add("hud.randywinterclassic26.speed_force", "SPEED FORCE");
 		builder.add("hud.randywinterclassic26.light_speed", "LIGHT SPEED");
 		builder.add("hud.randywinterclassic26.supersonic", "SUPERSONIC");
