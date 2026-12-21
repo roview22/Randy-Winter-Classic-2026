@@ -43,7 +43,8 @@
 		],
 		"fabric-client-gametest": [
 			"org.roview.randywinterclassic26.test.client.CharmsClientTest",
-			"org.roview.randywinterclassic26.test.client.CharmsUiClientTest"
+			"org.roview.randywinterclassic26.test.client.CharmsUiClientTest",
+			"org.roview.randywinterclassic26.test.client.DedicatedServerClientTest"
 		]
 	},
 	"depends": {

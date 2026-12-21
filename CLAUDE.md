@@ -382,6 +382,7 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 
 ## Known issues and open items
 **Known, not fixed**
+- **Xaero's Minimap crashes the client on its "add waypoint" key (B)** on the user's Prism instance (Xaero + Sodium + this mod; `ClassCastException: Gui cannot be cast to Minecraft` in Xaero's `Gui.setScreen` mixin, 2026-12-21). It did not reproduce in the dev setup without Sodium, and this mod has no mixin on `Gui`. Not ours; the user avoids B.
 - With the recipe book open and a GUI narrower than 448 px, the satchel panel clips a little. Fine at 1080p.
 
 **Not tested**
@@ -535,6 +536,7 @@ re-check the charm and cooldown for every client request.
     Treasure, Audit (relog, respawn, adventure, teams, logging out mid-power) and Sweep (every charm through
     relog/respawn/removal; random-click duplication checks) classes, all named `<Name>Tests`.
   - **`LoadoutSweepTests`** wears every legal pair of charms (about 1,500, in six parallel slices) and 200 random full loadouts, exercising each (damage, XP, full inventory, mining, hunger, double jump) and taking it off: nothing may throw, the charms must stay on, and every attribute must return to its starting value (catches modifier leaks). **`StackingTests`** checks the pairs whose powers really interact (see Adding a charm, step 9). A sweep must only touch its own `helper.getBounds()`: tests in a batch run in parallel in one level.
+  - `DedicatedServerClientTest` (a third client gametest): the real client joins a real dedicated server (`createServer()`), slams three times (timing the server work: 7 to 56 ms, about 400 to 560 item entities left), teleports as Enderman with the Super Map, and presses Xaero's B key. Passed. It does not load Sodium or other mods.
   - `CharmsUiClientTest` also has `menuEdgeCases` (real mouse: wheel scrolling clamped at both ends, right clicks ignored, a charm that doesn't fit stays off, locked and unaffordable notches, an uncraftable charm, exactly one diamond per unlock, the combat lock, Escape) and the inventory Charms button; assertions throw and print `UI-SCENE-FAILED`.
   - `CharmsUiClientTest` also has `comboScenes` (Hat + Invisibility, Prop + Invisibility, two Epics on the chest, Giant + Reach, Tiny + Hat, Necromancer beside a zombie and skeleton, Satiety + Hearth + Infinity HUD, nine Commons and an archer loadout in the menu): last run showed nothing wrong.
   - Look for "All N required tests passed" or "failed at" in the output.
