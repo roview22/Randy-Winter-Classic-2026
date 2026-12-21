@@ -29,6 +29,9 @@ public final class Cooldowns {
 	/** Teleporting to a waypoint (WaypointTeleportPower). */
 	public static final AttachmentType<Long> WAYPOINT_TELEPORT = create("waypoint_teleport_ready_at");
 
+	/** Brushing again (BrushPower). */
+	public static final AttachmentType<Long> TOOTHBRUSH = create("toothbrush_ready_at");
+
 	/** The next Ironclad golem (DefenderPower). */
 	public static final AttachmentType<Long> IRONCLAD = create("ironclad_ready_at");
 

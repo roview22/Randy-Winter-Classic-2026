@@ -49,6 +49,9 @@
     "growth_charm": {
       "trigger": "minecraft:impossible"
     },
+    "hat_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "heartbeam_charm": {
       "trigger": "minecraft:impossible"
     },
@@ -148,6 +151,9 @@
     "tiny_charm": {
       "trigger": "minecraft:impossible"
     },
+    "toothbrush_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "veinminer_charm": {
       "trigger": "minecraft:impossible"
     },
@@ -218,6 +224,12 @@
     ],
     [
       "remembrance_charm"
+    ],
+    [
+      "hat_charm"
+    ],
+    [
+      "toothbrush_charm"
     ],
     [
       "basic_mining_charm"

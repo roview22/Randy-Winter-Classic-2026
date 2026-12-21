@@ -287,6 +287,26 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('D', Items.ECHO_SHARD)
 						.save(this.output);
 
+				// Hat Charm (Common): black wool crown, red wool band, leather brim.
+				this.charm(ModItems.HAT_CHARM)
+						.pattern("BBB")
+						.pattern("RRR")
+						.pattern("LLL")
+						.define('B', Items.WOOL.black())
+						.define('R', Items.WOOL.red())
+						.define('L', Items.LEATHER)
+						.save(this.output);
+
+				// Toothbrush Charm (Common): bone meal, string bristles, a stick.
+				this.charm(ModItems.TOOTHBRUSH_CHARM)
+						.pattern("MTM")
+						.pattern(" S ")
+						.pattern(" S ")
+						.define('M', Items.BONE_MEAL)
+						.define('T', Items.STRING)
+						.define('S', Items.STICK)
+						.save(this.output);
+
 				// Zoom Charm (Common): glass, iron.
 				this.charm(ModItems.ZOOM_CHARM)
 						.pattern("GIG")

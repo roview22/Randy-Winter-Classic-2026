@@ -65,6 +65,7 @@ public class RandyWinterClassic26 implements ModInitializer {
 		org.roview.randywinterclassic26.power.WaypointTeleportPower.init();
 		org.roview.randywinterclassic26.power.PortalPower.init();
 		org.roview.randywinterclassic26.power.DefenderPower.init();
+		org.roview.randywinterclassic26.power.BrushPower.init();
 	}
 
 	public static Identifier id(String path) {

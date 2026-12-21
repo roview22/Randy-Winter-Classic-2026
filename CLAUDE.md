@@ -12,9 +12,9 @@ Deploying · Known issues and open items · Design history · Code map · Saved 
 Adding a charm · Testing · 26.4 API facts
 
 ## Status (2026-12-20)
-- 55 charms, all implemented, with recipes, icons, advancements and tests. 156 server gametests passed on the last
+- 57 charms, all implemented, with recipes, icons, advancements and tests. 159 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
-- Latest change (2026-12-20): the Ironclad and Wolfpack Charms (summoned helpers, `DefenderPower`); before them the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
+- Latest change (2026-12-20): the Hat and Toothbrush Charms (the menu grid is now seven rows, so the client gametest's click positions and the menu screenshots need a look; hat drawing unseen in game); before them the Ironclad and Wolfpack Charms (summoned helpers, `DefenderPower`); before them the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
   added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
   yet seen in game. Also the middle (Rare) tier of the seven families was removed; each is now Basic X →
   Super X. Before that (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
@@ -144,7 +144,7 @@ Adding a charm · Testing · 26.4 API facts
   - Block-breaking powers respect their gamerule and adventure mode (`mayBuild`).
   - Block drops are never multiplied for blocks that drop themselves (no place-and-rebreak duplication).
 
-## The charms (55, in menu order: `ModItems.CHARMS`)
+## The charms (57, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal (not in adventure mode) | GrowthPower |
@@ -160,6 +160,8 @@ Adding a charm · Testing · 26.4 API facts
 | Sprinter | Common | Sprinting costs half the hunger | PlayerCommonCharmsMixin |
 | Zoom | Common | Hold **C** to zoom 4x, scroll for 2x–6x | ZoomClient, CameraMixin, MouseHandlerMixin (client) |
 | Remembrance | Common | A particle trail, seen only by you, to where you last died (same dimension) | DeathGuidePower, EndermanAndGuide (client) |
+| Hat | Common | A black top hat with a red band on your head, drawn for everyone (not while disguised or invisible; sits higher over a helmet) | HatLayer, AvatarRendererMixin (client) |
+| Toothbrush | Common | Hold **[** for 3 s to brush your teeth: removes every potion effect (good ones too; Map and Tide charm effects return next tick); 30 s cooldown after finishing; letting go or taking it off stops it with no cooldown | BrushPower, BrushClient, Cooldowns |
 | Basic / Super Mining | Unc / Epic | 2.5x mining; Super: insta-mine + Silk Touch | MiningPower, PlayerMiningMixin, ServerPlayerGameModeMixin |
 | Basic / Super Luck | Unc / Epic | Fortune & Looting V / XX + Luck stat | LuckPower, ServerPlayerGameModeMixin, EnchantmentHelperMixin |
 | Basic / Super Strength | Unc / Epic | Damage, knockback, knockback resistance, sweeping (attributes) | ModItems |
@@ -255,6 +257,8 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Sprinter | leather boots, sugar |
 | Zoom | glass, iron ingots |
 | Remembrance | compass, bones, iron ingots |
+| Hat | black wool, red wool, leather |
+| Toothbrush | bone meal, string, sticks |
 | Basic Mining | iron pickaxe, iron blocks, coal blocks |
 | Super Mining | Nether Star, netherite ingots + Basic |
 | Basic Luck | gold block, rabbit feet, emeralds |
@@ -300,7 +304,7 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 
 ## Keys, commands, gamerules
 **Keys** (all rebindable, in the "Charms" controls category, `CharmKeys`): **K** Charms menu, **R** One Shot,
-**N** Enderman teleport, **.** morph (Mimic/Prop), **;** / **'** blue / orange portal, **C** zoom, **I** slam, **V** grab/throw, **H** Flashtime, **J** phase. The punch,
+**N** Enderman teleport, **.** morph (Mimic/Prop), **[** brush teeth, **;** / **'** blue / orange portal, **C** zoom, **I** slam, **V** grab/throw, **H** Flashtime, **J** phase. The punch,
 flight and double jump use vanilla's attack, sprint and jump keys.
 - Before picking a new default, check it against vanilla (q, e, t, o, p, f, r, c, x, l, g are taken) and Xaero
   (b, u, z, y, m, `]`, right shift, keypad +). The slam used to be G, which clashed with vanilla Quick Actions.
@@ -474,7 +478,7 @@ output goes to `src/main/generated` and is committed. If a provider stops produc
 | `charm_collection` | crafted charms | persistent, copyOnDeath, synced to owner; unknown ids are skipped |
 | `equipped_charms` | worn charms | persistent, copyOnDeath, synced to everyone |
 | `shrimp_fragments`, `owed_fragments`, `boss_damagers` | fragment progress, grants owed to offline players, who hurt a boss | `ShrimpFragments` |
-| `phoenix_ready_at`, `heartbeam_ready_at`, `flashtime_ready_at`, `enderman_ready_at`, `ironclad_ready_at`, `morph_ready_at`, `punch_ready_at`, `grab_ready_at`, `slam_ready_at` | cooldown end (game time) | survive death and relog (`Cooldowns`) |
+| `phoenix_ready_at`, `heartbeam_ready_at`, `flashtime_ready_at`, `enderman_ready_at`, `ironclad_ready_at`, `toothbrush_ready_at`, `morph_ready_at`, `punch_ready_at`, `grab_ready_at`, `slam_ready_at` | cooldown end (game time) | survive death and relog (`Cooldowns`) |
 | `satchel` | 54 satchel stacks | only the first N usable |
 | `saved_experience` | XP set aside by Infinity | |
 | `charm_flying` | was flying at save time | restores flight on relog |

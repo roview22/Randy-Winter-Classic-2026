@@ -62,6 +62,9 @@ abstract class AvatarRendererMixin {
 				? new IcarusWingsLayer.Wings(!entity.onGround() && !entity.isInWater(), IcarusPower.state((Player) entity) != IcarusPower.WHOLE)
 				: null);
 
+		data.setData(org.roview.randywinterclassic26.client.render.HatLayer.HAT,
+				!disguised && entity instanceof Player hatted && Charm.isWearing(hatted, ModItems.HAT_CHARM) ? Boolean.TRUE : null);
+
 		if (entity instanceof Player player && MorphPower.morph(player) != null && state.nameTag != null) {
 			var morph = MorphPower.morph(player);
 			state.nameTag = MorphClient.seesThrough(player)

@@ -32,17 +32,18 @@ public class CharmItem extends Item implements RarityItem {
 	/** Translation keys of extra powers to list in the tooltip (e.g. flight); keys ending in ".hint" are usage hints. */
 	private static final int MAX_STAT_LINES = 4;
 	/** Perk line to the key bindings it names; a bare name is one of the mod's. */
-	private static final Map<String, List<String>> PERK_KEYS = Map.of(
-			"veinminer.hint", List.of("key.sneak"),
-			"flight.hint", List.of("key.sprint"),
-			"moves.hint", List.of("slam", "grab", "key.attack"),
-			"rival.hint", List.of("key.sprint", "flashtime", "phase"),
-			"zoom", List.of("zoom"),
-			"heartbeam.hint", List.of("heartbeam"),
-			"enderman.hint", List.of("teleport"),
-			"mimic.hint", List.of("morph"),
-			"prop.hint", List.of("morph"),
-			"portal.hint", List.of("portal_blue", "portal_orange"));
+	private static final Map<String, List<String>> PERK_KEYS = Map.ofEntries(
+			Map.entry("veinminer.hint", List.of("key.sneak")),
+			Map.entry("flight.hint", List.of("key.sprint")),
+			Map.entry("moves.hint", List.of("slam", "grab", "key.attack")),
+			Map.entry("rival.hint", List.of("key.sprint", "flashtime", "phase")),
+			Map.entry("zoom", List.of("zoom")),
+			Map.entry("heartbeam.hint", List.of("heartbeam")),
+			Map.entry("enderman.hint", List.of("teleport")),
+			Map.entry("mimic.hint", List.of("morph")),
+			Map.entry("prop.hint", List.of("morph")),
+			Map.entry("portal.hint", List.of("portal_blue", "portal_orange")),
+			Map.entry("toothbrush.hint", List.of("brush")));
 	private final List<String> perks;
 	private int notches;
 

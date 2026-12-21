@@ -78,6 +78,17 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("item.randywinterclassic26.wolfpack_charm.desc", "Hurt one, and the whole pack comes.");
 		builder.add("tooltip.randywinterclassic26.perk.wolfpack", "\u25a0 A wolf for every heart you lose, up to 30, for 3 minutes");
 		builder.add("hud.randywinterclassic26.ironclad_ready", "Ironclad ready");
+		builder.add(ModItems.HAT_CHARM, "Hat Charm");
+		builder.add("item.randywinterclassic26.hat_charm.desc", "Very distinguished.");
+		builder.add("tooltip.randywinterclassic26.perk.hat", "\u25a0 A top hat for your head, for everyone to see");
+		builder.add(ModItems.TOOTHBRUSH_CHARM, "Toothbrush Charm");
+		builder.add("item.randywinterclassic26.toothbrush_charm.desc", "Two minutes, twice a day. Make it three seconds.");
+		builder.add("tooltip.randywinterclassic26.perk.toothbrush", "\u25a0 Brush your teeth to clear every potion effect");
+		builder.add("tooltip.randywinterclassic26.perk.toothbrush.hint", "Hold %s for 3 s, then 30 s to recharge. Good effects go too.");
+		builder.add("key.randywinterclassic26.brush", "Brush teeth (Toothbrush Charm)");
+		builder.add("gui.randywinterclassic26.brushing", "Brushing... %s%%");
+		builder.add("gui.randywinterclassic26.brushed", "Squeaky clean: all effects removed");
+		builder.add("hud.randywinterclassic26.brush_ready", "Brush ready [%s]");
 		builder.add(ModItems.PORTAL_CHARM, "Portal Charm");
 		builder.add("item.randywinterclassic26.portal_charm.desc", "Now you're thinking with portals.");
 		builder.add("tooltip.randywinterclassic26.perk.portal", "\u25a0 Place a blue and an orange portal; step into one, out the other");

@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:toothbrush_charm",
+  "shape": {
+    "key": {
+      "M": "minecraft:bone_meal",
+      "S": "minecraft:stick",
+      "T": "minecraft:string"
+    },
+    "pattern": [
+      "MTM",
+      " S ",
+      " S "
+    ]
+  }
+}

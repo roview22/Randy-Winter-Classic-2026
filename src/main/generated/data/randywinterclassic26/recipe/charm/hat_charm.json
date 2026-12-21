@@ -1,0 +1,16 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:hat_charm",
+  "shape": {
+    "key": {
+      "B": "minecraft:black_wool",
+      "L": "minecraft:leather",
+      "R": "minecraft:red_wool"
+    },
+    "pattern": [
+      "BBB",
+      "RRR",
+      "LLL"
+    ]
+  }
+}

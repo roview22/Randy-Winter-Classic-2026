@@ -237,6 +237,14 @@ public final class ModItems {
 	public static final Item WOLFPACK_CHARM = charm("wolfpack_charm", CharmRarity.RARE, new Stats("wolfpack_charm"),
 			List.of("tooltip.randywinterclassic26.perk.wolfpack"));
 
+	// Silly common charms
+	/** Common: a top hat for everyone to see (HatLayer, client only). */
+	public static final Item HAT_CHARM = charm("hat_charm", CharmRarity.COMMON, new Stats("hat_charm"),
+			List.of("tooltip.randywinterclassic26.perk.hat"));
+	/** Common: hold the key to brush your teeth and clear every potion effect (BrushPower). */
+	public static final Item TOOTHBRUSH_CHARM = charm("toothbrush_charm", CharmRarity.COMMON, new Stats("toothbrush_charm"),
+			List.of("tooltip.randywinterclassic26.perk.toothbrush", "tooltip.randywinterclassic26.perk.toothbrush.hint"));
+
 	// Projectile charms (ProjectilePowers)
 	public static final Item SNOWSTORM_CHARM = charm("snowstorm_charm", CharmRarity.UNCOMMON, new Stats("snowstorm_charm"),
 			List.of("tooltip.randywinterclassic26.perk.snowstorm"));
@@ -267,7 +275,7 @@ public final class ModItems {
 
 	/** Every charm, in the order the Charms menu lists them: Common first, the families, then the rarest. */
 	public static final List<CharmItem> CHARMS = List.of(GROWTH_CHARM, QUIVER_CHARM, MAGNET_CHARM, NIGHT_EYE_CHARM, FEATHER_CHARM,
-			GILL_CHARM, HEARTH_CHARM, LANTERN_CHARM, WISDOM_CHARM, ANGLER_CHARM, SPRINTER_CHARM, ZOOM_CHARM, REMEMBRANCE_CHARM,
+			GILL_CHARM, HEARTH_CHARM, LANTERN_CHARM, WISDOM_CHARM, ANGLER_CHARM, SPRINTER_CHARM, ZOOM_CHARM, REMEMBRANCE_CHARM, HAT_CHARM, TOOTHBRUSH_CHARM,
 			BASIC_MINING_CHARM, SUPER_MINING_CHARM, BASIC_LUCK_CHARM, SUPER_LUCK_CHARM,
 			BASIC_STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
 			BASIC_RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, SUPER_HEALTH_CHARM,
