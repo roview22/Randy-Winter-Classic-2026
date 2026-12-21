@@ -558,7 +558,7 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 			context.waitTicks(10);
 
-			// 6g. The Rival: gears on the ground, then up a wall, Flashtime, and phasing through a wall.
+			// 6g. The Rival: gears on the ground, then up a wall, and phasing through a wall.
 			onServer(world, player -> {
 				equip(player, ModItems.RIVAL_CHARM);
 				player.teleportTo(300.5, -60, 300.5);
@@ -595,10 +595,6 @@ public class CharmsClientTest implements FabricClientGameTest {
 			context.getInput().releaseKey(options -> options.keySprint);
 			check(highest - ground > 4, "didn't run up the wall: " + (highest - ground));
 			context.waitTicks(20);
-			context.getInput().pressKey(InputConstants.KEY_H);
-			context.waitTicks(5);
-			check(context.computeOnClient(client -> org.roview.randywinterclassic26.power.RivalPower.inFlashtime(client.player)), "H didn't start Flashtime");
-			context.takeScreenshot("22_flashtime");
 			// Phase through a fresh wall.
 			onServer(world, player -> {
 				player.teleportTo(500.5, -60, 500.5);

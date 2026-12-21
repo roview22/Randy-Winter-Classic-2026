@@ -22,7 +22,6 @@
 		"ProjectileWeaponItemMixin",
 		"SatchelDropMixin",
 		"SatchelPickupMixin",
-		"ServerLevelMixin",
 		"ServerPlayerGameModeMixin",
 		"SnowballMixin",
 		"ThrowableBallProjectileMixin"

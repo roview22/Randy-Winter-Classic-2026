@@ -223,7 +223,7 @@ public final class HeartbeamPower {
 				|| entity instanceof ItemEntity || entity instanceof ExperienceOrb);
 	}
 
-	/** Erases every breakable block and fluid around the beam's line. Nothing drops. */
+	/** Erases every breakable block and fluid around the beam's line. Blocks drop what they would (containers spill). */
 	private static void carve(ServerLevel level, ServerPlayer player, Vec3 from, Vec3 to) {
 		Vec3 delta = to.subtract(from);
 		Direction.Axis along = Direction.getApproximateNearest(delta).getAxis();
@@ -244,8 +244,7 @@ public final class HeartbeamPower {
 		for (BlockPos pos : tunnel) {
 			BlockState state = level.getBlockState(pos);
 			if (!state.isAir() && state.getDestroySpeed(level, pos) >= 0 && level.mayInteract(player, pos)) {
-				level.setBlock(pos, Blocks.AIR.defaultBlockState(),
-						Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS);
+				ViltrumiteFlight.breakDropping(level, player, pos.immutable(), state, Blocks.AIR.defaultBlockState());
 			}
 		}
 	}

@@ -244,13 +244,11 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("hud.randywinterclassic26.ready", "Ready");
 		builder.add("commands.randywinterclassic26.unlocked", "Unlocked every charm and notch for %s");
 		builder.add(ModItems.RIVAL_CHARM, "The Rival");
-		builder.add("item.randywinterclassic26.rival_charm.desc", "You were never the fastest.");
+		builder.add("item.randywinterclassic26.rival_charm.desc", "I HAVE... NO RIVAL!");
 		builder.add("tooltip.randywinterclassic26.perk.rival_run", "\u26a1 Speed Force: run up walls and over water and lava");
-		builder.add("tooltip.randywinterclassic26.perk.rival_powers", "\u231b Flashtime, and phasing through walls");
-		builder.add("tooltip.randywinterclassic26.perk.rival.hint", "Hold %s to build speed. %s slows the world, hold %s to phase.");
-		builder.add("key.randywinterclassic26.flashtime", "Flashtime (The Rival)");
+		builder.add("tooltip.randywinterclassic26.perk.rival_powers", "\u231b Phase through walls");
+		builder.add("tooltip.randywinterclassic26.perk.rival.hint", "Hold %s to build speed, and %s to phase.");
 		builder.add("key.randywinterclassic26.phase", "Phase (The Rival)");
-		builder.add("hud.randywinterclassic26.flashtime_ready", "Flashtime [%s]");
 		builder.add("hud.randywinterclassic26.phase", "Phase %s%% [%s]");
 		builder.add("hud.randywinterclassic26.speed_force", "SPEED FORCE");
 		builder.add("hud.randywinterclassic26.light_speed", "LIGHT SPEED");

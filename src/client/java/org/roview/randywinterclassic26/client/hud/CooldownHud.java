@@ -43,7 +43,6 @@ public final class CooldownHud {
 		int y = graphics.guiHeight() - 20;
 		y = row(graphics, player, ModItems.HEARTBEAM_CHARM, Cooldowns.HEARTBEAM, "hud.randywinterclassic26.ready_key", "key.randywinterclassic26.heartbeam", y);
 		y = row(graphics, player, ModItems.PHOENIX_CHARM, Cooldowns.PHOENIX, "hud.randywinterclassic26.ready", null, y);
-		y = row(graphics, player, ModItems.RIVAL_CHARM, Cooldowns.FLASHTIME, "hud.randywinterclassic26.flashtime_ready", "key.randywinterclassic26.flashtime", y);
 		y = phase(graphics, player, y);
 		y = row(graphics, player, ModItems.ENDERMAN_CHARM, Cooldowns.ENDERMAN, "hud.randywinterclassic26.teleport_ready", "key.randywinterclassic26.teleport", y);
 		y = row(graphics, player, ModItems.IRONCLAD_CHARM, Cooldowns.IRONCLAD, "hud.randywinterclassic26.ironclad_ready", null, y);

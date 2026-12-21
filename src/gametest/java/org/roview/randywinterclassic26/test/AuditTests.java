@@ -72,21 +72,6 @@ public class AuditTests {
 		});
 	}
 
-	@GameTest(environment = "randywinterclassic26-test:alone_audit_flashtime", maxTicks = 40)
-	public void flashtimeEndsWithTheCharm(GameTestHelper helper) {
-		TestSupport.floor(helper);
-		ServerPlayer speedster = TestSupport.survivalPlayer(helper);
-		ServerPlayer other = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(4.5, 1, 4.5));
-		TestSupport.equip(speedster, ModItems.RIVAL_CHARM);
-		RivalPower.flashtime(speedster);
-		helper.assertTrue(RivalPower.isSlowed(other), "slowed while it runs (control)");
-		TestSupport.unequipAll(speedster);
-		helper.assertTrue(!RivalPower.isSlowed(other), "still slowed after the charm came off");
-		TestSupport.remove(speedster);
-		TestSupport.remove(other);
-		helper.succeed();
-	}
-
 	@GameTest(environment = "randywinterclassic26-test:alone_audit_phase_logout", maxTicks = 40)
 	public void loggingOutInsideAWallWhilePhasingDoesNotTrapYou(GameTestHelper helper) {
 		TestSupport.floor(helper);

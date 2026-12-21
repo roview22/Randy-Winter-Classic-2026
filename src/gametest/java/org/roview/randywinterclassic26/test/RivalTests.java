@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.power.RivalPower;
 
-/** The Rival. Flashtime reaches far, so these run one at a time. */
+/** The Rival. */
 public class RivalTests {
 	@GameTest(environment = "randywinterclassic26-test:alone_rival_rival_is_fast_but_mortal", maxTicks = 80)
 	public void rivalIsFastButMortal(GameTestHelper helper) {
@@ -50,39 +50,6 @@ public class RivalTests {
 		helper.assertFalse(player.fireImmune(), "standing in fire still burns");
 		TestSupport.remove(player);
 		helper.succeed();
-	}
-
-	@GameTest(environment = "randywinterclassic26-test:alone_rival_flashtime_slows_everything_nearby", maxTicks = 220)
-	public void flashtimeSlowsEverythingNearby(GameTestHelper helper) {
-		TestSupport.floor(helper);
-		ServerPlayer player = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(1.5, 1, 3.5));
-		ServerPlayer other = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(2.5, 1, 5.5));
-		Husk husk = helper.spawn(EntityTypes.HUSK, new Vec3(5.5, 1, 3.5));
-		husk.setNoAi(true);
-		double speed = other.getAttributeValue(Attributes.MOVEMENT_SPEED);
-		helper.assertFalse(RivalPower.flashtime(player), "Flashtime without the charm (control)");
-		TestSupport.equip(player, ModItems.RIVAL_CHARM);
-		helper.runAfterDelay(3, () -> {
-			int before = husk.tickCount;
-			helper.runAfterDelay(20, () -> {
-				helper.assertTrue(husk.tickCount - before >= 19, "husk ticks normally (control)");
-				helper.assertTrue(RivalPower.flashtime(player), "Flashtime");
-				helper.assertFalse(RivalPower.flashtime(player), "no cooldown");
-				int start = husk.tickCount;
-				helper.runAfterDelay(40, () -> {
-					helper.assertTrue(husk.tickCount - start <= 6, "husk ticked " + (husk.tickCount - start) + " times in 40");
-					helper.assertTrue(other.getAttributeValue(Attributes.MOVEMENT_SPEED) < speed * 0.2, "other player slowed");
-					helper.assertFalse(RivalPower.isSlowed(player), "the speedster isn't");
-					helper.runAfterDelay(RivalPower.FLASHTIME_TICKS, () -> {
-						helper.assertFalse(RivalPower.isSlowed(husk), "Flashtime ends");
-						helper.assertTrue(Math.abs(other.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed) < 1.0E-6, "speed restored");
-						TestSupport.remove(other);
-						TestSupport.remove(player);
-						helper.succeed();
-					});
-				});
-			});
-		});
 	}
 
 	@GameTest(environment = "randywinterclassic26-test:alone_rival_phasing_passes_projectiles_and_runs_out", maxTicks = 100)

@@ -60,7 +60,7 @@ public final class ModItems {
 			new Stats("super_luck_charm").add(Attributes.LUCK, "luck", 6.0, ADD_VALUE),
 			List.of("tooltip.randywinterclassic26.perk.super_fortune", "tooltip.randywinterclassic26.perk.super_looting", "tooltip.randywinterclassic26.perk.fortune.hint"));
 
-	/** The speedster (RivalPower): gears up to 70 blocks a second, Flashtime and phasing. Mortal otherwise. */
+	/** The speedster (RivalPower): gears up to 70 blocks a second and phasing. Mortal otherwise. */
 	public static final Item RIVAL_CHARM = charm("rival_charm", CharmRarity.LEGENDARY,
 			new Stats("rival_charm")
 					.add(Attributes.MOVEMENT_SPEED, "speed", 1.0, ADD_MULTIPLIED_BASE)

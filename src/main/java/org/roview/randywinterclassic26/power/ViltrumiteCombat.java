@@ -186,12 +186,12 @@ public final class ViltrumiteCombat {
 					&& level.mayInteract(player, pos);
 			if (ok) {
 				state.smashBudget--;
-				// Pulverized: no drops, so flying through mountains doesn't flood the server with items.
-				// Break effects for a few of them only: hundreds a tick would bury every nearby client.
+				// Everything drops what it would. Break effects for a few of them only: hundreds a tick would
+				// bury every nearby client.
 				if (broken++ % 12 == 0) {
-					level.destroyBlock(pos, false, player);
+					level.destroyBlock(pos, true, player);
 				} else {
-					level.setBlock(pos, blockState.getFluidState().createLegacyBlock(), Block.UPDATE_ALL);
+					ViltrumiteFlight.breakDropping(level, player, pos, blockState, blockState.getFluidState().createLegacyBlock());
 				}
 			} else {
 				// The client already removed it locally; put it back.

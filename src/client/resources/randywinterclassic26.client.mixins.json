@@ -7,7 +7,6 @@
 		"AbstractContainerScreenAccessor",
 		"AvatarRendererMixin",
 		"CameraMixin",
-		"ClientLevelMixin",
 		"ClientPacketListenerMixin",
 		"EffectsInInventoryMixin",
 		"EntityRenderDispatcherMixin",

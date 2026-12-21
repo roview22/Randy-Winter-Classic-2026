@@ -1,5 +1,9 @@
 package org.roview.randywinterclassic26.power;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.entity.player.Player;
@@ -64,6 +68,15 @@ public final class ViltrumiteFlight {
 	public static boolean canSmash(BlockState state, BlockGetter level, BlockPos pos) {
 		// Everything One Shot erases, except that fluids are left alone: flight passes through them anyway.
 		return !state.isAir() && !(state.getBlock() instanceof LiquidBlock) && state.getDestroySpeed(level, pos) >= 0.0F;
+	}
+
+	/**
+	 * Breaks a block the way a player would, minus the tool: its drops pop out (and a container's contents spill),
+	 * and fluids stay behind. No break effects, so a tunnel of hundreds of blocks doesn't bury the clients.
+	 */
+	public static void breakDropping(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, BlockState replacement) {
+		Block.dropResources(state, level, pos, state.hasBlockEntity() ? level.getBlockEntity(pos) : null, player, ItemStack.EMPTY);
+		level.setBlock(pos, replacement, Block.UPDATE_ALL);
 	}
 
 	public static double smashCost(BlockState state, BlockGetter level, BlockPos pos) {

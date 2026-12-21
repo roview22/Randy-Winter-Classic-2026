@@ -109,8 +109,8 @@ public class OneShotTests {
 			helper.assertTrue(treasure.isAlive(), "a dropped treasure was destroyed");
 			helper.assertTrue(dropped.isAlive(), "a dropped item was destroyed");
 			helper.assertEntityNotPresent(EntityTypes.ITEM, new BlockPos(4, 2, 3));
-			helper.assertValueEqual(helper.getLevel().getEntitiesOfClass(ItemEntity.class, treasure.getBoundingBox().inflate(8),
-					item -> item != treasure && item != dropped).size(), 0, "things dropped by what was destroyed");
+			helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, treasure.getBoundingBox().inflate(8),
+					item -> item != treasure && item != dropped).size() > 0, "the destroyed blocks dropped nothing");
 			treasure.discard();
 			dropped.discard();
 			done(helper, player);

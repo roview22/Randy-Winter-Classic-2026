@@ -39,31 +39,17 @@ import org.roview.randywinterclassic26.network.RivalPayload;
 
 /**
  * The Rival, the speedster charm. Running (gears, walls, water) is client movement (RivalMovement); this class has
- * what the server decides: healing, the lightning trail, Flashtime and phasing.
- * Hooks: LivingEntityMixin (running on fluids), ServerLevelMixin and ClientLevelMixin (Flashtime),
- * PlayerPhaseMixin and EntityMixin (phasing).
+ * what the server decides: healing, the lightning trail and phasing.
+ * Hooks: LivingEntityMixin (running on fluids), PlayerPhaseMixin and EntityMixin (phasing).
  */
 public final class RivalPower {
 	/** Healing: one health point (half a heart) every this many ticks. */
 	public static final int HEAL_INTERVAL = 10;
 
-	public static final double FLASHTIME_RADIUS = 24.0;
-	public static final int FLASHTIME_TICKS = 20 * 6;
-	public static final int FLASHTIME_COOLDOWN = 20 * 30;
-	/** A slowed mob or projectile only gets one tick in this many. */
-	public static final int SLOW_FACTOR = 10;
-	/** How much of their speed, attack speed and jump a slowed player loses. */
-	private static final double PLAYER_SLOW = -0.85;
-	private static final List<Holder<Attribute>> SLOWED_ATTRIBUTES =
-			List.of(Attributes.MOVEMENT_SPEED, Attributes.ATTACK_SPEED, Attributes.JUMP_STRENGTH, Attributes.GRAVITY);
-
 	/** Longest phase, and how many ticks of rest give one tick back. */
 	public static final int PHASE_TICKS = 20 * 3;
 	public static final int PHASE_REFILL_INTERVAL = 3;
 
-	/** Game time Flashtime ends, while one is running. */
-	public static final AttachmentType<Long> FLASHTIME_END = AttachmentRegistry.create(RandyWinterClassic26.id("flashtime_end"), builder -> builder
-			.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
 	public static final AttachmentType<Boolean> PHASING = AttachmentRegistry.create(RandyWinterClassic26.id("phasing"), builder -> builder
 			.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 	/** Phase time used up, in ticks (0 is full). */
@@ -93,46 +79,10 @@ public final class RivalPower {
 		return player.getAttachedOrElse(PHASING, false);
 	}
 
-	public static boolean inFlashtime(Player player) {
-		// It ends early if the speedster dies or takes the charm off.
-		return player.getAttachedOrElse(FLASHTIME_END, 0L) > player.level().getGameTime() && wears(player) && player.isAlive();
-	}
-
-	/** Whether another player's Flashtime is slowing this. Same answer on client and server. */
-	public static boolean isSlowed(Entity entity) {
-		if (entity.level().players().isEmpty() || (entity instanceof Player player && (wears(player) || player.isCreative() || player.isSpectator()))) {
-			return false;
-		}
-		// Carrying a player would freeze them in place, so leave mounts alone.
-		if (entity.hasExactlyOnePlayerPassenger()) {
-			return false;
-		}
-		for (Player speedster : entity.level().players()) {
-			if (speedster != entity && inFlashtime(speedster) && speedster.distanceToSqr(entity) <= FLASHTIME_RADIUS * FLASHTIME_RADIUS) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/** For the level tick mixins: true if this entity should skip this tick. */
-	public static boolean skipTick(Entity entity) {
-		if (entity instanceof Player || !isSlowed(entity) || entity.level().getGameTime() % SLOW_FACTOR == 0) {
-			return false;
-		}
-		entity.setOldPosAndRot();
-		// Keep hit immunity running at full speed, or the speedster's quick blows would bounce off.
-		if (entity instanceof LivingEntity living && living.damageCooldownTime > 0) {
-			living.damageCooldownTime--;
-		}
-		return true;
-	}
-
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(RivalPayload.TYPE, RivalPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RivalPayload.TYPE, (payload, context) -> {
 			switch (payload.action()) {
-				case RivalPayload.FLASHTIME -> flashtime(context.player());
 				case RivalPayload.PHASE_ON -> startPhasing(context.player());
 				case RivalPayload.PHASE_OFF -> stopPhasing(context.player());
 				default -> {
@@ -143,16 +93,6 @@ public final class RivalPower {
 		// Phasing isn't saved: leaving from inside a wall would log you back in stuck in it.
 		ServerPlayerEvents.LEAVE.register(RivalPower::stopPhasing);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> server.getPlayerList().getPlayers().forEach(RivalPower::stopPhasing));
-	}
-
-	public static boolean flashtime(ServerPlayer player) {
-		if (!wears(player) || !player.isAlive() || player.isSpectator() || Cooldowns.remainingTicks(player, Cooldowns.FLASHTIME) > 0) {
-			return false;
-		}
-		player.setAttached(FLASHTIME_END, player.level().getGameTime() + FLASHTIME_TICKS);
-		Cooldowns.start(player, ModItems.RIVAL_CHARM, Cooldowns.FLASHTIME, FLASHTIME_COOLDOWN);
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 2.0F, 0.5F);
-		return true;
 	}
 
 	public static boolean startPhasing(ServerPlayer player) {
@@ -180,7 +120,6 @@ public final class RivalPower {
 	}
 
 	private static void tick(ServerPlayer player) {
-		slow(player, player.isAlive() && isSlowed(player));
 		Vec3 pos = player.position();
 		Vec3 last = LAST_POS.put(player, pos);
 		int used = player.getAttachedOrElse(PHASE_USED, 0);
@@ -217,20 +156,5 @@ public final class RivalPower {
 			level.sendParticles(new DustParticleOptions(i % 2 == 0 ? 0xFF7A14 : 0xB0200E, 1.1F), at.x, at.y, at.z, 2, 0.1, 0.45, 0.1, 0.0);
 		}
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, to.x, to.y + 0.9, to.z, 6, 0.3, 0.5, 0.3, 0.1);
-	}
-
-	private static void slow(ServerPlayer player, boolean slowed) {
-		for (Holder<Attribute> attribute : SLOWED_ATTRIBUTES) {
-			AttributeInstance instance = player.getAttribute(attribute);
-			if (instance == null) {
-				continue;
-			}
-			if (slowed) {
-				instance.addOrUpdateTransientModifier(new AttributeModifier(RandyWinterClassic26.id("flashtime_slow"), PLAYER_SLOW,
-						AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-			} else {
-				instance.removeModifier(RandyWinterClassic26.id("flashtime_slow"));
-			}
-		}
 	}
 }

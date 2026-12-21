@@ -294,9 +294,9 @@ public final class ViltrumiteMoves {
 			BlockState state = level.getBlockState(pos);
 			if (ViltrumiteFlight.canSmash(state, level, pos) && level.mayInteract(player, pos)) {
 				if (broken++ % 8 == 0) {
-					level.destroyBlock(pos, false, player);
+					level.destroyBlock(pos, true, player);
 				} else {
-					level.setBlock(pos, state.getFluidState().createLegacyBlock(), Block.UPDATE_ALL);
+					ViltrumiteFlight.breakDropping(level, player, pos, state, state.getFluidState().createLegacyBlock());
 				}
 			}
 		}
@@ -332,7 +332,22 @@ public final class ViltrumiteMoves {
 				return entity == player || ViltrumitePower.spared(player, entity) ? 0.0F : super.getKnockbackMultiplier(entity);
 			}
 		};
-		level.explode(player, null, calculator, at.x, at.y, at.z, power, false, terrain);
+		// The blast itself only hurts and throws: an explosion's drops mostly decay away, so the terrain is broken
+		// by hand below and gives its full drops.
+		level.explode(player, null, calculator, at.x, at.y, at.z, power, false, Level.ExplosionInteraction.NONE);
+		if (terrain == Level.ExplosionInteraction.BLOCK) {
+			int radius = (int) Math.ceil(power);
+			BlockPos centre = BlockPos.containing(at);
+			for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-radius, -radius, -radius), centre.offset(radius, radius, radius))) {
+				if (pos.distToCenterSqr(at) > power * power) {
+					continue;
+				}
+				BlockState state = level.getBlockState(pos);
+				if (ViltrumiteFlight.canSmash(state, level, pos) && level.mayInteract(player, pos)) {
+					ViltrumiteFlight.breakDropping(level, player, pos.immutable(), state, state.getFluidState().createLegacyBlock());
+				}
+			}
+		}
 	}
 
 	/** The end of a slam dive: a crater, and everything around is hurt and thrown. */

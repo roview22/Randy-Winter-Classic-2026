@@ -12,9 +12,9 @@ Deploying · Known issues and open items · Design history · Code map · Saved 
 Adding a charm · Testing · 26.4 API facts
 
 ## Status (2026-12-20)
-- 57 charms, all implemented, with recipes, icons, advancements and tests. 164 server gametests passed on the last
+- 57 charms, all implemented, with recipes, icons, advancements and tests. 162 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
-- Latest change (2026-12-21): portals are now saved with the world (kept through relog and death, cleared when the charm comes off); the Shrimp Charm now needs all four fragments and every other charm (the recipe panel shows "Every other charm: n/56"); the Dream Luck icon and the Lucky / Dream Luck names. Before that (2026-12-20): a rebuilt Charms menu (see How charms work: Hollow Knight layout, collection sorted by rarity in a scrolling list with a section per rarity, no changes in combat; **drawn by code that has not been seen on a real client**, so run the client gametest and look at the menu screenshots) and charm names without "Charm" ("Icarus", "Basic Mining", "Shrimp"); before that the Hat and Toothbrush Charms (the menu grid is now seven rows, so the client gametest's click positions and the menu screenshots need a look; hat drawing unseen in game); before them the Ironclad and Wolfpack Charms (summoned helpers, `DefenderPower`); before them the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
+- Latest change (2026-12-21): **Flashtime was removed from The Rival** (user); everything that breaks blocks now drops them (Viltrumite flight, punches, slam and crash craters; One Shot's tunnel, whose containers spill); The Rival's tooltip now reads "I HAVE... NO RIVAL!". Before that (2026-12-21): portals are now saved with the world (kept through relog and death, cleared when the charm comes off); the Shrimp Charm now needs all four fragments and every other charm (the recipe panel shows "Every other charm: n/56"); the Dream Luck icon and the Lucky / Dream Luck names. Before that (2026-12-20): a rebuilt Charms menu (see How charms work: Hollow Knight layout, collection sorted by rarity in a scrolling list with a section per rarity, no changes in combat; **drawn by code that has not been seen on a real client**, so run the client gametest and look at the menu screenshots) and charm names without "Charm" ("Icarus", "Basic Mining", "Shrimp"); before that the Hat and Toothbrush Charms (the menu grid is now seven rows, so the client gametest's click positions and the menu screenshots need a look; hat drawing unseen in game); before them the Ironclad and Wolfpack Charms (summoned helpers, `DefenderPower`); before them the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
   added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
   yet seen in game. Also the middle (Rare) tier of the seven families was removed; each is now Basic X →
   Super X. Before that (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
@@ -194,8 +194,8 @@ Adding a charm · Testing · 26.4 API facts
 | Ironclad | Uncommon | An iron golem (player-created, so it spares you) appears and goes for your attacker when you take damage; 5 min cooldown; one at a time; gone when you die, log out or take the charm off; no drops | DefenderPower, Cooldowns |
 | Wolfpack | Rare | A tamed wolf per heart lost (rounded up), at most 30 alive, each a random breed and voice, for 30 seconds each; no cooldown; gone when you die, log out or take the charm off; no drops | DefenderPower |
 | Phoenix | Legendary | Cheats death (before a held Totem of Undying): full health, 8 s Strength and Speed, 8-block burst (6 hearts, fire, knockback); 5 min recharge | PhoenixPower, Cooldowns, LivingEntityMixin, ClientPacketListenerMixin |
-| One Shot | Legendary | Key **R**: charge, then a half-second 64-block chest beam that kills in one hit (Phoenix and Totem of Undying still save; a Viltrumite loses 70 hearts) and erases a 3x3 tunnel of everything breakable, with contents, no drops. Items and XP orbs already on the ground are spared. 60 s cooldown | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
-| The Rival | Legendary | Speedster: hold Sprint through 3 gears to 70 b/s, up walls and over water/lava; **H** Flashtime; hold **J** to phase through walls; quick healing, no fall damage or hunger, normal health | RivalPower, RivalClient, ServerLevelMixin, ClientLevelMixin, PlayerPhaseMixin |
+| One Shot | Legendary | Key **R**: charge, then a half-second 64-block chest beam that kills in one hit (Phoenix and Totem of Undying still save; a Viltrumite loses 70 hearts) and erases a 3x3 tunnel of everything breakable, with drops (containers spill). Items and XP orbs already on the ground are spared. 60 s cooldown | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
+| The Rival | Legendary | Speedster: hold Sprint through 3 gears to 70 b/s, up walls and over water/lava; hold **J** to phase through walls; quick healing, no fall damage or hunger, normal health | RivalPower, RivalClient, ServerLevelMixin, ClientLevelMixin, PlayerPhaseMixin |
 | Icarus' | Legendary | Creative-style flight with no time limit; wings fail above y=200 (just over the clouds), then real fall damage; they mend after 30 s on the ground. **Its recipe requires Double Jump** | IcarusPower, PlayerFallMixin, IcarusWingsLayer |
 | Enderman | Legendary | Key **N**: teleport to the block you look at, up to 128; 0.5 s cooldown; never through a ceiling. **With the Super Map Charm worn too**, Xaero's Teleport on a waypoint works without operator rights: same dimension, 10 s cooldown | EndermanPower, WaypointTeleportPower, Cooldowns, EndermanAndGuide, WaypointTeleportClient and XaeroWaypointTeleportMixin (client) |
 | Shrimp | Mythic | Viltrumite at full power (see Numbers) | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ViltrumiteMoves, ClientViltrumiteFlight, ViltrumiteClient, SupermanPose |
@@ -222,13 +222,13 @@ Keep them easy to find and change. Speeds in code are blocks per tick (×20 = bl
   cruise, supersonic after 30 ticks, hypersonic after 70 (max 5.0 = 100 b/s). It tunnels through **anything
   breakable**, as One Shot does (not fluids; chest contents spill). Ramming and hard impacts hurt nearby creatures.
 - **I** slam (in the air): 40 damage, 10-block radius, crater, 5 s cooldown.
+- **Everything a Viltrumite or One Shot breaks drops its items** (user, 2026-12-21; `ViltrumiteFlight.breakDropping`). Craters are broken by hand, not by the explosion, whose drops mostly decay. Break effects are sampled (one block in 8 to 12), so big tunnels don't bury clients, but the item entities are real: tunnelling through a mountain makes many.
 - **V** grab, then throw: reach 5, held at most 8 s, throw speed 3.5, 3 s cooldown.
 - Charged punch (hold attack with an empty hand, not aiming at a block, release after 20 ticks): 60 damage,
   launch 4.0, reach 6, 30-tick cooldown.
 
 **The Rival** (`RivalClient`, `RivalPower`)
 - Gears 0.9 / 1.9 / 3.5 (18 / 38 / 70 b/s), second after 15 ticks, third after 40. Climbs at 1.0.
-- Flashtime: 6 s, 24 blocks, 30 s cooldown. Mobs, projectiles and items get 1 tick in 10; players lose 85% of speed.
 - Phasing: up to 3 s, refills 1 tick per 3 ticks. Ending inside a wall returns you to where you were last clear.
 - Heals half a heart every 10 ticks.
 
@@ -306,7 +306,7 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 
 ## Keys, commands, gamerules
 **Keys** (all rebindable, in the "Charms" controls category, `CharmKeys`): **K** Charms menu, **R** One Shot,
-**N** Enderman teleport, **.** morph (Mimic/Prop), **[** brush teeth, **;** / **'** blue / orange portal, **C** zoom, **I** slam, **V** grab/throw, **H** Flashtime, **J** phase. The punch,
+**N** Enderman teleport, **.** morph (Mimic/Prop), **[** brush teeth, **;** / **'** blue / orange portal, **C** zoom, **I** slam, **V** grab/throw, **J** phase. The punch,
 flight and double jump use vanilla's attack, sprint and jump keys.
 - Before picking a new default, check it against vanilla (q, e, t, o, p, f, r, c, x, l, g are taken) and Xaero
   (b, u, z, y, m, `]`, right shift, keypad +). The slam used to be G, which clashed with vanilla Quick Actions.
@@ -484,12 +484,12 @@ output goes to `src/main/generated` and is committed. If a provider stops produc
 | `charm_collection` | crafted charms | persistent, copyOnDeath, synced to owner; unknown ids are skipped |
 | `equipped_charms` | worn charms | persistent, copyOnDeath, synced to everyone |
 | `shrimp_fragments`, `owed_fragments`, `boss_damagers` | fragment progress, grants owed to offline players, who hurt a boss | `ShrimpFragments` |
-| `phoenix_ready_at`, `heartbeam_ready_at`, `flashtime_ready_at`, `enderman_ready_at`, `ironclad_ready_at`, `toothbrush_ready_at`, `morph_ready_at`, `punch_ready_at`, `grab_ready_at`, `slam_ready_at` | cooldown end (game time) | survive death and relog (`Cooldowns`) |
+| `phoenix_ready_at`, `heartbeam_ready_at`, `enderman_ready_at`, `ironclad_ready_at`, `toothbrush_ready_at`, `morph_ready_at`, `punch_ready_at`, `grab_ready_at`, `slam_ready_at` | cooldown end (game time) | survive death and relog (`Cooldowns`) |
 | `satchel` | 54 satchel stacks | only the first N usable |
 | `saved_experience` | XP set aside by Infinity | |
 | `charm_flying` | was flying at save time | restores flight on relog |
 | `icarus_mend`, `icarus_state` | broken-wing timer and state | |
-| `flashtime_end`, `phasing`, `phase_used` | The Rival | phasing ends on logout, so nobody logs in inside a wall |
+| `phasing`, `phase_used` | The Rival | phasing ends on logout, so nobody logs in inside a wall |
 | `portals` (world saved data `PortalData`, not an attachment) | every owner's blue and orange portal (dimension, position, face, height) | the server's data storage, loaded at first use |
 | `may_smash` | whether this Viltrumite may break blocks | so the client doesn't predict breaking |
 

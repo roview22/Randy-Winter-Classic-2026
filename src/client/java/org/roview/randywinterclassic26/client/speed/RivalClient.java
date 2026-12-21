@@ -24,7 +24,7 @@ import org.roview.randywinterclassic26.power.RivalPower;
 
 /**
  * The Rival's running and keys. Hold Sprint and forward: three gears, straight up walls, over water and lava.
- * H: Flashtime. Hold J: phase through walls. Movement is client-authoritative, so the running lives here.
+ * Hold J: phase through walls. Movement is client-authoritative, so the running lives here.
  */
 public final class RivalClient {
 	/** Blocks per tick in each gear (18, 38 and 70 blocks a second). */
@@ -36,7 +36,6 @@ public final class RivalClient {
 	private static final double PHASE_SPEED = 0.35;
 	private static final double JUMP_SPEED = 0.55;
 
-	private static KeyMapping flashtimeKey;
 	private static KeyMapping phaseKey;
 	private static boolean phaseHeld;
 	private static int runTicks;
@@ -47,7 +46,6 @@ public final class RivalClient {
 	}
 
 	public static void init() {
-		flashtimeKey = key("key.randywinterclassic26.flashtime", InputConstants.KEY_H);
 		phaseKey = key("key.randywinterclassic26.phase", InputConstants.KEY_J);
 		ClientTickEvents.END_CLIENT_TICK.register(RivalClient::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, RandyWinterClassic26.id("rival"), RivalClient::draw);
@@ -70,11 +68,6 @@ public final class RivalClient {
 	private static void tick(Minecraft client) {
 		LocalPlayer player = client.player;
 		boolean active = player != null && client.gui.screen() == null && RivalPower.wears(player);
-		while (flashtimeKey.consumeClick()) {
-			if (active) {
-				ClientPlayNetworking.send(new RivalPayload(RivalPayload.FLASHTIME));
-			}
-		}
 		boolean held = active && phaseKey.isDown();
 		if (held != phaseHeld) {
 			phaseHeld = held;

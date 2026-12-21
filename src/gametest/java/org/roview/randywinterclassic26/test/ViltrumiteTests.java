@@ -246,6 +246,10 @@ public class ViltrumiteTests {
 			helper.assertBlockPresent(Blocks.AIR, new BlockPos(1, 1, 5));
 				helper.assertBlockPresent(Blocks.BEDROCK, new BlockPos(2, 1, 5));
 			helper.assertBlockPresent(Blocks.AIR, new BlockPos(1, 0, 3));
+			// What the crater breaks drops: the obsidian comes out as an item, and so do the floor's blocks.
+			var drops = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(12));
+			helper.assertTrue(drops.stream().anyMatch(item -> item.getItem().is(net.minecraft.world.item.Items.OBSIDIAN)), "the broken obsidian dropped nothing");
+			helper.assertTrue(drops.stream().noneMatch(item -> item.getItem().is(net.minecraft.world.item.Items.BEDROCK)), "bedrock dropped");
 			TestSupport.remove(player);
 			helper.succeed();
 		});

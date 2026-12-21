@@ -36,7 +36,7 @@ public class CharmItem extends Item implements RarityItem {
 			Map.entry("veinminer.hint", List.of("key.sneak")),
 			Map.entry("flight.hint", List.of("key.sprint")),
 			Map.entry("moves.hint", List.of("slam", "grab", "key.attack")),
-			Map.entry("rival.hint", List.of("key.sprint", "flashtime", "phase")),
+			Map.entry("rival.hint", List.of("key.sprint", "phase")),
 			Map.entry("zoom", List.of("zoom")),
 			Map.entry("heartbeam.hint", List.of("heartbeam")),
 			Map.entry("enderman.hint", List.of("teleport")),
