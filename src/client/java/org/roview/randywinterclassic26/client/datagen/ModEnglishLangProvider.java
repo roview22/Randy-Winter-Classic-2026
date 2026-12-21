@@ -67,6 +67,10 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("item.randywinterclassic26.mimic_charm.desc", "Your face, borrowed.");
 		builder.add("tooltip.randywinterclassic26.perk.mimic", "\u263a Look like the player or mob you aim at");
 		builder.add("tooltip.randywinterclassic26.perk.mimic.hint", "Press %s. Lasts 1 minute, then 45 s to recharge. You can't fight while disguised, and getting hurt breaks it. Not Shroud wearers.");
+		builder.add(ModItems.NECROMANCER_CHARM, "Necromancer");
+		builder.add("item.randywinterclassic26.necromancer_charm.desc", "The dead keep faith.");
+		builder.add("tooltip.randywinterclassic26.perk.necromancer", "\u2620 Undead mobs never attack you, and join your fights");
+		builder.add("tooltip.randywinterclassic26.perk.necromancer.hint", "Undead within 16 blocks turn on whoever you fight. Against another Necromancer they stay neutral. One of Ironclad, Wolfpack and Necromancer at a time.");
 		builder.add(ModItems.PROP_CHARM, "Prop");
 		builder.add("item.randywinterclassic26.prop_charm.desc", "Just another block.");
 		builder.add("tooltip.randywinterclassic26.perk.prop", "\u25a0 Look like the block you aim at, and shrink");
@@ -92,7 +96,7 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add(ModItems.PORTAL_CHARM, "Portal");
 		builder.add("item.randywinterclassic26.portal_charm.desc", "Now you're thinking with portals.");
 		builder.add("tooltip.randywinterclassic26.perk.portal", "\u25a0 Place a blue and an orange portal; step into one, out the other");
-		builder.add("tooltip.randywinterclassic26.perk.portal.hint", "Press %s for blue, %s for orange. Any dimension; anyone can use them. They vanish when you take the charm off, die or log out.");
+		builder.add("tooltip.randywinterclassic26.perk.portal.hint", "Press %s for blue, %s for orange. Any dimension; anyone can use them. They stay through death and logging out, and vanish when you take the charm off or place a new one.");
 		builder.add("key.randywinterclassic26.portal_blue", "Blue portal (Portal)");
 		builder.add("key.randywinterclassic26.portal_orange", "Orange portal (Portal)");
 		builder.add("gui.randywinterclassic26.portal_nothing", "Nothing to put a portal on");
@@ -123,6 +127,10 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.moves.hint", "%s slam, %s grab and throw, hold %s to charge a punch.");
 		builder.add("tooltip.randywinterclassic26.perk.giant_stats", "\u2764 +10 hearts, +6 damage, speed and reach to match");
 		builder.add("hud.randywinterclassic26.slam", "Slam [%s]");
+		builder.add("hud.randywinterclassic26.gentle_on", "Gentle mode ON [%s]");
+		builder.add("hud.randywinterclassic26.gentle_off", "Gentle mode off [%s]");
+		builder.add("gui.randywinterclassic26.gentle_on", "Gentle mode: no ramming, craters or slam; carry people as long as you like");
+		builder.add("gui.randywinterclassic26.gentle_off", "Gentle mode off");
 		builder.add("hud.randywinterclassic26.grab", "Grab / Throw [%s]");
 		builder.add("hud.randywinterclassic26.punch", "Punch [hold %s]");
 		builder.add("hud.randywinterclassic26.fly", "Fly [%s x2], boost [%s]");
@@ -250,12 +258,14 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.rival.hint", "Hold %s to build speed, and %s to phase.");
 		builder.add("key.randywinterclassic26.phase", "Phase (The Rival)");
 		builder.add("hud.randywinterclassic26.phase", "Phase %s%% [%s]");
+		builder.add("hud.randywinterclassic26.zoom", "Zoom %sx");
 		builder.add("hud.randywinterclassic26.speed_force", "SPEED FORCE");
 		builder.add("hud.randywinterclassic26.light_speed", "LIGHT SPEED");
 		builder.add("hud.randywinterclassic26.supersonic", "SUPERSONIC");
 		builder.add("hud.randywinterclassic26.hypersonic", "HYPERSONIC");
 		builder.add("key.randywinterclassic26.slam", "Ground Slam (Viltrumite)");
 		builder.add("key.randywinterclassic26.grab", "Grab / Throw (Viltrumite)");
+		builder.add("key.randywinterclassic26.gentle", "Gentle Mode (Viltrumite)");
 		builder.add("hud.randywinterclassic26.mending", "Mending %s");
 		builder.add("hud.randywinterclassic26.broken", "Broken");
 		builder.add(ModItems.ICARUS_CHARM, "Icarus");
@@ -331,7 +341,7 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("gui.randywinterclassic26.unlock_click", "Click to unlock");
 		builder.add("gui.randywinterclassic26.unlock_missing", "You don't have one");
 		builder.add("gui.randywinterclassic26.unlock_first", "Unlock notch #%s first");
-		builder.add("gui.randywinterclassic26.unlock_list", "What each notch costs (1 each):");
+		builder.add("gui.randywinterclassic26.unlock_list", "Notch costs (1 each):");
 		builder.add("tooltip.randywinterclassic26.notch_cost", "Costs %s notches");
 		builder.add("tooltip.randywinterclassic26.notch_cost.one", "Costs %s notch");
 		builder.add("gamerule.randywinterclassic26.viltrumite_griefing", "Viltrumite terrain damage");

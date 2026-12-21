@@ -1,0 +1,17 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:necromancer_charm",
+  "shape": {
+    "key": {
+      "B": "minecraft:bone_block",
+      "K": "minecraft:ominous_trial_key",
+      "P": "minecraft:phantom_membrane",
+      "W": "minecraft:wither_rose"
+    },
+    "pattern": [
+      "BPB",
+      "PWP",
+      "BKB"
+    ]
+  }
+}

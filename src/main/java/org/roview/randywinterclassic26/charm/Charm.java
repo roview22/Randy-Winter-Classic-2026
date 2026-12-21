@@ -317,6 +317,10 @@ public final class Charm {
 		if (path.equals("satiety_charm")) {
 			return "hearth_charm";
 		}
+		// Summoned and rallied helpers: one kind at a time.
+		if (path.equals("wolfpack_charm") || path.equals("necromancer_charm")) {
+			return "ironclad_charm";
+		}
 		// Nobody is both sizes at once.
 		if (path.equals("giant_charm")) {
 			return "tiny_charm";

@@ -50,13 +50,15 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	private static final int EQUIPPED_LABEL_Y = 17;
 	private static final int EQUIPPED_Y = 27;
 	private static final int NOTCH_LABEL_Y = 48;
-	private static final int PIP_Y = 59;
+	private static final int PIP_Y = 56;
 	private static final int PIP_WIDTH = 16;
 	private static final int PIP_HEIGHT = 7;
-	private static final int DIVIDER_Y = 70;
+	/** The next locked notch is a full slot showing the item that unlocks it, so the row is a slot tall. */
+	private static final int PIP_SLOT = 16;
+	private static final int DIVIDER_Y = 76;
 	/** The scrolling collection: a window onto the sections below. */
-	private static final int VIEW_TOP = 74;
-	private static final int VIEW_HEIGHT = 108;
+	private static final int VIEW_TOP = 80;
+	private static final int VIEW_HEIGHT = 102;
 	private static final int HEADING_HEIGHT = 11;
 	private static final int SECTION_GAP = 3;
 	private static final int SCROLL_STEP = 18;
@@ -141,7 +143,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 
 	/** The centre of a notch pip on the screen, in GUI units. */
 	public double[] pipCentre(int index) {
-		return new double[] {this.leftPos + pipX(index) + PIP_WIDTH / 2.0, this.topPos + PIP_Y + PIP_HEIGHT / 2.0};
+		return new double[] {this.leftPos + pipX(index) + PIP_WIDTH / 2.0, this.topPos + PIP_Y + PIP_SLOT / 2.0};
 	}
 
 	/** A recessed inventory-style slot at x, y (the 16 by 16 item area). */
@@ -167,7 +169,6 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		graphics.fill(x + 8, y + DIVIDER_Y + 1, x + 168, y + DIVIDER_Y + 2, 0xFFFFFFFF);
 
 		this.extractPips(graphics, x, y);
-		this.extractNextCost(graphics, x, y);
 
 		List<CharmItem> equipped = Charm.equipped(this.player);
 		for (int i = 0; i < Charm.SLOTS; i++) {
@@ -271,56 +272,54 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		int capacity = Charm.capacity(this.player);
 		for (int i = 0; i < Charm.NOTCHES; i++) {
 			int px = x + pipX(i);
-			int py = y + PIP_Y;
+			int py = y + PIP_Y + (PIP_SLOT - PIP_HEIGHT) / 2;
 			if (i < capacity) {
 				graphics.fill(px, py, px + PIP_WIDTH, py + PIP_HEIGHT, 0xFF373737);
-				graphics.fill(px + 1, py + 1, px + PIP_WIDTH - 1, py + PIP_HEIGHT - 1, i < filled ? colors[i] : 0xFFF4F4F4);
+				if (i < filled) {
+					graphics.fill(px + 1, py + 1, px + PIP_WIDTH - 1, py + PIP_HEIGHT - 1, colors[i]);
+				} else {
+					// Free: an empty, bright-rimmed notch. A used Common notch is solid white, so a free one can't be white too.
+					graphics.fill(px, py, px + PIP_WIDTH, py + PIP_HEIGHT, 0xFFF4F4F4);
+					graphics.fill(px + 2, py + 2, px + PIP_WIDTH - 2, py + PIP_HEIGHT - 2, 0xFF3C3C3C);
+				}
 			} else {
-				// Locked: a dark recessed pip. The next one to unlock is outlined and clickable.
 				boolean next = i == capacity;
-				boolean hovered = next && this.isOverPip(i, this.mouseX(), this.mouseY());
-				graphics.fill(px, py, px + PIP_WIDTH, py + PIP_HEIGHT, next ? (hovered ? 0xFFFFFFFF : 0xFFFFD34A) : 0xFF555555);
-				graphics.fill(px + 1, py + 1, px + PIP_WIDTH - 1, py + PIP_HEIGHT - 1, 0xFF262626);
+				if (next) {
+					// The next notch: a slot holding the item it costs, green if you have it, red if not, until it is unlocked.
+					this.extractNextCost(graphics, px, y + PIP_Y);
+				} else {
+					graphics.fill(px, py, px + PIP_WIDTH, py + PIP_HEIGHT, 0xFF555555);
+					graphics.fill(px + 1, py + 1, px + PIP_WIDTH - 1, py + PIP_HEIGHT - 1, 0xFF262626);
+				}
 			}
 		}
 	}
 
-	/** Where the next unlock item is drawn: right of the "Notches" label, between the slot row and the pips. */
-	private static final int COST_ICON_X = 176 - 8 - 16;
-	private static final int COST_ICON_Y = 43;
-
-	/** The item the next notch costs, always visible, with a green count if the player has it and red if not. */
-	private void extractNextCost(GuiGraphicsExtractor graphics, int x, int y) {
+	/** The next locked notch as a slot with its unlock item, at (ix, iy); green frame if you have the item, red if not. */
+	private void extractNextCost(GuiGraphicsExtractor graphics, int ix, int iy) {
 		Item cost = Charm.nextUnlockCost(this.player);
 		if (cost == null) {
 			return;
 		}
 		boolean affordable = this.canAfford(cost);
-		int ix = x + COST_ICON_X;
-		int iy = y + COST_ICON_Y;
-		graphics.fill(ix - 1, iy, ix + 17, iy + 16, affordable ? 0xFF2E7D32 : 0xFF7A2A2A);
-		graphics.fill(ix, iy, ix + 16, iy + 15, 0xFF8B8B8B);
-		graphics.item(new ItemStack(cost), ix, iy - 1);
-		graphics.nextStratum();
-		String count = "1";
-		graphics.text(this.font, count, ix + 17 - this.font.width(count), iy + 7, affordable ? 0xFF55FF55 : 0xFFFF5555, true);
+		boolean hovered = this.isOverPip(Charm.capacity(this.player), this.mouseX(), this.mouseY());
+		graphics.fill(ix, iy, ix + PIP_SLOT, iy + PIP_SLOT, hovered ? 0xFFFFFFFF : affordable ? 0xFF2E7D32 : 0xFF7A2A2A);
+		graphics.fill(ix + 1, iy + 1, ix + PIP_SLOT - 1, iy + PIP_SLOT - 1, 0xFF373737);
+		graphics.item(new ItemStack(cost), ix, iy);
+	}
+
+	/** The centre of the next-unlock slot on the screen, in GUI units (for tests). */
+	public double[] costIconCentre() {
+		return this.pipCentre(Charm.capacity(this.player));
 	}
 
 	private boolean canAfford(Item cost) {
 		return this.player.hasInfiniteMaterials() || this.player.getInventory().hasAnyOf(Set.of(cost));
 	}
 
-	private boolean isOverCostIcon(double mouseX, double mouseY) {
-		return Charm.nextUnlockCost(this.player) != null && mouseX >= this.leftPos + COST_ICON_X - 1 && mouseX < this.leftPos + COST_ICON_X + 17
-				&& mouseY >= this.topPos + COST_ICON_Y && mouseY < this.topPos + COST_ICON_Y + 16;
-	}
-
 	/** The locked notch (index into the pips) the mouse is over, via its pip or the cost icon (which is the next one); -1 if none. */
 	private int lockedNotchAt(double mouseX, double mouseY) {
 		int capacity = Charm.capacity(this.player);
-		if (this.isOverCostIcon(mouseX, mouseY)) {
-			return capacity;
-		}
 		for (int i = capacity; i < Charm.NOTCHES; i++) {
 			if (this.isOverPip(i, mouseX, mouseY)) {
 				return i;
@@ -344,7 +343,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			lines.add(Component.translatable("gui.randywinterclassic26.unlock_first", capacity + 1).withStyle(ChatFormatting.RED));
 		}
 		lines.add(Component.empty());
-		lines.add(Component.translatable("gui.randywinterclassic26.unlock_list").withStyle(ChatFormatting.DARK_GRAY));
+		lines.add(Component.translatable("gui.randywinterclassic26.unlock_list").withStyle(ChatFormatting.GRAY));
 		for (int n = 1; n < Charm.NOTCHES; n++) {
 			Item item = Charm.UNLOCK_COSTS.get(n - 1);
 			ChatFormatting colour = n < capacity ? ChatFormatting.DARK_GRAY : n == index ? ChatFormatting.YELLOW : ChatFormatting.GRAY;
@@ -430,7 +429,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 				return Component.translatable("gui.randywinterclassic26.recipe.every_charm_left", counts[1] - counts[0]).withStyle(ChatFormatting.RED);
 			}
 			if (missing != null) {
-				return Component.translatable("gui.randywinterclassic26.recipe.need", missing.getName(new ItemStack(missing))).withStyle(ChatFormatting.RED);
+				return Component.translatable("gui.randywinterclassic26.recipe.need", Component.literal(missing.getName(new ItemStack(missing)).getString())).withStyle(ChatFormatting.RED);
 			}
 			return recipe.canCraft(this.player)
 					? Component.translatable("gui.randywinterclassic26.charm.click_craft").withStyle(ChatFormatting.GREEN)
@@ -464,7 +463,8 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			for (Item required : icons.isEmpty() ? recipe.requires() : List.<Item>of()) {
 				boolean have = Charm.has(this.player, required);
 				notes.add(Component.translatable(have ? "gui.randywinterclassic26.recipe.have" : "gui.randywinterclassic26.recipe.need",
-						required.getName(new ItemStack(required))).withStyle(have ? ChatFormatting.DARK_GREEN : ChatFormatting.DARK_RED));
+						// Plain text: an item's own name carries its rarity colour, which would hide the green or red.
+						Component.literal(required.getName(new ItemStack(required)).getString())).withStyle(have ? ChatFormatting.DARK_GREEN : ChatFormatting.DARK_RED));
 			}
 		}
 		if (recipe != null && recipe.everyOtherCharm()) {
@@ -479,7 +479,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		}
 		ShapedRecipePattern shape = recipe == null ? null : recipe.shape().orElse(null);
 		int gridHeight = shape == null ? 0 : 3 * 18 + 4;
-		int height = 16 + gridHeight + wrapped.size() * 10 + (icons.size() + 3) / 4 * 18 + 4;
+		int height = 16 + gridHeight + wrapped.size() * 10 + (icons.size() + 3) / 4 * 18 + (icons.isEmpty() ? 0 : 2) + 4;
 		graphics.fill(px, py, px + width, py + height, 0xFF373737);
 		graphics.fill(px + 1, py + 1, px + width - 1, py + height - 1, PANEL);
 		graphics.text(this.font, Component.translatable("gui.randywinterclassic26.recipe.title"), px + 5, py + 5, 0xFF404040, false);
@@ -524,6 +524,8 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			graphics.fill(ix + 1, iy + 1, ix + 17, iy + 17, Charm.has(this.player, icons.get(i)) ? 0xFF3A7A3A : 0xFF8B3A3A);
 			graphics.item(new ItemStack(icons.get(i)), ix + 1, iy + 1);
 		}
+		// The notes go under the icons, not over them.
+		ty += (icons.size() + 3) / 4 * 18 + (icons.isEmpty() ? 0 : 2);
 		for (net.minecraft.util.FormattedCharSequence line : wrapped) {
 			graphics.text(this.font, line, px + 5, ty, 0xFFFFFFFF, false);
 			ty += 10;
@@ -553,7 +555,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		if (!event.isLeftMouse()) {
 			return super.mouseClicked(event, doubleClick);
 		}
-		if (Charm.nextUnlockCost(this.player) != null && (this.isOverPip(Charm.capacity(this.player), event.x(), event.y()) || this.isOverCostIcon(event.x(), event.y()))) {
+		if (Charm.nextUnlockCost(this.player) != null && (this.isOverPip(Charm.capacity(this.player), event.x(), event.y()))) {
 			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CharmMenu.UNLOCK_BUTTON);
 			return true;
 		}
@@ -614,7 +616,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	private boolean isOverPip(int index, double mouseX, double mouseY) {
 		double px = this.leftPos + pipX(index);
 		double py = this.topPos + PIP_Y;
-		return mouseX >= px && mouseX < px + PIP_WIDTH && mouseY >= py - 2 && mouseY < py + PIP_HEIGHT + 2;
+		return mouseX >= px && mouseX < px + PIP_WIDTH && mouseY >= py && mouseY < py + PIP_SLOT;
 	}
 
 	private double mouseX() {

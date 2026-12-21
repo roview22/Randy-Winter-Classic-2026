@@ -228,6 +228,9 @@ public final class ModItems {
 	/** Epic: look like the block you're looking at, Prop Hunt style (MorphPower). */
 	public static final Item PROP_CHARM = charm("prop_charm", CharmRarity.EPIC, new Stats("prop_charm"),
 			List.of("tooltip.randywinterclassic26.perk.prop", "tooltip.randywinterclassic26.perk.prop.hint"));
+	/** Epic: undead mobs leave you alone and fight for you (NecromancerPower). */
+	public static final Item NECROMANCER_CHARM = charm("necromancer_charm", CharmRarity.EPIC, new Stats("necromancer_charm"),
+			List.of("tooltip.randywinterclassic26.perk.necromancer", "tooltip.randywinterclassic26.perk.necromancer.hint"));
 	/** Epic: a blue and an orange portal, like a portal gun (PortalPower). */
 	public static final Item PORTAL_CHARM = charm("portal_charm", CharmRarity.EPIC, new Stats("portal_charm"),
 			List.of("tooltip.randywinterclassic26.perk.portal", "tooltip.randywinterclassic26.perk.portal.hint"));
@@ -282,7 +285,7 @@ public final class ModItems {
 			BASIC_STRENGTH_CHARM, SUPER_STRENGTH_CHARM,
 			BASIC_RESISTANCE_CHARM, SUPER_RESISTANCE_CHARM, BASIC_HEALTH_CHARM, SUPER_HEALTH_CHARM,
 			BASIC_MAP_CHARM, SUPER_MAP_CHARM,
-			SHROUD_CHARM, INVISIBILITY_CHARM, XRAY_CHARM, MIMIC_CHARM, PROP_CHARM, PORTAL_CHARM, KEEPSAKE_CHARM, REACH_CHARM, TINY_CHARM, GIANT_CHARM, SATIETY_CHARM, TIDE_CHARM, INFINITY_CHARM, VEINMINER_CHARM, ENDER_CHEST_CHARM,
+			SHROUD_CHARM, INVISIBILITY_CHARM, XRAY_CHARM, MIMIC_CHARM, PROP_CHARM, NECROMANCER_CHARM, PORTAL_CHARM, KEEPSAKE_CHARM, REACH_CHARM, TINY_CHARM, GIANT_CHARM, SATIETY_CHARM, TIDE_CHARM, INFINITY_CHARM, VEINMINER_CHARM, ENDER_CHEST_CHARM,
 			BASIC_SATCHEL_CHARM, SUPER_SATCHEL_CHARM, WINGS_CHARM, DOUBLE_DOUBLE_JUMP_CHARM, SNOWSTORM_CHARM, HOMING_CHARM, EXPLOSIVE_ARROW_CHARM, IRONCLAD_CHARM, WOLFPACK_CHARM, PHOENIX_CHARM, HEARTBEAM_CHARM, RIVAL_CHARM, ICARUS_CHARM, ENDERMAN_CHARM, SHRIMP_CHARM)
 			.map(CharmItem.class::cast)
 			.sorted(Comparator.comparing(CharmItem::rarity)).toList();

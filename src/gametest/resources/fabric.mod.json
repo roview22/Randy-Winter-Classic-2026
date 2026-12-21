@@ -10,6 +10,7 @@
 		],
 		"fabric-gametest": [
 			"org.roview.randywinterclassic26.test.NotchTests",
+			"org.roview.randywinterclassic26.test.NecromancerTests",
 			"org.roview.randywinterclassic26.test.CombatTests",
 			"org.roview.randywinterclassic26.test.MiningAndLootTests",
 			"org.roview.randywinterclassic26.test.MovementTests",
@@ -39,7 +40,8 @@
 			"org.roview.randywinterclassic26.test.SweepTests"
 		],
 		"fabric-client-gametest": [
-			"org.roview.randywinterclassic26.test.client.CharmsClientTest"
+			"org.roview.randywinterclassic26.test.client.CharmsClientTest",
+			"org.roview.randywinterclassic26.test.client.CharmsUiClientTest"
 		]
 	},
 	"depends": {

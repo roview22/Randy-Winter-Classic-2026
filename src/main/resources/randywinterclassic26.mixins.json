@@ -15,6 +15,7 @@
 		"KeepsakeMixin",
 		"KeepsakeRespawnMixin",
 		"LivingEntityMixin",
+		"MobTargetMixin",
 		"PlayerCommonCharmsMixin",
 		"PlayerFallMixin",
 		"PlayerMiningMixin",

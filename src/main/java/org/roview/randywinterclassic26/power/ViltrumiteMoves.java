@@ -1,5 +1,8 @@
 package org.roview.randywinterclassic26.power;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import java.util.Optional;
 import java.util.HashMap;
@@ -97,6 +100,7 @@ public final class ViltrumiteMoves {
 				case ViltrumiteMovePayload.PUNCH -> punch(context.player());
 				case ViltrumiteMovePayload.GRAB -> grab(context.player());
 				case ViltrumiteMovePayload.SLAM -> slam(context.player());
+				case ViltrumiteMovePayload.GENTLE -> toggleGentle(context.player());
 				default -> {
 				}
 			}
@@ -127,6 +131,18 @@ public final class ViltrumiteMoves {
 	public static @Nullable LivingEntity held(ServerPlayer holder) {
 		Hold hold = HELD.get(holder.getUUID());
 		return hold == null ? null : hold.victim;
+	}
+
+	/** Switch gentle mode on or off (see {@link ViltrumiteCombat#GENTLE}). Returns the new state. */
+	public static boolean toggleGentle(ServerPlayer player) {
+		if (!able(player)) {
+			return false;
+		}
+		boolean now = !ViltrumiteCombat.gentle(player);
+		player.setAttached(ViltrumiteCombat.GENTLE, now);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, now ? 1.4F : 0.8F);
+		player.sendOverlayMessage(Component.translatable(now ? "gui.randywinterclassic26.gentle_on" : "gui.randywinterclassic26.gentle_off"));
+		return now;
 	}
 
 	private static boolean able(ServerPlayer player) {
@@ -190,6 +206,12 @@ public final class ViltrumiteMoves {
 		}
 		Hold hold = HELD.remove(player.getUUID());
 		if (hold != null) {
+			if (hold.victim.isAlive() && hold.victim.level() == player.level() && ViltrumiteCombat.gentle(player)) {
+				// Put down gently: a slow fall, and no cooldown.
+				hold.victim.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, true, false));
+				hold.victim.resetFallDistance();
+				return true;
+			}
 			if (hold.victim.isAlive() && hold.victim.level() == player.level()) {
 				launch(player, hold.victim, player.getViewVector(1.0F).scale(THROW_SPEED));
 				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.5F, 0.6F);
@@ -214,9 +236,14 @@ public final class ViltrumiteMoves {
 
 	private static void carry(ServerPlayer player, Hold hold) {
 		LivingEntity victim = hold.victim;
-		if (!able(player) || !victim.isAlive() || victim.isRemoved() || victim.level() != player.level() || ++hold.ticks > MAX_HOLD_TICKS) {
+		boolean gentle = ViltrumiteCombat.gentle(player);
+		if (!able(player) || !victim.isAlive() || victim.isRemoved() || victim.level() != player.level() || (!gentle && ++hold.ticks > MAX_HOLD_TICKS)) {
 			HELD.remove(player.getUUID());
-			cooldown(Cooldowns.GRAB, player, GRAB_COOLDOWN);
+			if (victim.isAlive() && gentle) {
+				victim.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, true, false));
+			} else {
+				cooldown(Cooldowns.GRAB, player, GRAB_COOLDOWN);
+			}
 			return;
 		}
 		ServerLevel level = player.level();
@@ -224,9 +251,9 @@ public final class ViltrumiteMoves {
 		Vec3 spot = player.getEyePosition().add(look.scale(1.6)).subtract(0, victim.getBbHeight() * 0.6, 0);
 		AABB there = victim.getDimensions(victim.getPose()).makeBoundingBox(spot);
 		if (!level.noCollision(victim, there)) {
-			// Dragged through the terrain: the victim does the digging, and it hurts.
+			// Dragged through the terrain: the victim does the digging, and it hurts. (Gentle: nothing breaks, nobody is hurt.)
 			smash(player, level, there);
-			if (hold.ticks % 10 == 0) {
+			if (hold.ticks % 10 == 0 && !gentle) {
 				victim.hurtServer(level, player.damageSources().playerAttack(player), DRAG_DAMAGE);
 			}
 			if (!level.noCollision(victim, there)) {
@@ -272,6 +299,9 @@ public final class ViltrumiteMoves {
 		}
 		AABB next = victim.getBoundingBox().move(flight.velocity);
 		smash(flight.thrower, level, victim.getBoundingBox().expandTowards(flight.velocity));
+		if (ViltrumiteCombat.gentle(flight.thrower) && !level.noCollision(victim, next)) {
+			return false;
+		}
 		level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY(0.5), victim.getZ(), 4, 0.2, 0.2, 0.2, 0.01);
 		if (!level.noCollision(victim, next)) {
 			// Or the punch that launched them would still be shielding them from the crash.
@@ -352,7 +382,7 @@ public final class ViltrumiteMoves {
 
 	/** The end of a slam dive: a crater, and everything around is hurt and thrown. */
 	public static boolean slam(ServerPlayer player) {
-		if (!able(player) || !ready(Cooldowns.SLAM, player)) {
+		if (!able(player) || ViltrumiteCombat.gentle(player) || !ready(Cooldowns.SLAM, player)) {
 			return false;
 		}
 		cooldown(Cooldowns.SLAM, player, SLAM_COOLDOWN);

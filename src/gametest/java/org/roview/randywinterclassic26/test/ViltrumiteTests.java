@@ -255,6 +255,37 @@ public class ViltrumiteTests {
 		});
 	}
 
+	/** Gentle mode: no slam, no damage, and a hold that lasts past the usual 8 seconds, ending in a soft landing. */
+	@GameTest(environment = "randywinterclassic26-test:alone_viltrumite_gentle_mode", maxTicks = 230)
+	public void gentleModeCarriesWithoutHurting(GameTestHelper helper) {
+		TestSupport.floor(helper);
+		ServerPlayer player = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(1.5, 1, 3.5));
+		TestSupport.face(player, -90.0F);
+		Husk husk = victim(helper, null);
+		husk.setNoAi(true);
+		helper.assertFalse(ViltrumiteMoves.toggleGentle(player), "toggled gentle without the charm (control)");
+		TestSupport.equip(player, ModItems.SHRIMP_CHARM);
+		helper.assertTrue(ViltrumiteMoves.toggleGentle(player), "gentle didn't switch on");
+		helper.runAfterDelay(3, () -> {
+			helper.assertFalse(ViltrumiteMoves.slam(player), "slammed while gentle");
+			helper.assertTrue(husk.getHealth() >= husk.getMaxHealth(), "hurt by a refused slam");
+			helper.assertTrue(ViltrumiteMoves.grab(player), "grab missed");
+			player.setPos(player.getX(), player.getY() + 3, player.getZ());
+			helper.runAfterDelay(175, () -> {
+				helper.assertTrue(ViltrumiteMoves.held(player) != null, "gentle hold ended after the usual limit");
+				helper.assertTrue(husk.getHealth() >= husk.getMaxHealth(), "hurt while carried");
+				helper.assertTrue(ViltrumiteMoves.grab(player), "put down");
+				helper.assertTrue(ViltrumiteMoves.held(player) == null, "still holding");
+				helper.assertTrue(husk.getDeltaMovement().x < 1.0, "thrown, not put down: " + husk.getDeltaMovement());
+				helper.assertTrue(husk.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "no soft landing");
+				helper.assertTrue(ViltrumiteMoves.toggleGentle(player) == false, "gentle didn't switch off");
+				helper.assertTrue(ViltrumiteMoves.slam(player), "no slam once gentle is off");
+				TestSupport.remove(player);
+				helper.succeed();
+			});
+		});
+	}
+
 	@GameTest(environment = "randywinterclassic26-test:alone_viltrumite_griefing", maxTicks = 60)
 	public void griefingRuleProtectsTerrain(GameTestHelper helper) {
 		TestSupport.floor(helper);

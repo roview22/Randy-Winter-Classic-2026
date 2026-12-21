@@ -12,6 +12,7 @@ public record ViltrumiteMovePayload(int move) implements CustomPacketPayload {
 	public static final int PUNCH = 0;
 	public static final int GRAB = 1;
 	public static final int SLAM = 2;
+	public static final int GENTLE = 3;
 
 	public static final Type<ViltrumiteMovePayload> TYPE = new Type<>(RandyWinterClassic26.id("viltrumite_move"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, ViltrumiteMovePayload> CODEC = StreamCodec.composite(

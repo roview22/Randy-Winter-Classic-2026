@@ -52,6 +52,15 @@ public final class ViltrumiteCombat {
 	public static final AttachmentType<Boolean> MAY_SMASH = AttachmentRegistry.create(RandyWinterClassic26.id("may_smash"), builder -> builder
 			.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 
+	/**
+	 * Gentle mode (toggled with a key): fast flight and carrying people, but no ramming, impact craters, slam, terrain
+	 * smashing or crash damage. Punches still hurt and break as normal. Kept through death and relog.
+	 */
+	public static final AttachmentType<Boolean> GENTLE = AttachmentRegistry.create(RandyWinterClassic26.id("gentle"), builder -> builder
+			.persistent(com.mojang.serialization.Codec.BOOL)
+			.copyOnDeath()
+			.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
+
 	private static final Map<UUID, FlightState> STATES = new HashMap<>();
 
 	private ViltrumiteCombat() {
@@ -84,7 +93,11 @@ public final class ViltrumiteCombat {
 
 	/** Whether this player's flight and moves break terrain: the gamerule is on and they aren't in adventure mode. */
 	public static boolean maySmash(ServerPlayer player) {
-		return player.level().getGameRules().get(GRIEFING) && player.mayBuild();
+		return player.level().getGameRules().get(GRIEFING) && player.mayBuild() && !gentle(player);
+	}
+
+	public static boolean gentle(Entity entity) {
+		return entity.getAttachedOrElse(GENTLE, false);
 	}
 
 	private static FlightState state(ServerPlayer player) {
@@ -135,7 +148,7 @@ public final class ViltrumiteCombat {
 				state.boom = 0;
 			}
 
-			if (state.speed >= ViltrumiteFlight.RAM_MIN_SPEED) {
+			if (state.speed >= ViltrumiteFlight.RAM_MIN_SPEED && !gentle(player)) {
 				ram(player, level, state, motion);
 			}
 		}
@@ -202,7 +215,7 @@ public final class ViltrumiteCombat {
 
 	private static void onImpact(ServerPlayer player, ImpactPayload payload) {
 		FlightState state = state(player);
-		if (state.impactCooldown > 0 || !ViltrumiteFlight.isViltrumite(player) || player.isSpectator()) {
+		if (state.impactCooldown > 0 || !ViltrumiteFlight.isViltrumite(player) || player.isSpectator() || gentle(player)) {
 			return;
 		}
 		// Never trust the client for more speed than we actually saw it moving.

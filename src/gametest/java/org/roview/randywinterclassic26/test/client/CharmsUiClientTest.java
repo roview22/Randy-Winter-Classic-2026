@@ -1,0 +1,414 @@
+package org.roview.randywinterclassic26.test.client;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.CameraType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+
+import org.roview.randywinterclassic26.charm.Charm;
+import org.roview.randywinterclassic26.charm.ShrimpFragments;
+import org.roview.randywinterclassic26.client.charms.CharmScreen;
+import org.roview.randywinterclassic26.item.ModItems;
+import org.roview.randywinterclassic26.power.CombatLock;
+import org.roview.randywinterclassic26.power.DefenderPower;
+import org.roview.randywinterclassic26.power.MorphPower;
+
+/**
+ * A UI survey, for a human (or Claude) to look at. It saves a screenshot of every charm in the Charms menu (the tooltip
+ * and the recipe panel beside it), of the menu in its other states (locked notches, the combat lock, a charm that
+ * doesn't fit, scrolled sections), and of the in-world look of the charms the main client test doesn't cover. Advancement
+ * toasts are cleared before each shot so they don't hide the panel. Every in-world scene is wrapped: one that
+ * fails is printed as UI-SCENE-FAILED and the rest still run.
+ */
+public class CharmsUiClientTest implements FabricClientGameTest {
+	private static ClientGameTestContext context;
+
+	@Override
+	public void runTest(ClientGameTestContext testContext) {
+		context = testContext;
+		context.runOnClient(client -> {
+			client.options.enableVsync().set(false);
+			client.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+		});
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getConnection().waitForChunksRender();
+			world.getServer().runCommand("time set noon");
+			world.getServer().runCommand("weather clear");
+			world.getServer().runCommand("gamemode survival @a");
+			context.waitTicks(5);
+
+			menuRecipes(world);
+			menuStates(world);
+			worldScenes(world);
+		}
+	}
+
+	// ---- The Charms menu ------------------------------------------------------------------------------------------------
+
+	/** Nothing owned: hover each charm, so its tooltip and recipe panel show. */
+	private static void menuRecipes(TestSingleplayerContext world) {
+		onServer(world, player -> player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES));
+		context.waitTicks(3);
+		openMenu();
+		shot("menu_00_empty");
+		for (Item charm : ModItems.CHARMS) {
+			String name = BuiltInRegistries.ITEM.getKey(charm).getPath();
+			scene("recipe " + name, () -> {
+				double[] at = slot(charm);
+				context.getInput().setCursorPos(at[0], at[1]);
+				context.waitTicks(2);
+				shot("recipe_" + name);
+			});
+		}
+		closeMenu();
+	}
+
+	private static void menuStates(TestSingleplayerContext world) {
+		onServer(world, player -> {
+			for (Item charm : ModItems.CHARMS) {
+				Charm.learn(player, charm);
+			}
+			ShrimpFragments.ALL.forEach(fragment -> ShrimpFragments.grant(player, fragment));
+			player.setAttached(Charm.UNLOCKED_NOTCHES, 3);
+		});
+		context.waitTicks(5);
+		openMenu();
+		scene("menu notch hovers", () -> {
+			shot("menu_01_everything_owned_three_notches");
+			hover(pip(5));
+			shot("menu_02_hover_a_later_locked_pip");
+			hover(pip(3));
+			shot("menu_03_hover_the_next_pip");
+			hover(costIcon());
+			shot("menu_04_hover_the_cost_icon");
+			hover(slot(ModItems.PHOENIX_CHARM));
+			shot("menu_05_a_charm_too_big_for_the_notches");
+		});
+		closeMenu();
+
+		onServer(world, player -> {
+			player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
+			equip(player, ModItems.BASIC_MINING_CHARM, ModItems.BASIC_HEALTH_CHARM, ModItems.HAT_CHARM, ModItems.ZOOM_CHARM,
+					ModItems.TOOTHBRUSH_CHARM, ModItems.MAGNET_CHARM);
+		});
+		context.waitTicks(5);
+		openMenu();
+		scene("menu loadout", () -> {
+			shot("menu_06_loadout");
+			hover(slot(ModItems.SUPER_MINING_CHARM));
+			shot("menu_07_same_family_as_an_equipped_charm");
+			hover(slot(ModItems.HAT_CHARM));
+			shot("menu_08_an_equipped_charm_takes_off");
+			hover(slot(ModItems.SHRIMP_CHARM));
+			shot("menu_09_shrimp_owned");
+			for (Item charm : List.of(ModItems.SHROUD_CHARM, ModItems.PORTAL_CHARM, ModItems.PHOENIX_CHARM)) {
+				hover(slot(charm));
+				shot("menu_10_scrolled_to_" + BuiltInRegistries.ITEM.getKey(charm).getPath());
+			}
+		});
+		closeMenu();
+
+		onServer(world, player -> CombatLock.mark(player));
+		context.waitTicks(3);
+		openMenu();
+		scene("menu combat lock", () -> {
+			shot("menu_11_combat_lock_title");
+			hover(slot(ModItems.HAT_CHARM));
+			shot("menu_12_combat_lock_hover");
+		});
+		closeMenu();
+		onServer(world, player -> CombatLock.clear(player));
+	}
+
+	// ---- The world ------------------------------------------------------------------------------------------------------
+
+	private static void worldScenes(TestSingleplayerContext world) {
+		onServer(world, player -> {
+			equip(player);
+			player.teleportTo(300.5, -60, 300.5);
+		});
+		context.getInput().lookAt(0.0F, 0.0F);
+		context.waitTicks(40);
+
+		scene("hat", () -> {
+			onServer(world, player -> equip(player, ModItems.HAT_CHARM));
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			context.waitTicks(10);
+			shot("hat_front");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(5);
+			shot("hat_back");
+			onServer(world, player -> player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET)));
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			context.waitTicks(10);
+			shot("hat_over_a_helmet");
+			onServer(world, player -> player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY));
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+		});
+
+		scene("toothbrush", () -> {
+			onServer(world, player -> {
+				equip(player, ModItems.TOOTHBRUSH_CHARM);
+				player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 2400, 1));
+				player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 2400, 0));
+			});
+			context.waitTicks(10);
+			shot("toothbrush_effects_before");
+			context.getInput().holdKey(InputConstants.KEY_J);
+			context.waitTicks(30);
+			shot("toothbrush_brushing_halfway");
+			context.waitTicks(40);
+			context.getInput().releaseKey(InputConstants.KEY_J);
+			shot("toothbrush_done_cooldown");
+		});
+
+		scene("portal", () -> {
+			onServer(world, player -> {
+				equip(player, ModItems.PORTAL_CHARM);
+				var origin = player.blockPosition();
+				for (int x = -6; x <= 6; x++) {
+					for (int y = 0; y < 5; y++) {
+						player.level().setBlockAndUpdate(origin.offset(x, y, 6), Blocks.STONE_BRICKS.defaultBlockState());
+					}
+				}
+			});
+			context.waitTicks(10);
+			context.getInput().lookAt(-20.0F, 5.0F);
+			context.waitTicks(5);
+			context.getInput().pressKey(InputConstants.KEY_V);
+			context.waitTicks(5);
+			context.getInput().lookAt(20.0F, 5.0F);
+			context.waitTicks(5);
+			context.getInput().pressKey(InputConstants.KEY_C);
+			context.waitTicks(10);
+			context.getInput().lookAt(0.0F, 5.0F);
+			shot("portal_pair_first_person");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(5);
+			shot("portal_pair_third_person");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+		});
+
+		scene("mimic and prop", () -> {
+			// The real key flow: aim at a cow and press H; then at a crafting table with Prop.
+			world.getServer().runCommand("summon minecraft:cow 300.5 -60 304.5 {NoAI:1b}");
+			onServer(world, player -> equip(player, ModItems.MIMIC_CHARM));
+			context.waitTicks(10);
+			context.getInput().lookAt(0.0F, 12.0F);
+			context.waitTicks(5);
+			context.getInput().pressKey(InputConstants.KEY_H);
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(20);
+			shot("mimic_as_a_cow_third_person");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+			context.waitTicks(5);
+			shot("mimic_as_a_cow_first_person_hud");
+			onServer(world, player -> {
+				MorphPower.clear(player);
+				player.setAttached(org.roview.randywinterclassic26.power.Cooldowns.MORPH, 0L);
+				equip(player, ModItems.PROP_CHARM);
+				player.level().setBlockAndUpdate(player.blockPosition().offset(0, 0, 3), Blocks.CRAFTING_TABLE.defaultBlockState());
+			});
+			context.waitTicks(10);
+			context.getInput().lookAt(0.0F, 22.0F);
+			context.waitTicks(5);
+			context.getInput().pressKey(InputConstants.KEY_H);
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(20);
+			shot("prop_as_a_crafting_table_third_person");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+			context.waitTicks(5);
+			shot("prop_first_person_hud");
+			onServer(world, player -> MorphPower.clear(player));
+			context.waitTicks(5);
+			shot("after_morph_cooldown_hud");
+		});
+
+		scene("x-ray", () -> {
+			onServer(world, player -> equip(player, ModItems.XRAY_CHARM));
+			world.getServer().runCommand("fill 295 -60 304 305 -56 304 minecraft:stone");
+			world.getServer().runCommand("summon minecraft:zombie 299.5 -60 309.5 {NoAI:1b}");
+			world.getServer().runCommand("summon minecraft:cow 303.5 -60 308.5 {NoAI:1b}");
+			world.getServer().runCommand("summon minecraft:skeleton 301.5 -60 312.5 {NoAI:1b}");
+			context.getInput().lookAt(0.0F, 2.0F);
+			context.waitTicks(20);
+			shot("xray_outlines_through_a_wall");
+		});
+
+		scene("invisibility", () -> {
+			onServer(world, player -> {
+				equip(player, ModItems.INVISIBILITY_CHARM);
+				player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+				player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
+			});
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			context.waitTicks(15);
+			shot("invisible_third_person");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+			context.waitTicks(5);
+			shot("invisible_first_person");
+			onServer(world, player -> {
+				player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+				player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+			});
+		});
+
+		scene("ironclad", () -> {
+			onServer(world, player -> {
+				equip(player, ModItems.IRONCLAD_CHARM);
+				var zombies = player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(20), e -> e != player
+						&& e.getType() == EntityTypes.ZOMBIE);
+				DefenderPower.hurt(player, 4.0F, zombies.isEmpty() ? null : zombies.getFirst());
+			});
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(20);
+			shot("ironclad_golem_third_person");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+			context.waitTicks(5);
+			shot("ironclad_cooldown_hud");
+		});
+
+		scene("wolfpack", () -> {
+			onServer(world, player -> {
+				equip(player, ModItems.WOLFPACK_CHARM);
+				var zombies = player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(20), e -> e != player
+						&& e.getType() == EntityTypes.ZOMBIE);
+				DefenderPower.hurt(player, 20.0F, zombies.isEmpty() ? null : zombies.getFirst());
+			});
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(20);
+			shot("wolfpack_ten_wolves_third_person");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+		});
+
+		scene("zoom", () -> {
+			onServer(world, player -> equip(player, ModItems.ZOOM_CHARM));
+			context.waitTicks(5);
+			shot("zoom_off");
+			context.getInput().holdKey(InputConstants.KEY_X);
+			context.waitTicks(15);
+			shot("zoom_on");
+			context.getInput().releaseKey(InputConstants.KEY_X);
+		});
+
+		scene("night eye", () -> {
+			world.getServer().runCommand("time set midnight");
+			onServer(world, player -> equip(player, ModItems.NIGHT_EYE_CHARM));
+			context.waitTicks(20);
+			shot("night_eye_at_midnight");
+			onServer(world, player -> equip(player));
+			context.waitTicks(20);
+			shot("midnight_without_night_eye");
+			world.getServer().runCommand("time set noon");
+		});
+
+		scene("enderman cooldown hud", () -> {
+			onServer(world, player -> equip(player, ModItems.ENDERMAN_CHARM));
+			context.getInput().lookAt(0.0F, 4.0F);
+			context.waitTicks(5);
+			shot("enderman_ready_hud");
+			context.getInput().pressKey(InputConstants.KEY_V);
+			context.waitTicks(3);
+			shot("enderman_cooldown_hud");
+		});
+
+		scene("tide and gill underwater", () -> {
+			onServer(world, player -> {
+				equip(player, ModItems.TIDE_CHARM);
+				player.teleportTo(300.5, -62, 340.5);
+			});
+			world.getServer().runCommand("fill 296 -62 336 304 -56 344 minecraft:water");
+			world.getServer().runCommand("tp @a 300.5 -60 340.5");
+			context.waitTicks(30);
+			shot("tide_underwater");
+		});
+	}
+
+	// ---- Helpers ------------------------------------------------------------------------------------------------------
+
+	/** Runs a scene; a failure is printed and the survey carries on. */
+	private static void scene(String name, Runnable body) {
+		try {
+			body.run();
+		} catch (Throwable t) {
+			System.err.println("UI-SCENE-FAILED " + name + ": " + t);
+			try {
+				context.runOnClient(client -> {
+					client.options.setCameraType(CameraType.FIRST_PERSON);
+				});
+			} catch (Throwable ignored) {
+				// Nothing more to do.
+			}
+		}
+	}
+
+	private static void shot(String name) {
+		context.runOnClient(client -> client.gui.toastManager().clear());
+		context.waitTick();
+		context.takeScreenshot(name);
+	}
+
+	private static void openMenu() {
+		context.getInput().pressKey(InputConstants.KEY_K);
+		context.waitForScreen(CharmScreen.class);
+		context.waitTicks(2);
+	}
+
+	private static void closeMenu() {
+		context.runOnClient(client -> client.player.closeContainer());
+		context.waitTicks(3);
+	}
+
+	private static void hover(double[] at) {
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.waitTicks(2);
+	}
+
+	private static double[] slot(Item charm) {
+		return window(screen -> screen.centreOf(charm));
+	}
+
+	private static double[] pip(int index) {
+		return window(screen -> screen.pipCentre(index));
+	}
+
+	private static double[] costIcon() {
+		return window(CharmScreen::costIconCentre);
+	}
+
+	private static double[] window(java.util.function.Function<CharmScreen, double[]> where) {
+		return context.computeOnClient(client -> {
+			double scale = client.getWindow().getGuiScale();
+			double[] centre = where.apply((CharmScreen) client.gui.screen());
+			return new double[] {centre[0] * scale, centre[1] * scale};
+		});
+	}
+
+	private static void onServer(TestSingleplayerContext world, Consumer<ServerPlayer> action) {
+		world.getServer().runOnServer(server -> action.accept(server.getPlayerList().getPlayers().getFirst()));
+	}
+
+	private static void equip(ServerPlayer player, Item... charms) {
+		player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
+		for (Item charm : List.copyOf(Charm.equipped(player))) {
+			Charm.unequip(player, charm);
+		}
+		for (Item charm : charms) {
+			Charm.learn(player, charm);
+			Charm.equip(player, charm);
+		}
+	}
+}

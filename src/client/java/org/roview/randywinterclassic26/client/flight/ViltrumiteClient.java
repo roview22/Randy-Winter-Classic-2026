@@ -28,6 +28,7 @@ public final class ViltrumiteClient {
 
 	private static KeyMapping slamKey;
 	private static KeyMapping grabKey;
+	private static KeyMapping gentleKey;
 	private static int charge;
 
 	private ViltrumiteClient() {
@@ -36,6 +37,7 @@ public final class ViltrumiteClient {
 	public static void init() {
 		slamKey = key("key.randywinterclassic26.slam", InputConstants.KEY_V);
 		grabKey = key("key.randywinterclassic26.grab", InputConstants.KEY_C);
+		gentleKey = key("key.randywinterclassic26.gentle", InputConstants.KEY_N);
 		ClientTickEvents.END_CLIENT_TICK.register(ViltrumiteClient::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, RandyWinterClassic26.id("viltrumite"), ViltrumiteClient::draw);
 	}
@@ -66,8 +68,13 @@ public final class ViltrumiteClient {
 		LocalPlayer player = client.player;
 		boolean active = player != null && client.gui.screen() == null && ViltrumiteFlight.isViltrumite(player) && !player.isSpectator();
 		while (slamKey.consumeClick()) {
-			if (active) {
+			if (active && !org.roview.randywinterclassic26.power.ViltrumiteCombat.gentle(player)) {
 				ClientViltrumiteFlight.startSlam(player);
+			}
+		}
+		while (gentleKey.consumeClick()) {
+			if (active) {
+				ClientPlayNetworking.send(new ViltrumiteMovePayload(ViltrumiteMovePayload.GENTLE));
 			}
 		}
 		while (grabKey.consumeClick()) {

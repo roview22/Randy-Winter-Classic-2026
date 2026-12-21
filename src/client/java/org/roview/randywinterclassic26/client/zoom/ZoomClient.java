@@ -32,6 +32,17 @@ public final class ZoomClient {
 		zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.zoom",
 				InputConstants.Type.KEYBOARD, InputConstants.KEY_X, CharmKeys.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(ZoomClient::tick);
+		// The magnification, under the crosshair while zooming, so the scroll wheel has something to show.
+		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementAfter(
+				net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CROSSHAIR,
+				org.roview.randywinterclassic26.RandyWinterClassic26.id("zoom_level"), graphics -> {
+					Minecraft client = Minecraft.getInstance();
+					if (zooming() && current > 1.05F) {
+						net.minecraft.network.chat.Component text = net.minecraft.network.chat.Component.translatable(
+								"hud.randywinterclassic26.zoom", String.format(java.util.Locale.ROOT, "%.1f", current));
+						graphics.text(client.font, text, (graphics.guiWidth() - client.font.width(text)) / 2, graphics.guiHeight() / 2 + 14, 0xFFFFFFFF, true);
+					}
+				});
 	}
 
 	public static boolean zooming() {

@@ -11,10 +11,10 @@ The charms · Numbers · Recipes · Keys, commands, gamerules · Shrimp Fragment
 Deploying · Known issues and open items · Design history · Code map · Saved data and networking ·
 Adding a charm · Testing · 26.4 API facts
 
-## Status (2026-12-20)
-- 57 charms, all implemented, with recipes, icons, advancements and tests. 164 server gametests passed on the last
+## Status (2026-12-21)
+- 58 charms, all implemented, with recipes, icons, advancements and tests. 169 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
-- Latest change (2026-12-21): **all default keys re-laid out** (see Keys; the client gametest was updated but not run); the Charms menu now shows the item the next notch costs as an icon beside the "Notches" label (green or red count, clickable), every locked pip has a tooltip, and the tooltip lists the cost of all eight notches (**drawn by code that has not been seen on a real client**). Before that: eight more recipes got place-specific items (Dream Luck: deepslate emerald ore; Tide: sponges; Veinminer: ancient debris; The Rival: Pigstep disc; Enderman: Dragon Head; Super Health: Wither Skeleton Skull; Super Strength: Ominous Trial Key instead of the Heavy Core; Phoenix: 2 Totems + 2 Dried Ghasts) and One Shot now needs the Heavy Core. Before that: nine recipes now need items from particular places (user-approved list: Lucky, Wisdom, Ironclad, Keepsake, Icarus, Satiety, Explosive Arrow, Basic Satchel, Zoom; see Recipes). An assessment also flagged Super Strength (Heavy Core is ominous-vault only), Phoenix (4 Totems), Giant and One Shot as hard; the user has since changed Super Strength and Phoenix (see Recipes); Giant and One Shot stay hard on purpose. Before that: **Flashtime was removed from The Rival** (user); everything that breaks blocks now drops them (Viltrumite flight, punches, slam and crash craters; One Shot's tunnel, whose containers spill); The Rival's tooltip now reads "I HAVE... NO RIVAL!". Before that (2026-12-21): portals are now saved with the world (kept through relog and death, cleared when the charm comes off); the Shrimp Charm now needs all four fragments and every other charm (the recipe panel shows "Every other charm: n/56"); the Dream Luck icon and the Lucky / Dream Luck names. Before that (2026-12-20): a rebuilt Charms menu (see How charms work: Hollow Knight layout, collection sorted by rarity in a scrolling list with a section per rarity, no changes in combat; **drawn by code that has not been seen on a real client**, so run the client gametest and look at the menu screenshots) and charm names without "Charm" ("Icarus", "Basic Mining", "Shrimp"); before that the Hat and Toothbrush Charms (the menu grid is now seven rows, so the client gametest's click positions and the menu screenshots need a look; hat drawing unseen in game); before them the Ironclad and Wolfpack Charms (summoned helpers, `DefenderPower`); before them the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
+- Latest change (2026-12-21, UI audit): `CharmsUiClientTest` (a second client gametest: hovers every charm's recipe, menu states and in-world scenes for the Hat, Toothbrush, Portal, Mimic, Prop, X-Ray, Invisibility, Ironclad, Wolfpack, Zoom, Night Eye, Tide; screenshots in `build/run/clientGameTest/screenshots/`, about 150 with the old test). Fixes it led to: the notch-cost header was unreadable; the next notch is now a full **slot in the notch row** showing the item it costs (green frame if owned, red if not, click it to unlock; the old icon at the right end is gone, and the divider and scroll window moved down 6 px); the recipe panel's "Needs X" text no longer takes the charm's rarity colour (it was unreadable), and Shrimp's fragment icons no longer overlap its "Every other charm" line; the Portal tooltip no longer says portals vanish on death or logout; a **zoom readout** ("Zoom 4.0x") under the crosshair. User changes the same day: Invisibility also hides the wearer's own third-person view; Icarus' no longer needs Double Jump; **Gentle mode** for the Shrimp Charm (key **N**; see Numbers); the **Necromancer Charm** (Epic; see the table), and **Ironclad, Wolfpack and Necromancer are now one family** (one worn at a time; `Charm.family()`). Before that: **all default keys re-laid out** (see Keys; the client gametest was updated but not run); the Charms menu now shows the item the next notch costs as an icon beside the "Notches" label (green or red count, clickable), every locked pip has a tooltip, and the tooltip lists the cost of all eight notches (**drawn by code that has not been seen on a real client**). Before that: eight more recipes got place-specific items (Dream Luck: deepslate emerald ore; Tide: sponges; Veinminer: ancient debris; The Rival: Pigstep disc; Enderman: Dragon Head; Super Health: Wither Skeleton Skull; Super Strength: Ominous Trial Key instead of the Heavy Core; Phoenix: 2 Totems + 2 Dried Ghasts) and One Shot now needs the Heavy Core. Before that: nine recipes now need items from particular places (user-approved list: Lucky, Wisdom, Ironclad, Keepsake, Icarus, Satiety, Explosive Arrow, Basic Satchel, Zoom; see Recipes). An assessment also flagged Super Strength (Heavy Core is ominous-vault only), Phoenix (4 Totems), Giant and One Shot as hard; the user has since changed Super Strength and Phoenix (see Recipes); Giant and One Shot stay hard on purpose. Before that: **Flashtime was removed from The Rival** (user); everything that breaks blocks now drops them (Viltrumite flight, punches, slam and crash craters; One Shot's tunnel, whose containers spill); The Rival's tooltip now reads "I HAVE... NO RIVAL!". Before that (2026-12-21): portals are now saved with the world (kept through relog and death, cleared when the charm comes off); the Shrimp Charm now needs all four fragments and every other charm (the recipe panel shows "Every other charm: n/56"); the Dream Luck icon and the Lucky / Dream Luck names. Before that (2026-12-20): a rebuilt Charms menu (see How charms work: Hollow Knight layout, collection sorted by rarity in a scrolling list with a section per rarity, no changes in combat; **drawn by code that has not been seen on a real client**, so run the client gametest and look at the menu screenshots) and charm names without "Charm" ("Icarus", "Basic Mining", "Shrimp"); before that the Hat and Toothbrush Charms (the menu grid is now seven rows, so the client gametest's click positions and the menu screenshots need a look; hat drawing unseen in game); before them the Ironclad and Wolfpack Charms (summoned helpers, `DefenderPower`); before them the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
   added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
   yet seen in game. Also the middle (Rare) tier of the seven families was removed; each is now Basic X →
   Super X. Before that (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
@@ -101,9 +101,9 @@ Adding a charm · Testing · 26.4 API facts
 - They are **Charms**. Never say "Totem" or "Emblem" for mod items (old names).
   Vanilla's **Totem of Undying** keeps its name, and so do vanilla method names like
   `checkTotemDeathProtection`.
-- Charm families are named **Basic X** (Uncommon) → **Super X** (Epic), with no middle tier (user, 2026-12-20).
+- Families that are not Basic/Super: Ironclad, Wolfpack and Necromancer (one of them worn at a time; special case in `family()`). Charm families are named **Basic X** (Uncommon) → **Super X** (Epic), with no middle tier (user, 2026-12-20).
   New families must follow this pattern. `Charm.family()` derives the family from the item id by stripping `basic_`/`super_`, so the ids
-  must follow it too (`basic_strength_charm`, `super_strength_charm`). Three special cases are
+  must follow it too (`basic_strength_charm`, `super_strength_charm`). Four special cases are
   written into `family()`: the two jump charms are one family, Hearth and Satiety are one family (Satiety requires
   Hearth), and Tiny and Giant are one family.
 - The Luck pair is shown as **Lucky** (Uncommon) and **Dream Luck** (Epic) (user, 2026-12-21); their ids stay `basic_luck_charm`/`super_luck_charm`, which `Charm.family()` needs.
@@ -146,7 +146,7 @@ Adding a charm · Testing · 26.4 API facts
   - Block-breaking powers respect their gamerule and adventure mode (`mayBuild`).
   - Block drops are never multiplied for blocks that drop themselves (no place-and-rebreak duplication).
 
-## The charms (57; `ModItems.CHARMS` is sorted by rarity, Common first, Shrimp last)
+## The charms (58; `ModItems.CHARMS` is sorted by rarity, Common first, Shrimp last)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal (not in adventure mode) | GrowthPower |
@@ -171,10 +171,11 @@ Adding a charm · Testing · 26.4 API facts
 | Basic / Super Health | Unc / Epic | +4/12 hearts; Super regenerates, even when starving | HealthPower |
 | Basic / Super Map | Unc / Epic (Super costs 3 notches, not 4, so it fits with Enderman) | Xaero's minimap; Super adds the world map, waypoints, cave maps and radar (mobs and players) | MapPower, EffectsInInventoryMixin (client) |
 | Shroud | Rare | Hidden from other players' radar and locator bar | ModItems (attribute), XaeroRadarMixin (client) |
-| Invisibility | Epic | Fully unseen (armor, held items, name; off radar and locator bar; mobs ignore you beyond 2 blocks); attacking or taking damage shows you for 3 s | InvisibilityPower, EntityRenderDispatcherMixin (client), LivingEntityMixin |
+| Invisibility | Epic | Fully unseen (armor, held items, name, and the wearer's own third-person view too, user 2026-12-21; the first-person hand stays; off radar and locator bar; mobs ignore you beyond 2 blocks); attacking or taking damage shows you for 3 s | InvisibilityPower, EntityRenderDispatcherMixin (client), LivingEntityMixin |
 | X-Ray | Epic | Outlines players and all mobs within 32 blocks through walls, invisible ones too, not Shroud wearers; shows morphed players as themselves, tagged "(morphed as X)" | XrayPower, MinecraftGlowMixin (client) |
 | Mimic | Rare | Key **H**: look like the player (skin, name) or mob you aim at; no Shroud wearers; mob form is a real no-AI mob that passes blows to you, and you shrink to its height (0.25 to 1.0). Can't deal damage while morphed; being hurt breaks it. **Morphs (Mimic and Prop) last 60 s, then 45 s cooldown however it ended** | MorphPower, MorphClient, AbstractClientPlayerMixin, AvatarRendererMixin (client) |
 | Prop | Epic | Same key: look like the block you aim at (Prop Hunt): hidden like Invisibility, a block display follows you, 0.55 size, mobs ignore you; standing still 10 ticks snaps the block (and you) to the block grid; same rules and timers | MorphPower, InvisibilityPower |
+| Necromancer | Epic | Undead mobs (`#undead`) never target you (`Mob.setTarget` mixin) and those within 16 blocks turn on whoever you hit or who hits you, unless that is another Necromancer wearer (then they stay neutral) or undead. Same family as Ironclad and Wolfpack | NecromancerPower, MobTargetMixin |
 | Portal | Epic | Keys **V** (blue) and **C** (orange) put a portal on the block you aim at (up to 96 blocks; full, breakable blocks only; wall portal 1x2, floor/ceiling 1x1). Anything that walks, falls or flies into one leaves the other, in **any dimension**, with its speed turned to match (at least 0.3 out). Everyone can use them. One of each colour per player; a new one replaces the old. **Saved with the world** (user, 2026-12-21): they stay through relogs, deaths and restarts and work while the owner is offline; **taking the charm off clears them** (checked for online, living owners), as does a new portal of that colour or a broken wall. Drawn as dust particles | PortalPower, PortalData, PortalClient, PortalPayload |
 | Keepsake | Rare | Dying keeps inventory and experience, as with keepInventory; no limit | KeepsakeMixin, KeepsakeRespawnMixin |
 | Reach | Epic | Triple block and attack reach | ModItems |
@@ -196,7 +197,7 @@ Adding a charm · Testing · 26.4 API facts
 | Phoenix | Legendary | Cheats death (before a held Totem of Undying): full health, 8 s Strength and Speed, 8-block burst (6 hearts, fire, knockback); 5 min recharge | PhoenixPower, Cooldowns, LivingEntityMixin, ClientPacketListenerMixin |
 | One Shot | Legendary | Key **V**: charge, then a half-second 64-block chest beam that kills in one hit (Phoenix and Totem of Undying still save; a Viltrumite loses 70 hearts) and erases a 3x3 tunnel of everything breakable, with drops (containers spill). Items and XP orbs already on the ground are spared. 60 s cooldown | HeartbeamPower, Cooldowns, HeartbeamClient, BeamPayload, FireBeamPayload |
 | The Rival | Legendary | Speedster: hold Sprint through 3 gears to 70 b/s, up walls and over water/lava; hold **V** to phase through walls; quick healing, no fall damage or hunger, normal health | RivalPower, RivalClient, ServerLevelMixin, ClientLevelMixin, PlayerPhaseMixin |
-| Icarus' | Legendary | Creative-style flight with no time limit; wings fail above y=200 (just over the clouds), then real fall damage; they mend after 30 s on the ground. **Its recipe requires Double Jump** | IcarusPower, PlayerFallMixin, IcarusWingsLayer |
+| Icarus' | Legendary | Creative-style flight with no time limit; wings fail above y=200 (just over the clouds), then real fall damage; they mend after 30 s on the ground. Its recipe no longer requires Double Jump (user, 2026-12-21) | IcarusPower, PlayerFallMixin, IcarusWingsLayer |
 | Enderman | Legendary | Key **V**: teleport to the block you look at, up to 128; 0.5 s cooldown; never through a ceiling. **With the Super Map Charm worn too**, Xaero's Teleport on a waypoint works without operator rights: same dimension, 10 s cooldown | EndermanPower, WaypointTeleportPower, Cooldowns, EndermanAndGuide, WaypointTeleportClient and XaeroWaypointTeleportMixin (client) |
 | Shrimp | Mythic | Viltrumite at full power (see Numbers) | ViltrumitePower, ViltrumiteFlight, ViltrumiteCombat, ViltrumiteMoves, ClientViltrumiteFlight, ViltrumiteClient, SupermanPose |
 
@@ -221,6 +222,7 @@ Keep them easy to find and change. Speeds in code are blocks per tick (×20 = bl
 - Flight (double-tap jump): hover (0.55), WASD drifts, Space/Shift up and down. Hold Sprint to fly where you look:
   cruise, supersonic after 30 ticks, hypersonic after 70 (max 5.0 = 100 b/s). It tunnels through **anything
   breakable**, as One Shot does (not fluids; chest contents spill). Ramming and hard impacts hurt nearby creatures.
+- **Gentle mode** (key **N**, toggle, kept through death and relog; `ViltrumiteCombat.GENTLE`): no ramming, impact craters, slam, terrain smashing or crash damage; flight stays fast; **C** carries without the 8 s limit or cooldown, a second C puts the victim down softly (Slow Falling), and being dragged into terrain hurts nobody. Punches and hand mining are unchanged. The HUD shows "Gentle mode ON/off [N]".
 - **V** slam (in the air): 40 damage, 10-block radius, crater, 5 s cooldown.
 - **Everything a Viltrumite or One Shot breaks drops its items** (user, 2026-12-21; `ViltrumiteFlight.breakDropping`). Craters are broken by hand, not by the explosion, whose drops mostly decay. Break effects are sampled (one block in 8 to 12), so big tunnels don't bury clients, but the item entities are real: tunnelling through a mountain makes many.
 - **C** grab, then throw: reach 5, held at most 8 s, throw speed 3.5, 3 s cooldown.
@@ -278,6 +280,7 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | X-Ray | spyglass, echo shards, spectral arrows |
 | Mimic | ender pearls, fermented spider eyes, eye of ender |
 | Prop | shulker shells, obsidian, echo shard |
+| Necromancer | Ominous Trial Key, phantom membranes, Wither Rose, bone blocks |
 | Portal | crying obsidian, ender pearls, eyes of ender, echo shard |
 | Keepsake | ender chest, gold ingots, armadillo scutes |
 | Reach | Heart of the Sea, eyes of ender, sticky pistons |
@@ -300,13 +303,13 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Phoenix | Enchanted Golden Apple, 2 Totems of Undying, 2 Dried Ghasts, blaze rods |
 | One Shot | beacon, End Crystals, Heavy Core, redstone blocks |
 | The Rival | Nether Star, echo shards, rabbit feet, sugar, Music Disc Pigstep |
-| Icarus' | Nether Star, elytra, feathers, honeycomb, phantom membranes + Double Jump |
+| Icarus' | Nether Star, elytra, feathers, honeycomb, phantom membranes |
 | Enderman | Nether Star, dragon's breath, ender pearls, Dragon Head |
 | Shrimp | **no items**: all four Shrimp Fragments + **every other charm in the collection** (user, 2026-12-21; the recipe flag `every_other_charm`, so new charms count automatically; the Legendaries are no longer named in it) |
 
 ## Keys, commands, gamerules
 **Keys** (user asked for a re-layout, 2026-12-21; all rebindable, in the "Charms" controls category, `CharmKeys`).
-Six default keys, five of them for the left hand (the right hand holds the mouse), none on punctuation:
+Seven default keys, six of them for the left hand (the right hand holds the mouse), none on punctuation:
 | Key | Does |
 |---|---|
 | **V** | the primary power: One Shot (fire), Enderman (teleport), The Rival (hold to phase), Shrimp (slam, in the air), Portal (blue) |
@@ -314,6 +317,7 @@ Six default keys, five of them for the left hand (the right hand holds the mouse
 | **X** | hold to zoom (Zoom) |
 | **H** | morph / unmorph (Mimic, Prop) |
 | **J** | hold to brush your teeth (Toothbrush) |
+| **N** | toggle Gentle mode (Shrimp) |
 | **K** | the Charms menu |
 The punch, flight and double jump use vanilla's attack, sprint and jump keys.
 - **Several abilities share a default key on purpose.** The Legendaries cost 6 notches (Shrimp 9) and Portal 4, so no
@@ -325,7 +329,7 @@ The punch, flight and double jump use vanilla's attack, sprint and jump keys.
 - Every mapping on a pressed key fires (`KeyMapping.MAP` holds a list), so a new key must also avoid vanilla defaults.
   Vanilla (SDL scancodes) uses: W A S D E F Q R T O P L G, Tab, `/`, 1-9, F1-F11, C and X (creative hotbar save and load,
   only with a number held in creative, so **C and X are used here knowing that**). Xaero uses B U Z Y M, `]`, right
-  shift, keypad +. Free of both: H I J K N V. Don't use `[ ] ; ' .`: they move on other keyboard layouts.
+  shift, keypad +. Free of both: H I J K N V (all now used). Don't use `[ ] ; ' .`: they move on other keyboard layouts.
 - Left Alt is avoided (it drags the window on many Linux desktops) and so is Caps Lock.
 - A client that already saved an old default in `options.txt` keeps it until reset in Controls ("Reset" on each key).
   Old defaults: R One Shot, N Enderman, `.` morph, `[` brush, `;` `'` portals, C zoom, I slam, V grab, J phase.

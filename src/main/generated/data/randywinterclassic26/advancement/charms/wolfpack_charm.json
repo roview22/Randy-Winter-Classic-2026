@@ -1,5 +1,5 @@
 {
-  "parent": "randywinterclassic26:charms/veinminer_charm",
+  "parent": "randywinterclassic26:charms/ironclad_charm",
   "criteria": {
     "obtained": {
       "trigger": "minecraft:impossible"

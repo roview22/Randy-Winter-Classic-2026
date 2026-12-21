@@ -177,7 +177,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('H', Items.HONEYCOMB)
 						.define('P', Items.PHANTOM_MEMBRANE)
 						.define('S', Items.NETHER_STAR)
-						.requires(ModItems.WINGS_CHARM)
 						.save(this.output);
 
 				this.charm(ModItems.HEARTBEAM_CHARM)
@@ -250,6 +249,17 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('P', Items.ENDER_PEARL)
 						.define('F', Items.FERMENTED_SPIDER_EYE)
 						.define('E', Items.ENDER_EYE)
+						.save(this.output);
+
+				// Necromancer Charm (Epic): an Ominous Trial Key, phantom membranes, a Wither Rose, bone blocks.
+				this.charm(ModItems.NECROMANCER_CHARM)
+						.pattern("BPB")
+						.pattern("PWP")
+						.pattern("BKB")
+						.define('B', Items.BONE_BLOCK)
+						.define('P', Items.PHANTOM_MEMBRANE)
+						.define('W', Items.WITHER_ROSE)
+						.define('K', Items.OMINOUS_TRIAL_KEY)
 						.save(this.output);
 
 				// Prop Charm (Epic): shulker shells, obsidian, an echo shard.

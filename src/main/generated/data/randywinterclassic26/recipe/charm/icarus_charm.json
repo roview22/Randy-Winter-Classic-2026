@@ -1,8 +1,5 @@
 {
   "type": "randywinterclassic26:charm",
-  "requires": [
-    "randywinterclassic26:wings_charm"
-  ],
   "result": "randywinterclassic26:icarus_charm",
   "shape": {
     "key": {

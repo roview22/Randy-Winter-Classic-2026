@@ -80,7 +80,13 @@ public final class CooldownHud {
 		if (!Charm.isWearing(player, ModItems.SHRIMP_CHARM)) {
 			return y;
 		}
-		y = move(graphics, player, Cooldowns.SLAM, "hud.randywinterclassic26.slam", "key.randywinterclassic26.slam", y);
+		boolean gentle = org.roview.randywinterclassic26.power.ViltrumiteCombat.gentle(player);
+		draw(graphics, ModItems.SHRIMP_CHARM, Component.translatable(gentle ? "hud.randywinterclassic26.gentle_on" : "hud.randywinterclassic26.gentle_off",
+				Component.keybind("key.randywinterclassic26.gentle")), gentle ? READY : RECHARGING, y);
+		y -= 18;
+		if (!gentle) {
+			y = move(graphics, player, Cooldowns.SLAM, "hud.randywinterclassic26.slam", "key.randywinterclassic26.slam", y);
+		}
 		y = move(graphics, player, Cooldowns.GRAB, "hud.randywinterclassic26.grab", "key.randywinterclassic26.grab", y);
 		y = move(graphics, player, Cooldowns.PUNCH, "hud.randywinterclassic26.punch", "key.attack", y);
 		draw(graphics, ModItems.SHRIMP_CHARM, Component.translatable("hud.randywinterclassic26.fly",

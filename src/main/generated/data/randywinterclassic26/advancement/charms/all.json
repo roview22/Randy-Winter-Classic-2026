@@ -85,6 +85,9 @@
     "mimic_charm": {
       "trigger": "minecraft:impossible"
     },
+    "necromancer_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "night_eye_charm": {
       "trigger": "minecraft:impossible"
     },
@@ -317,6 +320,9 @@
     ],
     [
       "prop_charm"
+    ],
+    [
+      "necromancer_charm"
     ],
     [
       "portal_charm"
