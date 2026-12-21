@@ -397,7 +397,7 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 - Stated preferences: cooldowns and Viltrumite abilities shown on screen; all keys rebindable; short tooltips
   (lines wrap; keep perks brief); no swinging arms and legs while a Viltrumite or Icarus flies; every charm has
   original icon art, never a vanilla item's; charms in a family have similar icons (user, 2026-12-20: the upper one
-  reuses the lower one's shape in new colours; Tiny and Giant share the mushroom); Giant scales speed and reach with size but not strength or health
+  reuses the lower one's shape in new colours; Tiny and Giant share the mushroom; **exception, user 2026-12-21: Dream Luck is a lime hood with a white smiley mask, not a clover**, so it no longer matches Lucky); Giant scales speed and reach with size but not strength or health
   (its flat bonuses are a separate trade-off); Reach strongly multiplicative.
 
 ## Code map
