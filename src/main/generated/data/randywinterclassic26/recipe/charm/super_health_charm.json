@@ -11,8 +11,8 @@
       "S": "minecraft:wither_skeleton_skull"
     },
     "pattern": [
-      "SEG",
-      "G G"
+      "GEG",
+      "GSG"
     ]
   }
 }

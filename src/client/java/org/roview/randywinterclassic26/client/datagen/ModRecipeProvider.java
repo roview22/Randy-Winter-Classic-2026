@@ -147,8 +147,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 
 				// Super Health Charm: Basic Health Charm, Enchanted Golden Apple (treasure loot), a Wither Skeleton Skull, gold blocks.
 				this.charm(ModItems.SUPER_HEALTH_CHARM)
-						.pattern("SEG")
-						.pattern("G G")
+						.pattern("GEG")
+						.pattern("GSG")
 						.define('S', Items.WITHER_SKELETON_SKULL)
 						.define('G', Items.GOLD_BLOCK)
 						.define('E', Items.ENCHANTED_GOLDEN_APPLE)

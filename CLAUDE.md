@@ -272,7 +272,7 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Basic Resistance | iron chestplate, iron blocks, obsidian |
 | Super Resistance | Totem of Undying, shulker shells + Basic |
 | Basic Health | golden apple, gold ingots, glistering melon |
-| Super Health | Enchanted Golden Apple, Wither Skeleton Skull, gold blocks + Basic |
+| Super Health | Enchanted Golden Apple, Wither Skeleton Skull (centre), 4 gold blocks + Basic |
 | Basic Map | compass, map, paper, copper ingots |
 | Super Map | recovery compass, echo shards, gold blocks + Basic |
 | Shroud | black wool, phantom membranes, glow ink sacs |
