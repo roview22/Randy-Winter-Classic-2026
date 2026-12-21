@@ -12,6 +12,8 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,6 +25,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.animal.wolf.WolfSoundVariants;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -32,13 +35,13 @@ import org.roview.randywinterclassic26.item.ModItems;
 
 /**
  * Ironclad Charm (an iron golem comes when you're hurt, 5 minute wait) and Wolfpack Charm (a tamed wolf for each
- * heart you lose, at most 30 alive, each gone after 3 minutes). The helpers are real mobs, loyal to their owner, that
+ * heart you lose, at most 30 alive, each gone after 30 seconds). The helpers are real mobs, loyal to their owner, that
  * pick on whoever hurt them. They vanish when the owner dies, logs out or takes the charm off, they leave no drops or
  * experience, and the golem is also replaced by the next one.
  */
 public final class DefenderPower {
 	public static final int IRONCLAD_COOLDOWN_TICKS = 6000;
-	public static final int WOLF_LIFETIME_TICKS = 3600;
+	public static final int WOLF_LIFETIME_TICKS = 600;
 	public static final int MAX_WOLVES = 30;
 	/** A helper this far from its owner is brought back. */
 	private static final double LEASH = 24.0;
@@ -160,6 +163,7 @@ public final class DefenderPower {
 			if (wolf == null) {
 				break;
 			}
+			randomBreed((Wolf) wolf, level);
 			((Wolf) wolf).tame(player);
 			((Wolf) wolf).setOrderedToSit(false);
 			if (target != null) {
@@ -167,6 +171,15 @@ public final class DefenderPower {
 			}
 			list.add(new Summon(wolf, level.getGameTime() + WOLF_LIFETIME_TICKS));
 		}
+	}
+
+	/** Gives the wolf any of the game's breeds (pale, spotted, snowy, black, ashen, rusty, woods, chestnut, striped) and a random voice. */
+	private static void randomBreed(Wolf wolf, ServerLevel level) {
+		var breeds = level.registryAccess().lookupOrThrow(Registries.WOLF_VARIANT).listElements().toList();
+		if (!breeds.isEmpty()) {
+			wolf.setComponent(DataComponents.WOLF_VARIANT, breeds.get(level.getRandom().nextInt(breeds.size())));
+		}
+		wolf.setComponent(DataComponents.WOLF_SOUND_VARIANT, WolfSoundVariants.pickRandomSoundVariant(level.registryAccess(), level.getRandom()));
 	}
 
 	/** A helper of this type near the player. */

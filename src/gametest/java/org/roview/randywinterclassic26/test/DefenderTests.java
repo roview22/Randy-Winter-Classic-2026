@@ -73,10 +73,15 @@ public class DefenderTests {
 			helper.assertValueEqual(DefenderPower.wolves(player), 30, "wolf cap");
 			DefenderPower.hurt(player, 20.0F, null);
 			helper.assertValueEqual(DefenderPower.wolves(player), 30, "wolf cap after another hit");
+			helper.assertValueEqual(DefenderPower.WOLF_LIFETIME_TICKS, 600, "wolf lifetime in ticks (30 seconds)");
+			// A mixed pack: 30 wolves are not all one breed.
+			var pack = helper.getLevel().getEntitiesOfClass(Wolf.class, player.getBoundingBox().inflate(20));
+			long breeds = pack.stream().map(w -> w.get(net.minecraft.core.component.DataComponents.WOLF_VARIANT)).distinct().count();
+			helper.assertTrue(breeds >= 3, "only " + breeds + " breeds among " + pack.size() + " wolves");
 			// Time's up.
 			DefenderPower.expireWolves(player);
 			helper.runAfterDelay(3, () -> {
-				helper.assertValueEqual(DefenderPower.wolves(player), 0, "wolves after three minutes");
+				helper.assertValueEqual(DefenderPower.wolves(player), 0, "wolves after their time ran out");
 				helper.assertTrue(helper.getLevel().getEntitiesOfClass(Wolf.class, player.getBoundingBox().inflate(20)).isEmpty(), "wolves left in the world");
 				TestSupport.remove(player);
 				helper.succeed();

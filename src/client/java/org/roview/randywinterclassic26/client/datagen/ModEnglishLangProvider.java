@@ -76,7 +76,7 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.ironclad", "\u25a0 An iron golem defends you when you're hurt (5 min wait)");
 		builder.add(ModItems.WOLFPACK_CHARM, "Wolfpack");
 		builder.add("item.randywinterclassic26.wolfpack_charm.desc", "Hurt one, and the whole pack comes.");
-		builder.add("tooltip.randywinterclassic26.perk.wolfpack", "\u25a0 A wolf for every heart you lose, up to 30, for 3 minutes");
+		builder.add("tooltip.randywinterclassic26.perk.wolfpack", "\u25a0 A wolf for every heart you lose, up to 30, for 30 seconds");
 		builder.add("hud.randywinterclassic26.ironclad_ready", "Ironclad ready");
 		builder.add(ModItems.HAT_CHARM, "Hat");
 		builder.add("item.randywinterclassic26.hat_charm.desc", "Very distinguished.");
