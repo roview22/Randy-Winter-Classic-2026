@@ -25,6 +25,9 @@ public class NotchTests {
 		ServerPlayer reached = server.getPlayerList().getPlayerByName(player.getScoreboardName());
 		helper.assertValueEqual(Charm.collection(reached).size(), ModItems.CHARMS.size(), "charms unlocked");
 		helper.assertValueEqual(Charm.capacity(reached), Charm.NOTCHES, "notches unlocked");
+		for (var charm : ModItems.PURE_FLOWERS.keySet()) {
+			helper.assertTrue(Charm.isPure(reached, charm), "pure " + charm);
+		}
 		TestSupport.remove(player);
 		helper.succeed();
 	}

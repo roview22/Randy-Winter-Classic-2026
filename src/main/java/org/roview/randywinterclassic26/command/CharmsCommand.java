@@ -37,6 +37,7 @@ public final class CharmsCommand {
 		for (ServerPlayer player : players) {
 			player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
 			ModItems.CHARMS.forEach(charm -> Charm.learn(player, charm));
+			ModItems.PURE_FLOWERS.keySet().forEach(charm -> Charm.purify(player, charm));
 			ShrimpFragments.ALL.forEach(fragment -> ShrimpFragments.grant(player, fragment));
 			source.sendSuccess(() -> Component.translatable("commands.randywinterclassic26.unlocked", player.getDisplayName()), true);
 		}

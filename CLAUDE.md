@@ -336,7 +336,7 @@ The punch, flight and double jump use vanilla's attack, sprint and jump keys.
 - A client that already saved an old default in `options.txt` keeps it until reset in Controls ("Reset" on each key).
   Old defaults: R One Shot, N Enderman, `.` morph, `[` brush, `;` `'` portals, C zoom, I slam, V grab, J phase.
 
-**Command:** `/charms unlockall [players]` (needs the `/give` permission level) gives every charm, every fragment
+**Command:** `/charms unlockall [players]` (needs the `/give` permission level) gives every charm (the 21 qualifying ones already Pure), every fragment
 and all notches, for testing.
 
 **Gamerules:** `randywinterclassic26:one_shot_griefing` (default true: the beam destroys blocks and objects),
