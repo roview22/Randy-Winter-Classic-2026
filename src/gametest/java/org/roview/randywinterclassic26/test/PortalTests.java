@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import org.roview.randywinterclassic26.item.ModItems;
+import org.roview.randywinterclassic26.power.PortalData;
 import org.roview.randywinterclassic26.power.PortalPower;
 
 /** The Portal Charm. */
@@ -81,7 +82,7 @@ public class PortalTests {
 	}
 
 	@GameTest(maxTicks = 120)
-	public void aLoneOrOffPortalDoesNothing(GameTestHelper helper) {
+	public void aLonePortalDoesNothingAndTheCharmComingOffKeepsThem(GameTestHelper helper) {
 		walls(helper);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		boolean[] walking = {false};
@@ -99,12 +100,12 @@ public class PortalTests {
 			helper.runAfterDelay(20, () -> {
 				walking[0] = false;
 				helper.assertTrue(Math.abs(helper.relativeVec(player.position()).z - 2.5) < 0.1, "went through a portal with no partner");
-				// A pair, then the charm comes off: the portals go.
+				// A pair, then the charm comes off: the portals stay (they last until replaced).
 				helper.assertTrue(shoot(helper, player, 6.5, PortalPower.ORANGE), "no orange portal");
 				TestSupport.unequipAll(player);
 				helper.runAfterDelay(3, () -> {
-					helper.assertTrue(PortalPower.portal(player.getUUID(), PortalPower.BLUE) == null
-							&& PortalPower.portal(player.getUUID(), PortalPower.ORANGE) == null, "portals outlived the charm");
+					helper.assertTrue(PortalPower.portal(player.getUUID(), PortalPower.BLUE) != null
+							&& PortalPower.portal(player.getUUID(), PortalPower.ORANGE) != null, "portals went when the charm came off");
 					TestSupport.remove(player);
 					helper.succeed();
 				});
@@ -112,19 +113,77 @@ public class PortalTests {
 		});
 	}
 
+	@GameTest(maxTicks = 60)
+	public void portalsSurviveARelogAndDeath(GameTestHelper helper) {
+		walls(helper);
+		ServerPlayer first = TestSupport.survivalPlayer(helper);
+		helper.runAfterDelay(3, () -> {
+			TestSupport.equip(first, ModItems.PORTAL_CHARM);
+			helper.assertTrue(shoot(helper, first, 2.5, PortalPower.BLUE), "no blue portal");
+			helper.assertTrue(shoot(helper, first, 6.5, PortalPower.ORANGE), "no orange portal");
+			var blue = PortalPower.portal(first.getUUID(), PortalPower.BLUE);
+			var orange = PortalPower.portal(first.getUUID(), PortalPower.ORANGE);
+			ServerPlayer back = TestSupport.rejoin(helper, first);
+			helper.assertTrue(blue.equals(PortalPower.portal(back.getUUID(), PortalPower.BLUE)), "blue went in a relog");
+			helper.assertTrue(orange.equals(PortalPower.portal(back.getUUID(), PortalPower.ORANGE)), "orange went in a relog");
+			back.kill(helper.getLevel());
+			helper.runAfterDelay(3, () -> {
+				helper.assertTrue(blue.equals(PortalPower.portal(back.getUUID(), PortalPower.BLUE)), "blue went when the owner died");
+				// A new one of the same colour replaces it, and only that one.
+				PortalPower.clear(back.getUUID());
+				helper.assertTrue(PortalPower.portal(back.getUUID(), PortalPower.BLUE) == null, "clear left a portal");
+				TestSupport.remove(back);
+				helper.succeed();
+			});
+		});
+	}
+
+	@GameTest(maxTicks = 120)
+	public void anOfflineOwnersPortalsStillWork(GameTestHelper helper) {
+		walls(helper);
+		ServerPlayer owner = TestSupport.survivalPlayer(helper);
+		ServerPlayer walker = TestSupport.survivalPlayer(helper);
+		boolean[] walking = {false};
+		helper.onEachTick(() -> {
+			if (walking[0] && helper.relativeVec(walker.position()).z < 4.0) {
+				walker.setPos(walker.getX() + 0.2, walker.getY(), walker.getZ());
+			}
+		});
+		helper.runAfterDelay(3, () -> {
+			TestSupport.equip(owner, ModItems.PORTAL_CHARM);
+			helper.assertTrue(shoot(helper, owner, 2.5, PortalPower.BLUE), "no blue portal");
+			helper.assertTrue(shoot(helper, owner, 6.5, PortalPower.ORANGE), "no orange portal");
+			TestSupport.remove(owner);
+			Vec3 start = helper.absoluteVec(new Vec3(1.5, 1, 2.5));
+			walker.snapTo(start.x, start.y, start.z, -90.0F, 0.0F);
+			walking[0] = true;
+			helper.runAfterDelay(30, () -> {
+				walking[0] = false;
+				Vec3 rel = helper.relativeVec(walker.position());
+				helper.assertTrue(Math.abs(rel.z - 6.5) < 0.4, "didn't come out of the orange portal of an offline owner: " + rel);
+				TestSupport.remove(walker);
+				helper.succeed();
+			});
+		});
+	}
+
 	@GameTest(maxTicks = 40)
-	public void portalsVanishWhenTheirOwnerLeaves(GameTestHelper helper) {
+	public void savedPortalsReadBackAsTheyWereWritten(GameTestHelper helper) {
 		walls(helper);
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
 		helper.runAfterDelay(3, () -> {
 			TestSupport.equip(player, ModItems.PORTAL_CHARM);
 			helper.assertTrue(shoot(helper, player, 2.5, PortalPower.BLUE), "no blue portal");
-			java.util.UUID id = player.getUUID();
+			var storage = helper.getLevel().getServer().getDataStorage();
+			var data = storage.computeIfAbsent(PortalData.TYPE);
+			var tag = PortalData.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, data).getOrThrow();
+			var read = PortalData.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag).getOrThrow();
+			var blue = PortalPower.portal(player.getUUID(), PortalPower.BLUE);
+			helper.assertTrue(blue != null && blue.equals(read.get(player.getUUID(), PortalPower.BLUE)), "blue didn't read back: " + tag);
+			helper.assertTrue(read.get(player.getUUID(), PortalPower.ORANGE) == null, "an empty slot came back full");
+			helper.assertTrue(data.get(player.getUUID(), PortalPower.BLUE) == blue, "the portals aren't kept in the saved data");
 			TestSupport.remove(player);
-			helper.runAfterDelay(2, () -> {
-				helper.assertTrue(PortalPower.portal(id, PortalPower.BLUE) == null, "portal outlived its owner's visit");
-				helper.succeed();
-			});
+			helper.succeed();
 		});
 	}
 

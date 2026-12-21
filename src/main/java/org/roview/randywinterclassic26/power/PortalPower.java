@@ -8,8 +8,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -43,8 +43,9 @@ import org.roview.randywinterclassic26.network.PortalPayload;
 /**
  * Portal Charm: two keys put a blue and an orange portal on the blocks you look at, and anything that walks (or
  * falls, or flies) into one comes out of the other, in any dimension, with its speed turned to match. Everyone and
- * everything can use them. A player owns at most one of each colour: a new one replaces the old, and all of them
- * vanish when the owner takes the charm off, dies or logs out. Portals are drawn with particles (no blocks or
+ * everything can use them. A player owns at most one of each colour: a new one replaces the old, and they are
+ * saved with the world, so they stay through relogs, deaths and restarts, whether or not the owner has the charm on
+ * or is online; only a new portal of the same colour (or a broken wall) removes one. Portals are drawn with particles (no blocks or
  * entities are placed). A portal is one block wide and two high on a wall, one block on a floor or ceiling.
  */
 public final class PortalPower {
@@ -63,6 +64,13 @@ public final class PortalPower {
 
 	/** A portal: the wall it is on is {@code first.relative(face.getOpposite())}; {@code first} is its lowest open cell. */
 	public record Portal(ResourceKey<Level> dimension, BlockPos first, Direction face, int height) {
+		public static final Codec<Portal> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Level.RESOURCE_KEY_CODEC.fieldOf("dimension").forGetter(Portal::dimension),
+				BlockPos.CODEC.fieldOf("first").forGetter(Portal::first),
+				Direction.CODEC.fieldOf("face").forGetter(Portal::face),
+				Codec.INT.fieldOf("height").forGetter(Portal::height)
+		).apply(i, Portal::new));
+
 		AABB zone() {
 			return new AABB(this.first).expandTowards(0.0, this.height - 1, 0.0);
 		}
@@ -89,20 +97,31 @@ public final class PortalPower {
 		}
 	}
 
-	private static final Map<UUID, Portal[]> PORTALS = new HashMap<>();
+	/** The saved portals of every player, loaded when the server starts (or at first use). */
+	private static @Nullable PortalData data;
 	private static final Map<UUID, Long> LAST_USE = new HashMap<>();
 	private static Map<UUID, Vec3> lastSeen = new HashMap<>();
 
 	private PortalPower() {
 	}
 
+	private static PortalData data(MinecraftServer server) {
+		if (data == null) {
+			data = server.getDataStorage().computeIfAbsent(PortalData.TYPE);
+		}
+		return data;
+	}
+
 	public static @Nullable Portal portal(UUID owner, int colour) {
-		Portal[] pair = PORTALS.get(owner);
+		Portal[] pair = data == null ? null : data.portals.get(owner);
 		return pair == null ? null : pair[colour];
 	}
 
+	/** Removes both of an owner's portals. */
 	public static void clear(UUID owner) {
-		PORTALS.remove(owner);
+		if (data != null && data.portals.remove(owner) != null) {
+			data.setDirty();
+		}
 	}
 
 	public static void init() {
@@ -113,14 +132,8 @@ public final class PortalPower {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(PortalPower::tick);
-		ServerPlayerEvents.LEAVE.register(player -> clear(player.getUUID()));
-		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof ServerPlayer player) {
-				clear(player.getUUID());
-			}
-		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			PORTALS.clear();
+			data = null;
 			LAST_USE.clear();
 			lastSeen = new HashMap<>();
 		});
@@ -146,13 +159,15 @@ public final class PortalPower {
 			player.sendOverlayMessage(Component.translatable("gui.randywinterclassic26.portal_blocked"));
 			return false;
 		}
-		Portal[] pair = PORTALS.computeIfAbsent(player.getUUID(), id -> new Portal[2]);
+		PortalData saved = data(level.getServer());
+		Portal[] pair = saved.portals.computeIfAbsent(player.getUUID(), id -> new Portal[2]);
 		Portal other = pair[1 - colour];
 		if (other != null && other.dimension().equals(portal.dimension()) && overlaps(other, portal)) {
 			player.sendOverlayMessage(Component.translatable("gui.randywinterclassic26.portal_blocked"));
 			return false;
 		}
 		pair[colour] = portal;
+		saved.setDirty();
 		level.playSound(null, portal.centre().x, portal.centre().y, portal.centre().z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6F, colour == BLUE ? 1.4F : 1.1F);
 		return true;
 	}
@@ -207,16 +222,12 @@ public final class PortalPower {
 
 	private static void tick(MinecraftServer server) {
 		long now = server.overworld().getGameTime();
-		// A portal lasts while its owner is wearing the charm and alive.
-		PORTALS.keySet().removeIf(id -> {
-			ServerPlayer owner = server.getPlayerList().getPlayer(id);
-			return owner == null || !owner.isAlive() || !Charm.isWearing(owner, ModItems.PORTAL_CHARM);
-		});
+		PortalData saved = data(server);
 		LAST_USE.values().removeIf(at -> now - at > 200);
 		Map<UUID, Vec3> seen = new HashMap<>();
 		Set<Portal> broken = new HashSet<>();
 		boolean particles = now % PARTICLE_PERIOD == 0;
-		for (Map.Entry<UUID, Portal[]> entry : new ArrayList<>(PORTALS.entrySet())) {
+		for (Map.Entry<UUID, Portal[]> entry : new ArrayList<>(saved.portals.entrySet())) {
 			Portal[] pair = entry.getValue();
 			for (int colour = 0; colour < 2; colour++) {
 				Portal portal = pair[colour];
@@ -226,6 +237,7 @@ public final class PortalPower {
 				}
 				if (!valid(level, portal)) {
 					pair[colour] = null;
+					saved.setDirty();
 					continue;
 				}
 				if (particles) {
@@ -245,7 +257,8 @@ public final class PortalPower {
 				}
 			}
 			if (pair[0] == null && pair[1] == null) {
-				PORTALS.remove(entry.getKey());
+				saved.portals.remove(entry.getKey());
+				saved.setDirty();
 			}
 		}
 		lastSeen = seen;
