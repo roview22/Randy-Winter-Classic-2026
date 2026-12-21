@@ -276,7 +276,7 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | Basic Map | compass, map, paper, copper ingots |
 | Super Map | recovery compass, echo shards, gold blocks + Basic |
 | Shroud | black wool, phantom membranes, glow ink sacs |
-| Invisibility | Nether Star, phantom membranes, fermented spider eyes |
+| Invisibility | Creaking Heart, phantom membranes, fermented spider eyes |
 | X-Ray | spyglass, echo shards, spectral arrows |
 | Mimic | ender pearls, fermented spider eyes, eye of ender |
 | Prop | shulker shells, obsidian, echo shard |

@@ -228,7 +228,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.pattern("FPF")
 						.define('F', Items.FERMENTED_SPIDER_EYE)
 						.define('P', Items.PHANTOM_MEMBRANE)
-						.define('S', Items.NETHER_STAR)
+						.define('S', Items.CREAKING_HEART)
 						.save(this.output);
 
 				// X-Ray Charm (Epic): a spyglass, echo shards, spectral arrows.
