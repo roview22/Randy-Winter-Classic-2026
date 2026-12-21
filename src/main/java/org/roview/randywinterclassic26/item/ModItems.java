@@ -258,8 +258,8 @@ public final class ModItems {
 	public static final Item EXPLOSIVE_ARROW_CHARM = charm("explosive_arrow_charm", CharmRarity.EPIC, new Stats("explosive_arrow_charm"),
 			List.of("tooltip.randywinterclassic26.perk.explosive_arrows", "tooltip.randywinterclassic26.perk.explosive_arrows.hint"));
 
-	// Legendary charms (standalone, one of a kind). Planned: the five Legendaries become part of the Shrimp Charm recipe.
-	/** Cheat death, recharging every 10 minutes (PhoenixPower). */
+	// Legendary charms (standalone, one of a kind).
+	/** Cheat death, recharging every 5 minutes (PhoenixPower). */
 	public static final Item PHOENIX_CHARM = charm("phoenix_charm", CharmRarity.LEGENDARY, new Stats("phoenix_charm"),
 			List.of("tooltip.randywinterclassic26.perk.rebirth", "tooltip.randywinterclassic26.perk.rebirth_burst", "tooltip.randywinterclassic26.perk.rebirth.hint"));
 

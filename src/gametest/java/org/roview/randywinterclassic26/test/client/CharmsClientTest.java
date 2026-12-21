@@ -24,7 +24,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
 
 import org.roview.randywinterclassic26.client.mixin.AbstractContainerScreenAccessor;
 import org.roview.randywinterclassic26.client.charms.CharmScreen;

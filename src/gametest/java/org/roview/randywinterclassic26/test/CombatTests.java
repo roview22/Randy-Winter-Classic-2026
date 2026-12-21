@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.ItemStack;
 
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.item.ModItems;

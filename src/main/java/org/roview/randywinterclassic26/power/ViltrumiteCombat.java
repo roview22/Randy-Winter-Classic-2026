@@ -23,7 +23,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
@@ -106,6 +105,11 @@ public final class ViltrumiteCombat {
 
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			// Only Viltrumites are tracked (speed, rams, smashing): nobody else needs the per-tick work or the state.
+			if (!ViltrumiteFlight.isViltrumite(player)) {
+				STATES.remove(player.getUUID());
+				continue;
+			}
 			FlightState state = state(player);
 			Vec3 pos = player.position();
 			Vec3 motion = pos.subtract(state.lastPos);

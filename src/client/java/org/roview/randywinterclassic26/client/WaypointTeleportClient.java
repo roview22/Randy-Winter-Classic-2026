@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
 
 import org.roview.randywinterclassic26.network.WaypointTeleportPayload;
 import org.roview.randywinterclassic26.power.WaypointTeleportPower;

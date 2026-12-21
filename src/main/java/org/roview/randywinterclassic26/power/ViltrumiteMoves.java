@@ -42,7 +42,7 @@ import org.roview.randywinterclassic26.network.ViltrumiteMovePayload;
 
 /**
  * The Viltrumite's three moves: a charged punch, grab-carry-throw, and the ground slam. All server side; the client
- * only says which was used (ViltrumiteClient). Terrain damage follows the same rules as flying: natural blocks only,
+ * only says which was used (ViltrumiteClient). Terrain damage follows the same rules as flying: anything breakable,
  * and none with the viltrumite_griefing gamerule off.
  */
 public final class ViltrumiteMoves {

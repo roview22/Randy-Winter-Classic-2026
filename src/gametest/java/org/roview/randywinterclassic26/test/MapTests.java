@@ -13,7 +13,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 import org.roview.randywinterclassic26.item.ModItems;
-import org.roview.randywinterclassic26.power.MapPower;
 import org.roview.randywinterclassic26.power.MapPower.Feature;
 
 /** Map and Shroud Charms, against the real Xaero mods' effects. */

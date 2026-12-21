@@ -1,7 +1,6 @@
 package org.roview.randywinterclassic26.power;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -13,7 +12,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -22,12 +20,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
@@ -38,7 +30,7 @@ import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.network.RivalPayload;
 
 /**
- * The Rival, the speedster charm. Running (gears, walls, water) is client movement (RivalMovement); this class has
+ * The Rival, the speedster charm. Running (gears, walls, water) is client movement (RivalClient); this class has
  * what the server decides: healing, the lightning trail and phasing.
  * Hooks: LivingEntityMixin (running on fluids), PlayerPhaseMixin and EntityMixin (phasing).
  */

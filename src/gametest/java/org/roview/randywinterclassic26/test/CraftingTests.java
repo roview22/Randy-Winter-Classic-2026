@@ -1,6 +1,5 @@
 package org.roview.randywinterclassic26.test;
 
-import org.roview.randywinterclassic26.charm.CharmRarity;
 import org.roview.randywinterclassic26.charm.ShrimpFragments;
 import java.util.ArrayList;
 import java.util.List;

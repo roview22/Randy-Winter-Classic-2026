@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -338,10 +339,27 @@ public final class Charm {
 
 	// ---- Server tick: keep the loadout valid and apply attribute bonuses
 
+	/** How often the loadout is re-checked even if nothing changed (something else may have touched the attributes). */
+	private static final int RECHECK_TICKS = 20;
+
+	/** What the loadout looked like when it was last made valid; not saved, so a respawned player starts fresh. */
+	private record Checked(List<Item> equipped, List<Item> collection, int capacity, long nextCheck) {
+	}
+
+	private static final AttachmentType<Checked> CHECKED = AttachmentRegistry.create(RandyWinterClassic26.id("charm_checked"));
+
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			// Most ticks nothing has changed: skip the work unless the loadout, collection or notches differ.
+			Checked last = player.getAttached(CHECKED);
+			long now = player.level().getGameTime();
+			if (last != null && now < last.nextCheck() && last.capacity() == capacity(player)
+					&& Objects.equals(last.equipped(), player.getAttached(EQUIPPED)) && Objects.equals(last.collection(), player.getAttached(COLLECTION))) {
+				continue;
+			}
 			enforceLoadout(player);
 			syncModifiers(player);
+			player.setAttached(CHECKED, new Checked(player.getAttached(EQUIPPED), player.getAttached(COLLECTION), capacity(player), now + RECHECK_TICKS));
 		}
 	}
 

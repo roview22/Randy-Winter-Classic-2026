@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import org.roview.randywinterclassic26.item.ModItems;
-import org.roview.randywinterclassic26.power.HeartbeamPower;
 
 /** Snowstorm, Explosive Arrow, Homing and Heartbeam charms. Targets are AI-less husks (they don't burn in daylight). */
 public class ProjectileTests {
