@@ -249,4 +249,21 @@ public class CraftingTests {
 		TestSupport.remove(player);
 		helper.succeed();
 	}
+
+	/** Every charm and fragment has a readable 16x16 icon: a corrupt texture shows as the purple-and-black missing texture. */
+	@GameTest(maxTicks = 10)
+	public void everyItemHasAValidIcon(GameTestHelper helper) throws java.io.IOException {
+		java.util.List<net.minecraft.world.item.Item> items = new java.util.ArrayList<>(ModItems.CHARMS);
+		items.addAll(org.roview.randywinterclassic26.charm.ShrimpFragments.ALL);
+		for (net.minecraft.world.item.Item item : items) {
+			String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
+			try (java.io.InputStream in = org.roview.randywinterclassic26.RandyWinterClassic26.class
+					.getResourceAsStream("/assets/randywinterclassic26/textures/item/" + id + ".png")) {
+				helper.assertTrue(in != null, id + " has no icon");
+				java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(in);
+				helper.assertTrue(image != null && image.getWidth() == 16 && image.getHeight() == 16, id + " icon isn't a readable 16x16 PNG");
+			}
+		}
+		helper.succeed();
+	}
 }
