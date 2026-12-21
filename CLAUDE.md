@@ -12,9 +12,9 @@ Deploying · Known issues and open items · Design history · Code map · Saved 
 Adding a charm · Testing · 26.4 API facts
 
 ## Status (2026-12-20)
-- 52 charms, all implemented, with recipes, icons, advancements and tests. 148 server gametests passed on the last
+- 53 charms, all implemented, with recipes, icons, advancements and tests. 153 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
-- Latest change (2026-12-20): Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
+- Latest change (2026-12-20): the Portal Charm (Epic, two keys, any dimension; particles only, no see-through view yet; unseen in game); before it Mimic and Prop Charms, then mob morphs, grid snapping and the 60 s / 45 s timers (client drawing unseen in game); Enderman + Super Map teleport to Xaero waypoints (Super Map now costs 3 notches);
   added the Invisibility and X-Ray Charms; their client side (hiding, outlines) is not
   yet seen in game. Also the middle (Rare) tier of the seven families was removed; each is now Basic X →
   Super X. Before that (2026-12-19): a grabbed player is no longer kicked for floating; One Shot spares XP orbs; the five
@@ -144,7 +144,7 @@ Adding a charm · Testing · 26.4 API facts
   - Block-breaking powers respect their gamerule and adventure mode (`mayBuild`).
   - Block drops are never multiplied for blocks that drop themselves (no place-and-rebreak duplication).
 
-## The charms (52, in menu order: `ModItems.CHARMS`)
+## The charms (53, in menu order: `ModItems.CHARMS`)
 | Charm | Rarity | What it does | Code |
 |---|---|---|---|
 | Growth | Common | Empty-hand right-click = infinite bone meal (not in adventure mode) | GrowthPower |
@@ -171,6 +171,7 @@ Adding a charm · Testing · 26.4 API facts
 | X-Ray | Epic | Outlines players and all mobs within 32 blocks through walls, invisible ones too, not Shroud wearers; shows morphed players as themselves, tagged "(morphed as X)" | XrayPower, MinecraftGlowMixin (client) |
 | Mimic | Rare | Key **.**: look like the player (skin, name) or mob you aim at; no Shroud wearers; mob form is a real no-AI mob that passes blows to you, and you shrink to its height (0.25 to 1.0). Can't deal damage while morphed; being hurt breaks it. **Morphs (Mimic and Prop) last 60 s, then 45 s cooldown however it ended** | MorphPower, MorphClient, AbstractClientPlayerMixin, AvatarRendererMixin (client) |
 | Prop | Epic | Same key: look like the block you aim at (Prop Hunt): hidden like Invisibility, a block display follows you, 0.55 size, mobs ignore you; standing still 10 ticks snaps the block (and you) to the block grid; same rules and timers | MorphPower, InvisibilityPower |
+| Portal | Epic | Keys **;** (blue) and **'** (orange) put a portal on the block you aim at (up to 96 blocks; full, breakable blocks only; wall portal 1x2, floor/ceiling 1x1). Anything that walks, falls or flies into one leaves the other, in **any dimension**, with its speed turned to match (at least 0.3 out). Everyone can use them. One of each colour per player; a new one replaces the old; all vanish when the owner takes the charm off, dies or logs out; a portal whose wall is broken disappears. Drawn as dust particles | PortalPower, PortalClient, PortalPayload |
 | Keepsake | Rare | Dying keeps inventory and experience, as with keepInventory; no limit | KeepsakeMixin, KeepsakeRespawnMixin |
 | Reach | Epic | Triple block and attack reach | ModItems |
 | Tiny | Rare | 1/8 size, +30% speed, −5 hearts, half damage | SizePower, ModItems |
@@ -269,6 +270,7 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 | X-Ray | spyglass, echo shards, spectral arrows |
 | Mimic | ender pearls, fermented spider eyes, eye of ender |
 | Prop | shulker shells, obsidian, echo shard |
+| Portal | crying obsidian, ender pearls, eyes of ender, echo shard |
 | Keepsake | ender chest, gold ingots, leather |
 | Reach | Heart of the Sea, eyes of ender, sticky pistons |
 | Tiny | brown mushroom blocks, rabbit hide |
@@ -294,7 +296,7 @@ Source of truth: `client/datagen/ModRecipeProvider.java`. "+ X" means the charm 
 
 ## Keys, commands, gamerules
 **Keys** (all rebindable, in the "Charms" controls category, `CharmKeys`): **K** Charms menu, **R** One Shot,
-**N** Enderman teleport, **.** morph (Mimic/Prop), **C** zoom, **I** slam, **V** grab/throw, **H** Flashtime, **J** phase. The punch,
+**N** Enderman teleport, **.** morph (Mimic/Prop), **;** / **'** blue / orange portal, **C** zoom, **I** slam, **V** grab/throw, **H** Flashtime, **J** phase. The punch,
 flight and double jump use vanilla's attack, sprint and jump keys.
 - Before picking a new default, check it against vanilla (q, e, t, o, p, f, r, c, x, l, g are taken) and Xaero
   (b, u, z, y, m, `]`, right shift, keypad +). The slam used to be G, which clashed with vanilla Quick Actions.
@@ -430,7 +432,7 @@ entrypoint, in src/client).
   `command/CharmsCommand`, `network/*`.
 
 **src/client**
-- `charms/CharmScreen`: layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/52"
+- `charms/CharmScreen`: layout constants at the top: 176 wide, equipped row y=18, pips y=40, "Collection: n/53"
   label y=53, collection grid from y=64, 9 columns. The bottom row is the label "Shrimp", the four fragments, an
   arrow, and the Shrimp Charm (which is not in the grid).
   - Unowned charms are greyed out, equipped ones get a gold frame, hovered ones a white highlight.

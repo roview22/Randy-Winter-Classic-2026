@@ -1,5 +1,5 @@
 {
-  "parent": "randywinterclassic26:charms/prop_charm",
+  "parent": "randywinterclassic26:charms/portal_charm",
   "criteria": {
     "obtained": {
       "trigger": "minecraft:impossible"

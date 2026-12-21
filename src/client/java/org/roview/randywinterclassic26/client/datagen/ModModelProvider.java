@@ -22,6 +22,7 @@ public class ModModelProvider extends FabricModelProvider {
 		// Every charm has its own 16x16 art: textures/item/<id>.png.
 		itemModelGenerators.generateFlatItem(ModItems.MIMIC_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.PROP_CHARM, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.PORTAL_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.INVISIBILITY_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.XRAY_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_CHARM, ModelTemplates.FLAT_ITEM);

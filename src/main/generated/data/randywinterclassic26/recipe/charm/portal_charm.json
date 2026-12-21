@@ -1,0 +1,17 @@
+{
+  "type": "randywinterclassic26:charm",
+  "result": "randywinterclassic26:portal_charm",
+  "shape": {
+    "key": {
+      "C": "minecraft:crying_obsidian",
+      "D": "minecraft:echo_shard",
+      "E": "minecraft:ender_eye",
+      "O": "minecraft:ender_pearl"
+    },
+    "pattern": [
+      "COC",
+      "EDE",
+      "COC"
+    ]
+  }
+}

@@ -71,6 +71,14 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("item.randywinterclassic26.prop_charm.desc", "Just another block.");
 		builder.add("tooltip.randywinterclassic26.perk.prop", "\u25a0 Look like the block you aim at, and shrink");
 		builder.add("tooltip.randywinterclassic26.perk.prop.hint", "Press %s. Lasts 1 minute, then 45 s to recharge. Lock onto the grid by standing still. You can't fight while disguised.");
+		builder.add(ModItems.PORTAL_CHARM, "Portal Charm");
+		builder.add("item.randywinterclassic26.portal_charm.desc", "Now you're thinking with portals.");
+		builder.add("tooltip.randywinterclassic26.perk.portal", "\u25a0 Place a blue and an orange portal; step into one, out the other");
+		builder.add("tooltip.randywinterclassic26.perk.portal.hint", "Press %s for blue, %s for orange. Any dimension; anyone can use them. They vanish when you take the charm off, die or log out.");
+		builder.add("key.randywinterclassic26.portal_blue", "Blue portal (Portal Charm)");
+		builder.add("key.randywinterclassic26.portal_orange", "Orange portal (Portal Charm)");
+		builder.add("gui.randywinterclassic26.portal_nothing", "Nothing to put a portal on");
+		builder.add("gui.randywinterclassic26.portal_blocked", "A portal won't fit there");
 		builder.add("key.randywinterclassic26.morph", "Morph (Mimic and Prop Charms)");
 		builder.add("gui.randywinterclassic26.morph_no_fighting", "You can't fight while disguised");
 		builder.add("gui.randywinterclassic26.morph_broken", "Your disguise is broken");

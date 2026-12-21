@@ -85,6 +85,9 @@
     "phoenix_charm": {
       "trigger": "minecraft:impossible"
     },
+    "portal_charm": {
+      "trigger": "minecraft:impossible"
+    },
     "prop_charm": {
       "trigger": "minecraft:impossible"
     },
@@ -260,6 +263,9 @@
     ],
     [
       "prop_charm"
+    ],
+    [
+      "portal_charm"
     ],
     [
       "keepsake_charm"

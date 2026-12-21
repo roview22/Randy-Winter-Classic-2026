@@ -256,6 +256,17 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 						.define('E', Items.ECHO_SHARD)
 						.save(this.output);
 
+				// Portal Charm (Epic): crying obsidian, eyes of ender, an echo shard.
+				this.charm(ModItems.PORTAL_CHARM)
+						.pattern("COC")
+						.pattern("EDE")
+						.pattern("COC")
+						.define('C', Items.CRYING_OBSIDIAN)
+						.define('O', Items.ENDER_PEARL)
+						.define('E', Items.ENDER_EYE)
+						.define('D', Items.ECHO_SHARD)
+						.save(this.output);
+
 				// Zoom Charm (Common): glass, iron.
 				this.charm(ModItems.ZOOM_CHARM)
 						.pattern("GIG")

@@ -23,6 +23,7 @@ public class RandyWinterClassic26Client implements ClientModInitializer {
 		IcarusWingsLayer.register();
 		EndermanAndGuide.init();
 		MorphClient.init();
+		PortalClient.init();
 		InventoryExtras.init();
 		org.roview.randywinterclassic26.client.hud.CharmHud.init();
 		org.roview.randywinterclassic26.client.charms.FragmentAnimation.init();
