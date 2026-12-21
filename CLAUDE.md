@@ -384,10 +384,6 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 ## Known issues and open items
 **Known, not fixed**
 - With the recipe book open and a GUI narrower than 448 px, the satchel panel clips a little. Fine at 1080p.
-- Stale comments, to fix when touching those files: `ModItems` says Phoenix recharges every 10 minutes (it's 5)
-  and that the Legendaries are only "planned" to join the Shrimp recipe; `RivalPower` mentions `RivalMovement`
-  (it's `RivalClient`); `ViltrumiteMoves` says terrain damage is "natural blocks only" (it's anything breakable);
-  
 
 **Not tested**
 - Two real clients together; a real dedicated server with the built jar (relog is only simulated in tests); the
