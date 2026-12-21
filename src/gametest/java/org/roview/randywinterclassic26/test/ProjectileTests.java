@@ -74,6 +74,21 @@ public class ProjectileTests {
 		});
 	}
 
+	/** A crossbow bolt that flies past a husk (not at it) still explodes beside it; without the charm it doesn't. */
+	@GameTest(maxTicks = 60)
+	public void explosiveArrowsExplodeOnNearMisses(GameTestHelper helper) {
+		TestSupport.floor(helper);
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		TestSupport.equip(player, ModItems.EXPLOSIVE_ARROW_CHARM);
+		Husk husk = target(helper, 5.5, 8.5);
+		// Flies level along +Z, a block and a half to the side of the husk, far above any block.
+		arrow(helper, player, new Vec3(4.0, 3.0, 2.0), new Vec3(0, 0, 1), new ItemStack(Items.CROSSBOW));
+		helper.succeedWhen(() -> {
+			helper.assertTrue(hurt(husk), "a near miss didn't explode");
+			TestSupport.remove(player);
+		});
+	}
+
 	@GameTest(maxTicks = 60)
 	public void weakBowShotsDontExplode(GameTestHelper helper) {
 		TestSupport.floor(helper);

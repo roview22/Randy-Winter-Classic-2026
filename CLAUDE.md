@@ -191,7 +191,7 @@ Adding a charm · Testing · 26.4 API facts
 | Double Double Jump | Rare | Three extra jumps; requires Double Jump, and only one of the two is worn | DoubleJumpPower |
 | Snowstorm | Uncommon | Snowballs damage, slow, freeze | ProjectilePowers, SnowballMixin, ThrowableBallProjectileMixin |
 | Homing | Epic | Arrows/tridents curve to targets they can see | ProjectilePowers, AbstractArrowMixin |
-| Explosive Arrow | Epic | Full-draw bow / crossbow shots explode (no block damage by default) | ProjectilePowers, AbstractArrowMixin |
+| Explosive Arrow | Epic | Full-draw bow / crossbow shots explode (no block damage by default) on any hit, **and in flight when they pass within 2.5 blocks of an enemy**, so near misses hurt too (area damage) | ProjectilePowers, AbstractArrowMixin |
 | Ironclad | Uncommon | An iron golem (player-created, so it spares you) appears and goes for your attacker when you take damage; 5 min cooldown; one at a time; gone when you die, log out or take the charm off; no drops | DefenderPower, Cooldowns |
 | Wolfpack | Rare | A tamed wolf per heart lost (rounded up), at most 30 alive, each a random breed and voice, for 30 seconds each; no cooldown; gone when you die, log out or take the charm off; no drops | DefenderPower |
 | Phoenix | Legendary | Cheats death (before a held Totem of Undying): full health, 8 s Strength and Speed, 8-block burst (6 hearts, fire, knockback); 5 min recharge | PhoenixPower, Cooldowns, LivingEntityMixin, ClientPacketListenerMixin |

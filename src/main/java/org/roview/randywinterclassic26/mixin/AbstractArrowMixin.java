@@ -20,6 +20,7 @@ abstract class AbstractArrowMixin {
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void randywinterclassic26$homing(CallbackInfo ci) {
 		ProjectilePowers.steer((AbstractArrow) (Object) this, this.isInGround());
+		ProjectilePowers.proximityFuse((AbstractArrow) (Object) this, this.isInGround());
 	}
 
 	@Inject(method = "onHitBlock", at = @At("TAIL"))

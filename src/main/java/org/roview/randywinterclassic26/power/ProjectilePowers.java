@@ -124,6 +124,25 @@ public final class ProjectilePowers {
 
 	// ---- Explosive arrows
 
+	/** A charged arrow in flight blows up when it passes this close to an enemy, so a near miss still hurts. */
+	public static final double PROXIMITY_FUSE = 2.5;
+
+	/** Each tick: detonate a flying explosive arrow that has come close to a creature it would hurt. */
+	public static void proximityFuse(AbstractArrow arrow, boolean inGround) {
+		if (inGround || arrow.tickCount < 3 || !(arrow.level() instanceof ServerLevel level) || arrow instanceof ThrownTrident) {
+			return;
+		}
+		Player shooter = shooterWearing(arrow, ModItems.EXPLOSIVE_ARROW_CHARM);
+		if (shooter == null) {
+			return;
+		}
+		for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, arrow.getBoundingBox().inflate(PROXIMITY_FUSE),
+				e -> isHomingTarget(e, shooter) && e.distanceToSqr(arrow) <= PROXIMITY_FUSE * PROXIMITY_FUSE)) {
+			explodeIfCharged(arrow, arrow.position());
+			return;
+		}
+	}
+
 	public static void explodeIfCharged(AbstractArrow arrow, Vec3 at) {
 		if (!(arrow.level() instanceof ServerLevel level) || arrow instanceof ThrownTrident) {
 			return;
