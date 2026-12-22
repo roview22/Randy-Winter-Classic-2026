@@ -256,6 +256,7 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.super_regen", "\u2764 Regenerate half a heart every 1.5 seconds");
 		builder.add("hud.randywinterclassic26.ready", "Ready");
 		builder.add("commands.randywinterclassic26.unlocked", "Unlocked every charm and notch for %s");
+		builder.add("commands.randywinterclassic26.removed", "Removed every charm from %s");
 		builder.add(ModItems.RIVAL_CHARM, "The Rival");
 		builder.add("item.randywinterclassic26.rival_charm.desc", "I HAVE... NO RIVAL!");
 		builder.add("tooltip.randywinterclassic26.perk.rival_run", "\u26a1 Speed Force: run up walls and over water and lava");

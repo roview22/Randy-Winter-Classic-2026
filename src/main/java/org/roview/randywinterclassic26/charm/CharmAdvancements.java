@@ -31,34 +31,53 @@ public final class CharmAdvancements {
 	}
 
 	static void init() {
+		DiscordAnnouncer.init();
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			ServerPlayer player = handler.player;
-			Charm.collection(player).forEach(charm -> charm(player, charm));
-			player.getAttachedOrElse(Charm.PURE, java.util.List.<Item>of()).forEach(charm -> pure(player, charm));
+			// Catching up on joining is silent: only what a player does now is announced.
+			Charm.collection(player).forEach(charm -> charm(player, charm, false));
+			player.getAttachedOrElse(Charm.PURE, java.util.List.<Item>of()).forEach(charm -> pure(player, charm, false));
 			if (!ShrimpFragments.of(player).isEmpty()) {
-				fragment(player);
+				fragment(player, false);
 			}
 		});
 	}
 
 	static void charm(ServerPlayer player, Item charm) {
-		award(player, id(charm), CRITERION);
-		award(player, ALL, BuiltInRegistries.ITEM.getKey(charm).getPath());
+		charm(player, charm, true);
+	}
+
+	static void charm(ServerPlayer player, Item charm, boolean announce) {
+		award(player, id(charm), CRITERION, announce);
+		award(player, ALL, BuiltInRegistries.ITEM.getKey(charm).getPath(), announce);
 	}
 
 	static void pure(ServerPlayer player, Item charm) {
-		award(player, PURE_ANY, CRITERION);
-		award(player, PURE_ALL, BuiltInRegistries.ITEM.getKey(charm).getPath());
+		pure(player, charm, true);
+	}
+
+	static void pure(ServerPlayer player, Item charm, boolean announce) {
+		award(player, PURE_ANY, CRITERION, announce);
+		award(player, PURE_ALL, BuiltInRegistries.ITEM.getKey(charm).getPath(), announce);
 	}
 
 	static void fragment(ServerPlayer player) {
-		award(player, FRAGMENT, CRITERION);
+		fragment(player, true);
 	}
 
-	private static void award(ServerPlayer player, Identifier id, String criterion) {
+	static void fragment(ServerPlayer player, boolean announce) {
+		award(player, FRAGMENT, CRITERION, announce);
+	}
+
+	private static void award(ServerPlayer player, Identifier id, String criterion, boolean announce) {
 		AdvancementHolder advancement = player.level().getServer().getAdvancements().get(id);
 		if (advancement != null) {
+			boolean wasDone = player.getAdvancements().getOrStartProgress(advancement).isDone();
 			player.getAdvancements().award(advancement, criterion);
+			// Announced once, at the moment it is completed.
+			if (announce && !wasDone && player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+				DiscordAnnouncer.announce(player, advancement);
+			}
 		}
 	}
 }

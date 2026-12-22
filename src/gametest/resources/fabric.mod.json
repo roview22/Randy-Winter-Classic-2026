@@ -11,6 +11,7 @@
 		"fabric-gametest": [
 			"org.roview.randywinterclassic26.test.NotchTests",
 			"org.roview.randywinterclassic26.test.PureCharmTests",
+			"org.roview.randywinterclassic26.test.DiscordTests",
 			"org.roview.randywinterclassic26.test.ArmorOffTests",
 			"org.roview.randywinterclassic26.test.FlightSoundTests",
 			"org.roview.randywinterclassic26.test.NecromancerTests",

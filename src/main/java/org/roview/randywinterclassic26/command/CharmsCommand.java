@@ -18,6 +18,7 @@ import org.roview.randywinterclassic26.item.ModItems;
 
 /**
  * {@code /charms unlockall [players]}: every charm and Shrimp Fragment, and all nine notches, for trying things out.
+ * {@code /charms removeall <players>} takes every charm away again.
  * Needs the same permission as /give (operators, or a world with cheats on).
  */
 public final class CharmsCommand {
@@ -30,7 +31,19 @@ public final class CharmsCommand {
 				.then(Commands.literal("unlockall")
 						.executes(context -> unlockAll(context.getSource(), List.of(context.getSource().getPlayerOrException())))
 						.then(Commands.argument("players", EntityArgument.players())
-								.executes(context -> unlockAll(context.getSource(), EntityArgument.getPlayers(context, "players")))))));
+								.executes(context -> unlockAll(context.getSource(), EntityArgument.getPlayers(context, "players")))))
+				.then(Commands.literal("removeall")
+						.then(Commands.argument("players", EntityArgument.players())
+								.executes(context -> removeAll(context.getSource(), EntityArgument.getPlayers(context, "players")))))));
+	}
+
+	/** Takes every charm away (worn, Pure and collected). Notches, Shrimp Fragments and earned advancements stay. */
+	private static int removeAll(CommandSourceStack source, Collection<ServerPlayer> players) {
+		for (ServerPlayer player : players) {
+			Charm.forgetAll(player);
+			source.sendSuccess(() -> Component.translatable("commands.randywinterclassic26.removed", player.getDisplayName()), true);
+		}
+		return players.size();
 	}
 
 	private static int unlockAll(CommandSourceStack source, Collection<ServerPlayer> players) throws CommandSyntaxException {

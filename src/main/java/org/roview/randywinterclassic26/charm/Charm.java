@@ -189,6 +189,14 @@ public final class Charm {
 		return true;
 	}
 
+	/** Take every charm away: worn, Pure and collected. Notches, Shrimp Fragments and earned advancements stay. */
+	public static void forgetAll(Player player) {
+		List.copyOf(collection(player)).forEach(charm -> forget(player, charm));
+		// Anything worn or Pure without being collected (it can't normally happen) goes too.
+		player.removeAttached(EQUIPPED);
+		player.removeAttached(PURE);
+	}
+
 	// ---- Pure charms
 
 	/** Whether the charm is one of those that can be made Pure. */
