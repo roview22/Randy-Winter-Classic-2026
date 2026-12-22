@@ -221,6 +221,10 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("advancements.randywinterclassic26.charm", "Add %s to your collection");
 		builder.add("advancements.randywinterclassic26.fragment.title", "A Piece of the Shrimp");
 		builder.add("advancements.randywinterclassic26.fragment.description", "Obtain a Shrimp Fragment");
+		builder.add("advancements.randywinterclassic26.pure_any.title", "Pure of Heart");
+		builder.add("advancements.randywinterclassic26.pure_any.description", "Make a charm Pure");
+		builder.add("advancements.randywinterclassic26.pure_all.title", "Why not?");
+		builder.add("advancements.randywinterclassic26.pure_all.description", "Make every charm that can be Pure, Pure");
 		builder.add("advancements.randywinterclassic26.all.title", "Gotta Charm 'Em All");
 		builder.add("advancements.randywinterclassic26.all.description", "Collect every charm");
 		builder.add("gui.randywinterclassic26.fragments", "Shrimp");

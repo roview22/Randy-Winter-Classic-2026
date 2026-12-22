@@ -35,15 +35,15 @@ public class LoadoutSweepTests {
 	private static final int SLICES = 6;
 
 	/** Every legal pair, in a fixed order. */
-	private static List<List<Item>> legalPairs(ServerPlayer probe) {
+	private static List<List<Item>> legalPairs(ServerPlayer probe, boolean pure) {
 		List<List<Item>> pairs = new ArrayList<>();
 		List<Item> all = new ArrayList<>(ModItems.CHARMS);
 		for (int i = 0; i < all.size(); i++) {
 			for (int j = i + 1; j < all.size(); j++) {
 				TestSupport.unequipAll(probe);
 				probe.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
-				Charm.learn(probe, all.get(i));
-				Charm.learn(probe, all.get(j));
+				learn(probe, all.get(i), pure);
+				learn(probe, all.get(j), pure);
 				if (Charm.equip(probe, all.get(i)) && Charm.equip(probe, all.get(j))) {
 					pairs.add(List.of(all.get(i), all.get(j)));
 				}
@@ -53,7 +53,15 @@ public class LoadoutSweepTests {
 		return pairs;
 	}
 
-	private static List<List<Item>> randomLoadouts(ServerPlayer probe, int count, long seed) {
+	/** Learns the charm, and makes it Pure too when the sweep is the Pure one and it can be. */
+	private static void learn(ServerPlayer player, Item charm, boolean pure) {
+		Charm.learn(player, charm);
+		if (pure && Charm.canPurify(player, charm)) {
+			Charm.purify(player, charm);
+		}
+	}
+
+	private static List<List<Item>> randomLoadouts(ServerPlayer probe, int count, long seed, boolean pure) {
 		Random random = new Random(seed);
 		List<List<Item>> loadouts = new ArrayList<>();
 		for (int n = 0; n < count; n++) {
@@ -63,7 +71,7 @@ public class LoadoutSweepTests {
 			java.util.Collections.shuffle(order, random);
 			List<Item> worn = new ArrayList<>();
 			for (Item charm : order) {
-				Charm.learn(probe, charm);
+				learn(probe, charm, pure);
 				if (Charm.equip(probe, charm)) {
 					worn.add(charm);
 				}
@@ -99,7 +107,7 @@ public class LoadoutSweepTests {
 		DoubleJumpPower.onDoubleJump(player);
 	}
 
-	private static void sweep(GameTestHelper helper, java.util.function.Function<ServerPlayer, List<List<Item>>> source, int slice, int slices) {
+	private static void sweep(GameTestHelper helper, java.util.function.Function<ServerPlayer, List<List<Item>>> source, int slice, int slices, boolean pure) {
 		TestSupport.floor(helper);
 		ServerPlayer player = TestSupport.player(helper, GameType.SURVIVAL, new Vec3(3.5, 1, 3.5));
 		Map<Holder<Attribute>, Double> base = baseline(player);
@@ -122,7 +130,7 @@ public class LoadoutSweepTests {
 					player.setHealth(player.getMaxHealth());
 					player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
 					for (Item charm : loadout) {
-						Charm.learn(player, charm);
+						learn(player, charm, pure);
 						helper.assertTrue(Charm.equip(player, charm), "couldn't equip " + charm + " in " + names(loadout));
 					}
 					exercise(helper, player);
@@ -159,17 +167,29 @@ public class LoadoutSweepTests {
 		});
 	}
 
-	private static final java.util.function.Function<ServerPlayer, List<List<Item>>> PAIRS = LoadoutSweepTests::legalPairs;
+	private static final java.util.function.Function<ServerPlayer, List<List<Item>>> PAIRS = probe -> legalPairs(probe, false);
+	private static final java.util.function.Function<ServerPlayer, List<List<Item>>> PURE_PAIRS = probe -> legalPairs(probe, true);
 
-	@GameTest(maxTicks = 1500) public void pairsSlice0(GameTestHelper helper) { sweep(helper, PAIRS, 0, SLICES); }
-	@GameTest(maxTicks = 1500) public void pairsSlice1(GameTestHelper helper) { sweep(helper, PAIRS, 1, SLICES); }
-	@GameTest(maxTicks = 1500) public void pairsSlice2(GameTestHelper helper) { sweep(helper, PAIRS, 2, SLICES); }
-	@GameTest(maxTicks = 1500) public void pairsSlice3(GameTestHelper helper) { sweep(helper, PAIRS, 3, SLICES); }
-	@GameTest(maxTicks = 1500) public void pairsSlice4(GameTestHelper helper) { sweep(helper, PAIRS, 4, SLICES); }
-	@GameTest(maxTicks = 1500) public void pairsSlice5(GameTestHelper helper) { sweep(helper, PAIRS, 5, SLICES); }
+	@GameTest(maxTicks = 1500) public void pairsSlice0(GameTestHelper helper) { sweep(helper, PAIRS, 0, SLICES, false); }
+	@GameTest(maxTicks = 1500) public void pairsSlice1(GameTestHelper helper) { sweep(helper, PAIRS, 1, SLICES, false); }
+	@GameTest(maxTicks = 1500) public void pairsSlice2(GameTestHelper helper) { sweep(helper, PAIRS, 2, SLICES, false); }
+	@GameTest(maxTicks = 1500) public void pairsSlice3(GameTestHelper helper) { sweep(helper, PAIRS, 3, SLICES, false); }
+	@GameTest(maxTicks = 1500) public void pairsSlice4(GameTestHelper helper) { sweep(helper, PAIRS, 4, SLICES, false); }
+	@GameTest(maxTicks = 1500) public void pairsSlice5(GameTestHelper helper) { sweep(helper, PAIRS, 5, SLICES, false); }
 
 	@GameTest(maxTicks = 1500)
 	public void randomFullLoadouts(GameTestHelper helper) {
-		sweep(helper, probe -> randomLoadouts(probe, 200, 20261221L), 0, 1);
+		sweep(helper, probe -> randomLoadouts(probe, 200, 20261221L, false), 0, 1, false);
+	}
+
+	// The same again with every qualifying charm Pure: more charms fit at once (five extra slots, no notches).
+	@GameTest(maxTicks = 2500) public void purePairsSlice0(GameTestHelper helper) { sweep(helper, PURE_PAIRS, 0, 4, true); }
+	@GameTest(maxTicks = 2500) public void purePairsSlice1(GameTestHelper helper) { sweep(helper, PURE_PAIRS, 1, 4, true); }
+	@GameTest(maxTicks = 2500) public void purePairsSlice2(GameTestHelper helper) { sweep(helper, PURE_PAIRS, 2, 4, true); }
+	@GameTest(maxTicks = 2500) public void purePairsSlice3(GameTestHelper helper) { sweep(helper, PURE_PAIRS, 3, 4, true); }
+
+	@GameTest(maxTicks = 1500)
+	public void randomFullLoadoutsWithPureCharms(GameTestHelper helper) {
+		sweep(helper, probe -> randomLoadouts(probe, 200, 20261222L, true), 0, 1, true);
 	}
 }

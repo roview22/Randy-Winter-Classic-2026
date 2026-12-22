@@ -290,4 +290,92 @@ public class PureCharmTests {
 		TestSupport.remove(player);
 		helper.succeed();
 	}
+
+	private static boolean done(ServerPlayer player, net.minecraft.resources.Identifier id) {
+		var advancement = player.level().getServer().getAdvancements().get(id);
+		if (advancement == null) {
+			throw new AssertionError("no advancement " + id);
+		}
+		return player.getAdvancements().getOrStartProgress(advancement).isDone();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void pureAdvancementsAreAwardedAnyThenAll(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		helper.assertFalse(done(player, org.roview.randywinterclassic26.charm.CharmAdvancements.PURE_ANY), "any, before anything (control)");
+		Charm.learn(player, ModItems.MAGNET_CHARM);
+		helper.assertFalse(done(player, org.roview.randywinterclassic26.charm.CharmAdvancements.PURE_ANY), "owning the charm is not enough");
+		helper.assertTrue(Charm.purify(player, ModItems.MAGNET_CHARM), "purified");
+		helper.assertTrue(done(player, org.roview.randywinterclassic26.charm.CharmAdvancements.PURE_ANY), "any pure charm");
+		helper.assertFalse(done(player, org.roview.randywinterclassic26.charm.CharmAdvancements.PURE_ALL), "all, with one");
+		List<Item> all = new ArrayList<>(ModItems.PURE_FLOWERS.keySet());
+		all.remove(ModItems.HAT_CHARM);
+		for (Item charm : all) {
+			Charm.learn(player, charm);
+			Charm.purify(player, charm);
+		}
+		helper.assertFalse(done(player, org.roview.randywinterclassic26.charm.CharmAdvancements.PURE_ALL), "all, with one missing");
+		Charm.learn(player, ModItems.HAT_CHARM);
+		Charm.purify(player, ModItems.HAT_CHARM);
+		helper.assertTrue(done(player, org.roview.randywinterclassic26.charm.CharmAdvancements.PURE_ALL), "every pure charm");
+		TestSupport.remove(player);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void pureAdvancementsAreAwardedOnJoinForExistingPureCharms(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		// Pure state set without the award, as for a collection from before the advancements existed.
+		player.setAttached(Charm.COLLECTION, List.<Item>of(ModItems.FEATHER_CHARM));
+		player.setAttached(Charm.PURE, List.<Item>of(ModItems.FEATHER_CHARM));
+		helper.assertFalse(done(player, org.roview.randywinterclassic26.charm.CharmAdvancements.PURE_ANY), "not yet");
+		ServerPlayer again = TestSupport.rejoin(helper, player);
+		helper.runAfterDelay(5, () -> {
+			helper.assertTrue(done(again, org.roview.randywinterclassic26.charm.CharmAdvancements.PURE_ANY), "awarded on join");
+			TestSupport.remove(again);
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public void pureKeepsakeStillKeepsTheInventoryOnDeath(GameTestHelper helper) {
+		TestSupport.floor(helper);
+		ServerPlayer player = TestSupport.player(helper, net.minecraft.world.level.GameType.SURVIVAL, new net.minecraft.world.phys.Vec3(3.5, 1, 3.5));
+		makePure(player, ModItems.KEEPSAKE_CHARM);
+		Charm.equip(player, ModItems.KEEPSAKE_CHARM);
+		player.getInventory().add(new ItemStack(Items.DIAMOND, 5));
+		player.kill(helper.getLevel());
+		ServerPlayer again = TestSupport.respawn(player, false, Entity.RemovalReason.KILLED);
+		helper.runAfterDelay(3, () -> {
+			helper.assertValueEqual(again.getInventory().countItem(Items.DIAMOND), 5, "diamonds kept by a pure Keepsake");
+			helper.assertTrue(Charm.isWearing(again, ModItems.KEEPSAKE_CHARM) && Charm.isPure(again, ModItems.KEEPSAKE_CHARM), "still worn and pure");
+			TestSupport.remove(again);
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public void pureSatchelHoldsItemsAndEverySlotStillWorks(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
+		makePure(player, ModItems.SUPER_SATCHEL_CHARM);
+		helper.assertTrue(Charm.equip(player, ModItems.SUPER_SATCHEL_CHARM), "worn");
+		helper.assertValueEqual(org.roview.randywinterclassic26.power.SatchelPower.size(player), 54, "a pure Super Satchel has 54 slots");
+		Charm.unequip(player, ModItems.SUPER_SATCHEL_CHARM);
+		helper.assertValueEqual(org.roview.randywinterclassic26.power.SatchelPower.size(player), 0, "none when taken off");
+		TestSupport.remove(player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void noKeySharingCharmCanBePureSoNoKeyConflictsAppear(GameTestHelper helper) {
+		// The charms that share a default key (V, C) must never fit together: pure charms cost nothing, so none of them may be pure-able.
+		for (Item charm : List.of(ModItems.HEARTBEAM_CHARM, ModItems.ENDERMAN_CHARM, ModItems.RIVAL_CHARM, ModItems.SHRIMP_CHARM, ModItems.PORTAL_CHARM,
+				ModItems.MIMIC_CHARM, ModItems.PROP_CHARM, ModItems.TOOTHBRUSH_CHARM)) {
+			helper.assertFalse(Charm.isPurifiable(charm), charm + " has a key of its own or a shared one and must not be pure-able");
+		}
+		// Zoom (X) is the only pure-able charm with a key, and nothing else uses X.
+		helper.assertTrue(Charm.isPurifiable(ModItems.ZOOM_CHARM), "zoom");
+		helper.succeed();
+	}
 }

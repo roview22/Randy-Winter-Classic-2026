@@ -1,0 +1,146 @@
+{
+  "parent": "randywinterclassic26:charms/pure_any",
+  "criteria": {
+    "angler_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "basic_map_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "basic_satchel_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "ender_chest_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "feather_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "gill_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "hat_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "hearth_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "keepsake_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "lantern_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "magnet_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "night_eye_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "quiver_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "remembrance_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "satiety_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "shroud_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "sprinter_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "super_map_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "super_satchel_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "wisdom_charm": {
+      "trigger": "minecraft:impossible"
+    },
+    "zoom_charm": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.randywinterclassic26.pure_all.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.randywinterclassic26.pure_all.title"
+    }
+  },
+  "requirements": [
+    [
+      "quiver_charm"
+    ],
+    [
+      "magnet_charm"
+    ],
+    [
+      "night_eye_charm"
+    ],
+    [
+      "feather_charm"
+    ],
+    [
+      "gill_charm"
+    ],
+    [
+      "hearth_charm"
+    ],
+    [
+      "lantern_charm"
+    ],
+    [
+      "wisdom_charm"
+    ],
+    [
+      "angler_charm"
+    ],
+    [
+      "sprinter_charm"
+    ],
+    [
+      "zoom_charm"
+    ],
+    [
+      "remembrance_charm"
+    ],
+    [
+      "hat_charm"
+    ],
+    [
+      "basic_map_charm"
+    ],
+    [
+      "ender_chest_charm"
+    ],
+    [
+      "basic_satchel_charm"
+    ],
+    [
+      "shroud_charm"
+    ],
+    [
+      "keepsake_charm"
+    ],
+    [
+      "satiety_charm"
+    ],
+    [
+      "super_map_charm"
+    ],
+    [
+      "super_satchel_charm"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

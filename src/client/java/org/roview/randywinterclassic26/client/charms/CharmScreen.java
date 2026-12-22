@@ -421,6 +421,10 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		}
 		List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(this.minecraft, new ItemStack(hovered)));
 		if (Charm.isPure(this.player, hovered)) {
+			// It already is Pure and costs nothing: drop the lines that say otherwise.
+			lines.removeIf(line -> line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents translatable
+					&& (translatable.getKey().startsWith("tooltip.randywinterclassic26.notch_cost")
+					|| translatable.getKey().equals("tooltip.randywinterclassic26.can_be_pure")));
 			lines.add(Component.empty());
 			lines.add(Component.translatable("gui.randywinterclassic26.pure.is").withStyle(ChatFormatting.WHITE));
 		}
@@ -618,7 +622,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			int index = ModItems.CHARMS.indexOf(charm);
 			if (index >= 0) {
 				// Shift + click an owned charm that can be Pure makes it Pure; any other click crafts, equips or removes.
-				boolean purify = event.hasShiftDown() && Charm.canPurify(this.player, charm);
+				boolean purify = (event.hasShiftDown() || this.minecraft.hasShiftDown()) && Charm.canPurify(this.player, charm);
 				this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId,
 						purify ? CharmMenu.purifyButton(index) : CharmMenu.toggleButton(index));
 			}

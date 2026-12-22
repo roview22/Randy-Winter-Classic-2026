@@ -84,6 +84,23 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
 			all.addCriterion(BuiltInRegistries.ITEM.getKey(charm).getPath(), impossible);
 		}
 		output.accept(all.build(CharmAdvancements.ALL));
+
+		// Pure charms: any one, then every one that can be.
+		AdvancementHolder pureAny = Advancement.Builder.advancement()
+				.parent(root)
+				.display(net.minecraft.world.item.Items.DRAGON_BREATH, text("pure_any.title"), text("pure_any.description"), AdvancementType.TASK, true, true, false)
+				.addCriterion(CharmAdvancements.CRITERION, impossible)
+				.build(CharmAdvancements.PURE_ANY);
+		output.accept(pureAny);
+		Advancement.Builder pureAll = Advancement.Builder.advancement()
+				.parent(pureAny)
+				.display(net.minecraft.world.item.Items.NETHER_STAR, text("pure_all.title"), text("pure_all.description"), AdvancementType.CHALLENGE, true, true, false);
+		for (CharmItem charm : ModItems.CHARMS) {
+			if (ModItems.PURE_FLOWERS.containsKey(charm)) {
+				pureAll.addCriterion(BuiltInRegistries.ITEM.getKey(charm).getPath(), impossible);
+			}
+		}
+		output.accept(pureAll.build(CharmAdvancements.PURE_ALL));
 	}
 
 	private static Component text(String key) {

@@ -53,6 +53,7 @@ public class CharmsUiClientTest implements FabricClientGameTest {
 			menuRecipes(world);
 			menuStates(world);
 			menuEdgeCases(world);
+			pureScenes(world);
 			worldScenes(world);
 			comboScenes(world);
 		}
@@ -250,6 +251,168 @@ public class CharmsUiClientTest implements FabricClientGameTest {
 			}
 		});
 		context.waitTicks(3);
+	}
+
+	private static boolean wearing(TestSingleplayerContext world, Item charm) {
+		return onServerGet(world, player -> Charm.isWearing(player, charm));
+	}
+
+	private static boolean pure(TestSingleplayerContext world, Item charm) {
+		return onServerGet(world, player -> Charm.isPure(player, charm));
+	}
+
+	private static void resetCollection(TestSingleplayerContext world) {
+		onServer(world, player -> {
+			equip(player);
+			for (Item charm : ModItems.CHARMS) {
+				Charm.forget(player, charm);
+			}
+			player.getInventory().clearContent();
+			player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
+			// The combat-lock scene before this one leaves the player locked out of changing charms.
+			CombatLock.clear(player);
+		});
+		context.waitTicks(5);
+	}
+
+	/** Pure charms with the real mouse: the recipe panel, shift + click, the pure row, and what must not happen. */
+	private static void pureScenes(TestSingleplayerContext world) {
+		resetCollection(world);
+		onServer(world, player -> {
+			Charm.learn(player, ModItems.MAGNET_CHARM);
+			Charm.learn(player, ModItems.GROWTH_CHARM);
+			Charm.learn(player, ModItems.HAT_CHARM);
+			player.getInventory().add(new ItemStack(Items.DRAGON_BREATH, 8));
+			player.getInventory().add(new ItemStack(Items.CORNFLOWER));
+		});
+		context.waitTicks(5);
+		openMenu();
+
+		scene("pure: owned qualifying charm shows the pure recipe and a hint", () -> {
+			hover(slot(ModItems.MAGNET_CHARM));
+			shot("pure_01_recipe_panel_for_an_owned_charm");
+			check(context.computeOnClient(c -> org.roview.randywinterclassic26.client.charms.CharmRecipesClient.pureRecipeFor(ModItems.MAGNET_CHARM) != null),
+					"the client has no pure recipe");
+			hover(slot(ModItems.GROWTH_CHARM));
+			shot("pure_01b_recipe_panel_for_a_charm_that_cant_be_pure");
+		});
+
+		scene("pure: a plain click only equips (control)", () -> {
+			click(slot(ModItems.MAGNET_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+			check(wearing(world, ModItems.MAGNET_CHARM), "a plain click didn't equip it");
+			check(!pure(world, ModItems.MAGNET_CHARM), "a plain click made it pure");
+			check(onServerGet(world, p -> p.getInventory().countItem(Items.DRAGON_BREATH)) == 8, "a plain click used the ingredients");
+			click(slot(ModItems.MAGNET_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+			check(!wearing(world, ModItems.MAGNET_CHARM), "didn't come off");
+		});
+
+		scene("pure: shift + click on a charm that can't be pure just equips it", () -> {
+			context.getInput().holdShift();
+			click(slot(ModItems.GROWTH_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+			context.getInput().releaseShift();
+			check(wearing(world, ModItems.GROWTH_CHARM) && !pure(world, ModItems.GROWTH_CHARM), "Growth: " + wearing(world, ModItems.GROWTH_CHARM));
+			check(onServerGet(world, p -> p.getInventory().countItem(Items.DRAGON_BREATH)) == 8, "ingredients were used");
+			click(slot(ModItems.GROWTH_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+		});
+
+		scene("pure: shift + click makes it pure", () -> {
+			context.getInput().holdShift();
+			click(slot(ModItems.MAGNET_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+			context.getInput().releaseShift();
+			check(pure(world, ModItems.MAGNET_CHARM), "shift + click didn't purify it");
+			check(!wearing(world, ModItems.MAGNET_CHARM), "purifying equipped something that was off");
+			check(onServerGet(world, p -> p.getInventory().countItem(Items.DRAGON_BREATH)) == 0, "breath not used");
+			check(onServerGet(world, p -> Charm.owns(p, ModItems.MAGNET_CHARM)), "no longer owned");
+			hover(slot(ModItems.MAGNET_CHARM));
+			shot("pure_02_after_shift_click");
+		});
+
+		scene("pure: a second shift + click does nothing but toggle", () -> {
+			onServer(world, player -> {
+				player.getInventory().add(new ItemStack(Items.DRAGON_BREATH, 8));
+				player.getInventory().add(new ItemStack(Items.CORNFLOWER));
+			});
+			context.getInput().holdShift();
+			click(slot(ModItems.MAGNET_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+			context.getInput().releaseShift();
+			check(wearing(world, ModItems.MAGNET_CHARM), "it should now be worn in the pure row");
+			check(onServerGet(world, p -> p.getInventory().countItem(Items.DRAGON_BREATH)) == 8, "a second purify used items");
+			shot("pure_03_worn_in_the_pure_row");
+			double[] pureSlot = window(screen -> screen.pureSlotCentre(0));
+			hover(pureSlot);
+			shot("pure_04_pure_slot_tooltip");
+			click(pureSlot, InputConstants.MOUSE_BUTTON_LEFT);
+			check(!wearing(world, ModItems.MAGNET_CHARM), "clicking the pure slot didn't take it off");
+		});
+
+		scene("pure: five pure slots and nine ordinary slots", () -> {
+			onServer(world, player -> {
+				equip(player);
+				for (Item charm : ModItems.PURE_FLOWERS.keySet()) {
+					Charm.learn(player, charm);
+					Charm.purify(player, charm);
+				}
+			});
+			context.waitTicks(5);
+			List<Item> pureOnes = List.of(ModItems.QUIVER_CHARM, ModItems.NIGHT_EYE_CHARM, ModItems.FEATHER_CHARM, ModItems.GILL_CHARM, ModItems.HAT_CHARM);
+			for (Item charm : pureOnes) {
+				click(slot(charm), InputConstants.MOUSE_BUTTON_LEFT);
+			}
+			click(slot(ModItems.LANTERN_CHARM), InputConstants.MOUSE_BUTTON_LEFT);
+			check(!wearing(world, ModItems.LANTERN_CHARM), "a sixth pure charm was equipped");
+			shot("pure_05_five_pure_slots_full_sixth_refused");
+			hover(slot(ModItems.LANTERN_CHARM));
+			shot("pure_06_tooltip_when_pure_slots_full");
+			onServer(world, player -> {
+				for (Item charm : List.of(ModItems.GROWTH_CHARM, ModItems.TOOTHBRUSH_CHARM, ModItems.BASIC_MINING_CHARM)) {
+					Charm.learn(player, charm);
+					Charm.equip(player, charm);
+				}
+			});
+			context.waitTicks(5);
+			shot("pure_07_pure_and_ordinary_rows");
+			check(onServerGet(world, p -> Charm.equipped(p).size()) == 8, "ordinary charms didn't fit beside five pure ones");
+		});
+
+		scene("pure: a pure charm on the chest is hidden", () -> {
+			onServer(world, player -> {
+				equip(player);
+				Charm.learn(player, ModItems.KEEPSAKE_CHARM);
+				Charm.purify(player, ModItems.KEEPSAKE_CHARM);
+				Charm.equip(player, ModItems.KEEPSAKE_CHARM);
+			});
+			context.waitTicks(3);
+			check(onServerGet(world, p -> Charm.displayed(p).isEmpty()), "a pure charm would be drawn on the chest");
+		});
+		closeMenu();
+
+		scene("pure: ender chest button works with a pure ender chest and a pure super satchel", () -> {
+			onServer(world, player -> {
+				equip(player);
+				for (Item charm : List.of(ModItems.ENDER_CHEST_CHARM, ModItems.SUPER_SATCHEL_CHARM)) {
+					Charm.learn(player, charm);
+					Charm.purify(player, charm);
+					Charm.equip(player, charm);
+				}
+			});
+			context.waitTicks(5);
+			context.getInput().pressKey(options -> options.keyInventory);
+			context.waitTicks(10);
+			shot("pure_08_inventory_with_pure_satchel_and_ender_chest");
+			double[] at = context.computeOnClient(client -> {
+				var screen = (org.roview.randywinterclassic26.client.mixin.AbstractContainerScreenAccessor) client.gui.screen();
+				double scale = client.getWindow().getGuiScale();
+				return new double[] {(screen.randywinterclassic26$getLeftPos() + org.roview.randywinterclassic26.client.InventoryExtras.BUTTON_X + 9) * scale,
+						(screen.randywinterclassic26$getTopPos() + org.roview.randywinterclassic26.client.InventoryExtras.BUTTON_Y + 9) * scale};
+			});
+			click(at, InputConstants.MOUSE_BUTTON_LEFT);
+			context.waitTicks(15);
+			check(context.computeOnClient(c -> c.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen), "the ender chest didn't open");
+			shot("pure_09_ender_chest_opened");
+			context.runOnClient(client -> client.player.closeContainer());
+			context.waitTicks(5);
+		});
+		onServer(world, player -> equip(player));
 	}
 
 	private static void worldScenes(TestSingleplayerContext world) {

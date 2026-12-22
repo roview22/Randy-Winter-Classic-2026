@@ -217,6 +217,9 @@ public final class Charm {
 		List<Item> pure = new ArrayList<>(player.getAttachedOrElse(PURE, List.of()));
 		pure.add(item);
 		player.setAttached(PURE, List.copyOf(pure));
+		if (player instanceof ServerPlayer serverPlayer) {
+			CharmAdvancements.pure(serverPlayer, item);
+		}
 		if (isWearing(player, item) && equippedPure(player).size() > PURE_SLOTS) {
 			unequip(player, item);
 		}
