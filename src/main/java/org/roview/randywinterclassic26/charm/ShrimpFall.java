@@ -140,17 +140,20 @@ public final class ShrimpFall {
 		});
 	}
 
-	/** Starts the show where this player is, with them as the fallen. A preview changes nothing about anyone. */
+	/** Starts the show where this player is, with them as the fallen. A preview has no fallen and changes nothing. */
 	public static void start(ServerPlayer fallen, boolean preview) {
 		ServerLevel level = fallen.level();
 		// Deaths in the void still get seen.
 		Vec3 at = new Vec3(fallen.getX(), Math.max(fallen.getY(), level.getMinY() + 5), fallen.getZ());
 		SHOWS.add(new Show(level, at, fallen.getUUID(), preview));
 		tell(level.getServer(), new FallShowPayload(at, true), level, preview ? at : null);
-		fallen.stopRiding();
-		fallen.setDeltaMovement(Vec3.ZERO);
-		fallen.connection.send(new ClientboundSetEntityMotionPacket(fallen));
-		drift(fallen);
+		// Whoever previews it watches as a bystander and floats with the rest.
+		if (!preview) {
+			fallen.stopRiding();
+			fallen.setDeltaMovement(Vec3.ZERO);
+			fallen.connection.send(new ClientboundSetEntityMotionPacket(fallen));
+			drift(fallen);
+		}
 		gong(level, at, preview);
 	}
 
@@ -186,7 +189,7 @@ public final class ShrimpFall {
 	private static void lift(Show show, int age) {
 		AABB around = new AABB(show.at, show.at).inflate(LIFT_RADIUS);
 		for (LivingEntity entity : show.level.getEntitiesOfClass(LivingEntity.class, around, entity -> entity.isAlive()
-				&& !entity.isSpectator() && !(entity instanceof ArmorStand) && !entity.getUUID().equals(show.fallen))) {
+				&& !entity.isSpectator() && !(entity instanceof ArmorStand) && (show.preview || !entity.getUUID().equals(show.fallen)))) {
 			// Gently up for the first few seconds, then hanging there.
 			int amplifier = age < CHARM_AT + 160 ? 0 : -1;
 			MobEffectInstance current = entity.getEffect(MobEffects.LEVITATION);
@@ -212,7 +215,7 @@ public final class ShrimpFall {
 			return;
 		}
 		ServerPlayer fallen = level.getServer().getPlayerList().getPlayer(show.fallen);
-		if (fallen != null && fallen.level() == level && fallen.isAlive()) {
+		if (!show.preview && fallen != null && fallen.level() == level && fallen.isAlive()) {
 			if (fallen.getY() < level.getMinY()) {
 				ShrimpThrone.rescue(fallen);
 			} else if (!fallen.onGround() && age % 10 == 0) {

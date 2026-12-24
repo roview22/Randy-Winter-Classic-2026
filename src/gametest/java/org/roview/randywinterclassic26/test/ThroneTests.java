@@ -210,6 +210,8 @@ public class ThroneTests {
 		helper.runAfterDelay(3, () -> {
 			Charm.equip(king, ModItems.SHRIMP_CHARM);
 			ShrimpFall.start(king, true);
+			helper.runAfterDelay(ShrimpFall.LIFT_AT + 10, () -> helper.assertTrue(
+					king.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION), "whoever previews doesn't float"));
 			helper.runAfterDelay(ShrimpFall.END + 5, () -> {
 				helper.assertValueEqual(ShrimpFall.running(), 0, "still running");
 				helper.assertTrue(Charm.isWearing(king, ModItems.SHRIMP_CHARM) && ShrimpFragments.of(king).size() == 4, "lost something");
