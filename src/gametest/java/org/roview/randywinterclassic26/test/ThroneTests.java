@@ -121,15 +121,17 @@ public class ThroneTests {
 		});
 	}
 
-	@GameTest(environment = "randywinterclassic26-test:alone_throne_death", maxTicks = 1200)
+	@GameTest(environment = "randywinterclassic26-test:alone_throne_death", maxTicks = 1800)
 	public void fallingBreaksTheCharmAndMakesItPureForEveryoneElse(GameTestHelper helper) {
 		begin(helper);
 		var server = helper.getLevel().getServer();
 		ServerPlayer king = owner(helper);
 		ServerPlayer heir = owner(helper);
 		king.getInventory().add(new ItemStack(Items.DIAMOND, 3));
+		king.getInventory().setItem(net.minecraft.world.entity.player.Inventory.SLOT_OFFHAND, new ItemStack(Items.TOTEM_OF_UNDYING));
 		helper.runAfterDelay(3, () -> {
 			Charm.equip(king, ModItems.SHRIMP_CHARM);
+			var pig = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new net.minecraft.core.BlockPos(4, 1, 4));
 			// High in the air when the blow lands.
 			Vec3 high = helper.absoluteVec(new Vec3(1.5, 6, 1.5));
 			king.teleportTo(high.x, high.y, high.z);
@@ -137,13 +139,17 @@ public class ThroneTests {
 			king.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1000.0F);
 			helper.assertTrue(king.isAlive() && king.getHealth() > 1.0F, "the Viltrumite died");
 			helper.assertValueEqual(king.getInventory().countItem(Items.DIAMOND), 3, "nothing dropped");
-			helper.assertTrue(Math.abs(helper.relativeVec(king.position()).y - 1.0) < 0.1, "not on the ground: " + helper.relativeVec(king.position()));
+			helper.assertValueEqual(king.getOffhandItem().getItem(), Items.TOTEM_OF_UNDYING, "the totem was used");
+			helper.assertTrue(king.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "not drifting down");
 			helper.assertTrue(ShrimpThrone.isPureEra(server), "not the Pure stage");
 			helper.assertFalse(Charm.owns(king, ModItems.SHRIMP_CHARM), "kept the charm");
 			helper.assertTrue(ShrimpFragments.of(king).isEmpty(), "kept fragments");
 			helper.assertValueEqual(ShrimpFall.running(), 1, "the show");
 			helper.assertTrue(ShrimpThrone.immune(king), "not immune");
-			helper.runAfterDelay(40, () -> {
+			helper.runAfterDelay(ShrimpFall.LIFT_AT + 20, () -> {
+				helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION), "the pig doesn't float");
+				helper.assertFalse(king.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION), "the fallen floats too");
+				helper.assertFalse(pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fall(), 3.0F), "a fall hurts the lifted");
 				helper.assertFalse(king.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 5.0F), "hurt while immune");
 				helper.assertTrue(Charm.isPure(heir, ModItems.SHRIMP_CHARM), "the other's charm isn't Pure");
 				helper.assertValueEqual(ShrimpFragments.of(heir).size(), 4, "the other keeps fragments");
@@ -154,7 +160,16 @@ public class ThroneTests {
 				// The one who fell can earn it again, Pure, beside everyone else.
 				ShrimpFragments.ALL.forEach(fragment -> ShrimpFragments.grant(king, fragment));
 				Charm.learn(king, ModItems.SHRIMP_CHARM);
-				helper.runAfterDelay(ShrimpThrone.IMMUNE_TICKS, () -> {
+				helper.runAfterDelay(3, () -> {
+					helper.assertValueEqual(heir.getMaxHealth(), 20.0F, "a Pure Viltrumite's health");
+					helper.assertValueEqual(heir.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR), 0.0, "armor");
+					helper.assertTrue(heir.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) > 30.0, "strength");
+					helper.assertFalse(org.roview.randywinterclassic26.power.ViltrumiteFlight.isMighty(heir), "mighty");
+					helper.assertFalse(org.roview.randywinterclassic26.power.ResistancePower.isFireproof(heir), "fireproof");
+					helper.assertFalse(org.roview.randywinterclassic26.power.ViltrumitePower.armorOff(heir), "armor off");
+				});
+				helper.runAfterDelay(ShrimpFall.END + ShrimpThrone.IMMUNE_TICKS, () -> {
+					helper.assertFalse(pig.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION), "the pig still floats");
 					helper.assertValueEqual(ShrimpFall.running(), 0, "the show never ended");
 					helper.assertTrue(king.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1.0F), "immune for ever");
 					helper.assertTrue(Charm.equip(king, ModItems.SHRIMP_CHARM), "two Pure wearers");
@@ -166,6 +181,41 @@ public class ThroneTests {
 						end(helper, king, heir);
 					});
 				});
+			});
+		});
+	}
+
+	@GameTest(environment = "randywinterclassic26-test:alone_throne_recipe", maxTicks = 40)
+	public void thePureShrimpNeedsOnlyTheFragments(GameTestHelper helper) {
+		begin(helper);
+		var server = helper.getLevel().getServer();
+		var recipe = org.roview.randywinterclassic26.recipe.CharmRecipe.forCharm(server, ModItems.SHRIMP_CHARM).orElseThrow();
+		ServerPlayer king = owner(helper);
+		ServerPlayer other = TestSupport.survivalPlayer(helper);
+		helper.runAfterDelay(3, () -> {
+			ShrimpFragments.ALL.forEach(fragment -> ShrimpFragments.grant(other, fragment));
+			helper.assertFalse(recipe.canCraft(other), "craftable without the other charms (control)");
+			Charm.equip(king, ModItems.SHRIMP_CHARM);
+			king.kill(helper.getLevel());
+			helper.assertTrue(recipe.craft(other), "the Pure Shrimp wants more than fragments");
+			end(helper, king, other);
+		});
+	}
+
+	@GameTest(environment = "randywinterclassic26-test:alone_throne_preview", maxTicks = 900)
+	public void thePreviewChangesNothing(GameTestHelper helper) {
+		begin(helper);
+		var server = helper.getLevel().getServer();
+		ServerPlayer king = owner(helper);
+		helper.runAfterDelay(3, () -> {
+			Charm.equip(king, ModItems.SHRIMP_CHARM);
+			ShrimpFall.start(king, true);
+			helper.runAfterDelay(ShrimpFall.END + 5, () -> {
+				helper.assertValueEqual(ShrimpFall.running(), 0, "still running");
+				helper.assertTrue(Charm.isWearing(king, ModItems.SHRIMP_CHARM) && ShrimpFragments.of(king).size() == 4, "lost something");
+				helper.assertFalse(ShrimpThrone.isPureEra(server), "changed the stage");
+				helper.assertFalse(ShrimpThrone.immune(king), "made immune");
+				end(helper, king);
 			});
 		});
 	}

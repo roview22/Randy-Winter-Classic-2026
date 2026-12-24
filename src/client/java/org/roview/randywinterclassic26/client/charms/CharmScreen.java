@@ -420,6 +420,9 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 					|| translatable.getKey().equals("tooltip.randywinterclassic26.can_be_pure")));
 			lines.add(Component.empty());
 			lines.add(Component.translatable("gui.randywinterclassic26.pure.is").withStyle(ChatFormatting.WHITE));
+			if (hovered == ModItems.SHRIMP_CHARM) {
+				lines.add(Component.translatable("gui.randywinterclassic26.pure.shrimp").withStyle(ChatFormatting.GRAY));
+			}
 		}
 		lines.add(Component.empty());
 		lines.add(this.actionLine(hovered));
@@ -473,7 +476,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 				return Component.translatable("gui.randywinterclassic26.recipe.none").withStyle(ChatFormatting.GRAY);
 			}
 			Item missing = recipe.missingCharm(this.player);
-			if (missing != null && recipe.everyOtherCharm() && recipe.requires().stream().allMatch(item -> Charm.has(this.player, item))) {
+			if (missing != null && recipe.wantsEveryOtherCharm(this.player) && recipe.requires().stream().allMatch(item -> Charm.has(this.player, item))) {
 				int[] counts = recipe.otherCharmsOwned(this.player);
 				return Component.translatable("gui.randywinterclassic26.recipe.every_charm_left", counts[1] - counts[0]).withStyle(ChatFormatting.RED);
 			}
@@ -531,7 +534,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 						Component.literal(required.getName(new ItemStack(required)).getString())).withStyle(have ? ChatFormatting.DARK_GREEN : ChatFormatting.DARK_RED));
 			}
 		}
-		if (recipe != null && recipe.everyOtherCharm()) {
+		if (recipe != null && recipe.wantsEveryOtherCharm(this.player)) {
 			int[] counts = recipe.otherCharmsOwned(this.player);
 			boolean all = counts[0] == counts[1];
 			notes.add(Component.translatable("gui.randywinterclassic26.recipe.every_charm", counts[0], counts[1])

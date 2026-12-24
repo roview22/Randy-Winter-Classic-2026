@@ -60,6 +60,14 @@ public final class ViltrumiteFlight {
 		return Charm.isWearing(player, ModItems.SHRIMP_CHARM);
 	}
 
+	/**
+	 * Wearing the ordinary Shrimp Charm: the one Viltrumite, with the body to match. A Pure Shrimp gives flight,
+	 * strength, speed and the moves, but no extra health, armor, resistance, healing or fire immunity, and no music.
+	 */
+	public static boolean isMighty(Player player) {
+		return isViltrumite(player) && !Charm.isPure(player, ModItems.SHRIMP_CHARM);
+	}
+
 	/** Wearing the Shrimp Charm and in (creative-style) flight mode, toggled with double-jump. */
 	public static boolean isFlying(Player player) {
 		return player.getAbilities().flying && !player.isSpectator() && !player.isPassenger() && isViltrumite(player);

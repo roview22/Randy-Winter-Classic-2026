@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.damagesource.DamageSource;
@@ -61,7 +62,7 @@ import org.roview.randywinterclassic26.network.FireBeamPayload;
  * runs. Clients draw the beam themselves from a BeamPayload (HeartbeamClient), so no per-tick particle packets.
  */
 public final class HeartbeamPower {
-	public static final int CHARGE_TICKS = 10;
+	public static final int CHARGE_TICKS = 20;
 	public static final int FIRE_TICKS = 10;
 	public static final double RANGE = 64.0;
 	/** How close to the beam's centre line an entity has to be. */
@@ -74,6 +75,8 @@ public final class HeartbeamPower {
 	public static final float DAMAGE = 1_000_000.0F;
 	/** A Viltrumite survives one shot, barely: 70 of their 100 hearts. */
 	public static final float VILTRUMITE_DAMAGE = 140.0F;
+	/** How hard firing shoves the shooter back, in blocks per tick. */
+	public static final double RECOIL = 1.1;
 	public static final int COOLDOWN_TICKS = 60 * 20;
 	public static final ResourceKey<DamageType> DAMAGE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, RandyWinterClassic26.id("one_shot"));
 	public static final GameRule<Boolean> GRIEFING = GameRuleBuilder.forBoolean(true)
@@ -173,7 +176,15 @@ public final class HeartbeamPower {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.2F, 1.5F);
 		}
 		if (ticks < CHARGE_TICKS) {
+			// A whine that climbs as the shot gathers.
+			if (ticks % 4 == 0) {
+				float along = ticks / (float) CHARGE_TICKS;
+				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 0.8F + along, 0.8F + along * 1.2F);
+			}
 			return;
+		}
+		if (ticks == CHARGE_TICKS) {
+			recoil(player);
 		}
 
 		boolean destroys = destroys(player);
@@ -203,8 +214,19 @@ public final class HeartbeamPower {
 		}
 	}
 
+	/** Throws the shooter back from their own shot. Players move client-side, so the push has to be sent. */
+	private static void recoil(ServerPlayer player) {
+		Vec3 look = player.getViewVector(1.0F);
+		// A little hop, and no more than that from aiming at the ground: it isn't a way to fly.
+		double up = Math.clamp(0.25 - look.y * 0.5, -0.4, 0.6);
+		player.stopRiding();
+		player.setDeltaMovement(-look.x * RECOIL, up, -look.z * RECOIL);
+		player.connection.send(new ClientboundSetEntityMotionPacket(player));
+		player.resetFallDistance();
+	}
+
 	private static void strike(ServerLevel level, ServerPlayer player, LivingEntity living, Vec3 direction) {
-		float damage = living instanceof Player target && ViltrumiteFlight.isViltrumite(target) ? VILTRUMITE_DAMAGE : DAMAGE;
+		float damage = living instanceof Player target && ViltrumiteFlight.isMighty(target) ? VILTRUMITE_DAMAGE : DAMAGE;
 		DamageSource source = level.damageSources().source(DAMAGE_TYPE, player);
 		living.damageCooldownTime = 0;
 		if (ViltrumitePower.legendary(() -> living.hurtServer(level, source, damage))) {

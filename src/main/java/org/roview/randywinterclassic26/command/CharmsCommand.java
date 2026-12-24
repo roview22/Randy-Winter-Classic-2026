@@ -17,13 +17,15 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import org.roview.randywinterclassic26.charm.Charm;
+import org.roview.randywinterclassic26.charm.ShrimpFall;
 import org.roview.randywinterclassic26.charm.ShrimpFragments;
 import org.roview.randywinterclassic26.charm.ShrimpThrone;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
  * {@code /charms add all|<charm> [players]} and {@code /charms remove all|<charm> <players>}, for trying things out
- * and putting things right; {@code /charms viltrumite reset|release} runs the one Viltrumite (ShrimpThrone).
+ * and putting things right; {@code /charms viltrumite reset|release} runs the one Viltrumite (ShrimpThrone), and
+ * {@code /charms viltrumite preview} plays the show of their fall without changing anything.
  * Needs the same permission as /give (operators, or a world with cheats on).
  */
 public final class CharmsCommand {
@@ -39,6 +41,11 @@ public final class CharmsCommand {
 						.then(Commands.literal("reset").executes(context -> {
 							ShrimpThrone.reset(context.getSource().getServer());
 							context.getSource().sendSuccess(() -> Component.translatable("commands.randywinterclassic26.viltrumite_reset"), true);
+							return 1;
+						}))
+						.then(Commands.literal("preview").executes(context -> {
+							// The fall's show at your feet, with you as the Viltrumite; nothing is lost or changed.
+							ShrimpFall.start(context.getSource().getPlayerOrException(), true);
 							return 1;
 						}))
 						.then(Commands.literal("release").executes(context -> {

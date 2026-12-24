@@ -8,5 +8,15 @@
         "attenuation_distance": 48
       }
     ]
+  },
+  "viltrumite_gong": {
+    "subtitle": "subtitles.randywinterclassic26.viltrumite_gong",
+    "sounds": [
+      {
+        "name": "randywinterclassic26:viltrumite_gong",
+        "stream": true,
+        "attenuation_distance": 256
+      }
+    ]
   }
 }

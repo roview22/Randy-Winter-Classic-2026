@@ -132,7 +132,7 @@ public class CombatTests {
 			helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.STRENGTH)
 					&& player.hasEffect(net.minecraft.world.effect.MobEffects.SPEED), "Strength and Speed after rebirth");
 			helper.assertValueEqual(husk.getMaxHealth() - husk.getHealth(), 12.0F, "burst damage");
-			helper.assertValueEqual(org.roview.randywinterclassic26.power.PhoenixPower.remainingTicks(player), 20 * 60 * 5, "recharge");
+			helper.assertValueEqual(org.roview.randywinterclassic26.power.PhoenixPower.remainingTicks(player), 20 * 90, "recharge");
 			TestSupport.remove(player);
 			helper.succeed();
 		});

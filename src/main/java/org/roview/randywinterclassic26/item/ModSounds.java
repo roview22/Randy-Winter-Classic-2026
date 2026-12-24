@@ -11,6 +11,9 @@ public final class ModSounds {
 	/** The Viltrumite's flight music, a mono file so it gets quieter with distance; carries 48 blocks (sounds.json). */
 	public static final SoundEvent VILTRUMITE_FLIGHT = register("viltrumite_flight");
 
+	/** The strike that opens the Viltrumite's fall. */
+	public static final SoundEvent VILTRUMITE_GONG = register("viltrumite_gong");
+
 	private ModSounds() {
 	}
 

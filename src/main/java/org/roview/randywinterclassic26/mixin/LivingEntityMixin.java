@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import org.roview.randywinterclassic26.charm.ShrimpThrone;
 import org.roview.randywinterclassic26.power.InvisibilityPower;
 import org.roview.randywinterclassic26.power.PhoenixPower;
 import org.roview.randywinterclassic26.power.ResistancePower;
@@ -44,6 +45,14 @@ abstract class LivingEntityMixin {
 	private void randywinterclassic26$unnoticed(ServerLevel level, @Nullable Entity looker, CallbackInfoReturnable<Double> cir) {
 		if (InvisibilityPower.isHidden((LivingEntity) (Object) this)) {
 			cir.setReturnValue(0.0);
+		}
+	}
+
+	/** No Totem of Undying saves the one Viltrumite (they fall instead: ShrimpThrone), and none is used up. */
+	@Inject(method = "checkTotemDeathProtection", at = @At("HEAD"), cancellable = true)
+	private void randywinterclassic26$noTotemForTheViltrumite(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+		if ((Object) this instanceof ServerPlayer player && ShrimpThrone.bound(player)) {
+			cir.setReturnValue(false);
 		}
 	}
 

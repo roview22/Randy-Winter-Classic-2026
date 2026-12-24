@@ -33,7 +33,7 @@ public final class FlightSoundClient {
 
 	/** Whether this player is a Viltrumite in flight, as far as this client can tell. */
 	static boolean flying(Player player) {
-		return player.isAlive() && !player.isRemoved() && ViltrumiteFlight.isViltrumite(player) && SupermanPose.limbsStill(player);
+		return player.isAlive() && !player.isRemoved() && ViltrumiteFlight.isMighty(player) && SupermanPose.limbsStill(player);
 	}
 
 	private static void tick(Minecraft minecraft) {

@@ -58,6 +58,20 @@ public class OneShotTests {
 		helper.succeed();
 	}
 
+	@GameTest(environment = "randywinterclassic26-test:alone_one_shot_recoil", maxTicks = 80)
+	public void firingThrowsTheShooterBack(GameTestHelper helper) {
+		ServerPlayer player = shooter(helper);
+		helper.assertTrue(HeartbeamPower.fire(player), "beam didn't start");
+		helper.runAfterDelay(HeartbeamPower.CHARGE_TICKS - 5, () -> {
+			helper.assertTrue(player.getDeltaMovement().x > -0.1, "thrown back while still charging (control)");
+			helper.runAfterDelay(7, () -> {
+				// Facing +X, so the throw is towards -X, with a hop.
+				helper.assertTrue(player.getDeltaMovement().x < -0.3, "no recoil: " + player.getDeltaMovement());
+				done(helper, player);
+			});
+		});
+	}
+
 	@GameTest(environment = "randywinterclassic26-test:alone_one_shot_kills_and_has_cooldown", maxTicks = 80)
 	public void killsAndHasCooldown(GameTestHelper helper) {
 		ServerPlayer player = shooter(helper);

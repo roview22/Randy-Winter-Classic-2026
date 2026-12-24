@@ -214,7 +214,7 @@ public final class ModItems {
 	/** Rare: other players can't see you on their map radar or locator bar. */
 	public static final Item SHROUD_CHARM = charm("shroud_charm", CharmRarity.RARE,
 			new Stats("shroud_charm").add(Attributes.WAYPOINT_TRANSMIT_RANGE, "hidden", -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
-			List.of("tooltip.randywinterclassic26.perk.shroud"));
+			List.of("tooltip.randywinterclassic26.perk.shroud", "tooltip.randywinterclassic26.perk.shroud.hint"));
 
 	/** Epic: unseen until you fight (InvisibilityPower); also off the locator bar. */
 	public static final Item INVISIBILITY_CHARM = charm("invisibility_charm", CharmRarity.EPIC,

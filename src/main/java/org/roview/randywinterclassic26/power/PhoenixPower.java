@@ -26,7 +26,7 @@ import org.roview.randywinterclassic26.item.ModItems;
  */
 public final class PhoenixPower {
 	/** 5 minutes. */
-	public static final int RECHARGE_TICKS = 20 * 60 * 5;
+	public static final int RECHARGE_TICKS = 20 * 90;
 	public static final double BURST_RADIUS = 8.0;
 	/** 6 hearts, before armor. */
 	public static final float BURST_DAMAGE = 12.0F;

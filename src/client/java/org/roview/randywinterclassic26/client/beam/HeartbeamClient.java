@@ -28,7 +28,7 @@ import org.roview.randywinterclassic26.network.BeamPayload;
 import org.roview.randywinterclassic26.network.FireBeamPayload;
 import org.roview.randywinterclassic26.power.HeartbeamPower;
 
-/** Heartbeam key (R) and the beam visuals: red particles drawn locally from each beaming player's chest. */
+/** Heartbeam key (V) and the beam visuals: red particles drawn locally from each beaming player's chest. */
 public final class HeartbeamClient {
 	private static final DustParticleOptions CORE = new DustParticleOptions(0xFF1A1A, 2.0F);
 	private static final DustParticleOptions GLOW = new DustParticleOptions(0xFF7070, 1.0F);
@@ -62,6 +62,28 @@ public final class HeartbeamClient {
 		ClientTickEvents.END_CLIENT_TICK.register(HeartbeamClient::tick);
 	}
 
+	/** The wind-up: sparks streaming in, a ring closing around the aim, and an orb that swells until it fires. */
+	private static void charge(ClientLevel level, Vec3 centre, Vec3 look, float along) {
+		RandomSource random = level.getRandom();
+		for (int i = 0; i < 4 + (int) (along * 12); i++) {
+			Vec3 offset = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize().scale(1.6 - along);
+			level.addParticle(GLOW, centre.x + offset.x, centre.y + offset.y, centre.z + offset.z, -offset.x * 0.15, -offset.y * 0.15, -offset.z * 0.15);
+		}
+		Vec3 side = look.cross(Math.abs(look.y) > 0.99 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
+		Vec3 up = side.cross(look);
+		double ring = 1.4 * (1.0F - along) + 0.15;
+		for (int i = 0; i < 16; i++) {
+			double angle = i * Math.PI / 8 + along * 6;
+			Vec3 point = centre.add(side.scale(Math.cos(angle) * ring)).add(up.scale(Math.sin(angle) * ring));
+			level.addParticle(GLOW, point.x, point.y, point.z, 0, 0, 0);
+		}
+		for (int i = 0; i < 2 + (int) (along * 14); i++) {
+			double radius = 0.05 + along * 0.3;
+			level.addParticle(CORE, centre.x + random.nextGaussian() * radius * 0.5, centre.y + random.nextGaussian() * radius * 0.5,
+					centre.z + random.nextGaussian() * radius * 0.5, 0, 0, 0);
+		}
+	}
+
 	private static void tick(Minecraft client) {
 		while (fireKey.consumeClick()) {
 			if (client.player != null && client.gui.screen() == null && Charm.isWearing(client.player, ModItems.HEARTBEAM_CHARM)
@@ -90,12 +112,9 @@ public final class HeartbeamClient {
 			Vec3 from = HeartbeamPower.origin(player, 1.0F);
 			boolean ownView = player == client.getCameraEntity() && client.options.getCameraType().isFirstPerson();
 			if (ticks < HeartbeamPower.CHARGE_TICKS) {
-				// Charging: red sparks pulled into the chest (in your own first-person view, into a point ahead of you).
-				Vec3 centre = ownView ? from.add(player.getViewVector(1.0F).scale(FIRST_PERSON_GAP)) : from;
-				for (int i = 0; i < 6; i++) {
-					Vec3 offset = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize().scale(0.8);
-					level.addParticle(GLOW, centre.x + offset.x, centre.y + offset.y, centre.z + offset.z, -offset.x * 0.15, -offset.y * 0.15, -offset.z * 0.15);
-				}
+				// In your own first-person view it gathers at a point ahead of you, not against the camera.
+				charge(level, ownView ? from.add(player.getViewVector(1.0F).scale(FIRST_PERSON_GAP)) : from,
+						player.getViewVector(1.0F), ticks / (float) HeartbeamPower.CHARGE_TICKS);
 				continue;
 			}
 			Vec3 to = HeartbeamPower.end(player, from, 1.0F, DESTROYING.contains(beam.getKey()));

@@ -60,8 +60,8 @@ public final class ViltrumitePower {
 
 	/** Fraction of this damage a Viltrumite ignores. */
 	public static float reduction(Player player, DamageSource source) {
-		if (!ViltrumiteFlight.isViltrumite(player) || legendaryStrike
-				|| (source.getDirectEntity() instanceof Player attacker && attacker != player && ViltrumiteFlight.isViltrumite(attacker))) {
+		if (!ViltrumiteFlight.isMighty(player) || legendaryStrike
+				|| (source.getDirectEntity() instanceof Player attacker && attacker != player && ViltrumiteFlight.isMighty(attacker))) {
 			return 0.0F;
 		}
 		return DAMAGE_REDUCTION;
@@ -71,7 +71,7 @@ public final class ViltrumitePower {
 		if (!ViltrumiteFlight.isViltrumite(player) || !player.isAlive()) {
 			return;
 		}
-		if (player.tickCount % HEAL_INTERVAL == 0 && player.getHealth() < player.getMaxHealth()) {
+		if (ViltrumiteFlight.isMighty(player) && player.tickCount % HEAL_INTERVAL == 0 && player.getHealth() < player.getMaxHealth()) {
 			player.heal(HEAL_AMOUNT);
 		}
 		player.getFoodData().setFoodLevel(20);
@@ -89,9 +89,9 @@ public final class ViltrumitePower {
 		});
 	}
 
-	/** Whether this entity is a Viltrumite, whose armor is switched off: no stats, no protection, no wear, not drawn. */
+	/** Whether this entity is the (not Pure) Viltrumite, whose armor is switched off: no stats, no protection, no wear, not drawn. */
 	public static boolean armorOff(@org.jspecify.annotations.Nullable Entity entity) {
-		return entity instanceof Player player && org.roview.randywinterclassic26.charm.Charm.isWearing(player, org.roview.randywinterclassic26.item.ModItems.SHRIMP_CHARM);
+		return entity instanceof Player player && ViltrumiteFlight.isMighty(player);
 	}
 
 	/** Set while a player's armor attribute bonuses are switched off, so they are given back when the charm comes off. */

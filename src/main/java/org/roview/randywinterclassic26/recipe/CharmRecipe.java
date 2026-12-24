@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.roview.randywinterclassic26.charm.Charm;
+import org.roview.randywinterclassic26.charm.ShrimpThrone;
 import org.roview.randywinterclassic26.item.ModItems;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -169,7 +170,7 @@ public record CharmRecipe(Optional<ShapedRecipePattern> shape, Item result, List
 				return required;
 			}
 		}
-		if (this.everyOtherCharm) {
+		if (this.wantsEveryOtherCharm(player)) {
 			for (Item charm : ModItems.CHARMS) {
 				if (charm != this.result && !Charm.owns(player, charm)) {
 					return charm;
@@ -177,6 +178,11 @@ public record CharmRecipe(Optional<ShapedRecipePattern> shape, Item result, List
 			}
 		}
 		return null;
+	}
+
+	/** The Shrimp Charm's "every other charm", which the Pure Shrimp does without. */
+	public boolean wantsEveryOtherCharm(Player player) {
+		return this.everyOtherCharm && !ShrimpThrone.pureEra(player);
 	}
 
 	/** How many of the charms this recipe wants the player to own they own, and how many it wants (every other charm). */

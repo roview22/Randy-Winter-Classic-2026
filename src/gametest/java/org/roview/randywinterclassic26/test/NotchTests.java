@@ -244,4 +244,36 @@ public class NotchTests {
 		TestSupport.remove(player);
 		helper.succeed();
 	}
+
+	@GameTest(maxTicks = 40)
+	public void theShroudIsNotWornWithALegendaryOrMythicCharm(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);
+		for (var charm : new net.minecraft.world.item.Item[] {ModItems.SHROUD_CHARM, ModItems.PHOENIX_CHARM, ModItems.REACH_CHARM, ModItems.SHRIMP_CHARM}) {
+			Charm.learn(player, charm);
+		}
+		// An Epic is fine (control).
+		helper.assertTrue(Charm.equip(player, ModItems.SHROUD_CHARM) && Charm.equip(player, ModItems.REACH_CHARM), "Shroud with an Epic");
+		Charm.unequip(player, ModItems.REACH_CHARM);
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.PHOENIX_CHARM), Charm.EquipResult.TOO_FAMOUS, "Legendary over Shroud");
+		Charm.unequip(player, ModItems.SHROUD_CHARM);
+		helper.assertTrue(Charm.equip(player, ModItems.PHOENIX_CHARM), "Phoenix");
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.SHROUD_CHARM), Charm.EquipResult.TOO_FAMOUS, "Shroud over Legendary");
+		// Pure makes no difference, on either side.
+		Charm.purify(player, ModItems.SHROUD_CHARM);
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.SHROUD_CHARM), Charm.EquipResult.TOO_FAMOUS, "Pure Shroud");
+		Charm.unequip(player, ModItems.PHOENIX_CHARM);
+		Charm.purify(player, ModItems.SHRIMP_CHARM);
+		helper.assertTrue(Charm.equip(player, ModItems.SHRIMP_CHARM), "Pure Shrimp");
+		helper.assertValueEqual(Charm.checkEquip(player, ModItems.SHROUD_CHARM), Charm.EquipResult.TOO_FAMOUS, "Shroud over Pure Shrimp");
+		// A loadout saved before the rule loses the Shroud.
+		player.setAttached(Charm.EQUIPPED, java.util.List.of(ModItems.SHROUD_CHARM, ModItems.PHOENIX_CHARM));
+		helper.runAfterDelay(3, () -> {
+			helper.assertFalse(Charm.isWearing(player, ModItems.SHROUD_CHARM), "Shroud kept");
+			helper.assertTrue(Charm.isWearing(player, ModItems.PHOENIX_CHARM), "Phoenix kept");
+			TestSupport.remove(player);
+			helper.succeed();
+		});
+	}
+
 }

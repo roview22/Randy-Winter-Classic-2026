@@ -35,6 +35,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -110,6 +111,7 @@ public final class Charm {
 			.syncWith(ITEM_LIST_STREAM_CODEC, AttachmentSyncPredicate.all()));
 
 	private static final String MODIFIER_SUFFIX = "_charm";
+	private static final Set<Holder<Attribute>> PURE_SHRIMP_LACKS = Set.of(Attributes.MAX_HEALTH, Attributes.ARMOR, Attributes.ARMOR_TOUGHNESS);
 	private static Set<Holder<Attribute>> charmAttributes;
 
 	private Charm() {
@@ -288,7 +290,7 @@ public final class Charm {
 	}
 
 	public enum EquipResult {
-		OK, NOT_OWNED, ALREADY_EQUIPPED, SAME_FAMILY, NO_NOTCHES, FULL, FULL_PURE, THRONE_TAKEN;
+		OK, NOT_OWNED, ALREADY_EQUIPPED, SAME_FAMILY, NO_NOTCHES, FULL, FULL_PURE, THRONE_TAKEN, TOO_FAMOUS;
 
 		/** Why the charm can't be equipped, for the tooltip, or null when it can. */
 		public @Nullable Component reason() {
@@ -307,6 +309,11 @@ public final class Charm {
 		if (charm == ModItems.SHRIMP_CHARM && ShrimpThrone.takenFor(player)) {
 			return EquipResult.THRONE_TAKEN;
 		}
+		// Nobody hides while carrying a Legendary or Mythic charm.
+		if (charm == ModItems.SHROUD_CHARM && equipped.stream().anyMatch(Charm::revealing)
+				|| revealing(charm) && equipped.contains(ModItems.SHROUD_CHARM)) {
+			return EquipResult.TOO_FAMOUS;
+		}
 		String family = family(charm);
 		for (CharmItem other : equipped) {
 			if (family(other).equals(family)) {
@@ -320,6 +327,11 @@ public final class Charm {
 			return EquipResult.FULL;
 		}
 		return usedNotches(player) + cost(charm) > capacity(player) ? EquipResult.NO_NOTCHES : EquipResult.OK;
+	}
+
+	/** Too great to be worn alongside the Shroud. */
+	private static boolean revealing(Item item) {
+		return item instanceof CharmItem charm && charm.rarity().atLeast(CharmRarity.LEGENDARY);
 	}
 
 	public static boolean canEquip(Player player, Item item) {
@@ -523,6 +535,10 @@ public final class Charm {
 				families.remove(family(charm));
 			}
 		}
+		// The Shroud is the one to give way (saved loadouts from before the rule).
+		if (valid.stream().anyMatch(Charm::revealing)) {
+			valid.remove(ModItems.SHROUD_CHARM);
+		}
 		if (!valid.equals(raw)) {
 			setOrRemove(player, EQUIPPED, valid);
 		}
@@ -538,6 +554,10 @@ public final class Charm {
 		Map<Identifier, Holder<Attribute>> attributes = new HashMap<>();
 		for (CharmItem charm : equipped(player)) {
 			for (ItemAttributeModifiers.Entry entry : charm.wornModifiers().modifiers()) {
+				// A Pure Shrimp has an ordinary body.
+				if (charm == ModItems.SHRIMP_CHARM && isPure(player, charm) && PURE_SHRIMP_LACKS.contains(entry.attribute())) {
+					continue;
+				}
 				Identifier id = entry.modifier().id().withSuffix(MODIFIER_SUFFIX);
 				wanted.put(id, new AttributeModifier(id, entry.modifier().amount(), entry.modifier().operation()));
 				attributes.put(id, entry.attribute());

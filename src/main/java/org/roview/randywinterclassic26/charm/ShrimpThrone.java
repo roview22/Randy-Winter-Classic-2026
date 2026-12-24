@@ -18,11 +18,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -149,6 +147,14 @@ public final class ShrimpThrone {
 		return player.getAttachedOrElse(STATE, -1) == HOLDER;
 	}
 
+	/** Whether the server is past its one Viltrumite: the Shrimp Charm is Pure and needs no other charms to craft. */
+	public static boolean pureEra(Player player) {
+		if (player instanceof ServerPlayer serverPlayer) {
+			return enforced && data(serverPlayer.level().getServer()).pureEra;
+		}
+		return player.getAttachedOrElse(STATE, -1) == PURE_ERA;
+	}
+
 	/** The Shrimp Charm was just put on. */
 	static void claim(ServerPlayer player) {
 		if (!enforced) {
@@ -171,6 +177,7 @@ public final class ShrimpThrone {
 
 	/** Admin: back to a single Viltrumite. Everyone's Shrimp Charm is ordinary again and unworn. */
 	public static void reset(MinecraftServer server) {
+		ShrimpFall.stopAll();
 		Data saved = data(server);
 		saved.pureEra = false;
 		saved.holder = null;
@@ -207,7 +214,6 @@ public final class ShrimpThrone {
 		if (saved.pureEra || !player.getUUID().equals(saved.holder)) {
 			return false;
 		}
-		Vec3 where = player.position();
 		Charm.forget(player, ModItems.SHRIMP_CHARM);
 		player.removeAttached(ShrimpFragments.FRAGMENTS);
 		saved.pureEra = true;
@@ -215,11 +221,11 @@ public final class ShrimpThrone {
 		saved.released.clear();
 		saved.setDirty();
 		removeBars();
-		ShrimpFall.start(player.level(), where);
 		player.setHealth(player.getMaxHealth());
 		player.clearFire();
-		player.setAttached(IMMUNE_UNTIL, player.level().getGameTime() + IMMUNE_TICKS);
-		ground(player);
+		// Protected for the whole show and a while after.
+		player.setAttached(IMMUNE_UNTIL, player.level().getGameTime() + ShrimpFall.END + IMMUNE_TICKS);
+		ShrimpFall.start(player, false);
 		player.sendOverlayMessage(Component.translatable("gui.randywinterclassic26.viltrumite_immune", IMMUNE_TICKS / 20));
 		server.getPlayerList().broadcastSystemMessage(
 				Component.translatable("gui.randywinterclassic26.viltrumite_fallen", player.getDisplayName()), false);
@@ -231,26 +237,13 @@ public final class ShrimpThrone {
 		return player.getAttachedOrElse(IMMUNE_UNTIL, 0L) > player.level().getGameTime();
 	}
 
-	/** Sets the player on the first ground below them, or at the world's spawn point when there's only void. */
-	private static void ground(ServerPlayer player) {
-		ServerLevel level = player.level();
-		player.stopRiding();
-		player.setDeltaMovement(Vec3.ZERO);
-		BlockPos.MutableBlockPos pos = player.blockPosition().mutable();
-		for (; pos.getY() >= level.getMinY(); pos.move(Direction.DOWN)) {
-			VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
-			// The top of whatever is solid, or the surface of a fluid.
-			double top = !shape.isEmpty() ? shape.max(Direction.Axis.Y) : level.getFluidState(pos).isEmpty() ? -1.0 : 1.0;
-			if (top >= 0.0 && pos.getY() + top <= player.getY() + 1.0E-4) {
-				player.teleportTo(player.getX(), pos.getY() + top, player.getZ());
-				player.resetFallDistance();
-				return;
-			}
-		}
-		LevelData.RespawnData spawn = level.getRespawnData();
-		ServerLevel home = level.getServer().getLevel(spawn.dimension());
+	/** For someone who fell into the void: to the world's spawn point. */
+	static void rescue(ServerPlayer player) {
+		LevelData.RespawnData spawn = player.level().getRespawnData();
+		ServerLevel home = player.level().getServer().getLevel(spawn.dimension());
 		if (home != null) {
 			BlockPos at = spawn.pos();
+			player.setDeltaMovement(Vec3.ZERO);
 			player.teleportTo(home, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
 		}
 		player.resetFallDistance();

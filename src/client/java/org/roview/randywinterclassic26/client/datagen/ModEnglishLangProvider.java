@@ -112,6 +112,7 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("gui.randywinterclassic26.morph_bad_block", "You can't become that block");
 		builder.add("gui.randywinterclassic26.morph_nothing", "Aim at a player or a block");
 		builder.add("tooltip.randywinterclassic26.perk.shroud", "\u25cc Hidden from radar and the locator bar");
+		builder.add("tooltip.randywinterclassic26.perk.shroud.hint", "Not with a Legendary or Mythic charm.");
 		builder.add(ModItems.WINGS_CHARM, "Double Jump");
 		builder.add("item.randywinterclassic26.wings_charm.desc", "The air holds you, just once.");
 		builder.add(ModItems.REMEMBRANCE_CHARM, "Remembrance");
@@ -285,7 +286,7 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("hud.randywinterclassic26.ready_key", "Ready [%s]");
 		builder.add("tooltip.randywinterclassic26.perk.rebirth", "\u2668 Cheat death, like a Totem of Undying that isn't used up");
 		builder.add("tooltip.randywinterclassic26.perk.rebirth_burst", "\u2604 Rebirth at full health: a blast burns and throws back everything near");
-		builder.add("tooltip.randywinterclassic26.perk.rebirth.hint", "8s of Strength and Speed after. Recharges in 5 minutes.");
+		builder.add("tooltip.randywinterclassic26.perk.rebirth.hint", "8s of Strength and Speed after. Recharges in 90 seconds.");
 		builder.add("tooltip.randywinterclassic26.perk.heartbeam", "\u2600 Fire a beam that destroys everything in its path");
 		builder.add("tooltip.randywinterclassic26.perk.heartbeam.hint", "Press %s. One hit kills. Carves a 3x3 tunnel; only bedrock-like blocks stop it. 60s cooldown.");
 		builder.add("death.attack.randywinterclassic26.one_shot", "%1$s was one shot by %2$s");
@@ -359,7 +360,11 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add(ModItems.ASHEN_SHRIMP_FRAGMENT_TAIL, "Ashen Shrimp Tail");
 		builder.add("bossbar.randywinterclassic26.viltrumite", "Viltrumite %s  %s %s m");
 		builder.add("gui.randywinterclassic26.viltrumite_immune", "You are immune for %s seconds");
-		builder.add("gui.randywinterclassic26.viltrumite_fallen", "%s has fallen. The Shrimp is now Pure.");
+		builder.add("gui.randywinterclassic26.viltrumite_fallen", "%s has fallen.");
+		builder.add("gui.randywinterclassic26.shrimp_made_pure", "The Shrimp Has Been Made Pure");
+		builder.add("gui.randywinterclassic26.pure.shrimp", "Ordinary health and armor; needs only the four fragments");
+		builder.add("subtitles.randywinterclassic26.viltrumite_gong", "A great gong sounds");
+		builder.add("gui.randywinterclassic26.equip.too_famous", "Shroud can't be worn with a Legendary or Mythic charm");
 		builder.add("gui.randywinterclassic26.equip.throne_taken", "Someone else is the Viltrumite");
 		builder.add("gui.randywinterclassic26.throne.bound", "You are the Viltrumite: it cannot come off");
 		builder.add("gui.randywinterclassic26.throne.warn", "Click to become the Viltrumite. It can never be taken off.");
