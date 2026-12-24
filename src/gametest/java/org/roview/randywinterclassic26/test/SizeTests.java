@@ -114,4 +114,17 @@ public class SizeTests {
 			});
 		});
 	}
+
+	@GameTest(maxTicks = 60)
+	public void tinyIsStillSmallTheMomentTheyRejoin(GameTestHelper helper) {
+		ServerPlayer first = player(helper);
+		TestSupport.equip(first, ModItems.TINY_CHARM);
+		helper.runAfterDelay(4, () -> {
+			helper.assertValueEqual(first.getAttributeValue(Attributes.SCALE), 0.125, "scale before leaving");
+			ServerPlayer again = TestSupport.rejoin(helper, first);
+			// Checked at once: a tick at full size is enough to get stuck in a small space.
+			helper.assertValueEqual(again.getAttributeValue(Attributes.SCALE), 0.125, "scale on loading");
+			done(helper, again);
+		});
+	}
 }

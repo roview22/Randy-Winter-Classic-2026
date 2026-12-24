@@ -125,6 +125,7 @@ public final class ShrimpFragments {
 		fragments.add(fragment);
 		player.setAttached(FRAGMENTS, List.copyOf(fragments));
 		CharmAdvancements.fragment(player);
+		DiscordAnnouncer.fragment(player, fragment, fragments.size());
 		ServerPlayNetworking.send(player, new FragmentPayload(fragment));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8F, 1.2F);
 		player.sendSystemMessage(Component.translatable("gui.randywinterclassic26.fragment_obtained",

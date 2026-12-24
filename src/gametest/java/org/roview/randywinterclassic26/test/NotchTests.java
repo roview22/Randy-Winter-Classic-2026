@@ -61,15 +61,55 @@ public class NotchTests {
 	@GameTest
 	public void unlockSpendsTheRightItem(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.survivalPlayer(helper);
-		helper.assertFalse(Charm.tryUnlockNotch(player), "can't unlock without a diamond");
+		helper.assertFalse(Charm.tryUnlockNotch(player, Items.DIAMOND), "can't unlock without a diamond");
 		player.getInventory().add(new ItemStack(Items.DIAMOND, 2));
-		helper.assertTrue(Charm.tryUnlockNotch(player), "unlock with a diamond");
+		helper.assertFalse(Charm.tryUnlockNotch(player, Items.ECHO_SHARD), "an echo shard you don't have");
+		helper.assertFalse(Charm.tryUnlockNotch(player, Items.DIRT), "dirt unlocks nothing");
+		helper.assertTrue(Charm.tryUnlockNotch(player, Items.DIAMOND), "unlock with a diamond");
 		helper.assertValueEqual(Charm.capacity(player), 2, "notches after one unlock");
 		helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 1, "diamonds left");
-		helper.assertFalse(Charm.tryUnlockNotch(player), "notch 3 needs a nautilus shell, not a diamond");
-		player.getInventory().add(new ItemStack(Items.NAUTILUS_SHELL));
-		helper.assertTrue(Charm.tryUnlockNotch(player), "unlock with a nautilus shell");
-		helper.assertValueEqual(Charm.capacity(player), 3, "notches after two unlocks");
+		helper.assertFalse(Charm.tryUnlockNotch(player, Items.DIAMOND), "a diamond only works once");
+		helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 1, "the second diamond is kept");
+		TestSupport.remove(player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void notchesUnlockInAnyOrder(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		java.util.List<net.minecraft.world.item.Item> backwards = new java.util.ArrayList<>(Charm.UNLOCK_COSTS).reversed();
+		int notches = 1;
+		for (var item : backwards) {
+			player.getInventory().add(new ItemStack(item));
+			helper.assertTrue(Charm.tryUnlockNotch(player, item), "unlocking with " + item);
+			helper.assertValueEqual(Charm.capacity(player), ++notches, "notches");
+			helper.assertValueEqual(player.getInventory().countItem(item), 0, "it was spent");
+		}
+		helper.assertTrue(Charm.remainingNotchItems(player).isEmpty(), "nothing left to unlock");
+		TestSupport.remove(player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void spentNotchItemsSurviveARelog(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		player.getInventory().add(new ItemStack(Items.ECHO_SHARD));
+		helper.assertTrue(Charm.tryUnlockNotch(player, Items.ECHO_SHARD), "unlock out of order");
+		ServerPlayer again = TestSupport.rejoin(helper, player);
+		helper.assertValueEqual(Charm.spentNotchItems(again), java.util.List.of(Items.ECHO_SHARD), "spent items after a relog");
+		TestSupport.remove(again);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void oldSavesCountAsTheOldOrder(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		// Three notches from before the items were recorded: the diamond and nautilus shell were used.
+		player.setAttached(Charm.UNLOCKED_NOTCHES, 3);
+		helper.assertValueEqual(Charm.spentNotchItems(player), java.util.List.of(Items.DIAMOND, Items.NAUTILUS_SHELL), "inferred");
+		player.getInventory().add(new ItemStack(Items.ECHO_SHARD));
+		helper.assertTrue(Charm.tryUnlockNotch(player, Items.ECHO_SHARD), "a fourth, out of order");
+		helper.assertValueEqual(Charm.spentNotchItems(player), java.util.List.of(Items.DIAMOND, Items.NAUTILUS_SHELL, Items.ECHO_SHARD), "recorded");
 		TestSupport.remove(player);
 		helper.succeed();
 	}
@@ -77,11 +117,11 @@ public class NotchTests {
 	@GameTest
 	public void unlocksStopAtNine(GameTestHelper helper) {
 		ServerPlayer player = TestSupport.player(helper, GameType.CREATIVE, new Vec3(1.5, 1, 1.5));
-		for (int i = 0; i < 20; i++) {
-			Charm.tryUnlockNotch(player);
+		for (int round = 0; round < 2; round++) {
+			Charm.UNLOCK_COSTS.forEach(item -> Charm.tryUnlockNotch(player, item));
 		}
 		helper.assertValueEqual(Charm.capacity(player), Charm.NOTCHES, "notches after unlocking everything (free in creative)");
-		helper.assertTrue(Charm.nextUnlockCost(player) == null, "nothing left to unlock");
+		helper.assertTrue(Charm.remainingNotchItems(player).isEmpty(), "nothing left to unlock");
 		TestSupport.remove(player);
 		helper.succeed();
 	}
@@ -185,6 +225,21 @@ public class NotchTests {
 		player.getInventory().add(new ItemStack(Items.DIAMOND));
 		helper.assertTrue(menu.clickMenuButton(player, CharmMenu.UNLOCK_BUTTON), "unlock button");
 		helper.assertValueEqual(Charm.capacity(player), 2, "notches");
+		TestSupport.remove(player);
+		helper.succeed();
+	}
+
+	/** What the player list is told: the charm total and the charm on the chest. */
+	@GameTest
+	public void playerListShowsTheTotalAndTheChestCharm(GameTestHelper helper) {
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		var empty = org.roview.randywinterclassic26.charm.TabCharms.entry(player);
+		helper.assertTrue(empty.charms() == 0 && empty.emblem().isEmpty(), "nothing yet (control): " + empty);
+		TestSupport.equip(player, ModItems.GROWTH_CHARM, ModItems.SHROUD_CHARM);
+		Charm.learn(player, ModItems.MAGNET_CHARM);
+		var entry = org.roview.randywinterclassic26.charm.TabCharms.entry(player);
+		helper.assertValueEqual(entry.charms(), 3, "total, worn or not");
+		helper.assertValueEqual(entry.emblem(), java.util.Optional.of(ModItems.SHROUD_CHARM), "the rarest worn one");
 		TestSupport.remove(player);
 		helper.succeed();
 	}

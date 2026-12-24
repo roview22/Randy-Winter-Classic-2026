@@ -113,7 +113,14 @@ public class EndermanAndGuideTests {
 		var trail = DeathGuidePower.trail(player);
 		helper.assertTrue(!trail.isEmpty() && trail.getLast().x > player.getX() + 5, "doesn't lead there: " + trail);
 		player.setLastDeathLocation(Optional.of(GlobalPos.of(Level.NETHER, far)));
-		helper.assertTrue(DeathGuidePower.trail(player).isEmpty(), "a trail to another dimension");
+		// Died in the Nether, standing in the Overworld: eight times as far out.
+		helper.assertValueEqual(DeathGuidePower.target(player), new BlockPos(far.getX() * 8, far.getY(), far.getZ() * 8), "overworld target");
+		helper.assertTrue(DeathGuidePower.diedElsewhere(player), "another dimension");
+		var across = DeathGuidePower.trail(player);
+		helper.assertTrue(!across.isEmpty() && Math.abs(across.getLast().y - across.getFirst().y) < 1.0E-6, "a level trail: " + across);
+		// The End has no matching spot.
+		player.setLastDeathLocation(Optional.of(GlobalPos.of(Level.END, far)));
+		helper.assertTrue(DeathGuidePower.target(player) == null && DeathGuidePower.trail(player).isEmpty(), "a trail to the End");
 		player.setLastDeathLocation(Optional.of(GlobalPos.of(helper.getLevel().dimension(), player.blockPosition())));
 		helper.assertTrue(DeathGuidePower.trail(player).isEmpty(), "a trail after arriving");
 		TestSupport.remove(player);

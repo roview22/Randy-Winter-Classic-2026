@@ -37,7 +37,7 @@ import org.roview.randywinterclassic26.recipe.CharmRecipe;
 /**
  * Charms screen (Hollow Knight style), top to bottom: the equipped charms (nine slots, so you see how many are left),
  * the notch bar (a bright pip per free notch, a pip in the rarity colour of the charm using it, and dark locked ones;
- * clicking the next locked pip unlocks it), then the collection in a scrolling list with a section per rarity, each
+ * each locked one shows an unlock item not used yet, and clicking it spends that item), then the collection in a scrolling list with a section per rarity, each
  * charm showing its notch cost. Click a charm to equip it or take it off (not while in combat), or to craft one you
  * don't have yet. Hovering a charm shows its recipe beside the window. The Shrimp Charm sits apart with its fragments.
  */
@@ -56,7 +56,7 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	private static final int PIP_Y = 76;
 	private static final int PIP_WIDTH = 16;
 	private static final int PIP_HEIGHT = 7;
-	/** The next locked notch is a full slot showing the item that unlocks it, so the row is a slot tall. */
+	/** Every locked notch is a full slot showing an item that would unlock it, so the row is a slot tall. */
 	private static final int PIP_SLOT = 16;
 	private static final int DIVIDER_Y = 96;
 	/** The scrolling collection: a window onto the sections below. */
@@ -325,44 +325,33 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 					graphics.fill(px + 2, py + 2, px + PIP_WIDTH - 2, py + PIP_HEIGHT - 2, 0xFF3C3C3C);
 				}
 			} else {
-				boolean next = i == capacity;
-				if (next) {
-					// The next notch: a slot holding the item it costs, green if you have it, red if not, until it is unlocked.
-					this.extractNextCost(graphics, px, y + PIP_Y);
-				} else {
-					graphics.fill(px, py, px + PIP_WIDTH, py + PIP_HEIGHT, 0xFF555555);
-					graphics.fill(px + 1, py + 1, px + PIP_WIDTH - 1, py + PIP_HEIGHT - 1, 0xFF262626);
-				}
+				// A locked notch: a slot holding an item that unlocks it, green if you have it, red if not.
+				this.extractUnlockSlot(graphics, i, px, y + PIP_Y);
 			}
 		}
 	}
 
-	/** The next locked notch as a slot with its unlock item, at (ix, iy); green frame if you have the item, red if not. */
-	private void extractNextCost(GuiGraphicsExtractor graphics, int ix, int iy) {
-		Item cost = Charm.nextUnlockCost(this.player);
-		if (cost == null) {
-			return;
-		}
+	/** The item the locked notch at this pip shows: those not used yet, in order. */
+	private Item unlockItem(int index) {
+		return Charm.remainingNotchItems(this.player).get(index - Charm.capacity(this.player));
+	}
+
+	private void extractUnlockSlot(GuiGraphicsExtractor graphics, int index, int ix, int iy) {
+		Item cost = this.unlockItem(index);
 		boolean affordable = this.canAfford(cost);
-		boolean hovered = this.isOverPip(Charm.capacity(this.player), this.mouseX(), this.mouseY());
+		boolean hovered = this.isOverPip(index, this.mouseX(), this.mouseY());
 		graphics.fill(ix, iy, ix + PIP_SLOT, iy + PIP_SLOT, hovered ? 0xFFFFFFFF : affordable ? 0xFF2E7D32 : 0xFF7A2A2A);
 		graphics.fill(ix + 1, iy + 1, ix + PIP_SLOT - 1, iy + PIP_SLOT - 1, 0xFF373737);
 		graphics.item(new ItemStack(cost), ix, iy);
-	}
-
-	/** The centre of the next-unlock slot on the screen, in GUI units (for tests). */
-	public double[] costIconCentre() {
-		return this.pipCentre(Charm.capacity(this.player));
 	}
 
 	private boolean canAfford(Item cost) {
 		return this.player.hasInfiniteMaterials() || this.player.getInventory().hasAnyOf(Set.of(cost));
 	}
 
-	/** The locked notch (index into the pips) the mouse is over, via its pip or the cost icon (which is the next one); -1 if none. */
+	/** The locked notch (index into the pips) the mouse is over; -1 if none. */
 	private int lockedNotchAt(double mouseX, double mouseY) {
-		int capacity = Charm.capacity(this.player);
-		for (int i = capacity; i < Charm.NOTCHES; i++) {
+		for (int i = Charm.capacity(this.player); i < Charm.NOTCHES; i++) {
 			if (this.isOverPip(i, mouseX, mouseY)) {
 				return i;
 			}
@@ -370,27 +359,23 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		return -1;
 	}
 
-	/** Every notch's cost, in order, so players can plan: done ones dimmed, the hovered one highlighted. */
+	/** What this locked notch costs, then every unlock item, the used ones dimmed, so players can plan. */
 	private List<Component> unlockTooltip(int index) {
-		int capacity = Charm.capacity(this.player);
-		Item cost = Charm.UNLOCK_COSTS.get(index - 1);
+		Item cost = this.unlockItem(index);
+		List<Item> spent = Charm.spentNotchItems(this.player);
 		List<Component> lines = new ArrayList<>();
-		lines.add(Component.translatable("gui.randywinterclassic26.unlock_notch", index + 1).withStyle(ChatFormatting.GOLD));
+		lines.add(Component.translatable("gui.randywinterclassic26.unlock_notch").withStyle(ChatFormatting.GOLD));
 		lines.add(Component.translatable("gui.randywinterclassic26.unlock_cost", cost.getName(cost.getDefaultInstance())).withStyle(ChatFormatting.GRAY));
-		if (index == capacity) {
-			lines.add(this.canAfford(cost)
-					? Component.translatable("gui.randywinterclassic26.unlock_click").withStyle(ChatFormatting.GREEN)
-					: Component.translatable("gui.randywinterclassic26.unlock_missing").withStyle(ChatFormatting.RED));
-		} else {
-			lines.add(Component.translatable("gui.randywinterclassic26.unlock_first", capacity + 1).withStyle(ChatFormatting.RED));
-		}
+		lines.add(this.canAfford(cost)
+				? Component.translatable("gui.randywinterclassic26.unlock_click").withStyle(ChatFormatting.GREEN)
+				: Component.translatable("gui.randywinterclassic26.unlock_missing").withStyle(ChatFormatting.RED));
 		lines.add(Component.empty());
 		lines.add(Component.translatable("gui.randywinterclassic26.unlock_list").withStyle(ChatFormatting.GRAY));
-		for (int n = 1; n < Charm.NOTCHES; n++) {
-			Item item = Charm.UNLOCK_COSTS.get(n - 1);
-			ChatFormatting colour = n < capacity ? ChatFormatting.DARK_GRAY : n == index ? ChatFormatting.YELLOW : ChatFormatting.GRAY;
+		for (Item item : Charm.UNLOCK_COSTS) {
+			boolean used = spent.contains(item);
+			ChatFormatting colour = used ? ChatFormatting.DARK_GRAY : item == cost ? ChatFormatting.YELLOW : ChatFormatting.GRAY;
 			Component name = item.getName(item.getDefaultInstance());
-			lines.add(Component.literal((n < capacity ? "\u2714 " : "  ") + "#" + (n + 1) + "  ").append(name).withStyle(colour));
+			lines.add(Component.literal(used ? "\u2714 " : "  ").append(name).withStyle(colour));
 		}
 		return lines;
 	}
@@ -613,8 +598,10 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		if (!event.isLeftMouse()) {
 			return super.mouseClicked(event, doubleClick);
 		}
-		if (Charm.nextUnlockCost(this.player) != null && (this.isOverPip(Charm.capacity(this.player), event.x(), event.y()))) {
-			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CharmMenu.UNLOCK_BUTTON);
+		int locked = this.lockedNotchAt(event.x(), event.y());
+		if (locked >= 0) {
+			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId,
+					CharmMenu.unlockButton(Charm.UNLOCK_COSTS.indexOf(this.unlockItem(locked))));
 			return true;
 		}
 		Item charm = this.charmAt(event.x(), event.y());

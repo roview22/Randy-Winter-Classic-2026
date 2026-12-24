@@ -195,7 +195,7 @@ public class SweepTests {
 		player.getInventory().add(new ItemStack(Items.DIAMOND, 64));
 		for (int click = 0; click < 3000; click++) {
 			int button = random.nextInt(50) == 0 ? random.nextInt(400) - 100
-					: random.nextInt(20) == 0 ? CharmMenu.UNLOCK_BUTTON : CharmMenu.toggleButton(random.nextInt(ModItems.CHARMS.size()));
+					: random.nextInt(20) == 0 ? CharmMenu.unlockButton(random.nextInt(Charm.UNLOCK_COSTS.size())) : CharmMenu.toggleButton(random.nextInt(ModItems.CHARMS.size()));
 			menu.clickMenuButton(player, button);
 			if (click == 1500) {
 				player.setAttached(Charm.UNLOCKED_NOTCHES, Charm.NOTCHES);

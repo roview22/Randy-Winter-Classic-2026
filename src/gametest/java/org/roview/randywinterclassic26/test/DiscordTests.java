@@ -8,10 +8,12 @@ import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 import org.roview.randywinterclassic26.charm.Charm;
 import org.roview.randywinterclassic26.charm.CharmRarity;
 import org.roview.randywinterclassic26.charm.DiscordAnnouncer;
+import org.roview.randywinterclassic26.charm.ShrimpFragments;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
@@ -64,15 +66,34 @@ public class DiscordTests {
 			helper.assertTrue(texts(sent, name).isEmpty(), "a relog announces nothing: " + texts(sent, name));
 			player = again;
 
-			// Pure advancements are always announced, whatever the rarity setting: any once, never twice.
+			// Pure charms, fragments and notches are always announced, whatever the rarity setting: each one by name.
 			DiscordAnnouncer.configureForTest(DiscordAnnouncer.testConfig("https://discord.com/api/webhooks/1/x", CharmRarity.MYTHIC), sent::add);
 			Charm.learn(player, ModItems.MAGNET_CHARM);
 			Charm.purify(player, ModItems.MAGNET_CHARM);
 			got = texts(sent, name);
-			helper.assertTrue(got.size() == 1 && got.get(0).contains("Pure"), "Pure of Heart is announced: " + got);
+			helper.assertTrue(got.size() == 1 && got.get(0).contains("Magnet") && got.get(0).contains("(1/21)"), "a Pure charm is announced: " + got);
 			Charm.learn(player, ModItems.FEATHER_CHARM);
 			Charm.purify(player, ModItems.FEATHER_CHARM);
-			helper.assertTrue(texts(sent, name).size() == 1, "a second Pure charm announces nothing");
+			got = texts(sent, name);
+			helper.assertTrue(got.size() == 2 && got.get(1).contains("Feather") && got.get(1).contains("(2/21)"), "so is the next: " + got);
+
+			sent.clear();
+			for (var fragment : ShrimpFragments.ALL) {
+				ShrimpFragments.grant(player, fragment);
+				ShrimpFragments.grant(player, fragment);
+			}
+			got = texts(sent, name);
+			helper.assertTrue(got.size() == 5 && got.get(0).contains("(1/4)") && got.get(3).contains("(4/4)") && got.get(4).contains("all four"),
+					"every fragment once, then all four: " + got);
+
+			sent.clear();
+			for (var cost : Charm.UNLOCK_COSTS) {
+				player.getInventory().add(new ItemStack(cost));
+				helper.assertTrue(Charm.tryUnlockNotch(player, cost), "notch with " + cost);
+			}
+			got = texts(sent, name);
+			helper.assertTrue(got.size() == 9 && got.get(0).contains("(2/9)") && got.get(7).contains("(9/9)") && got.get(8).contains("all 9"),
+					"every notch, then all nine: " + got);
 
 			// Everything: a Common is announced too.
 			sent.clear();

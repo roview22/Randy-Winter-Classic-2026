@@ -61,7 +61,7 @@ public final class Charm {
 	public static final int STARTING_NOTCHES = 1;
 	/** Extra slots that only hold Pure charms (a Pure charm takes no notch and no ordinary slot). */
 	public static final int PURE_SLOTS = 5;
-	/** Item consumed to unlock notch 2, 3, ... 9 (index 0 = the second notch). */
+	/** The items that unlock notches 2 to 9: one notch each, spent in whatever order the player likes. */
 	public static final List<Item> UNLOCK_COSTS = List.of(Items.DIAMOND, Items.NAUTILUS_SHELL, Items.SNIFFER_EGG, Items.BREEZE_ROD,
 			Items.TOTEM_OF_UNDYING, Items.GOAT_HORN, Items.ECHO_SHARD, Items.ENCHANTED_GOLDEN_APPLE);
 
@@ -77,6 +77,15 @@ public final class Charm {
 			.persistent(Codec.INT)
 			.copyOnDeath()
 			.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
+	/**
+	 * Which of the {@link #UNLOCK_COSTS} the player has spent. Saves from when the order was fixed have none recorded:
+	 * {@link #spentNotchItems} fills them in from the old order.
+	 */
+	public static final AttachmentType<List<Item>> NOTCH_ITEMS = AttachmentRegistry.create(RandyWinterClassic26.id("notch_items"), builder -> builder
+			.persistent(ITEM_LIST_CODEC)
+			.copyOnDeath()
+			.syncWith(ITEM_LIST_STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
 	/** Every charm the player has crafted, in crafting order. Only the player needs to see it. */
 	public static final AttachmentType<List<Item>> COLLECTION = AttachmentRegistry.create(RandyWinterClassic26.id("charm_collection"), builder -> builder
@@ -110,6 +119,7 @@ public final class Charm {
 		CharmMenu.init();
 		CharmAdvancements.init();
 		ShrimpFragments.init();
+		TabCharms.init();
 		PayloadTypeRegistry.serverboundPlay().register(OpenCharmsPayload.TYPE, OpenCharmsPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(OpenCharmsPayload.TYPE, (payload, context) -> openMenu(context.player()));
 		ServerTickEvents.END_SERVER_TICK.register(Charm::tick);
@@ -226,6 +236,7 @@ public final class Charm {
 		pure.add(item);
 		player.setAttached(PURE, List.copyOf(pure));
 		if (player instanceof ServerPlayer serverPlayer) {
+			DiscordAnnouncer.pureCharm(serverPlayer, item, pure.size());
 			CharmAdvancements.pure(serverPlayer, item);
 		}
 		if (isWearing(player, item) && equippedPure(player).size() > PURE_SLOTS) {
@@ -339,16 +350,28 @@ public final class Charm {
 		return Math.clamp(player.getAttachedOrElse(UNLOCKED_NOTCHES, STARTING_NOTCHES), STARTING_NOTCHES, NOTCHES);
 	}
 
-	/** The item needed to unlock the next notch, or null when all nine are unlocked. */
-	public static @Nullable Item nextUnlockCost(Player player) {
-		int capacity = capacity(player);
-		return capacity < NOTCHES ? UNLOCK_COSTS.get(capacity - STARTING_NOTCHES) : null;
+	/** The unlock items already used, one for every notch past the first. */
+	public static List<Item> spentNotchItems(Player player) {
+		int count = capacity(player) - STARTING_NOTCHES;
+		List<Item> spent = new ArrayList<>(player.getAttachedOrElse(NOTCH_ITEMS, List.of()).stream()
+				.filter(UNLOCK_COSTS::contains).distinct().limit(count).toList());
+		for (Item item : UNLOCK_COSTS) {
+			if (spent.size() < count && !spent.contains(item)) {
+				spent.add(item);
+			}
+		}
+		return spent;
 	}
 
-	/** Spend one of the next cost item (free in creative) to unlock a notch. Server side. */
-	public static boolean tryUnlockNotch(ServerPlayer player) {
-		Item cost = nextUnlockCost(player);
-		if (cost == null) {
+	/** The unlock items not used yet, one for every locked notch, in the order the menu shows them. */
+	public static List<Item> remainingNotchItems(Player player) {
+		List<Item> spent = spentNotchItems(player);
+		return UNLOCK_COSTS.stream().filter(item -> !spent.contains(item)).toList();
+	}
+
+	/** Spend one of this unlock item (free in creative) to unlock a notch. Each item works once. Server side. */
+	public static boolean tryUnlockNotch(ServerPlayer player, Item cost) {
+		if (capacity(player) >= NOTCHES || !remainingNotchItems(player).contains(cost)) {
 			return false;
 		}
 		if (!player.hasInfiniteMaterials()) {
@@ -364,8 +387,12 @@ public final class Charm {
 			}
 			inventory.removeItem(slot, 1);
 		}
+		List<Item> spent = new ArrayList<>(spentNotchItems(player));
+		spent.add(cost);
+		player.setAttached(NOTCH_ITEMS, List.copyOf(spent));
 		player.setAttached(UNLOCKED_NOTCHES, capacity(player) + 1);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.4F);
+		DiscordAnnouncer.notch(player, capacity(player));
 		return true;
 	}
 

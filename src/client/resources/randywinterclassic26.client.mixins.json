@@ -15,6 +15,7 @@
 		"LivingEntityRendererAccessor",
 		"LocalPlayerMixin",
 		"MouseHandlerMixin",
+		"PlayerTabOverlayMixin",
 		"PlayerTravelMixin",
 		"XaeroRadarMixin",
 		"XaeroWaypointTeleportMixin",

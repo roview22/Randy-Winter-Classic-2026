@@ -95,8 +95,6 @@ public class CharmsUiClientTest implements FabricClientGameTest {
 			shot("menu_02_hover_a_later_locked_pip");
 			hover(pip(3));
 			shot("menu_03_hover_the_next_pip");
-			hover(costIcon());
-			shot("menu_04_hover_the_cost_icon");
 			hover(slot(ModItems.PHOENIX_CHARM));
 			shot("menu_05_a_charm_too_big_for_the_notches");
 		});
@@ -803,10 +801,6 @@ public class CharmsUiClientTest implements FabricClientGameTest {
 
 	private static double[] pip(int index) {
 		return window(screen -> screen.pipCentre(index));
-	}
-
-	private static double[] costIcon() {
-		return window(CharmScreen::costIconCentre);
 	}
 
 	private static double[] window(java.util.function.Function<CharmScreen, double[]> where) {

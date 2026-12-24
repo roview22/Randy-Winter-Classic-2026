@@ -23,7 +23,7 @@ import org.roview.randywinterclassic26.recipe.CharmRecipe;
 public class CharmMenu extends AbstractContainerMenu {
 	public static final MenuType<CharmMenu> TYPE = Registry.register(BuiltInRegistries.MENU, RandyWinterClassic26.id("charms"),
 			new MenuType<>(CharmMenu::new, FeatureFlags.VANILLA_SET));
-	/** Button 0: unlock the next notch. */
+	/** Button UNLOCK_BUTTON + i: unlock a notch by spending Charm.UNLOCK_COSTS.get(i). */
 	public static final int UNLOCK_BUTTON = 0;
 	/** Button TOGGLE_BUTTON + i: craft, equip or take off ModItems.CHARMS.get(i). */
 	public static final int TOGGLE_BUTTON = 100;
@@ -52,6 +52,10 @@ public class CharmMenu extends AbstractContainerMenu {
 		// Loading the class registers TYPE.
 	}
 
+	public static int unlockButton(int costIndex) {
+		return UNLOCK_BUTTON + costIndex;
+	}
+
 	public static int toggleButton(int charmIndex) {
 		return TOGGLE_BUTTON + charmIndex;
 	}
@@ -65,8 +69,8 @@ public class CharmMenu extends AbstractContainerMenu {
 		if (!(player instanceof ServerPlayer serverPlayer)) {
 			return false;
 		}
-		if (buttonId == UNLOCK_BUTTON) {
-			return Charm.tryUnlockNotch(serverPlayer);
+		if (buttonId >= UNLOCK_BUTTON && buttonId < UNLOCK_BUTTON + Charm.UNLOCK_COSTS.size()) {
+			return Charm.tryUnlockNotch(serverPlayer, Charm.UNLOCK_COSTS.get(buttonId - UNLOCK_BUTTON));
 		}
 		if (buttonId >= PURIFY_BUTTON) {
 			int pureIndex = buttonId - PURIFY_BUTTON;

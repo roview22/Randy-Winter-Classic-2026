@@ -117,6 +117,16 @@ public final class PortalPower {
 		return pair == null ? null : pair[colour];
 	}
 
+	/**
+	 * For tests: registers a portal as the saved data holds it after a restart, without looking at its blocks, so its
+	 * chunk may well not be loaded.
+	 */
+	public static void restore(MinecraftServer server, UUID owner, int colour, Portal portal) {
+		PortalData saved = data(server);
+		saved.portals.computeIfAbsent(owner, id -> new Portal[2])[colour] = portal;
+		saved.setDirty();
+	}
+
 	/** Removes both of an owner's portals. */
 	public static void clear(UUID owner) {
 		if (data != null && data.portals.remove(owner) != null) {
@@ -295,7 +305,12 @@ public final class PortalPower {
 
 	private static boolean travel(MinecraftServer server, Entity entity, Portal from, Portal to) {
 		ServerLevel target = server.getLevel(to.dimension());
-		if (target == null || !target.hasChunkAt(to.first())) {
+		if (target == null) {
+			return false;
+		}
+		// A far-off exit is usually in a chunk nobody has loaded: load it, and make sure the portal still stands.
+		target.getChunkAt(to.first());
+		if (!valid(target, to)) {
 			return false;
 		}
 		Vec3 outNormal = to.face().getUnitVec3();
@@ -317,16 +332,31 @@ public final class PortalPower {
 		Vec3 spot = switch (to.face()) {
 			case UP -> new Vec3(c.x, to.first().getY() + 0.05, c.z);
 			case DOWN -> new Vec3(c.x, to.first().getY() + 1.0 - entity.getBbHeight() - 0.05, c.z);
-			default -> new Vec3(c.x + outNormal.x * 0.55, to.first().getY(), c.z + outNormal.z * 0.55);
+			default -> besideWall(target, entity, to);
 		};
 		target.playSound(null, spot.x, spot.y, spot.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 1.2F);
-		entity.teleport(new TeleportTransition(target, spot, out, yaw, pitch, TeleportTransition.DO_NOTHING));
+		// The ticket keeps the destination ticking, so a mob or item sent far away doesn't freeze there.
+		entity.teleport(new TeleportTransition(target, spot, out, yaw, pitch, TeleportTransition.PLACE_PORTAL_TICKET));
 		if (entity instanceof ServerPlayer player) {
 			// The client simulates its own movement: tell it the new speed.
 			player.setDeltaMovement(out);
 			player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
 		}
 		return true;
+	}
+
+	/**
+	 * Where something comes out of a wall portal: a little way out from the wall (further for the very big), or right
+	 * against it when there's no room that far, as in a passage one block wide.
+	 */
+	private static Vec3 besideWall(ServerLevel level, Entity entity, Portal portal) {
+		Vec3 normal = portal.face().getUnitVec3();
+		Vec3 c = Vec3.atCenterOf(portal.first());
+		Vec3 wall = new Vec3(c.x, portal.first().getY(), c.z).subtract(normal.scale(0.5));
+		double close = entity.getBbWidth() / 2.0 + 0.05;
+		Vec3 spot = wall.add(normal.scale(Math.max(close, 1.05)));
+		boolean room = level.noCollision(entity, entity.getDimensions(entity.getPose()).makeBoundingBox(spot).deflate(1.0E-4));
+		return room ? spot : wall.add(normal.scale(close));
 	}
 
 	/**
@@ -374,7 +404,8 @@ public final class PortalPower {
 		for (int i = 0; i < points; i++) {
 			double angle = turn + i * Mth.TWO_PI / points;
 			Vec3 p = centre.add(side.scale(Math.cos(angle) * a)).add(up.scale(Math.sin(angle) * b));
-			level.sendParticles(dust, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+			// Past the usual 32 blocks: portals can be placed much further away than that.
+			level.sendParticles(dust, true, false, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
 		}
 	}
 }

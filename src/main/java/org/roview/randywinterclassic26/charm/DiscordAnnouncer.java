@@ -30,15 +30,16 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import org.jspecify.annotations.Nullable;
 
 import org.roview.randywinterclassic26.RandyWinterClassic26;
 import org.roview.randywinterclassic26.item.ModItems;
 
 /**
- * Posts the mod's advancements to a Discord channel through a webhook (server side only). Set up in
+ * Posts the mod's advancements, and each notch, Shrimp Fragment and Pure charm unlocked, to a Discord channel through a webhook (server side only). Set up in
  * config/randywinterclassic26.json: "discord_webhook_url" (empty = off) and "discord_min_rarity" (charms of this rarity or
- * stronger are announced; the fragment, collect-everything and Pure advancements always are). Messages are queued and
+ * stronger are announced; notches, fragments, Pure charms and collect-everything always are). Messages are queued and
  * sent from a background thread, at most a few a second, so a slow Discord never slows the server; mentions are off.
  */
 public final class DiscordAnnouncer {
@@ -48,6 +49,7 @@ public final class DiscordAnnouncer {
 	/** Discord allows 10 embeds per message and about 30 messages a minute per webhook. */
 	private static final int BATCH = 10;
 	private static final long PAUSE_MS = 2300L;
+	private static final int GOLD = 0xFFD34A;
 
 	/** The settings: where to post (null = nowhere) and the weakest charm rarity to announce. */
 	public record Config(@Nullable String webhookUrl, CharmRarity minRarity) {
@@ -145,9 +147,52 @@ public final class DiscordAnnouncer {
 			return;
 		}
 		JsonObject embed = embed(player.getName().getString(), advancement, config.minRarity());
-		if (embed == null) {
-			return;
+		if (embed != null) {
+			send(embed);
 		}
+	}
+
+	// ---- Progress that isn't one advancement per step. Always announced, whatever the rarity setting.
+
+	/** A notch was just unlocked; {@code capacity} is how many the player now has. */
+	static void notch(ServerPlayer player, int capacity) {
+		progress(player, " unlocked a charm notch (" + capacity + "/" + Charm.NOTCHES + ")");
+		if (capacity == Charm.NOTCHES) {
+			progress(player, " unlocked **all " + Charm.NOTCHES + " charm notches**!");
+		}
+	}
+
+	/** A charm was just made Pure. Making them all Pure has its own advancement. */
+	static void pureCharm(ServerPlayer player, Item charm, int count) {
+		progress(player, " made **" + itemName(charm) + "** Pure (" + count + "/" + ModItems.PURE_FLOWERS.size() + ")");
+	}
+
+	/** A Shrimp Fragment was just obtained; {@code count} is how many the player now has. */
+	static void fragment(ServerPlayer player, Item fragment, int count) {
+		progress(player, " obtained the **" + itemName(fragment) + "** (" + count + "/" + ShrimpFragments.ALL.size() + ")");
+		if (count == ShrimpFragments.ALL.size()) {
+			progress(player, " collected **all four Shrimp Fragments**!");
+		}
+	}
+
+	private static String itemName(Item item) {
+		return escape(name(Component.translatable(item.getDescriptionId())));
+	}
+
+	private static void progress(ServerPlayer player, String did) {
+		if (config.enabled()) {
+			send(embed("**" + escape(player.getName().getString()) + "**" + did, GOLD));
+		}
+	}
+
+	private static JsonObject embed(String text, int color) {
+		JsonObject embed = new JsonObject();
+		embed.addProperty("description", text);
+		embed.addProperty("color", color);
+		return embed;
+	}
+
+	private static void send(JsonObject embed) {
 		JsonObject payload = new JsonObject();
 		// Never ping anyone, whatever a player is called.
 		JsonObject mentions = new JsonObject();
@@ -178,18 +223,15 @@ public final class DiscordAnnouncer {
 				return null;
 			}
 			text = switch (path) {
-				case "charms/shrimp_fragment" -> who + " obtained a Shrimp Fragment";
+				// Each fragment and each Pure charm is announced by name instead.
+				case "charms/shrimp_fragment", "charms/pure_any" -> null;
 				case "charms/all" -> who + " collected **every charm**!";
-				case "charms/pure_any" -> who + " made a charm **Pure**";
 				case "charms/pure_all" -> who + " made **every charm Pure**!";
 				default -> who + " earned **" + escape(name(display.title())) + "**";
 			};
-			color = 0xFFD34A;
+			color = GOLD;
 		}
-		JsonObject embed = new JsonObject();
-		embed.addProperty("description", text);
-		embed.addProperty("color", color);
-		return embed;
+		return text == null ? null : embed(text, color);
 	}
 
 	/** A component's English text, from the mod's own language file when it is a translation key. */

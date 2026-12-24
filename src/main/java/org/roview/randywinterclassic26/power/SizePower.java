@@ -53,7 +53,8 @@ public final class SizePower {
 		if (wanted == 1.0) {
 			scale.removeModifier(MODIFIER);
 		} else {
-			scale.addOrUpdateTransientModifier(new AttributeModifier(MODIFIER, wanted - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			// Saved with the player, so a relog never loads a Tiny wearer at full size inside a crack.
+			scale.addOrReplacePermanentModifier(new AttributeModifier(MODIFIER, wanted - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
 		for (var attribute : GROWS) {
 			AttributeInstance instance = player.getAttribute(attribute);
@@ -61,7 +62,7 @@ public final class SizePower {
 				continue;
 			}
 			if (wanted > 1.0) {
-				instance.addOrUpdateTransientModifier(new AttributeModifier(MODIFIER, wanted - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+				instance.addOrReplacePermanentModifier(new AttributeModifier(MODIFIER, wanted - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 			} else {
 				instance.removeModifier(MODIFIER);
 			}

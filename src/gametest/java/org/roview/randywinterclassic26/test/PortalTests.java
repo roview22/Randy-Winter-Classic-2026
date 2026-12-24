@@ -1,6 +1,7 @@
 package org.roview.randywinterclassic26.test;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,7 +47,7 @@ public class PortalTests {
 			helper.assertTrue(PortalPower.portal(player.getUUID(), PortalPower.ORANGE) == null, "bedrock portal exists");
 			// A new blue one replaces the old.
 			helper.assertTrue(shoot(helper, player, 6.5, PortalPower.BLUE), "no second portal");
-			helper.assertTrue(PortalPower.portal(player.getUUID(), PortalPower.BLUE).first().getZ() == helper.absolutePos(new net.minecraft.core.BlockPos(3, 1, 6)).getZ(), "the old portal stayed");
+			helper.assertTrue(PortalPower.portal(player.getUUID(), PortalPower.BLUE).first().getZ() == helper.absolutePos(new BlockPos(3, 1, 6)).getZ(), "the old portal stayed");
 			TestSupport.remove(player);
 			helper.succeed();
 		});
@@ -198,5 +199,81 @@ public class PortalTests {
 		// Same wall direction: a half turn, so sideways speed flips.
 		helper.assertTrue(PortalPower.turn(new Vec3(-1, 0, 0.3), Direction.EAST, Direction.EAST).distanceTo(new Vec3(1, 0, -0.3)) < 1.0E-6, "wall to the same wall");
 		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 400)
+	public void aFarExitInAnUnloadedChunkStillWorks(GameTestHelper helper) {
+		walls(helper);
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		var level = helper.getLevel();
+		// A second wall and floor 3000 blocks away, in a chunk that unloads again once built.
+		BlockPos base = helper.absolutePos(new BlockPos(0, 1, 2)).offset(0, 0, 3000);
+		for (int x = 0; x < 6; x++) {
+			level.setBlockAndUpdate(base.offset(x, -1, 0), Blocks.STONE.defaultBlockState());
+			level.setBlockAndUpdate(base.offset(x, 0, 0), Blocks.AIR.defaultBlockState());
+			level.setBlockAndUpdate(base.offset(x, 1, 0), Blocks.AIR.defaultBlockState());
+		}
+		level.setBlockAndUpdate(base.offset(4, 0, 0), Blocks.STONE.defaultBlockState());
+		level.setBlockAndUpdate(base.offset(4, 1, 0), Blocks.STONE.defaultBlockState());
+		boolean[] walking = {false};
+		boolean[] arrived = {false};
+		helper.onEachTick(() -> {
+			if (!walking[0] || arrived[0]) {
+				return;
+			}
+			if (player.getZ() > base.getZ() - 100) {
+				arrived[0] = true;
+				helper.assertTrue(Math.abs(player.getZ() - (base.getZ() + 0.5)) < 0.5, "not at the far portal: " + player.position());
+				TestSupport.remove(player);
+				helper.succeed();
+			} else if (helper.relativeVec(player.position()).x < 4.0) {
+				player.setPos(player.getX() + 0.2, player.getY(), player.getZ());
+			}
+		});
+		helper.runAfterDelay(3, () -> {
+			TestSupport.equip(player, ModItems.PORTAL_CHARM);
+			helper.assertTrue(shoot(helper, player, 2.5, PortalPower.BLUE), "no blue portal");
+			helper.runAfterDelay(100, () -> {
+				helper.assertFalse(level.hasChunkAt(base), "the far chunk never unloaded");
+				PortalPower.restore(level.getServer(), player.getUUID(), PortalPower.ORANGE,
+						new PortalPower.Portal(level.dimension(), base.offset(3, 0, 0), Direction.WEST, 2));
+				Vec3 start = helper.absoluteVec(new Vec3(1.5, 1, 2.5));
+				player.snapTo(start.x, start.y, start.z, -90.0F, 0.0F);
+				walking[0] = true;
+			});
+		});
+	}
+
+	@GameTest(maxTicks = 100)
+	public void tinyComingOutInANarrowPassageIsNotInsideTheFarWall(GameTestHelper helper) {
+		walls(helper);
+		ServerPlayer player = TestSupport.survivalPlayer(helper);
+		boolean[] walking = {false};
+		helper.onEachTick(() -> {
+			if (walking[0] && helper.relativeVec(player.position()).z < 4.0) {
+				player.setPos(player.getX() + 0.2, player.getY(), player.getZ());
+			}
+		});
+		helper.runAfterDelay(3, () -> {
+			TestSupport.equip(player, ModItems.PORTAL_CHARM, ModItems.TINY_CHARM);
+			helper.assertTrue(shoot(helper, player, 2.5, PortalPower.BLUE), "no blue portal");
+			helper.assertTrue(shoot(helper, player, 6.5, PortalPower.ORANGE), "no orange portal");
+			// One block of room in front of the orange portal.
+			helper.setBlock(2, 1, 6, Blocks.STONE);
+			helper.setBlock(2, 2, 6, Blocks.STONE);
+			helper.runAfterDelay(3, () -> {
+				Vec3 start = helper.absoluteVec(new Vec3(3.0, 1, 2.5));
+				player.snapTo(start.x, start.y, start.z, -90.0F, 0.0F);
+				walking[0] = true;
+				helper.runAfterDelay(20, () -> {
+					walking[0] = false;
+					Vec3 rel = helper.relativeVec(player.position());
+					helper.assertTrue(Math.abs(rel.z - 6.5) < 0.4, "didn't come out of the orange portal: " + rel);
+					helper.assertTrue(helper.getLevel().noCollision(player, player.getBoundingBox()), "stuck in a block: " + rel);
+					TestSupport.remove(player);
+					helper.succeed();
+				});
+			});
+		});
 	}
 }

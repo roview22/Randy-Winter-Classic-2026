@@ -35,5 +35,6 @@ public class RandyWinterClassic26Client implements ClientModInitializer {
 		HeartbeamClient.init();
 		CooldownHud.init();
 		ZoomClient.init();
+		TabCharmsClient.init();
 	}
 }

@@ -11,7 +11,11 @@ The charms · Numbers · Recipes · Keys, commands, gamerules · Shrimp Fragment
 Deploying · Known issues and open items · Design history · Code map · Saved data and networking ·
 Adding a charm · Testing · 26.4 API facts
 
-## Status (2026-12-21)
+## Status (2026-12-24)
+- Version 1.2.0 (user requests): **notch items are spent in any order** (attachment `notch_items`; each locked notch in the menu shows an unused item; old saves count as the old order; button `CharmMenu.unlockButton(i)`, i = index into `UNLOCK_COSTS`). **Worn charms are drawn top left of the HUD** (`hud/CharmHud`; second row for Pure, washed pale; moved down to y=150 for map wearers, creative and spectator so Xaero's minimap isn't covered). **Player list**: chest-charm icon before each name (an item-atlas sprite in the name), charm total after it (`charm/TabCharms` sends `TabCharmsPayload`, `client/TabCharmsClient`, `PlayerTabOverlayMixin`). **Discord** also posts every notch, every fragment and every Pure charm by name, plus a line when notches or fragments are complete (the first-fragment and Pure of Heart advancements no longer post). **Remembrance** across Nether/Overworld points at the matching spot (x8 or /8, level trail) and says top left where you died; the End only gets the text. **Portal fixes**: an exit in a chunk not loaded since the server start is loaded on entry (it used to do nothing), particles show past 32 blocks, a wall exit with no room keeps you against the wall (not inside the block opposite), teleported mobs get a portal ticket. **Tiny fix**: size modifiers are saved, so a relog never loads a Tiny wearer full size. "Stuck in blocks while walking around as Tiny" was **not reproduced**; ask where it happens if reported again. 222 server tests passed. **The HUD icons, death text, tab list and the new notch row are unseen in a real client** (client gametest not run).
+- Note: any block read of a portal keeps its chunk loaded, so a portal chunk stays loaded once visited.
+
+## Older status (2026-12-21)
 - Latest change (version 1.1.2): **Discord announcements** (`charm/DiscordAnnouncer`; server only): every mod advancement a player completes is posted to a Discord webhook as a coloured embed (rarity colour; gold for the fragment / all / Pure ones). Config file `config/randywinterclassic26.json` (written as a template on first start): `discord_webhook_url` (empty = off; must start `https://discord.com/api/webhooks/`) and `discord_min_rarity` (default RARE; charms below it are quiet; fragment, collect-everything and both Pure advancements always announce). Sent from a background thread, batched (up to 10 embeds a message, 2.3 s apart, honours 429), mentions off, names escaped, the URL is never logged, failures only log. Joining announces nothing (catch-up is silent: `CharmAdvancements.award(..., announce)`). The user chose none of the defaults (asked, not answered). **Never put the webhook URL in the repo or in this file.** New command `/charms removeall <players>` (`Charm.forgetAll`: collection, worn and Pure; notches, fragments and advancements stay). `DiscordTests` (the sink is injected with `DiscordAnnouncer.configureForTest`; not tested against a real Discord). Test caution: all fake players are named `test-player` and tests run in parallel, so never run a command with a player selector in a gametest.
 - 58 charms, all implemented, with recipes, icons, advancements and tests. 213 server gametests passed on the last
   code change. The client gametest was updated for it but not run to completion (the user will test in-game).
@@ -33,7 +37,7 @@ Adding a charm · Testing · 26.4 API facts
 - Minecraft 26.4.1 · Java 25 · Fabric Loader 0.20.1 · Fabric API 0.170.0+26.4.1 (see `gradle.properties`).
 - Loom 1.20-SNAPSHOT (plugin id `net.fabricmc.fabric-loom`) · Gradle 9.9.4 (wrapper).
 - Xaero's Minimap `fabric-26.4-26.6.4` and World Map `fabric-26.4-1.47.5`, from Modrinth's maven, `runtimeOnly`.
-- Mod id `randywinterclassic26`; package `org.roview.randywinterclassic26`; mod version 1.1.2 (1.1.2 added Discord announcements and /charms removeall; 1.1.1 added the two Pure advancements, pure sweeps and a full test pass; 1.1.0 added Pure Charms, armor-off and the flight music; 1.0.2 was before them; 1.0.1 fixed the Necromancer icon; 1.0.0 was released first, with a corrupt Necromancer icon; releases are GitHub Releases tagged `v<version>` with the jar attached, and the `version` in `gradle.properties` must be bumped for each).
+- Mod id `randywinterclassic26`; package `org.roview.randywinterclassic26`; mod version 1.2.0 (1.2.0: any-order notches, HUD and tab list charms, portal/Tiny/Remembrance fixes; 1.1.2 added Discord announcements and /charms removeall; 1.1.1 added the two Pure advancements, pure sweeps and a full test pass; 1.1.0 added Pure Charms, armor-off and the flight music; 1.0.2 was before them; 1.0.1 fixed the Necromancer icon; 1.0.0 was released first, with a corrupt Necromancer icon; releases are GitHub Releases tagged `v<version>` with the jar attached, and the `version` in `gradle.properties` must be bumped for each).
   `RandyWinterClassic26.id("x")` makes `randywinterclassic26:x`.
 - Loom uses `splitEnvironmentSourceSets()`. `gradle.properties` turns on parallel builds and the configuration
   cache, with `-Xmx1G`.
@@ -125,8 +129,8 @@ Adding a charm · Testing · 26.4 API facts
 - **Notches:** at most 9 charms equipped (`Charm.SLOTS`), sharing a budget of up to 9 notches (`Charm.NOTCHES`).
   - Cost by rarity (`CharmRarity`; `CharmItem.withNotches` overrides it, used for Super Map): Common 1, Uncommon 2, Rare 3, Epic 4, Legendary 6, Mythic 9. The Shrimp
     Charm fills all nine.
-  - Players start with 1 notch. Clicking the next pip in the menu unlocks a notch by spending one item, in order:
-    diamond, nautilus shell, sniffer egg, breeze rod, Totem of Undying, goat horn, echo shard, Enchanted Golden
+  - Players start with 1 notch. Each locked pip in the menu shows an item; clicking it spends that item on a notch,
+    each item once, **in any order** (user, 2026-12-24): diamond, nautilus shell, sniffer egg, breeze rod, Totem of Undying, goat horn, echo shard, Enchanted Golden
     Apple (`Charm.UNLOCK_COSTS`). Unlocking is free in creative.
   - Only **one charm per family** can be equipped at a time.
 - **Powers apply only while equipped**, never from holding the item.
@@ -375,7 +379,7 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 - After updating Xaero, run the client gametest and look at screenshots 10 to 13.
 
 ## Deploying (what the user was told)
-- `./gradlew build` → `build/libs/randywinterclassic26-1.1.2.jar` (not the `-sources` jar).
+- `./gradlew build` → `build/libs/randywinterclassic26-1.2.0.jar` (not the `-sources` jar).
 - After any change, the server and every client need the new jar. Bump `version` in `gradle.properties` for each
   release so the file names differ, and tell the user to redistribute the jar.
 - Server **and** every client need four jars in `mods`: this mod, Fabric API, Xaero's Minimap, Xaero's World Map,
@@ -429,7 +433,7 @@ entrypoint, in src/client).
 - `charm/Charm` holds the core charm state (see Saved data).
   - API: `collection/owns/learn/forget/has`, `equipped/isWearing/displayed`,
     `checkEquip → EquipResult {OK, NOT_OWNED, ALREADY_EQUIPPED, SAME_FAMILY, NO_NOTCHES, FULL}`,
-    `canEquip/equip/unequip/toggle`, `capacity/nextUnlockCost/tryUnlockNotch/cost/usedNotches`, `family`,
+    `canEquip/equip/unequip/toggle`, `capacity/spentNotchItems/remainingNotchItems/tryUnlockNotch/cost/usedNotches`, `family`,
     `isTreasure`, `openMenu`.
   - A server tick runs `enforceLoadout`: it takes off equipped charms that aren't owned, duplicate a family or go
     over budget; they stay in the collection. It then reconciles attribute modifiers against the attributes
@@ -439,7 +443,7 @@ entrypoint, in src/client).
   which learns the charm. `charm/CharmRarity` (colour + notches), `charm/RarityItem` (marker for treasure items),
   `charm/CharmAdvancements`, `charm/ShrimpFragments`.
 - Pure recipes are `CharmRecipe`s with `pure=true`: `CharmRecipe.all` returns only the ordinary 58, `allPure`/`pureFor` the 21 pure ones; both kinds go to clients in `CharmRecipesPayload` (`CharmRecipesClient.pureRecipeFor`).
-- `charm/CharmMenu`: the Charms menu. It has **no slots**. Button `UNLOCK_BUTTON = 0` unlocks a notch;
+- `charm/CharmMenu`: the Charms menu. It has **no slots**. Buttons `unlockButton(0..7)` unlock a notch with that item;
   `toggleButton(i) = 100 + i` (i = index into `ModItems.CHARMS`) crafts the charm if unowned, otherwise toggles
   it. It overrides `broadcastChanges` to also sync `player.inventoryMenu`: the server only syncs the open menu's
   slots, so without this the client's inventory goes stale while the menu is open.
@@ -464,8 +468,8 @@ entrypoint, in src/client).
 
 **src/client**
 - `charms/CharmScreen` (176 x 223, layout constants at the top; Hollow Knight style; **a "Pure (n/5)" label and five pure-only slots at y=46, right-aligned, under the equipped row; everything below moved down 20 px and the scroll window shrank to 90 px**; a Pure charm gets a pale wash; shift + left click purifies, `pureSlotCentre(i)` is for tests): "Equipped (n/9)" label and nine
-  slots (y=27), "Notches (n left)" label, **the next unlock item as an icon at the right end of that row (x=152, y=43; click it to unlock)** and nine pips (y=59: free = bright, used = the rarity colour of the charm using
-  it, locked = dark, the next one clickable), a divider, then the collection in a **scrolling window** (y=74, 108 px,
+  slots (y=27), "Notches (n left)" label, and nine pips (free = bright, used = the rarity colour of the charm using
+  it, locked = a slot with an unused unlock item, green or red frame, clickable), a divider, then the collection in a **scrolling window** (y=74, 108 px,
   mouse wheel, thin scrollbar on the right border) with **a section per rarity** (colour swatch, name, count) and each
   charm showing its notch cost in the corner. The bottom row is the label "Shrimp", the four fragments, an arrow, and
   the Shrimp Charm (not in the grid). The title row shows the collection count, or the combat-lock countdown in red.
@@ -502,6 +506,7 @@ output goes to `src/main/generated` and is committed. If a provider stops produc
 | Id | Holds | Notes |
 |---|---|---|
 | `notches` | unlocked notches | persistent, copyOnDeath, synced to owner |
+| `notch_items` | unlock items already spent | persistent, copyOnDeath, synced to owner |
 | `charm_collection` | crafted charms | persistent, copyOnDeath, synced to owner; unknown ids are skipped |
 | `equipped_charms` | worn charms | persistent, copyOnDeath, synced to everyone |
 | `shrimp_fragments`, `owed_fragments`, `boss_damagers` | fragment progress, grants owed to offline players, who hurt a boss | `ShrimpFragments` |
@@ -517,7 +522,7 @@ output goes to `src/main/generated` and is committed. If a provider stops produc
 
 **Payloads** (`network/`): client → server: `OpenCharmsPayload`, `OpenEnderChestPayload`, `DoubleJumpPayload`,
 `FireBeamPayload`, `TeleportPayload`, `RivalPayload`, `ViltrumiteMovePayload`, `SmashBlocksPayload`,
-`ImpactPayload`. Server → client: `CharmRecipesPayload`, `BeamPayload`, `FragmentPayload`. The server must
+`ImpactPayload`. Server → client: `TabCharmsPayload`, `CharmRecipesPayload`, `BeamPayload`, `FragmentPayload`. The server must
 re-check the charm and cooldown for every client request.
 
 ## Adding a charm (checklist)
