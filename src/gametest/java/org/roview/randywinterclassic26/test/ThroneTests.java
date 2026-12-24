@@ -185,6 +185,22 @@ public class ThroneTests {
 		});
 	}
 
+	@GameTest(environment = "randywinterclassic26-test:alone_throne_preview_as", maxTicks = 80)
+	public void previewingAsTheViltrumiteDriftsDownInstead(GameTestHelper helper) {
+		begin(helper);
+		ServerPlayer king = owner(helper);
+		helper.runAfterDelay(3, () -> {
+			double ground = king.getY();
+			ShrimpFall.preview(king, true);
+			helper.assertTrue(king.getY() > ground + 2, "not raised: " + (king.getY() - ground));
+			helper.runAfterDelay(ShrimpFall.LIFT_AT + 10, () -> {
+				helper.assertFalse(king.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION), "floats like a bystander");
+				helper.assertTrue(king.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "not drifting");
+				end(helper, king);
+			});
+		});
+	}
+
 	@GameTest(environment = "randywinterclassic26-test:alone_throne_recipe", maxTicks = 40)
 	public void thePureShrimpNeedsOnlyTheFragments(GameTestHelper helper) {
 		begin(helper);
@@ -209,7 +225,7 @@ public class ThroneTests {
 		ServerPlayer king = owner(helper);
 		helper.runAfterDelay(3, () -> {
 			Charm.equip(king, ModItems.SHRIMP_CHARM);
-			ShrimpFall.start(king, true);
+			ShrimpFall.preview(king, false);
 			helper.runAfterDelay(ShrimpFall.LIFT_AT + 10, () -> helper.assertTrue(
 					king.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION), "whoever previews doesn't float"));
 			helper.runAfterDelay(ShrimpFall.END + 5, () -> {

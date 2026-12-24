@@ -225,7 +225,7 @@ public final class ShrimpThrone {
 		player.clearFire();
 		// Protected for the whole show and a while after.
 		player.setAttached(IMMUNE_UNTIL, player.level().getGameTime() + ShrimpFall.END + IMMUNE_TICKS);
-		ShrimpFall.start(player, false);
+		ShrimpFall.start(player);
 		player.sendOverlayMessage(Component.translatable("gui.randywinterclassic26.viltrumite_immune", IMMUNE_TICKS / 20));
 		server.getPlayerList().broadcastSystemMessage(
 				Component.translatable("gui.randywinterclassic26.viltrumite_fallen", player.getDisplayName()), false);

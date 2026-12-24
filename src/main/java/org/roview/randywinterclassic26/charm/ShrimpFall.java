@@ -89,16 +89,19 @@ public final class ShrimpFall {
 		final Vec3 at;
 		final UUID fallen;
 		final boolean preview;
+		/** A preview watched from outside: nobody is the fallen, so the one who ran it floats too. */
+		final boolean bystander;
 		int age;
 		float spin;
 		final List<Display.ItemDisplay> pieces = new ArrayList<>();
 		Display.ItemDisplay charm;
 
-		Show(ServerLevel level, Vec3 at, UUID fallen, boolean preview) {
+		Show(ServerLevel level, Vec3 at, UUID fallen, boolean preview, boolean bystander) {
 			this.level = level;
 			this.at = at;
 			this.fallen = fallen;
 			this.preview = preview;
+			this.bystander = bystander;
 		}
 	}
 
@@ -140,15 +143,37 @@ public final class ShrimpFall {
 		});
 	}
 
-	/** Starts the show where this player is, with them as the fallen. A preview has no fallen and changes nothing. */
-	public static void start(ServerPlayer fallen, boolean preview) {
+	/** How far up the fallen is put to drift down from, when previewing as them. */
+	private static final int PREVIEW_DROP = 25;
+
+	/** The real fall: the show where this player is, with them as the fallen. */
+	static void start(ServerPlayer fallen) {
+		start(fallen, false, false);
+	}
+
+	/**
+	 * The show on demand, changing nothing. A bystander floats with everyone else; as the Viltrumite you are raised into
+	 * the air (as far as there is room) and drift down while it plays.
+	 */
+	public static void preview(ServerPlayer player, boolean asViltrumite) {
+		start(player, true, !asViltrumite);
+		if (asViltrumite) {
+			int up = 0;
+			while (up < PREVIEW_DROP && player.level().noCollision(player, player.getBoundingBox().move(0, up + 1, 0))) {
+				up++;
+			}
+			player.teleportTo(player.getX(), player.getY() + up, player.getZ());
+			drift(player);
+		}
+	}
+
+	private static void start(ServerPlayer fallen, boolean preview, boolean bystander) {
 		ServerLevel level = fallen.level();
 		// Deaths in the void still get seen.
 		Vec3 at = new Vec3(fallen.getX(), Math.max(fallen.getY(), level.getMinY() + 5), fallen.getZ());
-		SHOWS.add(new Show(level, at, fallen.getUUID(), preview));
+		SHOWS.add(new Show(level, at, fallen.getUUID(), preview, bystander));
 		tell(level.getServer(), new FallShowPayload(at, true), level, preview ? at : null);
-		// Whoever previews it watches as a bystander and floats with the rest.
-		if (!preview) {
+		if (!bystander) {
 			fallen.stopRiding();
 			fallen.setDeltaMovement(Vec3.ZERO);
 			fallen.connection.send(new ClientboundSetEntityMotionPacket(fallen));
@@ -189,7 +214,7 @@ public final class ShrimpFall {
 	private static void lift(Show show, int age) {
 		AABB around = new AABB(show.at, show.at).inflate(LIFT_RADIUS);
 		for (LivingEntity entity : show.level.getEntitiesOfClass(LivingEntity.class, around, entity -> entity.isAlive()
-				&& !entity.isSpectator() && !(entity instanceof ArmorStand) && (show.preview || !entity.getUUID().equals(show.fallen)))) {
+				&& !entity.isSpectator() && !(entity instanceof ArmorStand) && (show.bystander || !entity.getUUID().equals(show.fallen)))) {
 			// Gently up for the first few seconds, then hanging there.
 			int amplifier = age < CHARM_AT + 160 ? 0 : -1;
 			MobEffectInstance current = entity.getEffect(MobEffects.LEVITATION);
@@ -215,7 +240,7 @@ public final class ShrimpFall {
 			return;
 		}
 		ServerPlayer fallen = level.getServer().getPlayerList().getPlayer(show.fallen);
-		if (!show.preview && fallen != null && fallen.level() == level && fallen.isAlive()) {
+		if (!show.bystander && fallen != null && fallen.level() == level && fallen.isAlive()) {
 			if (fallen.getY() < level.getMinY()) {
 				ShrimpThrone.rescue(fallen);
 			} else if (!fallen.onGround() && age % 10 == 0) {
