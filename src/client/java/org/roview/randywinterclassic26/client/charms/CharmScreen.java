@@ -421,6 +421,12 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			lines.add(Component.empty());
 			lines.add(Component.translatable("gui.randywinterclassic26.pure.is").withStyle(ChatFormatting.WHITE));
 			if (hovered == ModItems.SHRIMP_CHARM) {
+				// A Pure Shrimp has neither the hearts nor the toughness its perks promise.
+				lines.removeIf(line -> line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents translatable
+						&& translatable.getKey().equals("tooltip.randywinterclassic26.perk.viltrumite_tough"));
+				lines.replaceAll(line -> line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents translatable
+						&& translatable.getKey().equals("tooltip.randywinterclassic26.perk.viltrumite_might")
+						? Component.translatable("tooltip.randywinterclassic26.perk.viltrumite_pure_might").withStyle(line.getStyle()) : line);
 				lines.add(Component.translatable("gui.randywinterclassic26.pure.shrimp").withStyle(ChatFormatting.GRAY));
 			}
 		}

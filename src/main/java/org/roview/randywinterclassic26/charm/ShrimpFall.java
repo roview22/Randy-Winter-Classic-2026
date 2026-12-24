@@ -79,7 +79,8 @@ public final class ShrimpFall {
 	private static final float CHARM_SIZE = 22.0F;
 	private static final float CHARM_HEIGHT = 34.0F;
 	private static final float PIECE_SIZE = 13.0F;
-	private static final float SCATTER = 180.0F;
+	/** Kept inside how far clients are told about display entities (160 blocks). */
+	private static final float SCATTER = 120.0F;
 	private static final int PINK = 0xFF5FC8;
 	private static final int WHITE = 0xFFFFFF;
 	private static final int GREY = 0x8A8A8A;
@@ -256,7 +257,7 @@ public final class ShrimpFall {
 		}
 		if (age == CHARM_AT) {
 			show.charm = item(show, at, ModItems.SHRIMP_CHARM, PINK);
-			shape(show.charm, new Vector3f(), new Quaternionf(), new Vector3f(1.0F, 1.0F, 1.0F), 0);
+			shape(show.charm, new Quaternionf(), 1.0F, 0);
 			show.pieces.add(show.charm);
 			sound(level, at, SoundEvents.BEACON_ACTIVATE, 10.0F, 0.5F);
 		}
@@ -268,8 +269,8 @@ public final class ShrimpFall {
 			show.spin += 0.18F + grown * 0.35F;
 			float size = 1.0F + (CHARM_SIZE - 1.0F) * grown;
 			float shake = age >= CRACK_AT ? (age - CRACK_AT) / 60.0F * 1.2F : 0.0F;
-			shape(show.charm, new Vector3f((float) random.nextGaussian() * shake, height + (float) random.nextGaussian() * shake, (float) random.nextGaussian() * shake),
-					new Quaternionf().rotationY(show.spin), new Vector3f(size, size, size), 4);
+			move(show.charm, at.add(random.nextGaussian() * shake, height + random.nextGaussian() * shake, random.nextGaussian() * shake), 4);
+			shape(show.charm, new Quaternionf().rotationY(show.spin), size, 4);
 		}
 		if (age > CHARM_AT && age < BREAK_AT && age % 2 == 0) {
 			gather(level, heart, 3 + (int) (grown * 9), 10.0 + grown * 14.0);
@@ -294,8 +295,8 @@ public final class ShrimpFall {
 			sound(level, heart, SoundEvents.DRAGON_FIREBALL_EXPLODE, 16.0F, 0.4F);
 			sound(level, heart, SoundEvents.ANVIL_LAND, 16.0F, 0.4F);
 			for (Item fragment : ShrimpFragments.ALL) {
-				Display.ItemDisplay piece = item(show, at, fragment, PINK);
-				shape(piece, new Vector3f(0, height, 0), new Quaternionf(), new Vector3f(PIECE_SIZE, PIECE_SIZE, PIECE_SIZE), 0);
+				Display.ItemDisplay piece = item(show, heart, fragment, PINK);
+				shape(piece, new Quaternionf(), PIECE_SIZE, 0);
 				show.pieces.add(piece);
 			}
 		}
@@ -382,10 +383,9 @@ public final class ShrimpFall {
 
 	/** Moves the four fragments out from where the charm broke. */
 	private static void spread(Show show, float distance, int ticks) {
+		Vec3 broke = show.at.add(0.0, 2.0 + CHARM_HEIGHT, 0.0);
 		for (int i = 0; i < show.pieces.size(); i++) {
-			Vec3 way = direction(i).scale(distance);
-			shape(show.pieces.get(i), new Vector3f((float) way.x, CHARM_HEIGHT + (float) way.y, (float) way.z), new Quaternionf(),
-					new Vector3f(PIECE_SIZE, PIECE_SIZE, PIECE_SIZE), ticks);
+			move(show.pieces.get(i), broke.add(direction(i).scale(distance)), ticks);
 		}
 	}
 
@@ -431,14 +431,22 @@ public final class ShrimpFall {
 		display.addTag(TAG);
 		display.setBrightnessOverride(Brightness.FULL_BRIGHT);
 		display.setViewRange(10.0F);
+		// Always face on to whoever looks: a flat picture seen edge on, from underneath, is only a stripe.
+		display.setBillboardConstraints(Display.BillboardConstraints.CENTER);
 		OURS.add(display);
 		show.level.addFreshEntity(display);
 	}
 
-	private static void shape(Display display, Vector3f offset, Quaternionf rotation, Vector3f scale, int ticks) {
+	/** Turns and sizes it. No offset here: a display that faces the viewer would swing it round with the camera. */
+	private static void shape(Display display, Quaternionf rotation, float size, int ticks) {
 		display.setTransformationInterpolationDuration(ticks);
 		display.setTransformationInterpolationDelay(0);
-		display.setTransformation(new Transformation(offset, rotation, scale, new Quaternionf()));
+		display.setTransformation(new Transformation(new Vector3f(), rotation, new Vector3f(size, size, size), new Quaternionf()));
+	}
+
+	private static void move(Display display, Vec3 to, int ticks) {
+		display.setPosRotInterpolationDuration(ticks);
+		display.setPos(to.x, to.y, to.z);
 	}
 
 	private static void remove(Entity entity) {

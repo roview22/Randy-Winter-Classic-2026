@@ -123,6 +123,7 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add("tooltip.randywinterclassic26.perk.enderman", "\u2726 Teleport to any block you can see");
 		builder.add("tooltip.randywinterclassic26.perk.enderman.hint", "Press %s. Up to 128 blocks.");
 		builder.add("key.category.randywinterclassic26.charms", "Charms");
+		builder.add("tooltip.randywinterclassic26.perk.viltrumite_pure_might", "\u2694 Punches hit for 40; no hunger or air");
 		builder.add("tooltip.randywinterclassic26.perk.viltrumite_might", "\u2694 Punches hit for 40; 100 hearts");
 		builder.add("tooltip.randywinterclassic26.perk.viltrumite_tough", "\u26e8 Ignores 90% of damage; no hunger or air");
 		builder.add("tooltip.randywinterclassic26.perk.moves.hint", "%s slam, %s grab and throw, hold %s to charge a punch.");
