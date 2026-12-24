@@ -177,7 +177,7 @@ public final class ShrimpThrone {
 
 	/** Admin: back to a single Viltrumite. Everyone's Shrimp Charm is ordinary again and unworn. */
 	public static void reset(MinecraftServer server) {
-		ShrimpFall.stopAll();
+		ShrimpFall.stopAll(server);
 		Data saved = data(server);
 		saved.pureEra = false;
 		saved.holder = null;

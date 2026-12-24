@@ -17,6 +17,7 @@ public class RandyWinterClassic26Client implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		SupermanPose.init();
+		org.roview.randywinterclassic26.client.render.FallShowRenderer.init();
 		org.roview.randywinterclassic26.client.flight.FlightSoundClient.init();
 		ViltrumiteClient.init();
 		RivalClient.init();

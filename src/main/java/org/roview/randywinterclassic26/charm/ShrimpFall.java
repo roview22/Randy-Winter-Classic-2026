@@ -11,6 +11,8 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
@@ -20,6 +22,7 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
@@ -40,15 +43,15 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.item.ModSounds;
+import org.roview.randywinterclassic26.network.FallShowPayload;
 
 /**
  * The fall of the Viltrumite, where it happens, in order: a great gong; everyone and everything around floats up while
@@ -73,7 +76,6 @@ public final class ShrimpFall {
 	/** A preview's title only reaches this far; the real one reaches everyone. */
 	private static final double PREVIEW_RADIUS = 128.0;
 	private static final String TAG = "randywinterclassic26_fall";
-	private static final int RAYS = 64;
 	private static final float CHARM_SIZE = 22.0F;
 	private static final float CHARM_HEIGHT = 34.0F;
 	private static final float PIECE_SIZE = 13.0F;
@@ -89,8 +91,6 @@ public final class ShrimpFall {
 		final boolean preview;
 		int age;
 		float spin;
-		final List<Display.BlockDisplay> rays = new ArrayList<>();
-		final List<Display.BlockDisplay> beam = new ArrayList<>();
 		final List<Display.ItemDisplay> pieces = new ArrayList<>();
 		Display.ItemDisplay charm;
 
@@ -111,7 +111,13 @@ public final class ShrimpFall {
 	private ShrimpFall() {
 	}
 
+	/** How high above its start (2 blocks over the spot) the charm is, this many ticks in. */
+	public static float heart(float age) {
+		return 2.0F + (CHARM_HEIGHT - 2.0F) * Math.clamp((age - CHARM_AT) / (CRACK_AT - 60 - CHARM_AT), 0.0F, 1.0F);
+	}
+
 	static void init() {
+		PayloadTypeRegistry.clientboundPlay().register(FallShowPayload.TYPE, FallShowPayload.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			// A copy: a show can't end while being walked.
 			for (Show show : List.copyOf(SHOWS)) {
@@ -140,11 +146,22 @@ public final class ShrimpFall {
 		// Deaths in the void still get seen.
 		Vec3 at = new Vec3(fallen.getX(), Math.max(fallen.getY(), level.getMinY() + 5), fallen.getZ());
 		SHOWS.add(new Show(level, at, fallen.getUUID(), preview));
+		tell(level.getServer(), new FallShowPayload(at, true), level, preview ? at : null);
 		fallen.stopRiding();
 		fallen.setDeltaMovement(Vec3.ZERO);
 		fallen.connection.send(new ClientboundSetEntityMotionPacket(fallen));
 		drift(fallen);
 		gong(level, at, preview);
+	}
+
+	/** Who draws the light: everyone in that dimension (a preview: only those near it). A stop reaches everyone. */
+	private static void tell(MinecraftServer server, FallShowPayload payload, @Nullable ServerLevel level, @Nullable Vec3 near) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if ((level == null || player.level() == level) && (near == null || player.position().distanceTo(near) <= PREVIEW_RADIUS)
+					&& ServerPlayNetworking.canSend(player, FallShowPayload.TYPE)) {
+				ServerPlayNetworking.send(player, payload);
+			}
+		}
 	}
 
 	/** The gong: at everyone's own ears for the real thing, from the spot for a preview. */
@@ -190,8 +207,6 @@ public final class ShrimpFall {
 			level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, ChunkPos.containing(BlockPos.containing(at)), 3);
 		}
 		if (age >= END) {
-			show.rays.forEach(ShrimpFall::remove);
-			show.beam.forEach(ShrimpFall::remove);
 			show.pieces.forEach(ShrimpFall::remove);
 			SHOWS.remove(show);
 			return;
@@ -218,7 +233,7 @@ public final class ShrimpFall {
 			sound(level, at, SoundEvents.BEACON_ACTIVATE, 10.0F, 0.5F);
 		}
 		float grown = Math.clamp((age - CHARM_AT) / (float) (CRACK_AT - 60 - CHARM_AT), 0.0F, 1.0F);
-		float height = 2.0F + (CHARM_HEIGHT - 2.0F) * grown;
+		float height = heart(age);
 		Vec3 heart = at.add(0, height, 0);
 		// The charm grows, turns and rises, shaking as it starts to break.
 		if (age > CHARM_AT && age < BREAK_AT && age % 4 == 0) {
@@ -228,24 +243,11 @@ public final class ShrimpFall {
 			shape(show.charm, new Vector3f((float) random.nextGaussian() * shake, height + (float) random.nextGaussian() * shake, (float) random.nextGaussian() * shake),
 					new Quaternionf().rotationY(show.spin), new Vector3f(size, size, size), 4);
 		}
-		if (age > CHARM_AT && age < BREAK_AT && age % 3 == 0) {
-			particles(level, ParticleTypes.END_ROD, heart, 6 + (int) (grown * 20), 1.0 + grown * 4, 0.3);
-			particles(level, new DustParticleOptions(PINK, 4.0F), heart, 20 + (int) (grown * 60), 2.0 + grown * 8, 0.0);
+		if (age > CHARM_AT && age < BREAK_AT && age % 2 == 0) {
+			gather(level, heart, 3 + (int) (grown * 9), 10.0 + grown * 14.0);
 		}
-		rays(show, age, height);
 		if (age == RAYS_AT) {
-			for (float width : new float[] {2.5F, 6.0F}) {
-				Display.BlockDisplay beam = block(show, show.at, width < 3.0F ? Blocks.CONCRETE.white().defaultBlockState() : Blocks.STAINED_GLASS.pink().defaultBlockState());
-				shape(beam, new Vector3f(-width / 2, 0.0F, -width / 2), new Quaternionf(), new Vector3f(width, 0.1F, width), 0);
-				show.beam.add(beam);
-			}
 			sound(level, at, SoundEvents.ENDER_DRAGON_DEATH, 16.0F, 0.8F);
-		}
-		if (age == RAYS_AT + 2) {
-			for (int i = 0; i < show.beam.size(); i++) {
-				float width = i == 0 ? 2.5F : 6.0F;
-				shape(show.beam.get(i), new Vector3f(-width / 2, 0.0F, -width / 2), new Quaternionf(), new Vector3f(width, 500.0F, width), 59);
-			}
 		}
 		// Bursts that come faster and faster until it gives way.
 		if (age > RAYS_AT && age < BREAK_AT && age % Math.max(4, 24 - (age - RAYS_AT) / 10) == 0) {
@@ -281,11 +283,10 @@ public final class ShrimpFall {
 		if (age > BREAK_AT && age < SCATTER_AT && age % 4 == 0) {
 			int dust = age < WHITE_AT ? PINK : age < PURE_AT ? WHITE : GREY;
 			for (int i = 0; i < 4; i++) {
-				particles(level, new DustParticleOptions(dust, 4.0F), heart.add(direction(i).scale(14.0)), 12, 3.0, 0.0);
+				particles(level, new DustParticleOptions(dust, 2.0F), heart.add(direction(i).scale(14.0)), 4, 3.0, 0.0);
 			}
 		}
 		if (age == WHITE_AT) {
-			recolour(show, Blocks.STAINED_GLASS.white().defaultBlockState());
 			sound(level, heart, SoundEvents.BEACON_POWER_SELECT, 16.0F, 0.6F);
 		}
 		if (age == PURE_AT) {
@@ -295,7 +296,6 @@ public final class ShrimpFall {
 				show.pieces.get(i).setItemStack(new ItemStack(ashen.get(i)));
 				show.pieces.get(i).setGlowColorOverride(GREY);
 			}
-			recolour(show, Blocks.STAINED_GLASS.lightGray().defaultBlockState());
 			sound(level, heart, SoundEvents.BEACON_DEACTIVATE, 16.0F, 0.6F);
 			announce(show);
 		}
@@ -303,56 +303,19 @@ public final class ShrimpFall {
 			sound(level, heart, SoundEvents.ENDERMAN_TELEPORT, 16.0F, 0.4F);
 			sound(level, heart, SoundEvents.DRAGON_FIREBALL_EXPLODE, 16.0F, 0.7F);
 			spread(show, SCATTER, 59);
-			show.rays.forEach(ShrimpFall::remove);
-			show.rays.clear();
 		}
 		if (age > SCATTER_AT && age < DROP_AT && age % 3 == 0) {
 			// Grey trails behind the fragments, following where the client has them by now.
 			float along = 14.0F + (SCATTER - 14.0F) * Math.min(1.0F, (age - SCATTER_AT) / 59.0F);
 			for (int i = 0; i < 4; i++) {
-				particles(level, new DustParticleOptions(GREY, 4.0F), heart.add(direction(i).scale(along)), 16, 1.5, 0.0);
+				particles(level, new DustParticleOptions(GREY, 3.0F), heart.add(direction(i).scale(along)), 8, 1.0, 0.0);
 			}
 		}
 		if (age == DROP_AT) {
-			show.beam.forEach(ShrimpFall::remove);
-			show.beam.clear();
 			show.pieces.forEach(ShrimpFall::remove);
 			show.pieces.clear();
 			sound(level, at, SoundEvents.BEACON_DEACTIVATE, 8.0F, 0.5F);
 		}
-	}
-
-	/** Pink rays out of the charm: a few at first, then more, longer and turning faster. */
-	private static void rays(Show show, int age, float height) {
-		if (age < RAYS_AT || age >= SCATTER_AT) {
-			return;
-		}
-		float wild = Math.clamp((age - RAYS_AT) / (float) (BREAK_AT - RAYS_AT), 0.0F, 1.0F);
-		int wanted = age < BREAK_AT ? 4 + (int) (wild * (RAYS - 4)) : show.rays.size();
-		while (show.rays.size() < wanted) {
-			Display.BlockDisplay ray = block(show, show.at.add(0, 2, 0), Blocks.STAINED_GLASS.pink().defaultBlockState());
-			shape(ray, new Vector3f(0, height, 0), turn(show.rays.size(), 0), new Vector3f(0.1F, 0.1F, 0.1F), 0);
-			show.rays.add(ray);
-		}
-		if (age % 8 != 0) {
-			return;
-		}
-		float turned = wild * wild * 9.0F + Math.max(0, age - BREAK_AT) * 0.004F;
-		for (int i = 0; i < show.rays.size(); i++) {
-			float width = 0.3F + wild * 0.9F;
-			// After the break the light settles.
-			float length = age < BREAK_AT ? 8.0F + wild * 44.0F + (i % 5) * 4.0F : 24.0F;
-			Quaternionf rotation = turn(i, turned * (i % 2 == 0 ? 1.0F : -1.0F));
-			// The block's corner is its origin: centre the beam on the line out from the heart.
-			Vector3f offset = rotation.transform(new Vector3f(-width / 2, -width / 2, 0.0F)).add(0.0F, height, 0.0F);
-			shape(show.rays.get(i), offset, rotation, new Vector3f(width, width, length), 8);
-		}
-	}
-
-	private static Quaternionf turn(int i, float more) {
-		// The golden angle spreads any number of them evenly.
-		float pitch = (float) Math.asin(1.0 - 2.0 * ((i * 0.618034) % 1.0));
-		return new Quaternionf().rotationYXZ(i * 2.39996F + more, pitch, 0.0F);
 	}
 
 	private static void announce(Show show) {
@@ -378,13 +341,6 @@ public final class ShrimpFall {
 		return mixed;
 	}
 
-	private static void recolour(Show show, BlockState glass) {
-		show.rays.forEach(ray -> ray.setBlockState(glass));
-		if (show.beam.size() > 1) {
-			show.beam.get(1).setBlockState(glass);
-		}
-	}
-
 	/** North, east, south and west, rising. */
 	private static Vec3 direction(int i) {
 		Vec3 flat = switch (i) {
@@ -405,6 +361,17 @@ public final class ShrimpFall {
 		}
 	}
 
+	/** Sparks that start out around the charm and fly into it. */
+	private static void gather(ServerLevel level, Vec3 heart, int count, double distance) {
+		RandomSource random = level.getRandom();
+		for (int i = 0; i < count; i++) {
+			Vec3 way = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
+			Vec3 from = heart.add(way.scale(distance));
+			// A count of 0 makes the spread a velocity. End rods slow down, so this carries one most of the way in.
+			level.sendParticles(ParticleTypes.END_ROD, true, false, from.x, from.y, from.z, 0, -way.x, -way.y, -way.z, distance * 0.08);
+		}
+	}
+
 	private static void ring(ServerLevel level, Vec3 centre, double radius, ParticleOptions type, int points) {
 		for (int i = 0; i < points; i++) {
 			double angle = i * Math.PI * 2 / points;
@@ -419,13 +386,6 @@ public final class ShrimpFall {
 	private static void particles(ServerLevel level, ParticleOptions type, Vec3 at, int count, double spread, double speed) {
 		// Past the usual 32 blocks: this is meant to be seen from far off.
 		level.sendParticles(type, true, false, at.x, at.y, at.z, count, spread, spread, spread, speed);
-	}
-
-	private static Display.BlockDisplay block(Show show, Vec3 at, BlockState state) {
-		Display.BlockDisplay display = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, show.level);
-		display.setBlockState(state);
-		add(show, display, at);
-		return display;
 	}
 
 	private static Display.ItemDisplay item(Show show, Vec3 at, Item item, int glow) {
@@ -459,10 +419,9 @@ public final class ShrimpFall {
 	}
 
 	/** Ends every show at once. */
-	static void stopAll() {
+	static void stopAll(MinecraftServer server) {
+		tell(server, new FallShowPayload(Vec3.ZERO, false), null, null);
 		for (Show show : SHOWS) {
-			show.rays.forEach(ShrimpFall::remove);
-			show.beam.forEach(ShrimpFall::remove);
 			show.pieces.forEach(ShrimpFall::remove);
 		}
 		SHOWS.clear();
