@@ -39,7 +39,7 @@ Adding a charm · Testing · 26.4 API facts
 - Minecraft 26.4.1 · Java 25 · Fabric Loader 0.20.1 · Fabric API 0.170.0+26.4.1 (see `gradle.properties`).
 - Loom 1.20-SNAPSHOT (plugin id `net.fabricmc.fabric-loom`) · Gradle 9.9.4 (wrapper).
 - Xaero's Minimap `fabric-26.4-26.6.4` and World Map `fabric-26.4-1.47.5`, from Modrinth's maven, `runtimeOnly`.
-- Mod id `randywinterclassic26`; package `org.roview.randywinterclassic26`; mod version 1.3.4 (1.3.4: preview as bystander or Viltrumite; 1.3.3: the preview lifts you; 1.3.2: the fall's rays and beam drawn as real light; 1.3.1: the big Viltrumite fall, plainer Pure Shrimp, recoil, Phoenix 90 s, Shroud rule; 1.3.0: one Viltrumite, /charms add and remove; 1.2.0: any-order notches, HUD and tab list charms, portal/Tiny/Remembrance fixes; 1.1.2 added Discord announcements and /charms removeall; 1.1.1 added the two Pure advancements, pure sweeps and a full test pass; 1.1.0 added Pure Charms, armor-off and the flight music; 1.0.2 was before them; 1.0.1 fixed the Necromancer icon; 1.0.0 was released first, with a corrupt Necromancer icon; releases are GitHub Releases tagged `v<version>` with the jar attached, and the `version` in `gradle.properties` must be bumped for each).
+- Mod id `randywinterclassic26`; package `org.roview.randywinterclassic26`; mod version 1.3.5 (1.3.5: the fall's beam is full height at once, user; 1.3.4: preview as bystander or Viltrumite; 1.3.3: the preview lifts you; 1.3.2: the fall's rays and beam drawn as real light; 1.3.1: the big Viltrumite fall, plainer Pure Shrimp, recoil, Phoenix 90 s, Shroud rule; 1.3.0: one Viltrumite, /charms add and remove; 1.2.0: any-order notches, HUD and tab list charms, portal/Tiny/Remembrance fixes; 1.1.2 added Discord announcements and /charms removeall; 1.1.1 added the two Pure advancements, pure sweeps and a full test pass; 1.1.0 added Pure Charms, armor-off and the flight music; 1.0.2 was before them; 1.0.1 fixed the Necromancer icon; 1.0.0 was released first, with a corrupt Necromancer icon; releases are GitHub Releases tagged `v<version>` with the jar attached, and the `version` in `gradle.properties` must be bumped for each).
   `RandyWinterClassic26.id("x")` makes `randywinterclassic26:x`.
 - Loom uses `splitEnvironmentSourceSets()`. `gradle.properties` turns on parallel builds and the configuration
   cache, with `-Xmx1G`.
@@ -393,7 +393,7 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 - After updating Xaero, run the client gametest and look at screenshots 10 to 13.
 
 ## Deploying (what the user was told)
-- `./gradlew build` → `build/libs/randywinterclassic26-1.3.4.jar` (not the `-sources` jar).
+- `./gradlew build` → `build/libs/randywinterclassic26-1.3.5.jar` (not the `-sources` jar).
 - After any change, the server and every client need the new jar. Bump `version` in `gradle.properties` for each
   release so the file names differ, and tell the user to redistribute the jar.
 - Server **and** every client need four jars in `mods`: this mod, Fabric API, Xaero's Minimap, Xaero's World Map,

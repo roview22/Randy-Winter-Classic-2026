@@ -75,17 +75,16 @@ public final class FallShowRenderer {
 			}
 			float height = ShrimpFall.heart(age);
 			Vec3 heart = show.at.add(0.0, 2.0 + height, 0.0);
-			beam(context, show, camera, heart, age);
+			beam(context, show, camera, age);
 			if (age < ShrimpFall.SCATTER_AT + 30) {
 				rays(context, heart.subtract(camera), age);
 			}
 		}
 	}
 
-	/** From the bottom of the world: up to the charm while it holds, and on into the sky once it has broken. */
-	private static void beam(LevelSubmitContext context, Show show, Vec3 camera, Vec3 heart, float age) {
+	/** From the bottom of the world into the sky, all at once: a top that climbs jumps a whole block at a time. */
+	private static void beam(LevelSubmitContext context, Show show, Vec3 camera, float age) {
 		int bottom = show.level.getMinY();
-		double top = age < ShrimpFall.BREAK_AT ? heart.y - 6.0 : bottom + 2048.0;
 		// Swells as it starts and thins away at the end.
 		float width = Math.min(1.0F, (age - ShrimpFall.RAYS_AT) / 40.0F) * Math.min(1.0F, (ShrimpFall.DROP_AT - age) / 40.0F);
 		PoseStack pose = context.poseStack();
@@ -93,7 +92,7 @@ public final class FallShowRenderer {
 		// The beacon's beam is drawn from the middle of a block, so step back half a block.
 		pose.translate(show.at.x - 0.5 - camera.x, bottom - camera.y, show.at.z - 0.5 - camera.z);
 		BeaconRenderer.submitBeaconBeam(pose, context.submitNodeCollector(), BeaconRenderer.BEAM_LOCATION, 1.0F, age, 0,
-				(int) Math.max(1.0, top - bottom), 0xFF000000 | colour(age), 1.1F * width, 2.2F * width);
+				2048, 0xFF000000 | colour(age), 1.1F * width, 2.2F * width);
 		pose.popPose();
 	}
 
