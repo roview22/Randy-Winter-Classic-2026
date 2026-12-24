@@ -23,14 +23,15 @@ public final class EndermanAndGuide {
 	}
 
 	public static void init() {
-		teleportKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.teleport",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CharmKeys.CATEGORY));
+		teleportKey = CharmKeys.shared(ModItems.ENDERMAN_CHARM, KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.teleport",
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CharmKeys.CATEGORY)));
 		ClientTickEvents.END_CLIENT_TICK.register(EndermanAndGuide::tick);
 	}
 
 	private static void tick(Minecraft client) {
 		while (teleportKey.consumeClick()) {
-			if (client.player != null && client.gui.screen() == null && Charm.isWearing(client.player, ModItems.ENDERMAN_CHARM)) {
+			if (client.player != null && client.gui.screen() == null && Charm.isWearing(client.player, ModItems.ENDERMAN_CHARM)
+					&& !CharmKeys.takenByShrimp(client.player, teleportKey)) {
 				ClientPlayNetworking.send(TeleportPayload.INSTANCE);
 			}
 		}

@@ -89,7 +89,8 @@ public final class IcarusPower {
 			if (left <= 0) {
 				player.setAttached(STATE, WHOLE);
 			}
-		} else if (player.getAbilities().flying && canFly(player)) {
+		} else if (player.getAbilities().flying && canFly(player) && !ViltrumiteFlight.isViltrumite(player)) {
+			// A Viltrumite's own flight has no ceiling, whatever else they wear.
 			fly(player);
 		}
 	}

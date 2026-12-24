@@ -49,8 +49,8 @@ public final class HeartbeamClient {
 	}
 
 	public static void init() {
-		fireKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.heartbeam",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CharmKeys.CATEGORY));
+		fireKey = CharmKeys.shared(ModItems.HEARTBEAM_CHARM, KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.heartbeam",
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CharmKeys.CATEGORY)));
 		ClientPlayNetworking.registerGlobalReceiver(BeamPayload.TYPE, (payload, context) -> {
 			BEAMS.put(payload.entityId(), 0);
 			if (payload.destroys()) {
@@ -64,7 +64,8 @@ public final class HeartbeamClient {
 
 	private static void tick(Minecraft client) {
 		while (fireKey.consumeClick()) {
-			if (client.player != null && client.gui.screen() == null && Charm.isWearing(client.player, ModItems.HEARTBEAM_CHARM)) {
+			if (client.player != null && client.gui.screen() == null && Charm.isWearing(client.player, ModItems.HEARTBEAM_CHARM)
+					&& !CharmKeys.takenByShrimp(client.player, fireKey)) {
 				ClientPlayNetworking.send(FireBeamPayload.INSTANCE);
 			}
 		}

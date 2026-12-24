@@ -17,19 +17,19 @@ public final class PortalClient {
 	}
 
 	public static void init() {
-		KeyMapping blue = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.portal_blue",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CharmKeys.CATEGORY));
-		KeyMapping orange = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.portal_orange",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CharmKeys.CATEGORY));
+		KeyMapping blue = CharmKeys.shared(ModItems.PORTAL_CHARM, KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.portal_blue",
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CharmKeys.CATEGORY)));
+		KeyMapping orange = CharmKeys.shared(ModItems.PORTAL_CHARM, KeyMappingHelper.registerKeyMapping(new KeyMapping("key.randywinterclassic26.portal_orange",
+				InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CharmKeys.CATEGORY)));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			boolean ready = client.player != null && client.gui.screen() == null && Charm.isWearing(client.player, ModItems.PORTAL_CHARM);
 			while (blue.consumeClick()) {
-				if (ready) {
+				if (ready && !CharmKeys.takenByShrimp(client.player, blue)) {
 					ClientPlayNetworking.send(new PortalPayload(PortalPower.BLUE));
 				}
 			}
 			while (orange.consumeClick()) {
-				if (ready) {
+				if (ready && !CharmKeys.takenByShrimp(client.player, orange)) {
 					ClientPlayNetworking.send(new PortalPayload(PortalPower.ORANGE));
 				}
 			}

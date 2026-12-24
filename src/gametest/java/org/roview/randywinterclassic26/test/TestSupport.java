@@ -56,12 +56,18 @@ final class TestSupport {
 
 	/** Log out and back in: the player is saved, removed, and loaded into a new player object, as on a relog. */
 	static ServerPlayer rejoin(GameTestHelper helper, ServerPlayer old) {
+		return rejoin(helper, old, () -> { });
+	}
+
+	/** A relog with something happening while they are away. */
+	static ServerPlayer rejoin(GameTestHelper helper, ServerPlayer old, Runnable whileAway) {
 		var registries = helper.getLevel().registryAccess();
 		// Leaving first: the game saves a player after the leave events have run.
 		old.connection.onDisconnect(new DisconnectionDetails(Component.literal("relog")));
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 		old.saveWithoutId(output);
 		CompoundTag saved = output.buildResult();
+		whileAway.run();
 		return join(helper, old.gameMode(), old.getUUID(), TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
 	}
 

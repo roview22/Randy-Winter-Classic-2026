@@ -120,6 +120,7 @@ public final class Charm {
 		CharmAdvancements.init();
 		ShrimpFragments.init();
 		TabCharms.init();
+		ShrimpThrone.init();
 		PayloadTypeRegistry.serverboundPlay().register(OpenCharmsPayload.TYPE, OpenCharmsPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(OpenCharmsPayload.TYPE, (payload, context) -> openMenu(context.player()));
 		ServerTickEvents.END_SERVER_TICK.register(Charm::tick);
@@ -245,6 +246,16 @@ public final class Charm {
 		return true;
 	}
 
+	/** Marks a charm Pure or not, with no recipe or announcement: the Shrimp Charm follows the server's stage. */
+	static void setPure(Player player, Item item, boolean on) {
+		List<Item> pure = new ArrayList<>(player.getAttachedOrElse(PURE, List.of()));
+		pure.remove(item);
+		if (on) {
+			pure.add(item);
+		}
+		setOrRemove(player, PURE, pure);
+	}
+
 	/** Worn charms in the ordinary slots (those that aren't Pure). */
 	public static List<CharmItem> equippedNormal(Player player) {
 		return equipped(player).stream().filter(charm -> !isPure(player, charm)).toList();
@@ -277,7 +288,7 @@ public final class Charm {
 	}
 
 	public enum EquipResult {
-		OK, NOT_OWNED, ALREADY_EQUIPPED, SAME_FAMILY, NO_NOTCHES, FULL, FULL_PURE;
+		OK, NOT_OWNED, ALREADY_EQUIPPED, SAME_FAMILY, NO_NOTCHES, FULL, FULL_PURE, THRONE_TAKEN;
 
 		/** Why the charm can't be equipped, for the tooltip, or null when it can. */
 		public @Nullable Component reason() {
@@ -292,6 +303,9 @@ public final class Charm {
 		List<CharmItem> equipped = equipped(player);
 		if (equipped.contains(charm)) {
 			return EquipResult.ALREADY_EQUIPPED;
+		}
+		if (charm == ModItems.SHRIMP_CHARM && ShrimpThrone.takenFor(player)) {
+			return EquipResult.THRONE_TAKEN;
 		}
 		String family = family(charm);
 		for (CharmItem other : equipped) {
@@ -319,6 +333,9 @@ public final class Charm {
 		List<Item> equipped = new ArrayList<>(equipped(player));
 		equipped.add(item);
 		player.setAttached(EQUIPPED, List.copyOf(equipped));
+		if (item == ModItems.SHRIMP_CHARM && player instanceof ServerPlayer serverPlayer) {
+			ShrimpThrone.claim(serverPlayer);
+		}
 		return true;
 	}
 
@@ -333,7 +350,11 @@ public final class Charm {
 
 	/** Equip it if it's off (and fits), take it off if it's on. Server side, from the Charms menu. */
 	public static boolean toggle(Player player, Item item) {
-		return isWearing(player, item) ? unequip(player, item) : equip(player, item);
+		if (!isWearing(player, item)) {
+			return equip(player, item);
+		}
+		// The Viltrumite can't take it off.
+		return !(item == ModItems.SHRIMP_CHARM && ShrimpThrone.bound(player)) && unequip(player, item);
 	}
 
 	private static void setOrRemove(Player player, AttachmentType<List<Item>> type, List<Item> items) {

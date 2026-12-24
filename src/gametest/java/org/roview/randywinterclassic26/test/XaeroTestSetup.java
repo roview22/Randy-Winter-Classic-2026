@@ -15,6 +15,8 @@ public class XaeroTestSetup implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		// Many tests wear the Shrimp Charm side by side; only ThroneTests turns the one-Viltrumite rules on.
+		org.roview.randywinterclassic26.charm.ShrimpThrone.setEnforced(false);
 		ServerLifecycleEvents.SERVER_STARTING.addPhaseOrdering(EARLY, Event.DEFAULT_PHASE);
 		ServerLifecycleEvents.SERVER_STARTING.register(EARLY, server -> {
 			if (server instanceof GameTestServer) {

@@ -279,6 +279,12 @@ public final class ModItems {
 	public static final Item SHRIMP_FRAGMENT_SHELL = fragment("shrimp_fragment_shell", 2);
 	public static final Item SHRIMP_FRAGMENT_LEGS = fragment("shrimp_fragment_legs", 3);
 	public static final Item SHRIMP_FRAGMENT_TAIL = fragment("shrimp_fragment_tail", 4);
+	/** Grey art for the fall of the Viltrumite (ShrimpFall): only ever seen in its display entities. */
+	public static final Item ASHEN_SHRIMP_CHARM = register(key("ashen_shrimp_charm"), Item::new, new Item.Properties());
+	public static final Item ASHEN_SHRIMP_FRAGMENT_HEAD = register(key("ashen_shrimp_fragment_head"), Item::new, new Item.Properties());
+	public static final Item ASHEN_SHRIMP_FRAGMENT_SHELL = register(key("ashen_shrimp_fragment_shell"), Item::new, new Item.Properties());
+	public static final Item ASHEN_SHRIMP_FRAGMENT_LEGS = register(key("ashen_shrimp_fragment_legs"), Item::new, new Item.Properties());
+	public static final Item ASHEN_SHRIMP_FRAGMENT_TAIL = register(key("ashen_shrimp_fragment_tail"), Item::new, new Item.Properties());
 
 	/** Every charm, in the order the Charms menu lists them: by rarity, Common first, the Shrimp Charm last (the sort is stable, so charms of one rarity keep the order they are written in). */
 	public static final List<CharmItem> CHARMS = Stream.of(GROWTH_CHARM, QUIVER_CHARM, MAGNET_CHARM, NIGHT_EYE_CHARM, FEATHER_CHARM,

@@ -31,6 +31,7 @@ import org.roview.randywinterclassic26.charm.CharmMenu;
 import org.roview.randywinterclassic26.charm.CharmRarity;
 import org.roview.randywinterclassic26.power.CombatLock;
 import org.roview.randywinterclassic26.charm.ShrimpFragments;
+import org.roview.randywinterclassic26.charm.ShrimpThrone;
 import org.roview.randywinterclassic26.item.ModItems;
 import org.roview.randywinterclassic26.recipe.CharmRecipe;
 
@@ -103,6 +104,8 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 	private final Player player;
 	/** How far the collection is scrolled, in pixels. */
 	private int scroll;
+	/** The Shrimp Charm was clicked once and, as it can't be taken off again, waits for a second click. */
+	private boolean confirmShrimp;
 
 	/** How far the collection is scrolled, in pixels (for tests). */
 	public int scrollAmount() {
@@ -258,6 +261,8 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		for (int i = 0; i < ShrimpFragments.ALL.size(); i++) {
 			if (!ShrimpFragments.has(this.player, ShrimpFragments.ALL.get(i))) {
 				graphics.fill(x + fragmentX(i), y + FRAGMENT_Y, x + fragmentX(i) + 16, y + FRAGMENT_Y + 16, 0xC08B8B8B);
+			} else if (this.player.getAttachedOrElse(ShrimpThrone.STATE, -1) == ShrimpThrone.PURE_ERA) {
+				this.paleWash(graphics, x + fragmentX(i), y + FRAGMENT_Y);
 			}
 		}
 		double mouseX = this.mouseX();
@@ -401,6 +406,9 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			return;
 		}
 		Item hovered = this.charmAt(mouseX, mouseY);
+		if (hovered != ModItems.SHRIMP_CHARM) {
+			this.confirmShrimp = false;
+		}
 		if (hovered == null) {
 			return;
 		}
@@ -480,6 +488,13 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		if (locked > 0) {
 			return Component.translatable("gui.randywinterclassic26.charm.locked_combat", (locked + 19) / 20).withStyle(ChatFormatting.RED);
 		}
+		if (charm == ModItems.SHRIMP_CHARM && Charm.isWearing(this.player, charm) && ShrimpThrone.bound(this.player)) {
+			return Component.translatable("gui.randywinterclassic26.throne.bound").withStyle(ChatFormatting.LIGHT_PURPLE);
+		}
+		if (this.wouldCrown(charm)) {
+			return Component.translatable(this.confirmShrimp ? "gui.randywinterclassic26.throne.confirm" : "gui.randywinterclassic26.throne.warn")
+					.withStyle(ChatFormatting.LIGHT_PURPLE);
+		}
 		if (Charm.isWearing(this.player, charm)) {
 			return Component.translatable("gui.randywinterclassic26.charm.click_remove").withStyle(ChatFormatting.YELLOW);
 		}
@@ -487,6 +502,12 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 		return reason == null
 				? Component.translatable("gui.randywinterclassic26.charm.click_equip").withStyle(ChatFormatting.GREEN)
 				: reason.copy().withStyle(ChatFormatting.RED);
+	}
+
+	/** Whether clicking this would make the player the Viltrumite for good. */
+	private boolean wouldCrown(Item charm) {
+		return charm == ModItems.SHRIMP_CHARM && this.player.getAttachedOrElse(ShrimpThrone.STATE, -1) == ShrimpThrone.FREE
+				&& Charm.canEquip(this.player, charm);
 	}
 
 	/** The hovered charm's recipe in a small panel beside the window: the 3x3 grid and any charms it needs. */
@@ -610,6 +631,11 @@ public class CharmScreen extends AbstractContainerScreen<CharmMenu> {
 			if (index >= 0) {
 				// Shift + click an owned charm that can be Pure makes it Pure; any other click crafts, equips or removes.
 				boolean purify = (event.hasShiftDown() || this.minecraft.hasShiftDown()) && Charm.canPurify(this.player, charm);
+				if (!purify && this.wouldCrown(charm) && !this.confirmShrimp) {
+					this.confirmShrimp = true;
+					return true;
+				}
+				this.confirmShrimp = false;
 				this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId,
 						purify ? CharmMenu.purifyButton(index) : CharmMenu.toggleButton(index));
 			}

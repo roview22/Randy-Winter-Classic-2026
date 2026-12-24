@@ -12,6 +12,7 @@ Deploying · Known issues and open items · Design history · Code map · Saved 
 Adding a charm · Testing · 26.4 API facts
 
 ## Status (2026-12-24)
+- Version 1.3.0 (user requests): **one Viltrumite** (see "The Viltrumite" under How charms work) and new commands `/charms add all|<charm> [players]`, `/charms remove all|<charm> <players>` (replacing `unlockall`/`removeall`). 227 server tests passed 10 runs in a row. **The boss bar, the fall show, the confirm click, the key sharing and the HUD are unseen in a real client.** Client gametests not run.
 - Version 1.2.0 (user requests): **notch items are spent in any order** (attachment `notch_items`; each locked notch in the menu shows an unused item; old saves count as the old order; button `CharmMenu.unlockButton(i)`, i = index into `UNLOCK_COSTS`). **Worn charms are drawn top left of the HUD** (`hud/CharmHud`; second row for Pure, washed pale; moved down to y=150 for map wearers, creative and spectator so Xaero's minimap isn't covered). **Player list**: chest-charm icon before each name (an item-atlas sprite in the name), charm total after it (`charm/TabCharms` sends `TabCharmsPayload`, `client/TabCharmsClient`, `PlayerTabOverlayMixin`). **Discord** also posts every notch, every fragment and every Pure charm by name, plus a line when notches or fragments are complete (the first-fragment and Pure of Heart advancements no longer post). **Remembrance** across Nether/Overworld points at the matching spot (x8 or /8, level trail) and says top left where you died; the End only gets the text. **Portal fixes**: an exit in a chunk not loaded since the server start is loaded on entry (it used to do nothing), particles show past 32 blocks, a wall exit with no room keeps you against the wall (not inside the block opposite), teleported mobs get a portal ticket. **Tiny fix**: size modifiers are saved, so a relog never loads a Tiny wearer full size. "Stuck in blocks while walking around as Tiny" was **not reproduced**; ask where it happens if reported again. 222 server tests passed. **The HUD icons, death text, tab list and the new notch row are unseen in a real client** (client gametest not run).
 - Note: any block read of a portal keeps its chunk loaded, so a portal chunk stays loaded once visited.
 
@@ -37,7 +38,7 @@ Adding a charm · Testing · 26.4 API facts
 - Minecraft 26.4.1 · Java 25 · Fabric Loader 0.20.1 · Fabric API 0.170.0+26.4.1 (see `gradle.properties`).
 - Loom 1.20-SNAPSHOT (plugin id `net.fabricmc.fabric-loom`) · Gradle 9.9.4 (wrapper).
 - Xaero's Minimap `fabric-26.4-26.6.4` and World Map `fabric-26.4-1.47.5`, from Modrinth's maven, `runtimeOnly`.
-- Mod id `randywinterclassic26`; package `org.roview.randywinterclassic26`; mod version 1.2.0 (1.2.0: any-order notches, HUD and tab list charms, portal/Tiny/Remembrance fixes; 1.1.2 added Discord announcements and /charms removeall; 1.1.1 added the two Pure advancements, pure sweeps and a full test pass; 1.1.0 added Pure Charms, armor-off and the flight music; 1.0.2 was before them; 1.0.1 fixed the Necromancer icon; 1.0.0 was released first, with a corrupt Necromancer icon; releases are GitHub Releases tagged `v<version>` with the jar attached, and the `version` in `gradle.properties` must be bumped for each).
+- Mod id `randywinterclassic26`; package `org.roview.randywinterclassic26`; mod version 1.3.0 (1.3.0: one Viltrumite, /charms add and remove; 1.2.0: any-order notches, HUD and tab list charms, portal/Tiny/Remembrance fixes; 1.1.2 added Discord announcements and /charms removeall; 1.1.1 added the two Pure advancements, pure sweeps and a full test pass; 1.1.0 added Pure Charms, armor-off and the flight music; 1.0.2 was before them; 1.0.1 fixed the Necromancer icon; 1.0.0 was released first, with a corrupt Necromancer icon; releases are GitHub Releases tagged `v<version>` with the jar attached, and the `version` in `gradle.properties` must be bumped for each).
   `RandyWinterClassic26.id("x")` makes `randywinterclassic26:x`.
 - Loom uses `splitEnvironmentSourceSets()`. `gradle.properties` turns on parallel builds and the configuration
   cache, with `-Xmx1G`.
@@ -151,6 +152,15 @@ Adding a charm · Testing · 26.4 API facts
     (`ViltrumitePower.spared`).
   - Block-breaking powers respect their gamerule and adventure mode (`mayBuild`).
   - Block drops are never multiplied for blocks that drop themselves (no place-and-rebreak duplication).
+
+## The Viltrumite (user, 2026-12-24; `charm/ShrimpThrone`, `charm/ShrimpFall`)
+Two server-wide stages, saved with the world (`shrimp_throne`).
+- **First stage:** only one player at a time may wear the Shrimp Charm (others can craft it but get `THRONE_TAKEN`; the first to put it on after it frees up wins). It **can't be taken off** (menu only refuses; admin commands work); the menu asks for a second click before putting it on. Pure slots still work. Held while offline. Others in the same dimension within 1000 blocks get a pink boss bar: name, health, arrow and distance (Shroud doesn't hide it).
+- **When the Viltrumite would die** they don't: (a held Totem of Undying saves first) they lose the Shrimp Charm and all four fragments, keep everything else, are healed, set on the ground below (world spawn if only void) and can't be hurt for 30 s (`/kill` and the void still work; they can still attack). The show (display entities and particles, ~12 s): dragon-style burst and rays, a beacon, a giant Shrimp Charm that breaks into the four fragments, pink fading to white and grey, then they fly apart. Nothing is collectable.
+- **Pure stage** (from then on): everyone else's Shrimp Charm and fragments are Pure; fragments earned later are too. Pure Shrimp = full power, **0 notches** in a pure slot, removable, any number of wearers, no boss bar, kept through death, not shown on the chest or in the player list. The recipe is unchanged (four fragments + every other charm).
+- **Keys** (a 0-notch Shrimp can be worn with V/C charms): in Viltrumite flight V and C are the Shrimp's, otherwise the other charm's (`CharmKeys.shared/shrimp`). Icarus' ceiling doesn't apply during Viltrumite flight.
+- `/charms viltrumite reset` starts the first stage again (everyone keeps the charm, ordinary and unworn); `/charms viltrumite release` frees it from the current holder, offline or not.
+- **Tests run with the rules off** (`ShrimpThrone.setEnforced(false)` in `XaeroTestSetup`); `ThroneTests` turns them on in `alone_` batches. Never run a command that names a player outside an `alone_` test.
 
 ## The charms (58; `ModItems.CHARMS` is sorted by rarity, Common first, Shrimp last)
 | Charm | Rarity | What it does | Code |
@@ -344,7 +354,7 @@ The punch, flight and double jump use vanilla's attack, sprint and jump keys.
 - A client that already saved an old default in `options.txt` keeps it until reset in Controls ("Reset" on each key).
   Old defaults: R One Shot, N Enderman, `.` morph, `[` brush, `;` `'` portals, C zoom, I slam, V grab, J phase.
 
-**Command:** `/charms removeall <players>` takes every charm away (same permission). `/charms unlockall [players]` (needs the `/give` permission level) gives every charm (the 21 qualifying ones already Pure), every fragment
+**Commands** (need the `/give` permission level): `/charms remove all|<charm> <players>` takes charms away; `/charms viltrumite reset|release` (see The Viltrumite); `/charms add <charm> [players]` puts one in the collection (names as players see them: `magnet`, `one_shot`, `double_jump`, `dream_luck`, `the_rival`); `/charms add all [players]` gives every charm (the 21 qualifying ones already Pure), every fragment
 and all notches, for testing.
 
 **Gamerules:** `randywinterclassic26:one_shot_griefing` (default true: the beam destroys blocks and objects),
@@ -379,7 +389,7 @@ terrain) and `randywinterclassic26:explosive_arrow_griefing` (default false).
 - After updating Xaero, run the client gametest and look at screenshots 10 to 13.
 
 ## Deploying (what the user was told)
-- `./gradlew build` → `build/libs/randywinterclassic26-1.2.0.jar` (not the `-sources` jar).
+- `./gradlew build` → `build/libs/randywinterclassic26-1.3.0.jar` (not the `-sources` jar).
 - After any change, the server and every client need the new jar. Bump `version` in `gradle.properties` for each
   release so the file names differ, and tell the user to redistribute the jar.
 - Server **and** every client need four jars in `mods`: this mod, Fabric API, Xaero's Minimap, Xaero's World Map,

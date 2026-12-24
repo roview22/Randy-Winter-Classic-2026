@@ -46,7 +46,8 @@ public final class RivalClient {
 	}
 
 	public static void init() {
-		phaseKey = key("key.randywinterclassic26.phase", InputConstants.KEY_V);
+		phaseKey = org.roview.randywinterclassic26.client.CharmKeys.shared(org.roview.randywinterclassic26.item.ModItems.RIVAL_CHARM,
+				key("key.randywinterclassic26.phase", InputConstants.KEY_V));
 		ClientTickEvents.END_CLIENT_TICK.register(RivalClient::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, RandyWinterClassic26.id("rival"), RivalClient::draw);
 	}
@@ -68,7 +69,7 @@ public final class RivalClient {
 	private static void tick(Minecraft client) {
 		LocalPlayer player = client.player;
 		boolean active = player != null && client.gui.screen() == null && RivalPower.wears(player);
-		boolean held = active && phaseKey.isDown();
+		boolean held = active && phaseKey.isDown() && !org.roview.randywinterclassic26.client.CharmKeys.takenByShrimp(player, phaseKey);
 		if (held != phaseHeld) {
 			phaseHeld = held;
 			if (player != null) {

@@ -71,6 +71,11 @@ public class ModModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_SHELL, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_LEGS, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SHRIMP_FRAGMENT_TAIL, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.ASHEN_SHRIMP_CHARM, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.ASHEN_SHRIMP_FRAGMENT_HEAD, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.ASHEN_SHRIMP_FRAGMENT_SHELL, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.ASHEN_SHRIMP_FRAGMENT_LEGS, ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(ModItems.ASHEN_SHRIMP_FRAGMENT_TAIL, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_MINING_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.SUPER_MINING_CHARM, ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(ModItems.BASIC_LUCK_CHARM, ModelTemplates.FLAT_ITEM);
